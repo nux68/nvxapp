@@ -2,6 +2,7 @@ using nvxapp.server.data.Infrastructure.Tenancy;
 using nvxapp.server.data.Localization;
 using nvxapp.server.data.Entities.Tenant;
 using nvxapp.server.data.Entities.Tenant.GestionePresenze;
+using nvxapp.server.service.ClientServer_Service.GestionePresenze._utility;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_AnagraficaService;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_GiustificativiService;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_GiustificativiService.Models;
@@ -81,6 +82,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
                         Label = AttendanceTrackingMessages.Get("ChatHoursLabel"),
                         Normalizer = HoursSlotHelper.Normalize
                     },
+                    SlotDalle(),
                     RegisterJustificationAmountHandler.AmountSlot(false))
             };
         }
@@ -110,6 +112,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
                     return CommandResult.Fail(AttendanceTrackingMessages.Get("ChatJustificationAmountMissing", giustificativo.Descrizione ?? nomeGiustificativo));
                 importo = imp;
             }
+
+            // a ore (ore indicate): l'ora di inizio (dalle) e' obbligatoria, se manca la si chiede
+            var dalleMancante = ControllaDalle(giustificativo, ore != null, slots);
+            if (dalleMancante != null)
+                return CommandResult.Fail(dalleMancante);
+            TimeSpan? dalle = ore != null && GestionePresenzeGiustificativiOrari.TryParseDalle(slots.GetValueOrDefault(SlotDalleNome), out var dalleOra)
+                ? dalleOra
+                : null;
 
             if (al < dal) al = dal;
 
@@ -151,6 +161,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
                             IdPar_Giustificativi = giustificativo.Id,
                             InputType = giornataIntera ? JustificationInputType.AllDay : JustificationInputType.Manual,
                             Hours = aImporto ? null : oreGiorno,
+                            From = aImporto || giornataIntera ? null : dalle,
                             Importo = importo,
                             RichiestaStato = StatoRichiesta.Diretta
                         }

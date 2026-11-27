@@ -72,7 +72,30 @@
               </ion-modal>
             </ion-item>
 
-
+            <!-- Ora di inizio (dalle): obbligatoria per i giustificativi a ore; l'intervallo e' dalle, dalle + ore -->
+            @if (richiedeDalle) {
+              <ion-item>
+                <ion-label position="floating">{{ 'attendance.components.editDipGgGiustificativiDialog.dalle' | transloco }}</ion-label>
+                <ion-datetime-button datetime="from-modal"></ion-datetime-button>
+                <ion-modal [keepContentsMounted]="true">
+                  <ng-template>
+                    <ion-datetime id="from-modal"
+                      formControlName="from"
+                      presentation="time"
+                      [showDefaultButtons]="true"
+                      (ionChange)="onFromChange($event)"
+                      doneText="OK"
+                      [cancelText]="'common.buttons.cancel' | transloco">
+                    </ion-datetime>
+                  </ng-template>
+                </ion-modal>
+              </ion-item>
+              @if (_editForm.hasError('fromRequired')) {
+                <ion-note color="danger">{{ 'attendance.components.editDipGgGiustificativiDialog.dalleObbligatorio' | transloco }}</ion-note>
+              } @else if (intervallo) {
+                <ion-note>{{ 'attendance.components.editDipGgGiustificativiDialog.intervallo' | transloco }}: {{ intervallo }}</ion-note>
+              }
+            }
 
           </ion-row>
 

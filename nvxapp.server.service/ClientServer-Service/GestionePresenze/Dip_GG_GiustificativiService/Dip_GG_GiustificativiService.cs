@@ -161,7 +161,26 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Giu
                     giust.InputType = JustificationInputType.Manual;
                 }
                 else
+                {
                     giust.Importo = null;
+
+                    // giornata intera e integrazione del giorno non hanno un intervallo
+                    if (giust.InputType != JustificationInputType.Manual)
+                        giust.From = null;
+                    // a ore: l'ora di inizio (dalle) e' obbligatoria (le chiamate interne del motore salvano cio' che c'e' gia')
+                    else if (!isSubProcess)
+                    {
+                        var par = _par_GiustificativiRepository.FindAll(x => x.Id == giust.IdPar_Giustificativi)
+                                                               .Select(x => new { x.AutorizzaStraordinario, x.AnnullaPausa })
+                                                               .FirstOrDefault();
+                        if (par != null && GestionePresenzeGiustificativiOrari.RichiedeDalle(tipo, par.AutorizzaStraordinario, par.AnnullaPausa) &&
+                            (!giust.From.HasValue || giust.From.Value < TimeSpan.Zero || giust.From.Value >= TimeSpan.FromHours(24)))
+                        {
+                            retVal.Messages.Add(new Message(AttendanceTrackingMessages.Get("GiustificativoDalleObbligatorio"), MessageType.Exception));
+                            return retVal;
+                        }
+                    }
+                }
 
                 Dip_GG_Giustificativi? dip_GG_Giustificativi = await _Dip_GG_GiustificativiRepository.FindByIdAsync(model.Data.Dip_GG_Giustificativi.Id);
                 if (dip_GG_Giustificativi == null)

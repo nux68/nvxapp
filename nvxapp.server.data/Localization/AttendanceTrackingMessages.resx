@@ -358,6 +358,15 @@
   <data name="ChatRegisterJustificationHoursQuestion" xml:space="preserve">
     <value>Quante ore vuoi giustificare? (es. 08:00 oppure otto)</value>
   </data>
+  <data name="ChatJustificationStartQuestion" xml:space="preserve">
+    <value>A che ora inizia? (es. 09:00)</value>
+  </data>
+  <data name="ChatStartLabel" xml:space="preserve">
+    <value>Dalle</value>
+  </data>
+  <data name="ChatJustificationStartMissing" xml:space="preserve">
+    <value>Il giustificativo {0} è a ore: indica a che ora inizia (dalle), ad esempio 09:00.</value>
+  </data>
   <data name="ChatRegisterJustificationEmployeeNotFound" xml:space="preserve">
     <value>Dipendente '{0}' non trovato o nome non completo. Nessun giustificativo registrato.</value>
   </data>
@@ -1359,6 +1368,9 @@
   </data>
   <data name="GiustificativoImportoObbligatorio" xml:space="preserve">
     <value>Il giustificativo è a importo: indicare un importo maggiore di zero.</value>
+  </data>
+  <data name="GiustificativoDalleObbligatorio" xml:space="preserve">
+    <value>Il giustificativo è a ore: indicare l'ora di inizio (dalle).</value>
   </data>
   <data name="CausaleImportoObbligatorio" xml:space="preserve">
     <value>La causale è a importo: indicare un importo maggiore di zero.</value>
