@@ -111,7 +111,7 @@ export class McpTokenEditPageComponent extends BasePageConfirmCancelComponent<Mc
   public get comandoClaudeCode(): string {
     if (!this.created)
       return '';
-    return `claude mcp add --transport http nvxapp ${this.created.endpointUrl} --header "Authorization: Bearer ${this.created.token}"`;
+    return `claude mcp add --transport http hrplusplus ${this.created.endpointUrl} --header "Authorization: Bearer ${this.created.token}"`;
   }
 
   /** voce da aggiungere a "mcpServers" nel file di configurazione di Claude Desktop */
@@ -119,7 +119,7 @@ export class McpTokenEditPageComponent extends BasePageConfirmCancelComponent<Mc
     if (!this.created)
       return '';
     return JSON.stringify({
-      nvxapp: {
+      hrplusplus: {
         command: 'npx',
         args: ['-y', 'mcp-remote', this.created.endpointUrl, '--header', `Authorization: Bearer ${this.created.token}`]
       }
