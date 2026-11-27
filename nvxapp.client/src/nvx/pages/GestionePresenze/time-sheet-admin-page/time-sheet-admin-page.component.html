@@ -39,7 +39,7 @@
               <div class="week">
                 @for (day of week; track day; let i = $index) {
                   <div class="day" [ngClass]="getDayClass(day, i)">
-                    <div class="day-number">{{ day.day }}</div>
+                    <div class="day-number">{{ day.day }}@if (day.isCurrentMonth && timeSheetService.geoDaVerificare(day.dip_GG_Timbratura)) {<span class="nvx-geo-punto" [title]="'attendance.services.timeSheet.geo.daVerificare' | transloco"></span>}</div>
                     <!-- ore lavorate e ore in piu' del giorno (provvisorie finche' il periodo di conteggio non si chiude) -->
                     @if (day.isCurrentMonth && day.dip_GG_Result && day.dip_GG_Result.hH_Lav && day.dip_GG_Result.hH_Lav !== '00:00:00') {
                       <div class="day-ore">
