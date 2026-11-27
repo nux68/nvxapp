@@ -41,6 +41,8 @@ export class Dip_GG_Richiesta_Body_Giustificativo {
   idPar_Giustificativi!: number;
   /** giustificativo a importo: euro per ogni giorno lavorativo del periodo */
   importo?: number | null;
+  /** giustificativo a ore (non a giornata intera, non a importo): ora di inizio "HH:mm" (dalle); l'intervallo e' [from, from + hhmm] */
+  from?: string | null;
 }
 /*
  Nota spese: la richiesta contiene le spese (dettagli). All'invio si mandano spese e allegati;

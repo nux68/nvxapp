@@ -23,6 +23,8 @@ export class RequestJustificationModel {
   notes: string = '';
   /** giustificativo a importo: euro per ogni giorno lavorativo del periodo */
   importo: number | null = null;
+  /** giustificativo a ore: ora di inizio "HH:mm" (dalle) */
+  dalle: string | null = '09:00';
 }
 
 @Component({
@@ -68,7 +70,54 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
       fullDay: [true],
       notes: [''],
       importo: [null, [Validators.min(0.01), Validators.max(99999999.99)]],
-    }, { validators: (g: AbstractControl) => this.importoValidator(g) });
+      dalle: ['09:00'],
+    }, { validators: (g: AbstractControl) => this.importoValidator(g) ?? this.dalleValidator(g) });
+  }
+
+  /**
+   * Giustificativo a ore (non giornata intera, non a importo, non autorizzazione alle ore in piu' ne' pausa non fruita):
+   * l'intervallo del giorno e' [dalle, dalle + ore], l'ora di inizio e' obbligatoria.
+   */
+  private richiedeDalleDi(codice: string | null, fullDay: boolean): boolean {
+    const par = (this.giustificativi ?? []).find(x => x.codice === codice);
+    return !!par && !fullDay && par.tipo !== TipoValore.Importo && !par.autorizzaStraordinario && !par.annullaPausa;
+  }
+
+  get richiedeDalle(): boolean { return this.richiedeDalleDi(this.justificationType, this.fullDay); }
+
+  private dalleValidator(g: AbstractControl): ValidationErrors | null {
+    return this.richiedeDalleDi(g.get('justificationType')?.value, g.get('fullDay')?.value === true) && this.minutiDi(g.get('dalle')?.value) == null
+      ? { dalleRequired: true }
+      : null;
+  }
+
+  /** "HH:mm" o data ISO con ora -> minuti dalla mezzanotte (null se non valido) */
+  private minutiDi(valore: string | null | undefined): number | null {
+    const m = /(\d{1,2}):(\d{2})/.exec(valore ?? '');
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+
+  private hhmmDi(minuti: number): string {
+    const m = minuti % 1440;
+    return `${Math.floor(m / 60).toString().padStart(2, '0')}:${(m % 60).toString().padStart(2, '0')}`;
+  }
+
+  /** ora di inizio "HH:mm" scelta (null se manca) */
+  get dalleFormatted(): string | null {
+    const m = this.minutiDi(this._editForm?.get('dalle')?.value);
+    return m == null ? null : this.hhmmDi(m);
+  }
+
+  /** intervallo risultante di ogni giorno, es. "09:00 - 10:00" */
+  get intervallo(): string {
+    const dalle = this.minutiDi(this._editForm?.get('dalle')?.value);
+    return dalle == null ? '' : `${this.hhmmDi(dalle)} - ${this.hhmmDi(dalle + this.hours * 60 + this.minutes)}`;
+  }
+
+  onDalleChange(event: any) {
+    const m = this.minutiDi(event?.detail?.value);
+    if (m != null)
+      this._editForm.patchValue({ dalle: this.hhmmDi(m) });
   }
 
   /** Il giustificativo scelto e' a importo (es. rimborso): si chiede l'importo al posto delle ore. */
@@ -122,6 +171,10 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
       dip_GG_Richiesta_Body_Giustificativo.hhmm = '00:00';
       dip_GG_Richiesta_Body_Giustificativo.importo = editModel.importo != null ? +editModel.importo : null;
     }
+
+    // a ore: ora di inizio (dalle), obbligatoria (anche per il server)
+    if (this.richiedeDalle)
+      dip_GG_Richiesta_Body_Giustificativo.from = this.dalleFormatted;
 
     // Trova l'ID del giustificativo selezionato
     const giustificativoSelezionato = this.giustificativi.find(g => g.codice === editModel.justificationType);

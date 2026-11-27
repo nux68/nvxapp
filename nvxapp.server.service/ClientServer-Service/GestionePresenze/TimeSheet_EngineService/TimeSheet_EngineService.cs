@@ -1689,9 +1689,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                 // interpretazione con gli intervalli di riconoscimento (ANALISI_ATTENDANCETRACKING_PAUSE.md 3.3):
                 // ancore dentro l'intervallo, poi fuori intervallo nella zona adiacente, uscite intermedie dentro le coppie,
                 // lavoro fuori orario prima e dopo; la pausa automatica rende facoltative le timbrature dello stacco
-                var ancore = GestionePresenzeSequenza.Ancore(day, coppie);
-                var esito = GestionePresenzeSequenza.Interpreta(valide.Select(t => t.Timbratura).ToList(), ancore,
-                                                                AncoreFacoltative(day, ancore, coppie, pause));
+                var (ancore, facoltative) = AncoreDelGiorno(allData, IdDip_RapportoLavoro, day, coppie, pause);
+                var esito = GestionePresenzeSequenza.Interpreta(valide.Select(t => t.Timbratura).ToList(), ancore, facoltative);
 
                 if (esito.TimbratureMancanti)
                 {
@@ -1726,6 +1725,39 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
             return retVal;
 
         }
+        // Ancore del giorno al netto dei giustificativi a ore con "dalle" (intervallo [From, From+Hours]), con le ancore
+        // facoltative della pausa automatica. Stesso criterio del calcolo delle ore: giustificativi diretti/approvati,
+        // non cancellati, ne' a importo, ne' autorizzazione straordinario o pausa non fruita, che tolgono ore (segno -).
+        // Giornata intera, integrazione del giorno e giustificativi a ore senza "dalle" non hanno intervallo.
+        // Le ancore facoltative restano solo tra due ancore originali: lo stacco creato da un giustificativo non e' una pausa.
+        private static (List<GestionePresenzeSequenza.Ancora> Ancore, List<(int Uscita, int Entrata)> Facoltative) AncoreDelGiorno(
+            Timesheet_AllData_OutModel allData, int IdDip_RapportoLavoro, DateTime day,
+            List<Par_OrarioIntervalloHHModel> coppie, List<Par_OrarioPausaModel> pause)
+        {
+            var orariSchema = allData.OrariSchema_4User_OutModel;
+            var originali = GestionePresenzeSequenza.Ancore(day, coppie);
+
+            var intervalli = new List<(DateTime Dal, DateTime Al)>();
+            foreach (var g in allData.Dip_GG_AllData_OutModel.Dip_GG_Giustificativi)
+            {
+                if (g.IdDip_RapportoLavoro != IdDip_RapportoLavoro || g.Data.Date != day.Date || g.ToBeDeleted ||
+                    !(g.RichiestaStato == StatoRichiesta.Diretta || g.RichiestaStato == StatoRichiesta.Approvata) ||
+                    g.InputType != JustificationInputType.Manual || !g.From.HasValue || !(g.Hours.HasValue && g.Hours.Value > TimeSpan.Zero))
+                    continue;
+                var par = orariSchema.Par_Giustificativi.FirstOrDefault(pg => pg.Id == g.IdPar_Giustificativi);
+                if (par == null || par.Tipo == TipoValore.Importo || par.AutorizzaStraordinario || par.AnnullaPausa || par.Segno != SignWithNeutral.Down)
+                    continue;
+                var dal = day.Date + g.From.Value;
+                intervalli.Add((dal, dal + g.Hours.Value));
+            }
+
+            var ancore = GestionePresenzeSequenza.SottraiIntervalli(originali, intervalli);
+            var facoltative = AncoreFacoltative(day, ancore, coppie, pause);
+            if (!ReferenceEquals(ancore, originali))
+                facoltative = facoltative.Where(f => originali.Contains(ancore[f.Uscita]) && originali.Contains(ancore[f.Entrata])).ToList();
+            return (ancore, facoltative);
+        }
+
         // uscita k / entrata k+1 facoltative: pausa pranzo automatica nello stacco tra le due coppie
         private static List<(int Uscita, int Entrata)> AncoreFacoltative(DateTime day, List<GestionePresenzeSequenza.Ancora> ancore,
                                                                          List<Par_OrarioIntervalloHHModel> coppie, List<Par_OrarioPausaModel> pause)
@@ -1781,12 +1813,13 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                 // stessa interpretazione del calcolo: si generano solo le ore attese senza timbratura,
                 // non quelle dello stacco con pausa automatica (ANALISI_ATTENDANCETRACKING_PAUSE.md 6.3)
                 var pause = orariSchema.Par_OrarioPausa.Where(p => p.IdPar_Orario == parOrario.Id).ToList();
-                var ancore = GestionePresenzeSequenza.Ancore(day, coppie);
+                // le ancore sono al netto dei giustificativi a ore con "dalle": le timbrature stanno sui bordi del lavoro rimasto
+                var (ancore, facoltative) = AncoreDelGiorno(allData, IdDip_RapportoLavoro, day, coppie, pause);
                 var esistenti = timbratureEsistenti.Where(t => !t.ToBeDeleted)
                                                    .OrderBy(t => t.Timbratura)
                                                    .Select(t => t.Timbratura)
                                                    .ToList();
-                var esito = GestionePresenzeSequenza.Interpreta(esistenti, ancore, AncoreFacoltative(day, ancore, coppie, pause));
+                var esito = GestionePresenzeSequenza.Interpreta(esistenti, ancore, facoltative);
 
                 foreach (var k in esito.AncoreVuote.Where(k => !esito.VuoteAmmesse.Contains(k)))
                 {
