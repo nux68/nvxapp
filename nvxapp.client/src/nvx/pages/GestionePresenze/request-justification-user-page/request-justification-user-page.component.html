@@ -86,39 +86,25 @@
 @if (!fullDay && !aImporto) {
   <div class="form-section">
     <div class="form-label">{{ 'attendance.pages.requestJustificationUser.ore' | transloco }}</div>
-    <div class="time-input">
-      <!-- Hours control -->
-      <div class="time-control-group">
-        <div class="time-label">{{ 'attendance.pages.requestJustificationUser.ore' | transloco }}</div>
-        <div class="time-controls">
-          <button class="time-button decrease" (click)="decreaseHours()">
-            <ion-icon name="remove"></ion-icon>
-          </button>
-          <div class="time-display">{{(hours || 0).toString().padStart(2, '0')}}</div>
-          <button class="time-button increase" (click)="increaseHours()">
-            <ion-icon name="add"></ion-icon>
-          </button>
-        </div>
-      </div>
-      <!-- Minutes control -->
-      <div class="time-control-group">
-        <div class="time-label">{{ 'attendance.pages.requestJustificationUser.min' | transloco }}</div>
-        <div class="time-controls">
-          <button class="time-button decrease" (click)="decreaseMinutes()">
-            <ion-icon name="remove"></ion-icon>
-          </button>
-          <div class="time-display">{{(minutes || 0).toString().padStart(2, '0')}}</div>
-          <button class="time-button increase" (click)="increaseMinutes()">
-            <ion-icon name="add"></ion-icon>
-          </button>
-        </div>
-      </div>
-      <!-- Total time display -->
-      <div class="time-total">
-        <div class="time-total-label">{{ 'attendance.pages.requestJustificationUser.totale' | transloco }}</div>
-        <div class="time-total-value">{{hoursFormatted || '00:00'}}</div>
-      </div>
-    </div>
+    <!-- durata: controllo orario (ore 0 - massimo del giustificativo, minuti a passi di 5) -->
+    <ion-item lines="none" class="nvx-durata">
+      <ion-datetime-button datetime="durataDatetime"></ion-datetime-button>
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="durataDatetime"
+            presentation="time"
+            hourCycle="h23"
+            [value]="hoursFormatted"
+            [hourValues]="oreValori"
+            minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
+            [showDefaultButtons]="true"
+            (ionChange)="onDurataChange($event)"
+            [doneText]="'attendance.pages.requestJustificationUser.fatto' | transloco"
+            [cancelText]="'common.buttons.cancel' | transloco">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </ion-item>
   </div>
 }
 
