@@ -1372,7 +1372,7 @@ The statement is attached.</value>
     <comment>accesso AI (MCP)</comment>
   </data>
   <data name="McpWhoAmIDescription" xml:space="preserve">
-    <value>Tells which nvxapp user and company you are working for, with roles, active applications, access level and number of available tools. Call it first, and whenever a tool you expect is missing.</value>
+    <value>Tells which HR++ user and company you are working for, with roles, active applications, access level and number of available tools. Call it first, and whenever a tool you expect is missing.</value>
     <comment>accesso AI (MCP)</comment>
   </data>
   <data name="McpToolExamples" xml:space="preserve">
@@ -1512,7 +1512,7 @@ The statement is attached.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWhoCanDescription" xml:space="preserve">
-    <value>Lists the nvxapp users the connected user can work as (only those below them: users of their company, firm or centre). Use it before nvx_work_as.</value>
+    <value>Lists the HR++ users the connected user can work as (only those below them: users of their company, firm or centre). Use it before hrpp_work_as.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWhoCanParamSearch" xml:space="preserve">
@@ -1536,15 +1536,15 @@ The statement is attached.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsDescription" xml:space="preserve">
-    <value>From now on the tools act as the given user (their data, roles and company), until you call nvx_stop_working_as or the time expires. Always ask the user for confirmation before calling it. Afterwards, request the tool list again.</value>
+    <value>From now on the tools act as the given user (their data, roles and company), until you call hrpp_stop_working_as or the time expires. Always ask the user for confirmation before calling it. Afterwards, request the tool list again.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsParamUser" xml:space="preserve">
-    <value>User name (as returned by nvx_who_can_i_work_as) of the user to work as.</value>
+    <value>User name (as returned by hrpp_who_can_i_work_as) of the user to work as.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsNotAllowed" xml:space="preserve">
-    <value>You cannot work as "{0}": the user does not exist or is not among those you can impersonate. Use nvx_who_can_i_work_as for the list.</value>
+    <value>You cannot work as "{0}": the user does not exist or is not among those you can impersonate. Use hrpp_who_can_i_work_as for the list.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsAlready" xml:space="preserve">
