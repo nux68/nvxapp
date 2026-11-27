@@ -100,6 +100,97 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
             return retVal;
         }
 
+        /// <summary>
+        /// Ancore al netto dei giustificativi a ore con "dalle" (ANALISI_ATTENDANCETRACKING_GIUSTIFICATIVI_ORARI.md):
+        /// i pezzi di lavoro attesi (entrata, uscita consecutive) perdono gli intervalli coperti dai giustificativi;
+        /// le ancore sui bordi dei pezzi rimasti sono quelle originali se coincidono, altrimenti nuove, con la finestra di
+        /// riconoscimento del bordo sostituito (limitata a meta' strada dai bordi vicini). Funzione pura. Se le ancore non alternano entrata/uscita, o nessun
+        /// intervallo tocca il lavoro atteso, restituisce le ancore originali (stessa istanza).
+        /// </summary>
+        public static List<Ancora> SottraiIntervalli(List<Ancora> ancore, IEnumerable<(DateTime Dal, DateTime Al)> intervalli)
+        {
+            if (ancore.Count == 0 || ancore.Count % 2 != 0)
+                return ancore;
+            for (int k = 0; k < ancore.Count; k += 2)
+                if (!ancore[k].Entrata || ancore[k + 1].Entrata)
+                    return ancore;
+
+            // intervalli validi, ordinati e uniti
+            var coperti = new List<(DateTime Dal, DateTime Al)>();
+            foreach (var iv in intervalli.Where(i => i.Al > i.Dal).OrderBy(i => i.Dal))
+            {
+                if (coperti.Count > 0 && iv.Dal <= coperti[^1].Al)
+                    coperti[^1] = (coperti[^1].Dal, iv.Al > coperti[^1].Al ? iv.Al : coperti[^1].Al);
+                else
+                    coperti.Add(iv);
+            }
+
+            bool toccato = false;
+            var retVal = new List<Ancora>();
+            for (int k = 0; k < ancore.Count; k += 2)
+            {
+                var entrata = ancore[k];
+                var uscita = ancore[k + 1];
+                // pezzi rimasti: inizio, fine e ancora originale dei due bordi (null = bordo nuovo)
+                var pezzi = new List<(DateTime Da, DateTime A, Ancora? AncDa, Ancora? AncA)>
+                {
+                    (entrata.Ora, uscita.Ora, entrata, uscita)
+                };
+                foreach (var c in coperti)
+                {
+                    var prossimi = new List<(DateTime Da, DateTime A, Ancora? AncDa, Ancora? AncA)>();
+                    foreach (var p in pezzi)
+                    {
+                        if (c.Al <= p.Da || c.Dal >= p.A)
+                        {
+                            prossimi.Add(p);
+                            continue;
+                        }
+                        toccato = true;
+                        if (c.Dal > p.Da)
+                            prossimi.Add((p.Da, c.Dal, p.AncDa, null));
+                        if (c.Al < p.A)
+                            prossimi.Add((c.Al, p.A, null, p.AncA));
+                    }
+                    pezzi = prossimi;
+                }
+                // bordi nuovi: tolleranza del bordo dell'orario che sostituiscono, limitata a meta' strada verso il bordo
+                // vicino (altro capo del pezzo, capo del pezzo accanto oltre il giustificativo): le finestre non si sovrappongono
+                for (int i = 0; i < pezzi.Count; i++)
+                {
+                    var p = pezzi[i];
+                    var meta = TimeSpan.FromTicks((p.A - p.Da).Ticks / 2);
+                    DateTime? fineDelPrecedente = i > 0 ? pezzi[i - 1].A : null;
+                    DateTime? inizioDelSuccessivo = i < pezzi.Count - 1 ? pezzi[i + 1].Da : null;
+                    retVal.Add(p.AncDa ?? Esatta(entrata, p.Da, true,
+                        fineDelPrecedente.HasValue ? p.Da - TimeSpan.FromTicks((p.Da - fineDelPrecedente.Value).Ticks / 2) : null, p.Da + meta));
+                    retVal.Add(p.AncA ?? Esatta(uscita, p.A, false,
+                        p.A - meta, inizioDelSuccessivo.HasValue ? p.A + TimeSpan.FromTicks((inizioDelSuccessivo.Value - p.A).Ticks / 2) : null));
+                }
+            }
+            return toccato ? retVal : ancore;
+        }
+
+        // ancora creata dal taglio di un giustificativo: stessa coppia, arrotondamento e ampiezza della finestra di
+        // riconoscimento del bordo che sostituisce (es. entrata alle 10:05 dopo un permesso 9-10), entro i limiti dati
+        private static Ancora Esatta(Ancora modello, DateTime ora, bool entrata, DateTime? limiteSx, DateTime? limiteDx)
+        {
+            var dal = ora - (modello.Ora - modello.Dal);
+            var al = ora + (modello.Al - modello.Ora);
+            if (limiteSx.HasValue && dal < limiteSx.Value) dal = limiteSx.Value;
+            if (limiteDx.HasValue && al > limiteDx.Value) al = limiteDx.Value;
+            return new Ancora
+            {
+                NumCoppia = modello.NumCoppia,
+                Entrata = entrata,
+                Ora = ora,
+                Dal = dal > ora ? ora : dal,
+                Al = al < ora ? ora : al,
+                Arrotondamento = modello.Arrotondamento,
+                Arrotondamento_Verso = modello.Arrotondamento_Verso
+            };
+        }
+
         private static int Mod(int minuti) => ((minuti % 1440) + 1440) % 1440;
 
         /// <param name="timbrature">orari delle timbrature valide del giorno, in ordine crescente</param>

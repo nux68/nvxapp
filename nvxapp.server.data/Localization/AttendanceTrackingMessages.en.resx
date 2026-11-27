@@ -358,6 +358,15 @@
   <data name="ChatRegisterJustificationHoursQuestion" xml:space="preserve">
     <value>How many hours do you want to justify? (e.g. 08:00 or eight)</value>
   </data>
+  <data name="ChatJustificationStartQuestion" xml:space="preserve">
+    <value>What time does it start? (e.g. 09:00)</value>
+  </data>
+  <data name="ChatStartLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="ChatJustificationStartMissing" xml:space="preserve">
+    <value>The justification {0} is hour-based: tell me the start time (from), for example 09:00.</value>
+  </data>
   <data name="ChatRegisterJustificationEmployeeNotFound" xml:space="preserve">
     <value>Employee '{0}' not found or name incomplete. No leave recorded.</value>
   </data>
@@ -1355,6 +1364,9 @@
   </data>
   <data name="GiustificativoImportoObbligatorio" xml:space="preserve">
     <value>The justification is amount-based: enter an amount greater than zero.</value>
+  </data>
+  <data name="GiustificativoDalleObbligatorio" xml:space="preserve">
+    <value>The justification is hour-based: enter the start time (from).</value>
   </data>
   <data name="CausaleImportoObbligatorio" xml:space="preserve">
     <value>The pay cause is amount-based: enter an amount greater than zero.</value>

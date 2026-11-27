@@ -1,6 +1,7 @@
 using nvxapp.server.data.Entities.Tenant;
 using nvxapp.server.data.Localization;
 using nvxapp.server.service.ClientServer_Service.ChatAiHandler.GestionePresenze;
+using nvxapp.server.service.ClientServer_Service.GestionePresenze._utility;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_AnagraficaService;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_AnagraficaService.Models;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Par_GiustificativiService;
@@ -203,6 +204,23 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
                     ? null
                     : SlotValidationResult.Failed(SlotValidationError.InvalidFormat, AttendanceTrackingMessages.Get("ChatInvalidTime", v), name)
             };
+        }
+
+        // ora di inizio ("dalle") di un giustificativo a ore, "HH:mm": serve solo se sono indicate le ore, e' obbligatoria
+        // per i giustificativi a ore (si chiede dall'handler dopo aver risolto il tipo di giustificativo)
+        public const string SlotDalleNome = "startTime";
+        public static SlotDefinition SlotDalle() => SlotOrario(SlotDalleNome, false,
+            AttendanceTrackingMessages.Get("ChatJustificationStartQuestion"), AttendanceTrackingMessages.Get("ChatStartLabel"),
+            "ora di inizio del giustificativo a ore (dalle), solo se sono indicate le ore (es. 'dalle 9' = 09:00); non e' l'ora di fine e non e' la durata");
+
+        // il giustificativo a ore (ore indicate) richiede l'ora di inizio e non c'e' o non e' valida: messaggio da mostrare (null se va bene)
+        public static string? ControllaDalle(Par_GiustificativiModel giustificativo, bool conOre, Dictionary<string, string> slots)
+        {
+            if (!conOre || !GestionePresenzeGiustificativiOrari.RichiedeDalle(giustificativo.Tipo, giustificativo.AutorizzaStraordinario, giustificativo.AnnullaPausa))
+                return null;
+            return GestionePresenzeGiustificativiOrari.TryParseDalle(slots.GetValueOrDefault(SlotDalleNome), out _)
+                ? null
+                : AttendanceTrackingMessages.Get("ChatJustificationStartMissing", giustificativo.Descrizione ?? giustificativo.Codice);
         }
 
         // mese: "ottobre", "ottobre 2025", "10/2025", "questo mese", "il mese scorso" -> "MM/yyyy"
