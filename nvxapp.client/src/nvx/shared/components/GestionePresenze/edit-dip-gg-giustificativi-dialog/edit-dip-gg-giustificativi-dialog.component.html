@@ -61,7 +61,7 @@
               <ion-datetime-button datetime="hours-modal"></ion-datetime-button>
               <ion-modal [keepContentsMounted]="true">
                 <ng-template>
-                  <ion-datetime id="hours-modal"
+                  <ion-datetime id="hours-modal" minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
                     formControlName="hours"
                     presentation="time"
                     [showDefaultButtons]="true"
@@ -79,7 +79,7 @@
                 <ion-datetime-button datetime="from-modal"></ion-datetime-button>
                 <ion-modal [keepContentsMounted]="true">
                   <ng-template>
-                    <ion-datetime id="from-modal"
+                    <ion-datetime id="from-modal" minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
                       formControlName="from"
                       presentation="time"
                       [showDefaultButtons]="true"
