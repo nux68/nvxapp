@@ -55,6 +55,9 @@
                         [style.visibility]="timeSheetService.fuoriRapporto(currentMonth, day.date) ? 'hidden' : null"
                         [style.color]="timeSheetService.get_StatoDay_color(day.dip_GG_Result)"></ion-icon>
                       {{ day.date | date:'EEE' }} {{ day.date | date:'dd' }}
+                      @if (timeSheetService.geoDaVerificare(day.dip_GG_Timbratura)) {
+                        <span class="nvx-geo-punto" [title]="'attendance.services.timeSheet.geo.daVerificare' | transloco"></span>
+                      }
                     </button>
                     @if (timeSheetService.fuoriRapporto(currentMonth, day.date); as fuori) {
                       <span class="nvx-fuori-rapporto-nota">{{ timeSheetService.fuoriRapportoTesto(fuori) }}</span>
@@ -79,10 +82,13 @@
                   @if (day.dip_GG_Timbratura?.length > 0) {
                     <div class="voci timbrature">
                       @for (record of day.dip_GG_Timbratura; track record) {
-                        <ion-chip class="nvx-pill" [class.nvx-pill-in-attesa]="timeSheetService.inAttesaApprovazione(record)"
-                          [style.--nvx-pill-color]="timeSheetService.get_Dip_GG_Timbratura_borderColor(record)"
+                        <!-- bordo colorato delle timbrature tolto (27/11/2026), vecchio codice: [style.--nvx-pill-color]="timeSheetService.get_Dip_GG_Timbratura_borderColor(record)" -->
+                        <ion-chip class="nvx-pill nvx-pill-timbratura" [class.nvx-pill-in-attesa]="timeSheetService.inAttesaApprovazione(record)"
                           (click)="CanOpenMenuActionTimbratura(record) ? actionSheetOpen(record) : null">
                           {{ record.timbraturaTipo | tipoTimbraturaToShortText }} {{ record.timbratura | date:'HH:mm' }}
+                          @if (timeSheetService.geoIcona(record); as g) {
+                            <ion-icon class="nvx-geo" [ngClass]="g.classe" [name]="g.nome" [title]="g.titolo"></ion-icon>
+                          }
                         </ion-chip>
                       }
                     </div>
@@ -165,6 +171,9 @@
                                       }">
                       </ion-icon>
                       {{ day.date | date:'dd' }} {{ day.date | date:'EEE' }}
+                      @if (timeSheetService.geoDaVerificare(day.dip_GG_Timbratura)) {
+                        <span class="nvx-geo-punto" [title]="'attendance.services.timeSheet.geo.daVerificare' | transloco"></span>
+                      }
                     </ion-button>
                     @if (timeSheetService.fuoriRapporto(currentMonth, day.date); as fuori) {
                       <div class="nvx-fuori-rapporto-nota">{{ timeSheetService.fuoriRapportoTesto(fuori) }}</div>
@@ -174,11 +183,11 @@
                   <ion-col size="10" size-sm="3" [class.timbrature-coppie]="day.dip_GG_Timbratura?.length > 0">
                     @if (day.dip_GG_Timbratura?.length > 0) {
                       @for (record of day.dip_GG_Timbratura; track record) {
-                        <ion-chip class="nvx-pill" [class.nvx-pill-in-attesa]="timeSheetService.inAttesaApprovazione(record)"
+                        <!-- bordo colorato delle timbrature tolto (27/11/2026), vecchio codice: [style.--nvx-pill-color]="timeSheetService.get_Dip_GG_Timbratura_borderColor(record)" -->
+                        <ion-chip class="nvx-pill nvx-pill-timbratura" [class.nvx-pill-in-attesa]="timeSheetService.inAttesaApprovazione(record)"
                           [appHoverPopup]="timeSheetService.get_TimbraturaPopupData(record, get_Dip_GG_Richiesta(record.idDip_GG_Richiesta))"
                           [appHoverPopupEnabled]="!isMobile"
                             [ngStyle]="{
-                                         '--nvx-pill-color': timeSheetService.get_Dip_GG_Timbratura_borderColor(record),
                                          'font-size': '1.05em',
                                          'margin-bottom': '0px',
                                          'margin-top': '0px',
@@ -189,6 +198,9 @@
                           {{ record.timbraturaTipo | tipoTimbraturaToShortText }} {{ record.timbratura | date:'HH:mm' }}
                           @if (!isMobile) {
                             <ion-icon [name]="timeSheetService.get_StatoRichiesta_icon(get_Dip_GG_Richiesta(record.idDip_GG_Richiesta))"></ion-icon>
+                          }
+                          @if (timeSheetService.geoIcona(record); as g) {
+                            <ion-icon class="nvx-geo" [ngClass]="g.classe" [name]="g.nome" [title]="g.titolo"></ion-icon>
                           }
                         </ion-chip>
                       }
