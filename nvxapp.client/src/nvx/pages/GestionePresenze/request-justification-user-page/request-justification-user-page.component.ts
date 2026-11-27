@@ -243,13 +243,13 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
 
   increaseMinutes() {
     if (!this.fullDay) {
-      if (this.minutes === 45) {
+      if (this.minutes >= 55) {
         this.minutes = 0;
         if (this.hours < this.maxOre) {
           this.hours++;
         }
       } else {
-        this.minutes += 15;
+        this.minutes += 5;
       }
       this.updateHoursFormatted();
     }
@@ -258,12 +258,12 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
   decreaseMinutes() {
     if (!this.fullDay) {
       if (this.minutes === 0) {
-        this.minutes = 45;
+        this.minutes = 55;
         if (this.hours > 0) {
           this.hours--;
         }
       } else {
-        this.minutes -= 15;
+        this.minutes -= 5;
       }
       this.updateHoursFormatted();
     }
