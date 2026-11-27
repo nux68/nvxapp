@@ -1982,6 +1982,22 @@
         "notaSpesePerDipendente": "By employee"
       },
       "timeSheet": {
+        "geo": {
+          "dentro": "On site",
+          "fuori": "Off site",
+          "mancante": "Position not available",
+          "agile": "Remote work",
+          "qr": "Station QR",
+          "kiosk": "Kiosk",
+          "app": "App",
+          "posizione": "Position",
+          "distanza": "Distance from site",
+          "precisione": "accuracy {{ m }} m",
+          "provenienza": "Source",
+          "differita": "Made offline",
+          "si": "Yes",
+          "daVerificare": "Clock-ins off site or without position"
+        },
         "richiestaDalAl": "Request from {{dal}} to {{al}}",
         "fuoriRapporto": {
           "prima": "Not yet hired",

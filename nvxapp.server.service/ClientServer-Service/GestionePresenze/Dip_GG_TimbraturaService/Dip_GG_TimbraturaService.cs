@@ -27,6 +27,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Tim
     {
         private readonly IGestionePresenzeUserUtility _gestionePresenzeUserUtility;
         private readonly IDip_GG_TimbraturaRepository _dip_GG_TimbraturaRepository;
+        private readonly IDip_GG_TimbraturaInfoRepository _dip_GG_TimbraturaInfoRepository;
         private readonly IDip_RapportoLavoroRepository _dip_RapportoLavoroRepository;
 
         private IPar_AttivitaService _par_AttivitaService;
@@ -43,11 +44,13 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Tim
 
                                           IDip_RapportoLavoroRepository dip_RapportoLavoroRepository,
                                           IGestionePresenzeUserUtility gestionePresenzeUserUtility,
-                                          IDip_GG_TimbraturaRepository dip_GG_TimbraturaRepository
+                                          IDip_GG_TimbraturaRepository dip_GG_TimbraturaRepository,
+                                          IDip_GG_TimbraturaInfoRepository dip_GG_TimbraturaInfoRepository
                                   ) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _gestionePresenzeUserUtility = gestionePresenzeUserUtility;
             _dip_GG_TimbraturaRepository = dip_GG_TimbraturaRepository;
+            _dip_GG_TimbraturaInfoRepository = dip_GG_TimbraturaInfoRepository;
             _dip_RapportoLavoroRepository = dip_RapportoLavoroRepository;
 
             _timeSheet_EngineService = timeSheet_EngineService;
@@ -239,6 +242,23 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Tim
                         .ToList();
 
                     retVal.Dip_GG_Timbratura = _mapper.Map<List<Dip_GG_TimbraturaModel>>(timbrature);
+
+                    // esito della timbratura evoluta (posizione, QR, kiosk): icone del cartellino
+                    var idTimbrature = timbrature.Select(x => x.Id).ToList();
+                    var info = _dip_GG_TimbraturaInfoRepository
+                        .FindAll(i => idTimbrature.Contains(i.IdDip_GG_Timbratura))
+                        .Select(i => new { i.IdDip_GG_Timbratura, i.EsitoGeofence, i.DistanzaMetri, i.PrecisioneMetri, i.Origine, i.Differita })
+                        .ToList()
+                        .ToDictionary(i => i.IdDip_GG_Timbratura);
+                    foreach (var m in retVal.Dip_GG_Timbratura)
+                        if (info.TryGetValue(m.Id, out var i))
+                        {
+                            m.EsitoGeofence = i.EsitoGeofence;
+                            m.DistanzaMetri = i.DistanzaMetri;
+                            m.PrecisioneMetri = i.PrecisioneMetri;
+                            m.Origine = i.Origine;
+                            m.Differita = i.Differita;
+                        }
                 }
 
                 //eliminare
