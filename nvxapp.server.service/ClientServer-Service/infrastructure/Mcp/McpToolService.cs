@@ -60,7 +60,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Mcp
         - livello del comando (IntentDefinition.EffectiveMcpAccess) entro quello dell'azienda (McpCompanySetting, non oltre
           Mcp:MaxLevel); i comandi della sola interfaccia sono esclusi
         - se l'utente lavora in un'azienda con l'accesso AI spento: nessun comando
-     In piu' lo strumento fisso "nvx_whoami" (sempre presente): dice all'AI per chi sta lavorando e perche' vede o non
+     In piu' lo strumento fisso "hrpp_whoami" (sempre presente): dice all'AI per chi sta lavorando e perche' vede o non
      vede gli strumenti.
 
      Chiamata di uno strumento: i parametri diventano gli slot del comando, con la stessa normalizzazione e validazione
@@ -74,9 +74,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Mcp
      restituisce il riepilogo e un codice (McpConfirmation); esegue solo alla seconda chiamata, con gli stessi parametri e
      il codice, usabile una volta sola. In piu' il periodo su cui agisce e' limitato (Mcp:MaxWriteDays, MCP-41).
 
-     Impersonificazione (fase 6): tre strumenti fissi, per chi ha un ruolo sopra User. "nvx_who_can_i_work_as" elenca gli
-     utenti che si possono impersonare (stessa regola dell'applicazione: solo chi sta sotto), "nvx_work_as" cambia
-     l'utente di lavoro del token personale, "nvx_stop_working_as" torna all'identita' di partenza. Il trasporto e' senza
+     Impersonificazione (fase 6): tre strumenti fissi, per chi ha un ruolo sopra User. "hrpp_who_can_i_work_as" elenca gli
+     utenti che si possono impersonare (stessa regola dell'applicazione: solo chi sta sotto), "hrpp_work_as" cambia
+     l'utente di lavoro del token personale, "hrpp_stop_working_as" torna all'identita' di partenza. Il trasporto e' senza
      sessione: l'identita' scelta resta sul token e scade da sola (Mcp:ImpersonationHours). Finche' dura, ogni risposta
      ricorda per chi si sta lavorando.
 
@@ -92,10 +92,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Mcp
     */
     public class McpToolService : ServiceBase, IMcpToolService
     {
-        public const string WhoAmITool = "nvx_whoami";
-        public const string WhoCanIWorkAsTool = "nvx_who_can_i_work_as";
-        public const string WorkAsTool = "nvx_work_as";
-        public const string StopWorkingAsTool = "nvx_stop_working_as";
+        public const string WhoAmITool = "hrpp_whoami";
+        public const string WhoCanIWorkAsTool = "hrpp_who_can_i_work_as";
+        public const string WorkAsTool = "hrpp_work_as";
+        public const string StopWorkingAsTool = "hrpp_stop_working_as";
         /// <summary>parametro aggiunto agli strumenti di modifica amministrativa: il codice della conferma in due passi</summary>
         public const string ConfirmationParam = "confirmationCode";
         /// <summary>claim presente quando l'utente di lavoro e' stato scelto con "lavora come"</summary>
@@ -865,7 +865,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Mcp
             ApplicationType.Compliance => "compliance",
             ApplicationType.Assets => "assets",
             ApplicationType.Moke => "moke",
-            _ => "nvx"
+            _ => "hrpp"
         };
 
         // sigla che i comandi del modulo hanno gia' all'inizio del nome
