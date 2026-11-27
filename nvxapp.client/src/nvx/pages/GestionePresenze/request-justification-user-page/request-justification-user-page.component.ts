@@ -292,6 +292,31 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
     }
   }
 
+  private _oreValori: number[] | null = null;
+
+  /** ore selezionabili nel controllo della durata: da 0 al massimo del giustificativo */
+  get oreValori(): number[] {
+    // stessa istanza finche' il massimo non cambia: il controllo non si ricostruisce a ogni ciclo
+    if (this._oreValori?.length !== this.maxOre + 1)
+      this._oreValori = Array.from({ length: this.maxOre + 1 }, (_, i) => i);
+    return this._oreValori;
+  }
+
+  /** durata scelta nel controllo orario ("HH:mm" o data ISO con ora): ore e minuti, entro il massimo */
+  onDurataChange(event: any) {
+    const m = /(\d{1,2}):(\d{2})/.exec(event?.detail?.value ?? '');
+    if (!m)
+      return;
+    let ore = +m[1], minuti = +m[2];
+    if (ore >= this.maxOre) {
+      ore = this.maxOre;
+      minuti = 0;
+    }
+    this.hours = ore;
+    this.minutes = minuti;
+    this.updateHoursFormatted();
+  }
+
   updateHoursFormatted() {
     const h = this.hours || 0;
     const m = this.minutes || 0;
