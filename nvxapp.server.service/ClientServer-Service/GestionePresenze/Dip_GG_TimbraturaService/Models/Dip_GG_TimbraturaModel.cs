@@ -1,4 +1,5 @@
 ﻿using nvxapp.server.data.Entities.Tenant;
+using nvxapp.server.data.Entities.Tenant.GestionePresenze;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Par_AttivitaService.Models;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 
@@ -34,6 +35,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Tim
         public int? idDip_GG_Richiesta { get; set; }
         [HashField]
         public int IdAz_SubCommessaAttivita { get; set; }
+
+        // esito della timbratura evoluta (Dip_GG_TimbraturaInfo), solo in lettura per il cartellino:
+        // null = timbratura senza info (inserita dall'HR o precedente alla timbratura evoluta)
+        public EsitoGeofence? EsitoGeofence { get; set; }
+        public double? DistanzaMetri { get; set; }
+        public double? PrecisioneMetri { get; set; }
+        public OrigineTimbratura? Origine { get; set; }
+        public bool Differita { get; set; }
     }
 
 
