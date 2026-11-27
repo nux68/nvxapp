@@ -84,10 +84,9 @@
 
 <!-- La sezione ore sarà visibile solo se fullDay è false -->
 @if (!fullDay && !aImporto) {
-  <div class="form-section">
-    <div class="form-label">{{ 'attendance.pages.requestJustificationUser.ore' | transloco }}</div>
-    <!-- durata: controllo orario (ore 0 - massimo del giustificativo, minuti a passi di 5) -->
-    <ion-item lines="none" class="nvx-durata">
+  <!-- durata: controllo orario (ore 0 - massimo del giustificativo, minuti a passi di 5), come gli altri campi -->
+  <ion-item>
+    <ion-label position="stacked">{{ 'attendance.pages.requestJustificationUser.ore' | transloco }}</ion-label>
       <ion-datetime-button datetime="durataDatetime"></ion-datetime-button>
       <ion-modal [keepContentsMounted]="true">
         <ng-template>
@@ -104,8 +103,7 @@
           </ion-datetime>
         </ng-template>
       </ion-modal>
-    </ion-item>
-  </div>
+  </ion-item>
 }
 
 
