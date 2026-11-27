@@ -93,6 +93,17 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
   private Dip_GG_Richiesta_refreshSub: Subscription;
   private commandExecutedSub: Subscription;
 
+  /*
+   Fine del calcolo: la pagina ricarica il mese quando arriva la fine del job (SignalR). Una sola sottoscrizione per i due
+   avvisi (Ionic tiene la pagina in memoria: prima ogni ingresso ne aggiungeva altre e un calcolo ricaricava il mese
+   molte volte). Se la fine non arriva (connessione caduta) il mese si ricarica comunque dopo qualche secondo.
+   Mentre il calcolo lanciato da qui e' in corso non se ne lancia un altro (doppio tocco).
+  */
+  private jobSubs: Subscription[] = [];
+  private attesaFineCalcolo: any = null;
+  public calcoloInCorso = false;
+  private static readonly AttesaFineCalcoloMs = 15000;
+
   constructor(private navCtrl: NavController,
               private refresherService: RefresherService,
               public fabMenuService: FabMenuService,
@@ -140,42 +151,11 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
     this.initialYear    = nav?.year    ?? null;
     this.initialMonth   = nav?.month   ?? null;
 
-    this.longJobNotifier.jobFinished$.subscribe(jobUpdate => {
-      console.log('Job finished:', jobUpdate);
+    if (this.jobSubs.length === 0) {
+      this.jobSubs.push(this.longJobNotifier.jobFinished$.subscribe(jobUpdate => this.fineCalcolo(jobUpdate, true)));
+      this.jobSubs.push(this.jobNotifierService.jobFinished$.subscribe(jobUpdate => this.fineCalcolo(jobUpdate, false)));
+    }
 
-      if (jobUpdate.jobType === GestionePresenze_JobType.TimeSheet_Engine_Calculate) {
-
-        if ( jobUpdate.payload.year == this.currYear &&
-             jobUpdate.payload.month == (this.currentMonth.month + 1) &&
-             jobUpdate.payload.selectedUserId.includes(this.currUserId) ) 
-
-        this.loadMonth();
-      }
-
-      
-    });
-
-    this.jobNotifierService.jobFinished$.subscribe(jobUpdate => {
-      console.log('Job finished:', jobUpdate);
-
-      if (jobUpdate.jobType === GestionePresenze_JobType.TimeSheet_Engine_Calculate) {
-
-        if (jobUpdate.payload.year == this.currYear &&
-          jobUpdate.payload.month == (this.currentMonth.month + 1) &&
-          jobUpdate.payload.selectedUserId.includes(this.currUserId))
-
-          this.loadMonth();
-      }
-
-
-    });
-
-    
-
-
-
-
-  
     this.fabMenuService.fabMenuItem = [
 
       new FabMenuItem('Elemento 1', 'calendar-number-outline', () => {
@@ -247,12 +227,31 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
     
   }
 
+  /** fine di un calcolo (lanciato da qui: lanciatoDaQui = true; da altri: avviso del server): si ricarica il mese se e' quello visualizzato */
+  private fineCalcolo(jobUpdate: any, lanciatoDaQui: boolean) {
+    if (jobUpdate?.jobType !== GestionePresenze_JobType.TimeSheet_Engine_Calculate)
+      return;
+    if (lanciatoDaQui) {
+      clearTimeout(this.attesaFineCalcolo);
+      this.attesaFineCalcolo = null;
+      this.calcoloInCorso = false;
+    }
+    if (this.currUserId &&
+        jobUpdate.payload?.year == this.currYear &&
+        jobUpdate.payload?.month == (this.currMonth + 1) &&
+        jobUpdate.payload?.selectedUserId?.includes(this.currUserId))
+      this.loadMonth();
+  }
+
   ngOnDestroy() {
     // Deregistrazione per evitare memory leak
     if (this.Dip_GG_Richiesta_refreshSub) {
       this.Dip_GG_Richiesta_refreshSub.unsubscribe();
     }
     this.commandExecutedSub?.unsubscribe();
+    this.jobSubs.forEach(s => s.unsubscribe());
+    this.jobSubs = [];
+    clearTimeout(this.attesaFineCalcolo);
     
   }
 
@@ -937,6 +936,10 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
 
   async TimeSheetEngineCallerDialog_Open(dal: string, al: string) {
 
+    // calcolo gia' lanciato e non ancora finito: niente secondo calcolo (doppio tocco)
+    if (this.calcoloInCorso)
+      return;
+
 
     
     let timeSheetEngineCallerData: TimeSheetEngineCallerData = new TimeSheetEngineCallerData();
@@ -984,7 +987,25 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
           : null;
 
 
-      this.timeSheetEngineService.Calculate(request).subscribe();
+      if (this.calcoloInCorso)
+        return;
+      this.calcoloInCorso = true;
+      this.timeSheetEngineService.Calculate(request).subscribe({
+        next: res => {
+          if (!res?.success) {
+            this.calcoloInCorso = false;
+            return;
+          }
+          // la fine del job arriva con SignalR; se non arriva (connessione caduta) si ricarica comunque
+          clearTimeout(this.attesaFineCalcolo);
+          this.attesaFineCalcolo = setTimeout(() => {
+            this.attesaFineCalcolo = null;
+            this.calcoloInCorso = false;
+            this.loadMonth();
+          }, TimeSheetPowerAdminPageComponent.AttesaFineCalcoloMs);
+        },
+        error: () => { this.calcoloInCorso = false; }
+      });
       
 
     }
