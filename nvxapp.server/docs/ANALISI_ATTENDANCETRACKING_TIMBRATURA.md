@@ -47,6 +47,7 @@ Solo CompanyAdmin/CompanyPowerAdmin: restituisce il codice corrente della sede, 
 
 ### 4.4 Offline
 Coda nel `localStorage` del client (`TimbraturaOfflineService`): se la chiamata fallisce per rete (o il browser è offline) la timbratura resta in coda con `dataDispositivo`; all'evento `online`, all'avvio della pagina e con "Invia ora" si inviano in ordine con `Offline = true`. Le risposte di rifiuto (oltre il limite) tolgono la timbratura dalla coda e restano visibili come scartate.
+Evoluzione prevista (app apribile senza rete, credenziale di timbratura del dispositivo, attività salvate in locale, coda legata all'utente): `ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md`.
 
 ### 4.5 Terminali (`AT-TIMB.6`)
 Postazione QR e Kiosk stanno nella sezione di menu **Terminali** (non più nel fab "+" di Timbratura della sede, che apre solo PIN e badge).
