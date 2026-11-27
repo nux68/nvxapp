@@ -1982,6 +1982,22 @@
         "notaSpesePerDipendente": "Per dipendente"
       },
       "timeSheet": {
+        "geo": {
+          "dentro": "In sede",
+          "fuori": "Fuori sede",
+          "mancante": "Posizione non disponibile",
+          "agile": "Lavoro agile",
+          "qr": "QR della postazione",
+          "kiosk": "Kiosk",
+          "app": "App",
+          "posizione": "Posizione",
+          "distanza": "Distanza dalla sede",
+          "precisione": "precisione {{ m }} m",
+          "provenienza": "Provenienza",
+          "differita": "Fatta senza rete",
+          "si": "Sì",
+          "daVerificare": "Timbrature fuori sede o senza posizione"
+        },
         "richiestaDalAl": "Richiesta dal {{dal}} al {{al}}",
         "fuoriRapporto": {
           "prima": "Non assunto",

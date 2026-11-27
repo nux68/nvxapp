@@ -953,11 +953,46 @@ export class TimeSheetService {
     if (attivita)
       extraInfo[this.t('popup.attivita')] = `${attivita.cliente_Descrizione} › ${attivita.commessa_Decrizione} › ${attivita.subCommessa_Decrizione} › ${attivita.subCommessaAttivita_Par_Attivita_Descrizione}`;
 
+    // timbratura evoluta: esito della posizione, distanza, provenienza
+    const geo = this.geoIcona(record);
+    if (geo)
+      extraInfo[this.t('geo.posizione')] = geo.titolo;
+    if (record.distanzaMetri != null && (record.esitoGeofence === 1 || record.esitoGeofence === 2)) {
+      const d = record.distanzaMetri >= 1000 ? `${(record.distanzaMetri / 1000).toLocaleString(this.languageService.locale, { maximumFractionDigits: 1 })} km` : `${Math.round(record.distanzaMetri)} m`;
+      extraInfo[this.t('geo.distanza')] = record.precisioneMetri != null ? `${d} (${this.t('geo.precisione', { m: Math.round(record.precisioneMetri) })})` : d;
+    }
+    if (record.origine != null)
+      extraInfo[this.t('geo.provenienza')] = this.t(['geo.app', 'geo.qr', 'geo.kiosk'][record.origine] ?? 'geo.app');
+    if (record.differita)
+      extraInfo[this.t('geo.differita')] = this.t('geo.si');
+
     return {
       title: tipoLabel,
       content: giornoComp,
       extraInfo
     };
+  }
+
+  /**
+   Icona della timbratura nel cartellino (timbratura evoluta): in sede (puntina verde), fuori sede (puntina arancione barrata),
+   senza posizione (? grigio), lavoro agile (casetta blu); senza controllo della posizione: QR o kiosk se da li', altrimenti
+   nessuna icona (anche le timbrature senza info: inserite dall'HR o precedenti).
+  */
+  geoIcona(record: Dip_GG_TimbraturaModel): { nome: string, classe: string, titolo: string } | null {
+    switch (record?.esitoGeofence) {
+      case 1: return { nome: 'location', classe: 'nvx-geo-dentro', titolo: this.t('geo.dentro') };
+      case 2: return { nome: 'location', classe: 'nvx-geo-fuori', titolo: this.t('geo.fuori') };
+      case 3: return { nome: 'help-circle', classe: 'nvx-geo-mancante', titolo: this.t('geo.mancante') };
+      case 4: return { nome: 'home', classe: 'nvx-geo-agile', titolo: this.t('geo.agile') };
+    }
+    if (record?.origine === 1) return { nome: 'qr-code-outline', classe: 'nvx-geo-altro', titolo: this.t('geo.qr') };
+    if (record?.origine === 2) return { nome: 'keypad-outline', classe: 'nvx-geo-altro', titolo: this.t('geo.kiosk') };
+    return null;
+  }
+
+  /** giorno con timbrature fuori sede o senza posizione (pallino arancione sul giorno) */
+  geoDaVerificare(timbrature: Dip_GG_TimbraturaModel[] | null | undefined): boolean {
+    return !!timbrature?.some(r => r.esitoGeofence === 2 || r.esitoGeofence === 3);
   }
 
   get_DayPopupStato(result: Dip_GG_ResultModel): HoverPopupData {

@@ -26,3 +26,51 @@ ion-chip.nvx-pill.nvx-seg-attiva {
   box-shadow: inset var(--nvx-pill-w) 0 0 0 var(--nvx-pill-color, var(--ion-color-medium)),
               inset 0 0 0 2px var(--ion-text-color);
 }
+
+// timbrature: niente barra colorata (27/11/2026), al suo posto le icone della posizione (TimeSheetService.geoIcona).
+// Vecchio codice della barra, lasciato commentato:
+//   ion-chip.nvx-pill.nvx-pill-timbratura { box-shadow: inset var(--nvx-pill-w) 0 0 0 var(--nvx-pill-color, var(--ion-color-medium)); }
+// !important: vince anche sulle regole delle pagine (mobile, in attesa)
+ion-chip.nvx-pill.nvx-pill-timbratura,
+ion-chip.nvx-pill.nvx-pill-timbratura.nvx-pill-in-attesa {
+  box-shadow: none !important;
+}
+
+// icona della posizione nella pillola della timbratura
+ion-icon.nvx-geo {
+  position: relative;
+  flex: 0 0 auto;
+  font-size: 15px;
+  margin-inline-start: 4px;
+
+  &.nvx-geo-dentro { color: var(--ion-color-success); }
+  &.nvx-geo-fuori { color: #f97316; }
+  &.nvx-geo-mancante { color: var(--ion-color-medium); }
+  &.nvx-geo-agile { color: #3b82f6; }
+  &.nvx-geo-altro { color: var(--ion-color-medium); }
+
+  // fuori sede: puntina barrata
+  &.nvx-geo-fuori::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -1px;
+    width: 2px;
+    height: calc(100% + 2px);
+    background: #f97316;
+    box-shadow: 0 0 0 1px var(--ion-background-color, #fff);
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 1px;
+  }
+}
+
+// giorno con timbrature fuori sede o senza posizione
+.nvx-geo-punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: 4px;
+  border-radius: 50%;
+  background: #f97316;
+  vertical-align: middle;
+}
