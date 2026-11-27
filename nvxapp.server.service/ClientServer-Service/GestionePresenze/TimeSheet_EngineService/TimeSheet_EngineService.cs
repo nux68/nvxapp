@@ -251,6 +251,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
             //_dip_GG_TimbraturaRepository = dip_GG_TimbraturaRepository;
         }
 
+        /*
+         Calcoli dello stesso dipendente uno alla volta: due calcoli contemporanei (doppio tocco, calcolo dell'HR mentre parte
+         quello di un'approvazione) leggerebbero gli stessi dati e genererebbero due volte le timbrature mancanti. Il secondo
+         aspetta la fine del primo e legge i dati gia' salvati. Chiave: azienda + utente; piu' utenti si prendono in ordine
+         (niente blocchi incrociati). Vale per questo processo del server (un'istanza).
+        */
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> _calcoliInCorso = new();
+
         public virtual async Task<GenericResult<TimeSheet_CalculateOutModel>> Calculate(GenericRequest<TimeSheet_CalculateInModel> model, bool isSubProcess)
         {
             return await ExecuteAction(model, async () =>
@@ -286,6 +294,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                             var scopedEngine = (TimeSheet_EngineService)scope.ServiceProvider.GetRequiredService<ITimeSheet_EngineService>();
                             var scopedNotifier = scope.ServiceProvider.GetRequiredService<ILongJobNotifier>();
 
+                            var semafori = (model.Data.TimeSheet_Calculate.SelectedUserId ?? new List<string>())
+                                .Where(u => !string.IsNullOrEmpty(u)).Distinct().OrderBy(u => u, StringComparer.Ordinal)
+                                .Select(u => _calcoliInCorso.GetOrAdd($"{IdCompany}:{u}", _ => new SemaphoreSlim(1, 1)))
+                                .ToList();
+                            foreach (var semaforo in semafori)
+                                await semaforo.WaitAsync();
+                            try
+                            {
                             try
                             {
                                 Log.Information("Starting TimeSheet calculation for users {UserIds} from {Dal} to {Al}. jobID = {JobId}", model.Data.TimeSheet_Calculate.SelectedUserId, model.Data.TimeSheet_Calculate.Dal, model.Data.TimeSheet_Calculate.Al, jobId);
@@ -396,6 +412,12 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                                                                                 IsFinished = true
                                                                             }
                                                                             );
+                            }
+                            }
+                            finally
+                            {
+                                foreach (var semaforo in semafori)
+                                    semaforo.Release();
                             }
 
                         });
