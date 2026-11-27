@@ -38,8 +38,11 @@
           </ion-item>
           <ion-item>
             <ion-input type="number" formControlName="longitudine" [label]="'attendance.pages.timbraturaSede.longitude' | transloco" labelPlacement="stacked"></ion-input>
-            <ion-button slot="end" fill="outline" (click)="usaPosizione()">
-              <ion-icon slot="start" name="locate-outline"></ion-icon>{{ 'attendance.pages.timbraturaSede.usePosition' | transloco }}
+            <ion-button slot="end" size="small" fill="outline" shape="round" class="nvx-btn-coord" (click)="usaPosizione()" [title]="'attendance.pages.timbraturaSede.usePosition' | transloco">
+              <ion-icon slot="start" name="locate-outline"></ion-icon><span class="ion-hide-sm-down">{{ 'attendance.pages.timbraturaSede.usePosition' | transloco }}</span>
+            </ion-button>
+            <ion-button slot="end" size="small" fill="outline" shape="round" class="nvx-btn-coord" (click)="daIndirizzo()" [title]="'attendance.pages.timbraturaSede.fromAddress' | transloco">
+              <ion-icon slot="start" name="search-outline"></ion-icon><span class="ion-hide-sm-down">{{ 'attendance.pages.timbraturaSede.fromAddress' | transloco }}</span>
             </ion-button>
           </ion-item>
           <ion-item>
@@ -49,14 +52,14 @@
           <!-- cartina: punto della sede (trascinabile), cerchio del raggio e indirizzo; solo con il tasto -->
           <div class="nvx-mappa-azioni">
             @if (!mappaAperta) {
-              <ion-button fill="outline" size="small" [disabled]="!coordinate" (click)="mostraMappa()">
+              <ion-button fill="outline" shape="round" size="small" [disabled]="!coordinate" (click)="mostraMappa()">
                 <ion-icon slot="start" name="map-outline"></ion-icon>{{ 'attendance.pages.timbraturaSede.showMap' | transloco }}
               </ion-button>
               @if (!coordinate) {
                 <ion-note>{{ 'attendance.pages.timbraturaSede.mapNeedsCoordinates' | transloco }}</ion-note>
               }
             } @else {
-              <ion-button fill="clear" size="small" color="medium" (click)="chiudiMappa()">
+              <ion-button fill="clear" shape="round" size="small" color="medium" (click)="chiudiMappa()">
                 <ion-icon slot="start" name="close-outline"></ion-icon>{{ 'attendance.pages.timbraturaSede.hideMap' | transloco }}
               </ion-button>
             }
@@ -81,7 +84,7 @@
           @if (_editForm.get('kioskAttivo')?.value) {
             <ion-note class="nvx-nota">{{ (kioskRegistrato ? 'attendance.pages.timbraturaSede.kioskRegistered' : 'attendance.pages.timbraturaSede.kioskNotRegistered') | transloco }}</ion-note>
             @if (kioskRegistrato) {
-              <ion-button fill="outline" size="small" color="danger" class="nvx-kiosk-reset" (click)="annullaKiosk()">
+              <ion-button fill="outline" shape="round" size="small" color="danger" class="nvx-kiosk-reset" (click)="annullaKiosk()">
                 <ion-icon slot="start" name="refresh-outline"></ion-icon>{{ 'attendance.pages.timbraturaSede.kioskReset' | transloco }}
               </ion-button>
             }
