@@ -52,6 +52,9 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
         public required int IdPar_Giustificativi { get; set; } = 0;
         // giustificativo a importo: euro per ogni giorno lavorativo del periodo (hhmm e AllDay non usati)
         public decimal? Importo { get; set; }
+        // giustificativo a ore (non a giornata intera, non a importo): ora di inizio "HH:mm" (dalle), obbligatoria;
+        // l'intervallo di ogni giorno e' [From, From + hhmm]
+        public string? From { get; set; }
     }
     /*
      Nota spese: la richiesta e' il contenitore delle spese (dettagli). All'invio arrivano spese e allegati;
