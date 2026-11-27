@@ -110,9 +110,9 @@
                         <div class="timestamps">
                           @if (day.dip_GG_Timbratura?.length > 0) {
                             @for (record of day.dip_GG_Timbratura; track record) {
-                              <ion-chip class="nvx-pill" [class.nvx-pill-in-attesa]="timeSheetService.inAttesaApprovazione(record)"
+                              <!-- bordo colorato delle timbrature tolto (27/11/2026), vecchio codice: [style.--nvx-pill-color]="timeSheetService.get_Dip_GG_Timbratura_borderColor(record)" -->
+                              <ion-chip class="nvx-pill nvx-pill-timbratura" [class.nvx-pill-in-attesa]="timeSheetService.inAttesaApprovazione(record)"
                                   [ngStyle]="{
-                                               '--nvx-pill-color': timeSheetService.get_Dip_GG_Timbratura_borderColor(record),
                                                'font-size': '0.9em',
                                                'margin-bottom': '0px',
                                                'margin-top': '0px',

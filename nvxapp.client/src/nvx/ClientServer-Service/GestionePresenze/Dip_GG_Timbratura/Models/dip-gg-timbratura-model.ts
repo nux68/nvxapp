@@ -20,6 +20,14 @@ export class Dip_GG_TimbraturaModel {
   public idDip_GG_Richiesta?: number;
   public idAz_SubCommessaAttivita: number;
 
+  // esito della timbratura evoluta (solo lettura, per il cartellino): null = senza info (inserita dall'HR o precedente)
+  // esitoGeofence: 0 non richiesto, 1 in sede, 2 fuori sede, 3 senza posizione, 4 lavoro agile; origine: 0 app, 1 QR, 2 kiosk
+  public esitoGeofence?: number | null;
+  public distanzaMetri?: number | null;
+  public precisioneMetri?: number | null;
+  public origine?: number | null;
+  public differita?: boolean;
+
 }
 export enum TipoTimbratura {
   Entrata,
