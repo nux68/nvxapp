@@ -1102,7 +1102,8 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
     const modal = await this.modalCtrl.create({
       component: EditDipGGGiustificativiDialogComponent,
       componentProps: {
-        dip_GG_Giustificativi: item
+        dip_GG_Giustificativi: item,
+        idAspNetUsers: this.currUserId ?? null
       },
     });
 
