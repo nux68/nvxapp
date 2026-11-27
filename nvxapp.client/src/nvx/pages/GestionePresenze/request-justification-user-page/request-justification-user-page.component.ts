@@ -24,9 +24,10 @@ export class RequestJustificationModel {
   /** giustificativo a importo: euro per ogni giorno lavorativo del periodo */
   importo: number | null = null;
   /** giustificativo a ore: ora di inizio "HH:mm" (dalle) */
-  dalle: string | null = '09:00';
+  dalle: string | null = TimeSheetService.DalleDefault;
 }
 
+import { TimeSheetService } from '../../../Utility/GestionePresenze/time-sheet.service';
 @Component({
   selector: 'app-request-justification-user-page',
   templateUrl: './request-justification-user-page.component.html',
@@ -51,6 +52,7 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
               private dipGGRichiestaService: DipGGRichiestaService,
               private stringHelperService: StringHelperService,
               private sharedParameterGestionePresenzeService: SharedParameterGestionePresenzeService,
+              private timeSheetService: TimeSheetService,
               private transloco: TranslocoService)
   {
     super(navCtrl, userInterfaceService, fb);
@@ -70,7 +72,7 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
       fullDay: [true],
       notes: [''],
       importo: [null, [Validators.min(0.01), Validators.max(99999999.99)]],
-      dalle: ['09:00'],
+      dalle: [TimeSheetService.DalleDefault],
     }, { validators: (g: AbstractControl) => this.importoValidator(g) ?? this.dalleValidator(g) });
   }
 
@@ -116,8 +118,10 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
 
   onDalleChange(event: any) {
     const m = this.minutiDi(event?.detail?.value);
-    if (m != null)
+    if (m != null) {
+      this.dalleScelta = true;
       this._editForm.patchValue({ dalle: this.hhmmDi(m) });
+    }
   }
 
   /** Il giustificativo scelto e' a importo (es. rimborso): si chiede l'importo al posto delle ore. */
@@ -147,8 +151,25 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
     this.hours = 8; // Impostato a 8 ore per giorno intero
     this.minutes = 0;
     this.updateHoursFormatted();
+    this.dalleScelta = false;
+    setTimeout(() => this.proponiDalle(model.startDate));
     return of(model);
   };
+
+  /*
+   "Dalle" proposto: entrata prevista del primo giorno della richiesta (orario del dipendente), 09:00 se quel giorno non
+   ha orario. Lo stesso nell'inserimento dell'HR. Si aggiorna cambiando la data finche' l'ora non e' stata scelta a mano.
+  */
+  private dalleScelta = false;
+
+  private proponiDalle(data: string | null | undefined) {
+    const state = history.state;
+    const idAspNetUsers: string | null = state?.currUserId ?? null;
+    this.timeSheetService.entrataPrevista(idAspNetUsers, data).subscribe(ora => {
+      if (!this.dalleScelta && this._editForm)
+        this._editForm.patchValue({ dalle: ora ?? TimeSheetService.DalleDefault });
+    });
+  }
 
   SaveData = (editModel: RequestJustificationModel): Observable<boolean> => {
 
@@ -199,6 +220,8 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
     const start: string = event.detail.value;
     if (start && start.substring(0, 10) > (this._editForm.get('endDate')?.value ?? '').substring(0, 10))
       this._editForm.patchValue({ endDate: start });
+    if (start)
+      this.proponiDalle(start);
   }
 
   updateEndDate(event: any) {
