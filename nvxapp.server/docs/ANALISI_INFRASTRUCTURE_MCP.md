@@ -198,7 +198,7 @@ Motivi per non riusare il JWT del login così com'è:
 
 **Come è stato realizzato (fase 1).**
 
-- Token: `nvx_` + 32 byte casuali (47 caratteri). Nel database resta solo l'impronta SHA-256, più i primi caratteri
+- Token: `hrpp_` + 32 byte casuali (48 caratteri; prima del 27/11/2026 `nvx_`). Nel database resta solo l'impronta SHA-256, più i primi caratteri
   per riconoscerlo. Il valore si vede una sola volta, alla creazione.
 - Durata scelta dall'utente, da 1 a `Mcp:TokenMaxDays` giorni (365); revoca immediata; data dell'ultimo uso;
   al massimo 20 token attivi per utente.
@@ -371,7 +371,7 @@ un'impostazione o una riga di codice.
 | MCP-D2 | Token personale subito e OAuth dopo, oppure OAuth subito | ✅ adottata: token personale |
 | MCP-D3 | Conferma in due passi lato server per il livello 3 | ✅ adottata (19/11/2026): codice firmato, valido pochi minuti e una volta sola, sezione 12sexies.1 |
 | MCP-D4 | Accesso AI spento per impostazione predefinita, attivato dall'amministratore | ✅ adottata: lo attiva solo il CompanyPowerAdmin |
-| MCP-D5 | Nomi degli strumenti: come oggi o con prefisso del modulo | ✅ adottata: `attendance_`, `crm_`, `doc_`, `hr_`, `compliance_`, `assets_`, `nvx_` + nome del comando in minuscolo (es. `attendance_who_is_present`) |
+| MCP-D5 | Nomi degli strumenti: come oggi o con prefisso del modulo | ✅ adottata: `attendance_`, `crm_`, `doc_`, `hr_`, `compliance_`, `assets_`, `hrpp_` (funzioni base; prima `nvx_`, cambiato il 27/11/2026 con il nome HR++) + nome del comando in minuscolo (es. `attendance_who_is_present`) |
 | MCP-D6 | Comandi che producono file (`PrintReport`) | ✅ rivista il 19/11/2026: dati strutturati più collegamento temporaneo per scaricare il file (sezione 12septies) |
 | MCP-D7 | Funzione inclusa o legata alla licenza | 🔍 da decidere: per ora inclusa, senza controllo di licenza |
 | MCP-D8 | Percorso dell'endpoint e versione del protocollo da supportare | ✅ adottata: `/mcp`, SDK ufficiale .NET 2.4.0, trasporto HTTP senza sessione |
@@ -403,7 +403,7 @@ e gli utenti di prova.
 | Tabelle `McpAccessToken`, `McpCompanySetting`, `McpCallLog` (schema public) e migrazione `AddMcp` | `nvxapp.server.data/Entities/Public/Mcp.cs`, `Repositories/Public/Mcp*Repository.cs`, `Migrations/Public` |
 | Livello dello strumento sul comando (`IntentDefinition.McpAccess`) | `.../ChatAI/Models/ChatAIModel.cs` |
 | Normalizzazione e validazione comuni a chat e MCP | `.../ChatAI/CommandSlotProcessor.cs` |
-| Adattatore da comando a strumento, strumento `nvx_whoami`, registro | `.../infrastructure/Mcp/McpToolService.cs` |
+| Adattatore da comando a strumento, strumento `hrpp_whoami`, registro | `.../infrastructure/Mcp/McpToolService.cs` |
 | Verifica del token personale | `.../infrastructure/Mcp/McpTokenAuthenticator.cs` |
 | Token, impostazione dell'azienda, registro (API delle pagine) | `.../infrastructure/Mcp/McpAccessService.cs`, `Controllers/Infrastructure/McpAccessController.cs` |
 | Endpoint MCP e schema di autenticazione (unico punto che usa l'SDK MCP) | `nvxapp.server/Utility/McpEndpoint.cs`, `Program.cs` |
@@ -420,7 +420,7 @@ lettura), `TokenMaxDays` (365).
 2. Ogni utente crea un token da **Accesso AI > Nuovo token**: la pagina mostra il token una sola volta, con il comando
    per Claude Code e la configurazione per Claude Desktop già compilati.
 3. Collegato il client, l'AI vede gli strumenti del ruolo dell'utente (per un CompanyPowerAdmin con tutti gli
-   applicativi: 30 strumenti di lettura più `nvx_whoami`).
+   applicativi: 30 strumenti di lettura più `hrpp_whoami`).
 4. Ogni chiamata finisce nel **Registro chiamate**; revocando il token o spegnendo l'accesso dell'azienda il
    collegamento smette di funzionare alla richiesta successiva.
 
@@ -445,7 +445,7 @@ Su un database usa e getta, con i rami di tutti i moduli uniti al ramo di lavoro
 - Nessun limite di frequenza per token (MCP-21).
 - I testi dei parametri degli strumenti sono quelli scritti per il LLM della chat, in italiano anche con il token
   in inglese: funzionano, ma andrebbero riletti pensando a un'AI esterna.
-- Su `Infrastructure_Dev` da solo l'unico strumento è `nvx_whoami`: i comandi di lettura sono nei rami dei moduli e
+- Su `Infrastructure_Dev` da solo l'unico strumento è `hrpp_whoami`: i comandi di lettura sono nei rami dei moduli e
   compaiono dopo la catena dei merge.
 - `PrintReport` risulta pubblicato finché non viene marcato escluso nel ramo presenze (MCP-23).
 
@@ -511,7 +511,7 @@ conflitti), server con `MaxLevel=2`, `MaxCallsPerMinute=60`, `MaxRows=2`:
 - **31 controlli superati** sul protocollo e sulle API: livello 3 rifiutato; a livello 1 nessuno strumento di modifica;
   a livello 2 compaiono i 6 strumenti personali (PowerAdmin 36 strumenti, CompanyAdmin 31) e nessuno amministrativo;
   `print_report` assente; annotazioni `readOnlyHint` / `destructiveHint` corrette su letture e modifiche; istruzioni del
-  server con la richiesta di permesso; `nvx_whoami` mostra il livello; `attendance_clock_now` registra davvero la
+  server con la richiesta di permesso; `hrpp_whoami` mostra il livello; `attendance_clock_now` registra davvero la
   timbratura; le altre modifiche rispondono con il messaggio del servizio (approvatore mancante, risorsa o prenotazione
   inesistente), nessun errore tecnico; tutte nel registro; la chiamata 61 nel minuto è respinta con il messaggio del
   limite e registrata; un token nuovo dello stesso utente non è bloccato; tornando al livello 1 le modifiche spariscono e
@@ -588,10 +588,10 @@ restituiscono i **dati strutturati** (`CommandResult.Data`), che l'AI può elabo
 
 | Punto | Strumento MCP | Cosa restituisce | Parametri |
 |---|---|---|---|
-| MCP-30 | `nvx_support_tickets` | ticket di assistenza aperti dall'utente o in carico a lui, con l'ultima risposta | `scope` |
-| MCP-30 | `nvx_my_notifications` | notifiche dell'utente (non le segna come lette) | `filter`, `count` |
-| MCP-30 | `nvx_deadlines` | scadenzario comune entro N giorni | `days`, `scope` |
-| MCP-30 | `nvx_requests` | richieste da approvare / le mie richieste, di tutti gli applicativi | `scope` |
+| MCP-30 | `hrpp_support_tickets` | ticket di assistenza aperti dall'utente o in carico a lui, con l'ultima risposta | `scope` |
+| MCP-30 | `hrpp_my_notifications` | notifiche dell'utente (non le segna come lette) | `filter`, `count` |
+| MCP-30 | `hrpp_deadlines` | scadenzario comune entro N giorni | `days`, `scope` |
+| MCP-30 | `hrpp_requests` | richieste da approvare / le mie richieste, di tutti gli applicativi | `scope` |
 | MCP-31 | `attendance_employee_time_sheet` | cartellino di un dipendente per periodo (max 31 giorni): ore, timbrature, giustificativi, anomalie | `employeeName`, `from`, `to` |
 | MCP-31 | `attendance_employee_list` | dipendenti con reparto, sede, contratto e orario di oggi (HR e amministratori) | `search`, `department` |
 | MCP-32 | `crm_customer_search` | ricerca clienti e contatti per testo | `text` |
@@ -705,10 +705,10 @@ Tre strumenti fissi, elencati solo a chi ha un ruolo sopra User:
 
 | Strumento | Cosa fa |
 |---|---|
-| `nvx_who_can_i_work_as` (`search`) | utenti che l'utente del login può impersonare, con ruolo e azienda. Per SuperUser, PowerAdmin e Admin la ricerca è obbligatoria (possono impersonare chiunque) |
-| `nvx_work_as` (`user`) | da quel momento gli strumenti lavorano come l'utente indicato |
-| `nvx_stop_working_as` | torna all'utente di partenza del collegamento |
-| `nvx_whoami` (già esistente) | "chi sono": utente di lavoro, utente del login, azienda, livello |
+| `hrpp_who_can_i_work_as` (`search`) | utenti che l'utente del login può impersonare, con ruolo e azienda. Per SuperUser, PowerAdmin e Admin la ricerca è obbligatoria (possono impersonare chiunque) |
+| `hrpp_work_as` (`user`) | da quel momento gli strumenti lavorano come l'utente indicato |
+| `hrpp_stop_working_as` | torna all'utente di partenza del collegamento |
+| `hrpp_whoami` (già esistente) | "chi sono": utente di lavoro, utente del login, azienda, livello |
 
 - **Stessa regola dell'applicazione** ("solo chi sta sotto", `AccountService.PuoLavorareCome`), verificata lato server
   sull'utente del **login**: funzionano le catene e il ritorno.
@@ -717,7 +717,7 @@ Tre strumenti fissi, elencati solo a chi ha un ruolo sopra User:
   (`McpAccessToken.HomeIdentity`, `ImpersonationExpiresAt`; migrazione `AddMcpImpersonation`). Scade da sola dopo
   `Mcp:ImpersonationHours` (8). Vale per tutte le conversazioni che usano quel token.
 - **Avviso del cambio degli strumenti**: senza sessione il server non può mandare `tools/list_changed`; la risposta di
-  `nvx_work_as` e `nvx_stop_working_as` dice al client di richiedere di nuovo l'elenco (MCP-61, in parte).
+  `hrpp_work_as` e `hrpp_stop_working_as` dice al client di richiedere di nuovo l'elenco (MCP-61, in parte).
 - **Ogni risposta ricorda per chi si lavora** ("[Stai lavorando come X — azienda: Y]").
 - **Interruttore dell'azienda impersonata** (MCP-62): con l'accesso AI spento non si vedono gli strumenti dei suoi dati;
   resta disponibile "torna indietro".
@@ -740,7 +740,7 @@ di controllo dello script, non del programma):
   l'avviso push; il riuso del codice è rifiutato;
 - periodo di 90 giorni rifiutato;
 - impersonificazione: elenco dei candidati per l'utente di studio; SuperUser rifiutato; "lavora come" il PowerAdmin
-  dell'azienda cambia strumenti, `nvx_whoami` e promemoria; doppia identità nel registro; interruttore dell'azienda
+  dell'azienda cambia strumenti, `hrpp_whoami` e promemoria; doppia identità nel registro; interruttore dell'azienda
   rispettato; ritorno; scadenza (forzata sul database) e utente disabilitato riportano alla partenza; il CompanyAdmin
   non può impersonare il PowerAdmin, il contrario sì.
 
@@ -840,7 +840,7 @@ marginalità commesse (oggi non previste dal comando). Ognuno richiede la genera
 - [x] MCP-11 Testi in italiano e inglese (server e client)
 - [x] MCP-12 Prove in locale: 61 controlli sul protocollo e sulle API, più le quattro pagine in un browser (sezione 12bis.3)
 - [x] MCP-13 Manuale utente: pagine "Accesso AI" e "Accesso AI dell'azienda"
-- [x] MCP-15 Strumento `nvx_whoami` ("chi sono"): utente, azienda, ruoli, livello, motivo degli strumenti mancanti
+- [x] MCP-15 Strumento `hrpp_whoami` ("chi sono"): utente, azienda, ruoli, livello, motivo degli strumenti mancanti
 - [x] MCP-14 Catena dei merge verso i rami dei moduli e `AllFunction` (18/11/2026, senza conflitti)
 
 ### Fase 2 – Scrittura personale e limiti
