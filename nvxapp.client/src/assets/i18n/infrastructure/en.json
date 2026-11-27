@@ -1315,7 +1315,7 @@
     },
     "mcpTokenList": {
       "title": "AI access",
-      "note": "Connect an AI assistant (Claude Code, Claude Desktop) to nvxapp: it can read your data and perform the allowed operations, with your own permissions. Each connection uses a personal token created here.",
+      "note": "Connect an AI assistant (Claude Code, Claude Desktop) to HR++: it can read your data and perform the allowed operations, with your own permissions. Each connection uses a personal token created here.",
       "serverDisabled": "AI access is not enabled on this installation.",
       "noCompany": "You are not working in a company: a connected assistant only sees information about your user.",
       "companyDisabled": "AI access is not enabled for your company: you can create a token, but the assistant will not see any tool until the company administrator enables it.",
@@ -1362,10 +1362,10 @@
         "it": "Italian",
         "en": "English"
       },
-      "languageNote": "Language of the texts nvxapp returns to the assistant.",
+      "languageNote": "Language of the texts HR++ returns to the assistant.",
       "create": "Create token",
       "createdTitle": "Token created",
-      "createdWarning": "Copy the token now: for security it will not be shown again. Whoever holds it can act in nvxapp on your behalf: do not share it. If you lose it or think others know it, revoke it and create a new one.",
+      "createdWarning": "Copy the token now: for security it will not be shown again. Whoever holds it can act in HR++ on your behalf: do not share it. If you lose it or think others know it, revoke it and create a new one.",
       "token": "Token",
       "copyToken": "Copy token",
       "endpoint": "MCP server address",
@@ -1374,14 +1374,14 @@
       "copyCommand": "Copy command",
       "claudeDesktop": "Add this entry to \"mcpServers\" in the Claude Desktop configuration file (Settings > Developer > Edit Config), then restart the app. Requires Node.js installed.",
       "copyConfig": "Copy configuration",
-      "afterConnect": "Once connected, ask the assistant \"who am I in nvxapp?\": it answers with user, company and available tools.",
+      "afterConnect": "Once connected, ask the assistant \"who am I in HR++?\": it answers with user, company and available tools.",
       "copied": "Copied to the clipboard.",
       "copyFailed": "Copy failed: select the text and copy it manually."
     },
     "mcpCompanySetting": {
       "title": "Company AI access",
       "info": "AI assistants access",
-      "note": "Decide whether the company's users can connect an AI assistant (Claude Code, Claude Desktop) to nvxapp. The assistant works on behalf of the user who connects it and only sees what that user sees.",
+      "note": "Decide whether the company's users can connect an AI assistant (Claude Code, Claude Desktop) to HR++. The assistant works on behalf of the user who connects it and only sees what that user sees.",
       "serverDisabled": "AI access is not enabled on this installation: the setting has no effect.",
       "enabled": "AI access enabled",
       "level": "Allowed operations",
