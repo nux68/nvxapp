@@ -26,9 +26,44 @@ export class SignalrService {
   // utente del token con cui e' aperta la connessione (claim "sub"): le notifiche mirate (Clients.User) vanno a lui
   private connectedUserId: string | null = null;
 
+  /*
+   Ricollegamento: se la connessione cade e i tentativi automatici di SignalR non bastano (server riavviato, telefono in
+   standby, rete assente) si riprova a intervalli crescenti (2, 5, 10, 20, 30 secondi, poi ogni 30) finche' c'e' un
+   utente collegato; al ritorno in primo piano e al ritorno della rete si riprova subito. Prima un avvio fallito non
+   riprovava piu': fine dei job, notifiche e ricarica delle pagine non arrivavano fino al login successivo.
+  */
+  private static readonly AttesaTentativi = [2000, 5000, 10000, 20000, 30000];
+  private tentativo = 0;
+  private timerTentativo: any = null;
+
   constructor(private authService: AuthService,
               private ngZone: NgZone) {
     this.authService.Token$.subscribe(token => this.onTokenChanged(token));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.ricollegaSubito(); });
+    window.addEventListener('online', () => this.ricollegaSubito());
+  }
+
+  /** connessione caduta (o mai partita) con un utente collegato: nuovo tentativo subito */
+  private ricollegaSubito(): void {
+    if (this.authService.Token == null || !this.hubConnection)
+      return;
+    if (this.hubConnection.state !== signalR.HubConnectionState.Disconnected)
+      return;
+    clearTimeout(this.timerTentativo);
+    this.timerTentativo = null;
+    this.startConnection();
+  }
+
+  private programmaTentativo(): void {
+    if (this.timerTentativo || this.authService.Token == null)
+      return;
+    const attesa = SignalrService.AttesaTentativi[Math.min(this.tentativo, SignalrService.AttesaTentativi.length - 1)];
+    this.tentativo++;
+    this.timerTentativo = setTimeout(() => {
+      this.timerTentativo = null;
+      if (this.authService.Token != null)
+        this.startConnection();
+    }, attesa);
   }
 
   public startConnection() {
@@ -62,6 +97,7 @@ export class SignalrService {
 
       this.hubConnection.start()
         .then(res => {
+          this.tentativo = 0;
           this.ngZone.run(() => {
             if (!this._alreadySubscribed) {
               this._alreadySubscribed = true;
@@ -70,15 +106,22 @@ export class SignalrService {
           });
           console.log('✅ SignalR connesso');
         })
-        .catch(err => console.error('❌ Errore connessione SignalR:', err));
+        .catch(err => {
+          console.error('❌ Errore connessione SignalR:', err);
+          this.programmaTentativo();
+        });
 
     }, 100); // Ritardo di 5 secondi
 
     
 
+    // dopo i tentativi automatici falliti: si continua a riprovare (programmaTentativo)
+    const connessione = this.hubConnection;
     this.hubConnection.onclose(() => {
+      if (connessione !== this.hubConnection)
+        return;   // connessione gia' sostituita (restartConnection)
       console.log('? Connessione persa, tentando riconnessione...');
-      setTimeout(() => this.startConnection(), 3000);
+      this.programmaTentativo();
     });
 
 
