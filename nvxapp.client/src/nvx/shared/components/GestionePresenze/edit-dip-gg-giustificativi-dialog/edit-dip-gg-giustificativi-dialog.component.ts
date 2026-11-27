@@ -13,6 +13,7 @@ import { TipoValore } from '../../../../ClientServer-Service/GestionePresenze/Pa
 
 
 
+import { TimeSheetService } from '../../../../Utility/GestionePresenze/time-sheet.service';
 @Component({
   selector: 'app-edit-dip-gg-giustificativi-dialog',
   templateUrl: './edit-dip-gg-giustificativi-dialog.component.html',
@@ -23,6 +24,8 @@ import { TipoValore } from '../../../../ClientServer-Service/GestionePresenze/Pa
 export class EditDipGGGiustificativiDialogComponent extends BaseDialogConfirmCancelComponent<Dip_GG_GiustificativiModel> {
 
   @Input() dip_GG_Giustificativi: Dip_GG_GiustificativiModel;
+  /** dipendente del giustificativo: serve a proporre "dalle" dall'entrata prevista del giorno */
+  @Input() idAspNetUsers: string | null = null;
 
 
   public _par_GiustificativiList: Par_GiustificativiModel[] = [];
@@ -38,7 +41,8 @@ export class EditDipGGGiustificativiDialogComponent extends BaseDialogConfirmCan
     protected override modalCtrl: ModalController,
     private transloco: TranslocoService,
     private stringHelperService: StringHelperService,
-    public sharedParameterGestionePresenzeService: SharedParameterGestionePresenzeService
+    public sharedParameterGestionePresenzeService: SharedParameterGestionePresenzeService,
+    private timeSheetService: TimeSheetService
   ) {
     super(userInterfaceService, fb, modalCtrl);
   }
@@ -47,6 +51,13 @@ export class EditDipGGGiustificativiDialogComponent extends BaseDialogConfirmCan
     super.ionViewWillEnter();
     this.originalId = this.dip_GG_Giustificativi.id;
     this._par_GiustificativiList = this.sharedParameterGestionePresenzeService.Par_Giustificativi;
+
+    // "dalle" proposto come nella richiesta del dipendente: entrata prevista del giorno, 09:00 se non c'e' orario
+    if (this.minuti(this.dip_GG_Giustificativi?.from) == null)
+      this.timeSheetService.entrataPrevista(this.idAspNetUsers, this.dip_GG_Giustificativi?.data as any).subscribe(ora => {
+        if (this._editForm && this.minuti(this._editForm.get('from')?.value) == null)
+          this._editForm.patchValue({ from: `${ora ?? TimeSheetService.DalleDefault}:00` });
+      });
   }
 
   get Title(): string { return this.transloco.translate('attendance.components.editDipGgGiustificativiDialog.title'); }

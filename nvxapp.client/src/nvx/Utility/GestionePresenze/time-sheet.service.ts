@@ -409,6 +409,44 @@ export class TimeSheetService {
 
   }
 
+  /** ora proposta per "dalle" dei giustificativi a ore quando l'orario del giorno non c'e' */
+  static readonly DalleDefault = '09:00';
+
+  /**
+   Entrata prevista del giorno ("HH:mm"): prima entrata dell'orario del dipendente in quel giorno (schema orari del
+   calcolo: orario del giorno con zOrder piu' basso, coppia con il numero piu' basso). null se il giorno non ha orario.
+   idAspNetUsers null = l'utente collegato. Serve a proporre "dalle" nelle richieste e negli inserimenti dei giustificativi.
+  */
+  entrataPrevista(idAspNetUsers: string | null, data: string | Date | null | undefined): Observable<string | null> {
+    if (!data)
+      return of(null);
+    const d = typeof data === 'string' ? new Date(data) : data;
+    if (isNaN(d.getTime()))
+      return of(null);
+    const giorno = `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+    const request = new GenericRequest<Timesheet_AllData_InModel>(Timesheet_AllData_InModel);
+    request.data = new Timesheet_AllData_InModel();
+    request.data.dal = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
+    request.data.al = request.data.dal;
+    if (idAspNetUsers)
+      request.data.usersId = [idAspNetUsers];
+    return this.timeSheetEngineService.Get_Timesheet_AllData(request).pipe(
+      map(res => {
+        const schema = res.data?.orariSchema_4User_OutModel;
+        const slot = (schema?.daySlots ?? []).find(s => (s.data ?? '').substring(0, 10) === giorno &&
+                                                        (!idAspNetUsers || s.idAspNetUsers === idAspNetUsers));
+        const orario = [...(slot?.orari ?? [])].sort((a, b) => a.zOrder - b.zOrder)[0];
+        if (!orario)
+          return null;
+        const coppia = (schema?.par_OrarioIntervalloHH ?? [])
+          .filter(c => c.idPar_Orario === orario.idPar_Orario && !!c.dalle)
+          .sort((a, b) => a.numCoppia - b.numCoppia)[0];
+        return coppia?.dalle ? coppia.dalle.substring(0, 5) : null;
+      }),
+      catchError(() => of(null))
+    );
+  }
+
   get_IdDip_RapportoLavoro(currentMonth: MonthData,idAspNetUsers: string, data: Date): number {
     const dataStr = this.dateTimeUtilService.DateTo_ggmmyyyy(data) // "yyyy-MM-dd"
 
