@@ -125,6 +125,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
                         Label = AttendanceTrackingMessages.Get("ChatHoursLabel"),
                         Normalizer = HoursSlotHelper.Normalize
                     },
+                    SlotDalle(),
                     RegisterJustificationAmountHandler.AmountSlot(false))
             };
         }
@@ -151,9 +152,17 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
                 importo = imp;
             }
 
+            // a ore (ore indicate): l'ora di inizio (dalle) e' obbligatoria, se manca la si chiede
+            var dalleMancante = ControllaDalle(giustificativo, ore != null, slots);
+            if (dalleMancante != null)
+                return CommandResult.Fail(dalleMancante);
+            TimeSpan? dalle = ore != null && GestionePresenzeGiustificativiOrari.TryParseDalle(slots.GetValueOrDefault(SlotDalleNome), out var dalleOra)
+                ? dalleOra
+                : null;
+
             // null = utente corrente; non dall'HR: resta in attesa di approvazione
             var errore = await ChatInvioRichiestaHelper.Giustificativo(_dip_GG_RichiestaService, null, false, dal, al, giustificativo.Id, ore, importo,
-                viaAi: _chatUserContext.ViaMcp);
+                viaAi: _chatUserContext.ViaMcp, dalle: dalle);
             if (errore != null)
                 return CommandResult.Fail(AttendanceTrackingMessages.Get("ChatRequestError", errore));
 

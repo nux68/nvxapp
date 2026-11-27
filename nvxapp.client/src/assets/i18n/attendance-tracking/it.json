@@ -688,7 +688,10 @@
         "totale": "Totale",
         "note": "Note",
         "notePlaceholder": "Inserisci note...",
-        "fatto": "Fatto"
+        "fatto": "Fatto",
+        "dalle": "Dalle",
+        "dalleObbligatorio": "Indica a che ora inizia il giustificativo (dalle).",
+        "intervallo": "Intervallo"
       },
       "notaSpeseAdmin": {
         "title": "Esame spese",
@@ -1287,7 +1290,10 @@
         "giustificativo": "Giustificatico",
         "selezionaGiustificativo": "Seleziona il giustificativo",
         "giustificativoObbligatorio": "Il giustificativo obbligatorio.",
-        "valore": "Valore"
+        "valore": "Valore",
+        "dalle": "Dalle",
+        "dalleObbligatorio": "Indicare l'ora di inizio (dalle) del giustificativo a ore.",
+        "intervallo": "Intervallo"
       },
       "editDipGgTimbraturaDialog": {
         "title": "Timbratura",

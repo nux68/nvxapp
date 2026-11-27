@@ -15,7 +15,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
         // idAspNetUsers null = utente corrente. Ritorna null se inviata, altrimenti il messaggio d'errore del servizio.
         // viaAi = richiesta preparata da un assistente AI esterno (MCP): il corpo lo segna e chi approva lo vede (MCP-22).
         public static async Task<string?> Giustificativo(IDip_GG_RichiestaService service, string? idAspNetUsers, bool fromHR,
-            DateTime dal, DateTime al, int idPar_Giustificativi, TimeSpan? ore, decimal? importo = null, bool viaAi = false)
+            DateTime dal, DateTime al, int idPar_Giustificativi, TimeSpan? ore, decimal? importo = null, bool viaAi = false, TimeSpan? dalle = null)
         {
             // stesso formato del client (request-justification-user-page): senza ore = giornata intera;
             // giustificativo a importo: l'importo per giorno, senza ore
@@ -24,7 +24,9 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.ChatAI.Com
                 hhmm = ore != null ? $"{(int)ore.Value.TotalHours:D2}:{ore.Value.Minutes:D2}" : "00:00",
                 allDay = ore == null && importo == null,
                 idPar_Giustificativi,
-                importo
+                importo,
+                // a ore: ora di inizio "HH:mm" (dalle), obbligatoria per il servizio
+                from = dalle != null ? $"{(int)dalle.Value.TotalHours:D2}:{dalle.Value.Minutes:D2}" : null
             });
             return await Invia(service, idAspNetUsers, fromHR, TipoRichiesta.Giustificativo, dal, al, ConProvenienza(dati, viaAi));
         }

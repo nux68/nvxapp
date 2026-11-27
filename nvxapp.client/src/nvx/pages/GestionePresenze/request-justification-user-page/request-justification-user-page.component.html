@@ -124,6 +124,31 @@
 
 
 
+<!-- Giustificativo a ore: ora di inizio (dalle), l'intervallo del giorno e' dalle, dalle + ore -->
+@if (richiedeDalle) {
+  <ion-item>
+    <ion-label position="stacked">{{ 'attendance.pages.requestJustificationUser.dalle' | transloco }}</ion-label>
+    <ion-datetime-button datetime="dalleDatetime"></ion-datetime-button>
+    <ion-modal [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime id="dalleDatetime"
+          formControlName="dalle"
+          presentation="time"
+          [showDefaultButtons]="true"
+          (ionChange)="onDalleChange($event)"
+          [doneText]="'attendance.pages.requestJustificationUser.fatto' | transloco"
+          [cancelText]="'common.buttons.cancel' | transloco">
+        </ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </ion-item>
+  @if (_editForm.hasError('dalleRequired')) {
+    <ion-note color="danger">{{ 'attendance.pages.requestJustificationUser.dalleObbligatorio' | transloco }}</ion-note>
+  } @else if (intervallo) {
+    <ion-note>{{ 'attendance.pages.requestJustificationUser.intervallo' | transloco }}: {{ intervallo }}</ion-note>
+  }
+}
+
 <!--<div class="form-section">
 <div class="form-label">Responsabili</div>
 <div class="form-input supervisors">

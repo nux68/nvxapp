@@ -481,6 +481,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
                                     return retVal;
                                 }
 
+                                // giustificativo a ore: l'ora di inizio (dalle) e' obbligatoria
+                                var erroreDalle = ControllaDalleRichiesta(dip_GG_Richiesta);
+                                if (erroreDalle != null)
+                                {
+                                    retVal.Messages.Add(new Message(erroreDalle, MessageType.Exception));
+                                    return retVal;
+                                }
+
                                 var orePerGiorno = OreGiustificativoPerGiorno(dip_GG_Richiesta, user_DATA_COMB_DipAna_DipRapp.dip_RapportoLavoro.Id);
                                 if (orePerGiorno.Count == 0)
                                 {
@@ -1313,6 +1321,11 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
                                 // a importo: lo stesso importo in ogni giorno, nessuna ora
                                 var aImporto = TipoGiustificativo(richiesta.IdPar_Giustificativi) == TipoValore.Importo;
 
+                                // a ore: ora di inizio (dalle) dello stesso intervallo in ogni giorno; la giornata intera non ha intervallo
+                                TimeSpan? dalle = !aImporto && !richiesta.AllDay && GestionePresenzeGiustificativiOrari.TryParseDalle(richiesta.From, out var dalleRichiesta)
+                                    ? dalleRichiesta
+                                    : null;
+
                                 // solo i giorni lavorativi, con le ore del giorno (giornata intera) o quelle richieste
                                 foreach (var (date, ore) in OreGiustificativoPerGiorno(dip_GG_Richiesta, user_DATA_COMB_DipAna_DipRapp.dip_RapportoLavoro.Id))
                                 {
@@ -1325,6 +1338,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
                                         RichiestaStato = dip_GG_Richiesta.RichiestaStato,
                                         InputType = richiesta.AllDay && !aImporto ? JustificationInputType.AllDay : JustificationInputType.Manual,
                                         Hours = aImporto ? null : ore,
+                                        From = dalle,
                                         Importo = aImporto && richiesta.Importo is decimal importo ? Math.Round(importo, 2) : null
                                     };
                                     await _dip_GG_GiustificativiRepository.UpsertAsync(dip_GG_Giustificativi);
@@ -1687,6 +1701,22 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
             return body.Importo is decimal importo && importo > 0 && importo < 100_000_000m
                 ? null
                 : AttendanceTrackingMessages.Get("GiustificativoImportoObbligatorio");
+        }
+
+        /// <summary>Richiesta di un giustificativo a ore (non giornata intera) senza ora di inizio valida: messaggio di errore (null se va bene).</summary>
+        private string? ControllaDalleRichiesta(Dip_GG_Richiesta richiesta)
+        {
+            var body = string.IsNullOrEmpty(richiesta.Dati) ? null : JsonConvert.DeserializeObject<Dip_GG_Richiesta_Body_Giustificativo>(richiesta.Dati);
+            if (body == null || body.AllDay)
+                return null;
+            var par = _par_GiustificativiRepository.FindAll(j => j.Id == body.IdPar_Giustificativi)
+                                                   .Select(j => new { j.Tipo, j.AutorizzaStraordinario, j.AnnullaPausa })
+                                                   .FirstOrDefault();
+            if (par == null || !GestionePresenzeGiustificativiOrari.RichiedeDalle(par.Tipo, par.AutorizzaStraordinario, par.AnnullaPausa))
+                return null;
+            return GestionePresenzeGiustificativiOrari.TryParseDalle(body.From, out _)
+                ? null
+                : AttendanceTrackingMessages.Get("GiustificativoDalleObbligatorio");
         }
 
         private async Task<ValidazioneContatori> ValidaContatoriAsync(

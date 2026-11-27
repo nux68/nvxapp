@@ -688,7 +688,10 @@
         "totale": "Total",
         "note": "Notes",
         "notePlaceholder": "Enter notes...",
-        "fatto": "Done"
+        "fatto": "Done",
+        "dalle": "From",
+        "dalleObbligatorio": "Enter the time the absence justification starts (from).",
+        "intervallo": "Interval"
       },
       "notaSpeseAdmin": {
         "title": "Expense review",
@@ -1287,7 +1290,10 @@
         "giustificativo": "Absence justification",
         "selezionaGiustificativo": "Select the absence justification",
         "giustificativoObbligatorio": "The absence justification is required.",
-        "valore": "Value"
+        "valore": "Value",
+        "dalle": "From",
+        "dalleObbligatorio": "Enter the start time (from) of the hour-based absence justification.",
+        "intervallo": "Interval"
       },
       "editDipGgTimbraturaDialog": {
         "title": "Clocking",
