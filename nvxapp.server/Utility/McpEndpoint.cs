@@ -31,8 +31,8 @@ namespace nvxapp.server.Utility
 
         // Testo che il client AI riceve al collegamento. In inglese: lo legge il modello, non l'utente.
         private const string Instructions =
-            "nvxapp is a business management application (attendance, CRM, documents, human resources, compliance, company assets). " +
-            "These tools act on behalf of the connected nvxapp user, with that user's permissions. " +
+            "HR++ is a business management application (attendance, CRM, documents, human resources, compliance, company assets). " +
+            "These tools act on behalf of the connected HR++ user, with that user's permissions. " +
             "Call nvx_whoami first to learn the user, the company and why tools may be missing. " +
             "Dates use the format dd/MM/yyyy and times HH:mm. Where a person is expected, \"@me\" means the connected user. " +
             "Tools that are not read-only change data in the application: before calling one, tell the user exactly what it will do and wait for explicit approval. " +
@@ -54,7 +54,7 @@ namespace nvxapp.server.Utility
             builder.Services
                 .AddMcpServer(options =>
                 {
-                    options.ServerInfo = new Implementation { Name = "nvxapp", Version = "1.0.0" };
+                    options.ServerInfo = new Implementation { Name = "HR++", Version = "1.0.0" };
                     options.ServerInstructions = Instructions;
                 })
                 .WithHttpTransport(options => options.Stateless = true)
