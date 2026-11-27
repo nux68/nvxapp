@@ -233,6 +233,58 @@ export class TimbraturaSedePageComponent extends BasePageConfirmCancelComponent<
       this.kioskRegistrato = false;
   }
 
+  /**
+   Coordinate da un indirizzo (OpenStreetMap Nominatim, primo risultato): si apre la cartina per controllare il punto
+   (trascinabile). Indirizzo non trovato o errore: la richiesta si ripresenta con il messaggio e l'indirizzo scritto.
+  */
+  async daIndirizzo() {
+    let testo = this.indirizzo ?? '';
+    let errore: string | null = null;
+    for (;;) {
+      const alert = await this.alertCtrl.create({
+        header: this.transloco.translate('attendance.pages.timbraturaSede.fromAddressTitle'),
+        subHeader: errore ?? undefined,
+        inputs: [{ name: 'indirizzo', type: 'textarea', value: testo, placeholder: this.transloco.translate('attendance.pages.timbraturaSede.fromAddressPlaceholder') }],
+        buttons: [
+          { text: this.transloco.translate('common.buttons.cancel'), role: 'cancel' },
+          { text: this.transloco.translate('attendance.pages.timbraturaSede.fromAddressSearch'), role: 'confirm' }
+        ]
+      });
+      await alert.present();
+      const { data, role } = await alert.onDidDismiss();
+      if (role !== 'confirm')
+        return;
+      testo = (data?.values?.indirizzo ?? '').trim();
+      if (!testo) {
+        errore = this.transloco.translate('attendance.pages.timbraturaSede.addressNotFound');
+        continue;
+      }
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(testo)}&accept-language=${this.languageService.current}`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const trovato = res.ok ? (await res.json())?.[0] : null;
+        const lat = Number(trovato?.lat), lon = Number(trovato?.lon);
+        if (!trovato || isNaN(lat) || isNaN(lon)) {
+          errore = this.transloco.translate('attendance.pages.timbraturaSede.addressNotFound');
+          continue;
+        }
+        this._editForm.patchValue({ latitudine: Math.round(lat * 1e6) / 1e6, longitudine: Math.round(lon * 1e6) / 1e6 });
+        this._editForm.markAsDirty();
+        if (this.mappaAperta) {
+          this.aggiornaMappa();
+          this.mappa?.fitBounds(this.cerchio.getBounds(), { padding: [20, 20], maxZoom: 18 });
+          this.cercaIndirizzo();
+        }
+        else
+          await this.mostraMappa();
+        return;
+      }
+      catch {
+        errore = this.transloco.translate('attendance.pages.timbraturaSede.fromAddressError');
+      }
+    }
+  }
+
   /** coordinate della sede dalla posizione del dispositivo */
   usaPosizione() {
     navigator.geolocation?.getCurrentPosition(p => {
