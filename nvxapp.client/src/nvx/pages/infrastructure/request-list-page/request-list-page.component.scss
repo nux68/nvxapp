@@ -75,7 +75,10 @@ ion-segment {
   }
 }
 
+// stato allineato a destra, come la data della riga sopra (anche senza dettaglio)
 .nvx-req-m-stato {
+  flex: none;
+  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   gap: 3px;
