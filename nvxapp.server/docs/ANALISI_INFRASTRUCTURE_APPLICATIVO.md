@@ -165,7 +165,7 @@ Ordine all'avvio: controllo nomi tabella → migrate `public` → risoluzione mo
 - Regola server (`AccountService.PuoLavorareCome`, usata da `UserLoad` e dagli strumenti MCP): ammesso l'utente del login stesso; altrimenti un utente con ruolo **più basso** (pari no) e nel **ramo** di chi ha fatto il login (centro → studi → aziende → utenti; collegamenti `Disabled` non contano; Admin/PowerAdmin/SuperUser: chiunque sotto di loro). Si valuta l'utente del **login** (`UserIdFirstConnection`), non l'impersonato: valgono le catene e il "torna indietro". Il rifiuto è registrato (Warning) e risponde con messaggio generico.
 - Client: `UserNavigationService` tiene la catena nel browser; `RoleGuard4UserImpersonate`; `breadcrumbs-impersonate`.
 - Tracciamento: job, export e SignalR vanno al gruppo `UserGroup-<UserIdFirstConnection>` (`SignalRHub.UserGroup`), quindi all'utente del login anche mentre impersona; il download di un file di job è consentito solo a lui (`Account/Download`).
-- MCP: `nvx_who_can_i_work_as`, `nvx_work_as`, `nvx_stop_working_as`; l'identità scelta resta sul token personale e scade da sola (`Mcp:ImpersonationHours`).
+- MCP: `hrpp_who_can_i_work_as`, `hrpp_work_as`, `hrpp_stop_working_as`; l'identità scelta resta sul token personale e scade da sola (`Mcp:ImpersonationHours`).
 - Punto aperto: `Account/UserRoles` accetta un `IdAspNetUsers` arbitrario senza `PuoLavorareCome` [V, §12.5].
 
 ### 4.5 Stato rispetto a `piano-security.md`

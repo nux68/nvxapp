@@ -1447,7 +1447,7 @@ In allegato il rendiconto.</value>
     <comment>accesso AI (MCP)</comment>
   </data>
   <data name="McpWhoAmIDescription" xml:space="preserve">
-    <value>Dice per quale utente e azienda di nvxapp stai lavorando, con ruoli, applicativi attivi, livello di accesso e numero di strumenti disponibili. Chiamalo all'inizio e quando non trovi lo strumento che ti serve.</value>
+    <value>Dice per quale utente e azienda di HR++ stai lavorando, con ruoli, applicativi attivi, livello di accesso e numero di strumenti disponibili. Chiamalo all'inizio e quando non trovi lo strumento che ti serve.</value>
     <comment>accesso AI (MCP)</comment>
   </data>
   <data name="McpToolExamples" xml:space="preserve">
@@ -1587,7 +1587,7 @@ In allegato il rendiconto.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWhoCanDescription" xml:space="preserve">
-    <value>Elenca gli utenti di nvxapp come cui l'utente collegato può lavorare (solo chi sta sotto di lui: utenti della sua azienda, del suo studio o del suo centro). Usalo prima di nvx_work_as.</value>
+    <value>Elenca gli utenti di HR++ come cui l'utente collegato può lavorare (solo chi sta sotto di lui: utenti della sua azienda, del suo studio o del suo centro). Usalo prima di hrpp_work_as.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWhoCanParamSearch" xml:space="preserve">
@@ -1611,15 +1611,15 @@ In allegato il rendiconto.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsDescription" xml:space="preserve">
-    <value>Da questo momento gli strumenti lavorano come l'utente indicato (i suoi dati, ruoli e azienda), finché non chiami nvx_stop_working_as o scade il tempo. Chiedi sempre conferma all'utente prima di chiamarlo. Dopo, richiedi di nuovo l'elenco degli strumenti.</value>
+    <value>Da questo momento gli strumenti lavorano come l'utente indicato (i suoi dati, ruoli e azienda), finché non chiami hrpp_stop_working_as o scade il tempo. Chiedi sempre conferma all'utente prima di chiamarlo. Dopo, richiedi di nuovo l'elenco degli strumenti.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsParamUser" xml:space="preserve">
-    <value>Nome utente (come restituito da nvx_who_can_i_work_as) dell'utente come cui lavorare.</value>
+    <value>Nome utente (come restituito da hrpp_who_can_i_work_as) dell'utente come cui lavorare.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsNotAllowed" xml:space="preserve">
-    <value>Non puoi lavorare come «{0}»: l'utente non esiste o non è tra quelli che puoi impersonare. Usa nvx_who_can_i_work_as per l'elenco.</value>
+    <value>Non puoi lavorare come «{0}»: l'utente non esiste o non è tra quelli che puoi impersonare. Usa hrpp_who_can_i_work_as per l'elenco.</value>
     <comment>accesso AI (MCP), fasi 4 e 6</comment>
   </data>
   <data name="McpWorkAsAlready" xml:space="preserve">
