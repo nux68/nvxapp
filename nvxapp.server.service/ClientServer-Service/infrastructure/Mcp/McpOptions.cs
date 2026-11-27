@@ -162,12 +162,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Mcp
     }
 
     /*
-     Token personale MCP: "nvx_" + 32 byte casuali in base64url (47 caratteri). Nel database resta solo l'impronta
+     Token personale MCP: "hrpp_" + 32 byte casuali in base64url (48 caratteri). Nel database resta solo l'impronta
      SHA-256: chi legge la tabella non puo' usare i token. Il prefisso serve a riconoscere il token nell'elenco.
     */
     public static class McpTokenValue
     {
-        public const string Prefix = "nvx_";
+        public const string Prefix = "hrpp_";
         private const int PrefixLength = 10;
 
         public static string New() =>
