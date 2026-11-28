@@ -105,5 +105,5 @@ L'app si apre anche senza rete e, se il dispositivo è già stato usato da un ut
 - [x] Rotte offline dei moduli: `data: { offline: true }` in `applicationGuard`, `consentiOffline`, `offlineOr` (documentato in 3)
 - [x] Manuale utente (Manuals, it/en): «Lavorare senza rete», «I miei dispositivi» (PIN e revoca), «Lavoro senza rete» (impostazione), anche nelle guide
 - [x] Build server, `has-pending-model-changes` e client (sviluppo e produzione) dopo il PIN
-- [ ] Adeguamento di Presenze alla rotta offline comune (ramo Presenze, a parte)
-- [ ] Prova nel browser (anche service worker offline, PIN, blocco, menu senza rete) e su database reale
+- [x] Adeguamento di Presenze alla rotta offline comune (ramo Presenze, fatto il 28/11/2026)
+- [x] Prova nel browser (service worker offline, PIN, blocco, menu senza rete) su copia del database di sviluppo: 28/11/2026, Chrome headless, tutti gli scenari ok. Dopo la prova: nuovo tentativo periodico della coda (ogni minuto) e messaggio della pagina «Lavoro senza rete» a rete tornata secondo identità e coda. Resta la prova su un telefono vero
