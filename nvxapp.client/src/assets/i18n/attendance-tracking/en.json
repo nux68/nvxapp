@@ -322,6 +322,7 @@
         "outOfEmploymentNoMovements": "{{date}}: {{status}}, day outside the employment period. No entries are allowed.",
         "outOfEmploymentDeleteOnly": "Day outside the employment period: deletion only",
         "noActiveEmployment": "No active employment on {{date}}",
+        "lockedTimesheet": "The time sheet for this month is closed: no changes are allowed. Reopen it first with the \"Reopen\" button.",
         "confirmDeleteReasonCode": "Confirm deletion of the pay code",
         "confirmDeleteClocking": "Confirm deletion of the clocking",
         "confirmDeleteJustification": "Confirm deletion of the absence justification"
