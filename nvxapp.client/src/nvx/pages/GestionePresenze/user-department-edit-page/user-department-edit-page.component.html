@@ -683,4 +683,9 @@
   }
 </ion-card>
 </ion-content>
-<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>
+<app-page-buttonbar [buttonbar]="buttonbar">
+  @if (navCurrentId && navIds.length > 1) {
+    <app-record-navigator [ids]="navIds" [currentId]="navCurrentId" [pick]="pickEmployee" [isDirty]="isDirty"
+      [save]="saveAndStay" [disabled]="!_editModel" (navigate)="onNavigate($event)"></app-record-navigator>
+  }
+</app-page-buttonbar>

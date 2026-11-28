@@ -7,7 +7,7 @@ import { codiceFiscaleValidator } from '../../../Utility/GestionePresenze/codice
 import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { Observable } from 'rxjs/internal/Observable';
-import { map, catchError, of } from 'rxjs';
+import { map, catchError, of, tap } from 'rxjs';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { StringHelperService } from '../../../Utility/infrastructure/string-helper.service';
 import { ParameterService } from '../../../ClientServer-Service/Infrastructure/Parameter/parameter.service';
@@ -40,6 +40,9 @@ import { LanguageService } from '../../../Utility/infrastructure/language.servic
 import { Dip_RapportoAutovettureModel } from '../../../ClientServer-Service/GestionePresenze/Dip_RapportoAutovetture/Models/dip-rapporto-autovetture-model';
 import { EditDipRapportoAutovettureDialogComponent } from '../../../shared/components/GestionePresenze/edit-dip-rapporto-autovetture-dialog/edit-dip-rapporto-autovetture-dialog.component';
 import { FunzionalitaGestionePresenzeService } from '../../../Utility/GestionePresenze/funzionalita-gestione-presenze.service';
+import { UserCompanyListInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-company-model';
+import { DipSelectorItem, DipSelectorModalComponent, DipSelectorResult } from '../../../shared/components/infrastructure/dip-selector-modal/dip-selector-modal.component';
+import { RecordNavigatorEvent, RecordNavigatorId } from '../../../shared/components/infrastructure/record-navigator/record-navigator.component';
 
 @Component({
   selector: 'app-user-department-edit-page',
@@ -108,6 +111,17 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
   public searchText: string = '';
   modifiedDescription: string | null = null;
 
+  // ── Navigazione tra dipendenti (indietro / avanti / vai a) ────────────────
+  /** dipendenti navigabili, nello stesso ordine del dialog di selezione (vuoto = navigatore nascosto) */
+  public navItems: DipSelectorItem[] = [];
+  public navIds: string[] = [];
+  /** idAspNetUsers del dipendente aperto (null = nuovo dipendente) */
+  public navCurrentId: string | null = null;
+  /** stato del form e del modello subito dopo il caricamento: serve a riconoscere le modifiche non salvate */
+  private _snapshot: string | null = null;
+  /** se valorizzato, AfterSave non torna indietro ma comunica l'esito (salvataggio prima di cambiare dipendente) */
+  private _saveForNavigate: ((saved: boolean) => void) | null = null;
+
   constructor(protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
     protected override fb: FormBuilder,
@@ -124,7 +138,8 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
     private transloco: TranslocoService,
     private languageService: LanguageService,
     public funzionalitaGestionePresenzeService: FunzionalitaGestionePresenzeService,
-    private parProfiloFormuleService: ParProfiloFormuleService) {
+    private parProfiloFormuleService: ParProfiloFormuleService,
+    private accountService: AccountService) {
 
     super(navCtrl, userInterfaceService, fb);
 
@@ -167,7 +182,9 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
 
 
   override ionViewWillEnter() {
+    this.navCurrentId = history.state?.id ?? null;
     super.ionViewWillEnter();
+    this.loadNavigation();
     if (this.funzionalitaGestionePresenzeService.formulePersonalizzate) {
       const reqPF = new GenericRequest<Par_ProfiloFormuleInModel>(Par_ProfiloFormuleInModel);
       this.parProfiloFormuleService.GetAll(reqPF).subscribe(res => this.par_ProfiloFormule = res.data?.par_ProfiloFormule ?? []);
@@ -175,6 +192,78 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
     this.setfabMenuService();
   }
 
+
+  // ── Navigazione tra dipendenti ─────────────────────────────────────────────
+
+  /**
+   * Dipendenti navigabili: gli stessi dell'elenco utenti (non disabilitati, piu' quello aperto), ordinati come il
+   * dialog standard di selezione (DipSelectorModalComponent: "cognome nome", localeCompare). Se il dialog cambia
+   * criterio va cambiato anche qui.
+   */
+  private loadNavigation(): void {
+    if (!this.navCurrentId) {
+      this.navItems = [];
+      this.navIds = [];
+      return;
+    }
+    this.accountService.UserCompanyList(new GenericRequest<UserCompanyListInModel>(UserCompanyListInModel)).subscribe(res => {
+      const items = (res.data?.userCompanyList ?? [])
+        .filter(x => !x.disabled || x.idAspNetUsers === this.navCurrentId)
+        .map<DipSelectorItem>(x => ({ id: x.idAspNetUsers, cognome: x.cognome ?? '', nome: x.nome ?? '', dettaglio: x.descrizione }));
+      const label = (i: DipSelectorItem) => `${i.cognome} ${i.nome}`.trim() || String(i.id);
+      this.navItems = items.sort((a, b) => label(a).localeCompare(label(b)));
+      this.navIds = this.navItems.map(i => String(i.id));
+    });
+  }
+
+  private currentState(): string | null {
+    return this._editModel ? JSON.stringify({ form: this._editForm.getRawValue(), model: this._editModel }) : null;
+  }
+
+  public isDirty = (): boolean => this._snapshot !== null && this.currentState() !== this._snapshot;
+
+  /** apre il dialog standard dei dipendenti in selezione singola */
+  public pickEmployee = async (): Promise<RecordNavigatorId | null> => {
+    const modal = await this.modalCtrl.create({
+      component: DipSelectorModalComponent,
+      componentProps: { mode: 'single', items: this.navItems, preselected: this.navCurrentId ? [this.navCurrentId] : [] }
+    });
+    await modal.present();
+    const { data, role } = await modal.onWillDismiss<DipSelectorResult<string>>();
+    return role === 'confirm' && data?.selected?.length ? data.selected[0] : null;
+  };
+
+  /** salva senza tornare indietro; true = salvato */
+  public saveAndStay = (): Promise<boolean> => {
+    if (!this._editForm.valid) {
+      this._editForm.markAllAsTouched();
+      return Promise.resolve(false);
+    }
+    return new Promise<boolean>(resolve => {
+      this._saveForNavigate = saved => { this._saveForNavigate = null; resolve(saved); };
+      this.ButtonConfirmClickEv({});
+    });
+  };
+
+  override AfterSave(saved: boolean): void {
+    if (this._saveForNavigate)
+      this._saveForNavigate(saved);
+    else
+      super.AfterSave(saved);
+  }
+
+  /** carica il dipendente scelto sulla stessa pagina: lo stato della cronologia viene sostituito, non accumulato */
+  public onNavigate(ev: RecordNavigatorEvent): void {
+    history.replaceState({ ...history.state, id: ev.id }, '');
+    this._snapshot = null;
+    this.currSection_segment_main = this.SEGMENT_MAIN_ANAGRAFICA;
+    this.currSection_segment_dip_rapp = {};
+    this.contatoriMesi = [];
+    this.currentRiporti = {};
+    this.currentMaturazioni = {};
+    this._editForm.markAsPristine();
+    this.ionViewWillEnter();
+  }
 
   setfabMenuService() {
     this.fabMenuService.fabMenuItem = [];
@@ -294,6 +383,8 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
       request.data.id = state.id;
       return this.dipAnagraficaService.Dip_AnagraficaGet(request).pipe(
         map((res) => res.data.dip_Anagrafica),
+        // dopo che la classe base ha riempito il form si fotografa lo stato "pulito"
+        tap(() => queueMicrotask(() => this._snapshot = this.currentState())),
         catchError((error): Observable<Dip_Anagrafica4EditModel | null> => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
