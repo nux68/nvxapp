@@ -88,6 +88,28 @@
                 <ion-icon slot="start" name="refresh-outline"></ion-icon>{{ 'attendance.pages.timbraturaSede.kioskReset' | transloco }}
               </ion-button>
             }
+            <ion-note class="nvx-nota">{{ 'attendance.pages.timbraturaSede.kioskOfflineNote' | transloco }}</ion-note>
+            <ion-item class="nvx-item-4-title"><ion-label>{{ 'attendance.pages.timbraturaSede.kioskQueueTitle' | transloco }}</ion-label></ion-item>
+            @if (kioskCoda.length === 0) {
+              <ion-note class="nvx-nota">{{ 'attendance.pages.timbraturaSede.kioskQueueEmpty' | transloco }}</ion-note>
+            } @else {
+              <ion-note class="nvx-nota">{{ 'attendance.pages.timbraturaSede.kioskQueueCounts' | transloco: { q: kioskCodaConta('inCoda'), i: kioskCodaConta('inviata'), s: kioskCodaConta('scartata') } }}</ion-note>
+              @for (x of kioskCoda; track x.id) {
+                <ion-item>
+                  <ion-label class="ion-text-wrap">
+                    <h3>{{ x.dataDispositivo | date: 'dd/MM/yyyy HH:mm' }} · {{ 'attendance.offline.stato.' + x.stato | transloco }}</h3>
+                    @if (x.motivo) { <p>{{ x.motivo }}</p> }
+                  </ion-label>
+                  @if (x.stato !== 'inCoda') {
+                    <ion-button slot="end" fill="clear" color="medium" (click)="kioskOffline.togli(x.id)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+                  }
+                </ion-item>
+              }
+              @if (kioskCodaConta('inviata') + kioskCodaConta('scartata') > 0) {
+                <ion-button fill="outline" shape="round" size="small" class="nvx-kiosk-reset" (click)="kioskOffline.svuotaStorico()">{{ 'attendance.pages.timbraturaSede.kioskQueueClear' | transloco }}</ion-button>
+              }
+            }
+            <ion-note class="nvx-nota">{{ 'attendance.pages.timbraturaSede.kioskQueueHint' | transloco }}</ion-note>
           }
 
           <ion-item class="nvx-item-4-title"><ion-label>{{ 'attendance.pages.timbraturaSede.offlineSection' | transloco }}</ion-label></ion-item>

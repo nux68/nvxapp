@@ -13,6 +13,13 @@ import { PresenzeOfflineDb } from './presenze-offline-db';
 import { PresenzeOfflineDatiService } from './presenze-offline-dati.service';
 import { StatoCodaOffline, TimbraturaOfflineService } from './timbratura-offline.service';
 
+/** coda piena: la nota non si salva e l'utente ne sa il motivo (numero di note, peso degli allegati o spazio del dispositivo) */
+export class NotaSpesaCodaLimiteError extends Error {
+  constructor(public readonly motivo: 'numero' | 'byte' | 'spazio', public readonly totaleMb: number = 0) {
+    super('Coda delle note spese al limite: ' + motivo);
+  }
+}
+
 /** corpo dell'invio (stesso schema del server: Dip_GG_NotaSpesaOffline_InviaInModel) */
 export class NotaSpesaOffline_InviaInModel {
   public idDispositivo: string = '';
@@ -24,6 +31,8 @@ export class NotaSpesaOffline_InviaOutModel extends ModelResult {
   public duplicato: boolean = false;
   /** lo stesso id e' in elaborazione adesso: non e' scartata, si riprova piu' tardi */
   public inCorso: boolean = false;
+  /** rifiuto definitivo del server (con il motivo): ogni altro errore e' temporaneo e la nota resta in coda */
+  public scartata: boolean = false;
   public idDip_GG_Richiesta: number | null = null;
 }
 
@@ -51,6 +60,8 @@ export interface NotaSpesaInCoda {
  parte da sola: con il login se c'e' (Dip_GG_NotaSpesaOffline/InviaConSessione), altrimenti con la credenziale del dispositivo (inviatore
  registrato nel registro offline comune, Dip_GG_NotaSpesaOffline/Invia). Il server rifa gli stessi controlli della richiesta online e ignora un
  secondo invio dello stesso id. Inviate e scartate (con il motivo) restano visibili 7 giorni; gli allegati delle inviate si cancellano subito.
+ Limiti della coda (NS.12): al massimo MaxNote note in attesa (di tutti gli utenti del dispositivo) e MaxMb MB di allegati in tutto, e comunque lo
+ spazio del browser; oltre, la nota non si salva e si dice perche' (NotaSpesaCodaLimiteError). Archivio persistente: PresenzeOfflineDb.richiediPersistenza().
 */
 @Injectable({
   providedIn: 'root'
@@ -58,6 +69,10 @@ export interface NotaSpesaInCoda {
 export class NotaSpesaOfflineService {
 
   private static readonly GiorniStorico = 7;
+  /** note in attesa di invio sul dispositivo (di tutti gli utenti) */
+  public static readonly MaxNote = 20;
+  /** allegati in attesa di invio sul dispositivo, in MB (di tutte le note in coda) */
+  public static readonly MaxMb = 100;
   private invioInCorso = false;
   public readonly coda$ = new BehaviorSubject<NotaSpesaInCoda[]>([]);
 
@@ -115,6 +130,18 @@ export class NotaSpesaOfflineService {
     const idUtente = this.IdUtente;
     if (!idUtente)
       throw new Error('Utente non noto: la nota non si puo\' salvare');
+    void PresenzeOfflineDb.richiediPersistenza();
+    // limiti complessivi della coda: numero di note e peso degli allegati (le note gia' inviate o scartate non contano: gli allegati delle inviate sono cancellati)
+    const inCoda = (await this.carica()).filter(x => x.stato === 'inCoda');
+    if (inCoda.length >= NotaSpesaOfflineService.MaxNote)
+      throw new NotaSpesaCodaLimiteError('numero');
+    const totaleByte = inCoda.reduce((t, x) => t + (x.byteAllegati || 0), 0) + byteAllegati;
+    if (totaleByte > NotaSpesaOfflineService.MaxMb * 1024 * 1024)
+      throw new NotaSpesaCodaLimiteError('byte', Math.ceil(totaleByte / (1024 * 1024)));
+    // spazio del browser: gli allegati sono in base64 (circa 4/3 del peso)
+    const libero = await PresenzeOfflineDb.spazioDisponibile();
+    if (libero != null && libero < byteAllegati * 1.4 + 1024 * 1024)
+      throw new NotaSpesaCodaLimiteError('spazio');
     const spese = corpo.spese ?? [];
     const casuale = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(16) + Math.random().toString(16).slice(2);
     const item: NotaSpesaInCoda = {
@@ -195,7 +222,12 @@ export class NotaSpesaOfflineService {
         }
         const adesso = new Date().toISOString();
         const testo = res.messages?.filter(m => m.text).map(m => m.text).join(' ') || undefined;
-        if (res.success) {
+        // errore senza esito del server (database, timeout...): temporaneo, resta in coda e si riprova; si scarta solo con uno scarto esplicito
+        if (!res.success || !res.data) {
+          risultato.failed++;
+          continue;
+        }
+        if (!res.data.scartata) {
           // inviata: gli allegati non servono piu' (si libera lo spazio), la nota resta visibile qualche giorno
           const senzaAllegati: Dip_GG_Richiesta_Body_NotaSpesa = { ...item.dati, spese: (item.dati.spese ?? []).map(s => ({ ...s, allegati: s.allegati.map(a => ({ ...a, contenuto: '' })) })) };
           await this.aggiorna({ ...item, stato: 'inviata', inviataIl: adesso, motivo: testo, dati: senzaAllegati });

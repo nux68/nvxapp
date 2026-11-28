@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
@@ -8,6 +9,8 @@ import {
   TimbraturaEvoluta_SediInModel, TimbraturaOpzioneModel
 } from '../../../ClientServer-Service/GestionePresenze/TimbraturaEvoluta/Models/timbratura-evoluta-model';
 import { TerminaleService } from '../../../Utility/GestionePresenze/terminale.service';
+import { KioskOfflineService } from '../../../Utility/GestionePresenze/kiosk-offline.service';
+import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
 
 /*
  Kiosk (AT-TIMB.3): dispositivo condiviso in sede, collegato con un amministratore dell'azienda e registrato sulla sede
@@ -21,6 +24,10 @@ import { TerminaleService } from '../../../Utility/GestionePresenze/terminale.se
  l'evidenziata (il conto alla rovescia riparte), Invio la conferma, Canc annulla.
  La registrazione e "Schermo intero" avviano il terminale (TerminaleService): menu e barra nascosti, uscita solo con la
  password di un CompanyPowerAdmin.
+ Senza rete (variante B, "fiducia differita"): PIN e badge si accettano senza verificarli e la timbratura va in coda sul dispositivo
+ (KioskOfflineService) con l'ora del dispositivo; con piu' attivita' si sceglie dall'elenco della sede salvato quando c'era la rete, altrimenti
+ vale quella di default del dipendente. Il dipendente vede "registrata, verra' verificata al ritorno della rete"; il server verifica PIN e
+ badge all'invio (nessun dato dei dipendenti sul dispositivo).
 */
 @Component({
   selector: 'app-timbratura-kiosk-page',
@@ -31,8 +38,9 @@ import { TerminaleService } from '../../../Utility/GestionePresenze/terminale.se
 })
 export class TimbraturaKioskPageComponent {
 
-  private static readonly Chiave = 'nvx.kiosk';
+  private static readonly Chiave = KioskOfflineService.ChiaveRegistrazione;
   private static readonly SecondiScelta = 10;
+  private static readonly AggiornaOpzioniMs = 30 * 60 * 1000;
   public title: string;
   public sedi: Az_SediTimbraturaModel[] = [];
   public idAz_Sedi: number | null = null;
@@ -45,39 +53,63 @@ export class TimbraturaKioskPageComponent {
   private timer: any;
   private timerEsito: any;
   private timerScelta: any;
+  private timerOpzioni: any;
+  // senza rete: PIN e badge si accodano senza verifica
+  public inRete = typeof navigator === 'undefined' || navigator.onLine;
+  private readonly onRete = () => { this.inRete = navigator.onLine; if (this.inRete) { void this.kioskOffline.inviaConSessione(); void this.kioskOffline.AggiornaOpzioni(true); } };
   // dipendente riconosciuto in attesa della scelta di reparto - attivita' (PIN/badge ripetuti nel KioskStamp);
   // indiceDefault = riga evidenziata (all'inizio quella proposta dal server, poi spostata con le frecce)
-  public scelta: { nominativo: string, opzioni: TimbraturaOpzioneModel[], indiceDefault: number, pin: string | null, badge: string | null } | null = null;
+  // offline = elenco della sede salvato sul dispositivo (nessun dipendente riconosciuto, nessuna riga evidenziata)
+  public scelta: { nominativo: string, opzioni: TimbraturaOpzioneModel[], indiceDefault: number, pin: string | null, badge: string | null, offline?: boolean } | null = null;
   public secondi = 0;
 
   constructor(private timbraturaEvolutaService: TimbraturaEvolutaService,
               private transloco: TranslocoService,
-              public terminale: TerminaleService) {
+              public terminale: TerminaleService,
+              public kioskOffline: KioskOfflineService,
+              private datiOffline: PresenzeOfflineDatiService) {
     this.title = this.transloco.translate('attendance.pages.timbraturaKiosk.title');
   }
 
   ionViewWillEnter() {
-    try {
-      const salvato = JSON.parse(localStorage.getItem(TimbraturaKioskPageComponent.Chiave) ?? 'null');
-      this.idAz_Sedi = salvato?.idAz_Sedi ?? null;
-      this.token = salvato?.token ?? null;
-    } catch { }
-    this.timbraturaEvolutaService.Sedi(new GenericRequest<TimbraturaEvoluta_SediInModel>(TimbraturaEvoluta_SediInModel), true).subscribe(res => {
-      this.sedi = (res.data?.sedi ?? []).filter(s => s.kioskAttivo);
-      const sede = this.sedi.find(s => s.idAz_Sedi === this.idAz_Sedi);
-      if (!sede) {
-        this.idAz_Sedi = this.sedi[0]?.idAz_Sedi ?? null;
-        this.dimenticaRegistrazione();
-      }
-      // registrazione annullata dalla pagina Timbratura della sede: si torna a "Registra il dispositivo"
-      else if (this.token && !sede.kioskRegistrato)
-        this.dimenticaRegistrazione();
+    const salvato = this.kioskOffline.Registrazione();
+    this.idAz_Sedi = salvato?.idAz_Sedi ?? null;
+    this.token = salvato?.token ?? null;
+    // registrazione fatta prima del kiosk senza rete: si aggiunge l'amministratore con cui il kiosk e' collegato (la sua credenziale invia la coda)
+    if (salvato && !salvato.idUtente && this.datiOffline.IdUtente())
+      this.salvaRegistrazione(salvato.idAz_Sedi, salvato.token);
+    this.inRete = navigator.onLine;
+    window.addEventListener('online', this.onRete);
+    window.addEventListener('offline', this.onRete);
+    // sedi con la rete: se l'elenco non arriva (rete assente) la registrazione resta com'e'; si dimentica solo con una risposta del server
+    this.timbraturaEvolutaService.Sedi(new GenericRequest<TimbraturaEvoluta_SediInModel>(TimbraturaEvoluta_SediInModel), true).subscribe({
+      next: res => {
+        if (!res.success)
+          return;
+        this.sedi = (res.data?.sedi ?? []).filter(s => s.kioskAttivo);
+        const sede = this.sedi.find(s => s.idAz_Sedi === this.idAz_Sedi);
+        if (!sede) {
+          this.idAz_Sedi = this.sedi[0]?.idAz_Sedi ?? null;
+          this.dimenticaRegistrazione();
+        }
+        // registrazione annullata dalla pagina Timbratura della sede: si torna a "Registra il dispositivo"
+        else if (this.token && !sede.kioskRegistrato)
+          this.dimenticaRegistrazione();
+      },
+      error: () => { }
     });
     this.timer = setInterval(() => { this.ora = new Date(); }, 1000);
+    // elenco reparto - attivita' per quando manchera' la rete, e coda eventualmente rimasta
+    void this.kioskOffline.AggiornaOpzioni(true);
+    void this.kioskOffline.inviaConSessione();
+    this.timerOpzioni = setInterval(() => { void this.kioskOffline.AggiornaOpzioni(); void this.kioskOffline.inviaConSessione(); }, TimbraturaKioskPageComponent.AggiornaOpzioniMs);
   }
 
   ionViewWillLeave() {
     clearInterval(this.timer);
+    clearInterval(this.timerOpzioni);
+    window.removeEventListener('online', this.onRete);
+    window.removeEventListener('offline', this.onRete);
     this.annullaScelta();
     // pagina lasciata col terminale attivo solo a sessione finita (altrimenti terminaleGuard chiede la password)
     this.terminale.disattiva();
@@ -93,9 +125,15 @@ export class TimbraturaKioskPageComponent {
     const res = await firstValueFrom(this.timbraturaEvolutaService.KioskRegistra(request));
     if (res.success && res.data?.kioskToken) {
       this.token = res.data.kioskToken;
-      try { localStorage.setItem(TimbraturaKioskPageComponent.Chiave, JSON.stringify({ idAz_Sedi: this.idAz_Sedi, token: this.token })); } catch { }
+      this.salvaRegistrazione(this.idAz_Sedi, this.token);
+      void this.kioskOffline.AggiornaOpzioni(true);
       await this.terminale.attiva();
     }
+  }
+
+  // registrazione sul dispositivo: sede, token e amministratore collegato (la sua credenziale offline invia la coda del kiosk senza rete)
+  private salvaRegistrazione(idAz_Sedi: number, token: string) {
+    try { localStorage.setItem(TimbraturaKioskPageComponent.Chiave, JSON.stringify({ idAz_Sedi, token, idUtente: this.datiOffline.IdUtente() })); } catch { }
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -127,7 +165,7 @@ export class TimbraturaKioskPageComponent {
     const scelta = this.scelta!;
     const n = scelta.opzioni.length;
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-      scelta.indiceDefault = (scelta.indiceDefault + (ev.key === 'ArrowDown' ? 1 : n - 1)) % n;
+      scelta.indiceDefault = ev.key === 'ArrowUp' && scelta.indiceDefault < 0 ? n - 1 : (scelta.indiceDefault + (ev.key === 'ArrowDown' ? 1 : n - 1)) % n;
       this.secondi = TimbraturaKioskPageComponent.SecondiScelta;
       setTimeout(() => document.querySelectorAll('.nvx-scelta ion-button')[scelta.indiceDefault]?.scrollIntoView({ block: 'nearest' }));
     }
@@ -153,6 +191,11 @@ export class TimbraturaKioskPageComponent {
     const badge = this.badge || null;
     this.pin = '';
     this.badge = '';
+    // senza rete: PIN e badge non si possono verificare, si accettano e si accodano
+    if (!navigator.onLine) {
+      this.accodaOffline(pin, badge);
+      return;
+    }
     const request = new GenericRequest<TimbraturaEvoluta_KioskIdentificaInModel>(TimbraturaEvoluta_KioskIdentificaInModel);
     request.data.idAz_Sedi = this.idAz_Sedi;
     request.data.kioskToken = this.token;
@@ -179,8 +222,33 @@ export class TimbraturaKioskPageComponent {
       }, 1000);
     }
     catch {
-      this.mostraEsito({ ok: false, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.offline') });
+      // server non raggiungibile (nessuna timbratura ancora fatta): come senza rete
+      this.accodaOffline(pin, badge);
     }
+  }
+
+  /** Senza rete: con un elenco della sede salvato si sceglie reparto - attivita', altrimenti si accoda con l'attivita' di default del dipendente. */
+  private accodaOffline(pin: string | null, badge: string | null) {
+    const opzioni = this.kioskOffline.Opzioni();
+    if (!opzioni) {
+      void this.metti(pin, badge, null);
+      return;
+    }
+    this.esito = null;
+    this.scelta = { nominativo: '', opzioni, indiceDefault: -1, pin, badge, offline: true };
+    this.secondi = TimbraturaKioskPageComponent.SecondiScelta;
+    this.timerScelta = setInterval(() => {
+      if (--this.secondi <= 0)
+        this.scegli(null);
+    }, 1000);
+  }
+
+  // mette in coda e dice al dipendente che la timbratura e' registrata ma ancora da verificare
+  private async metti(pin: string | null, badge: string | null, opzione: TimbraturaOpzioneModel | null) {
+    const item = await this.kioskOffline.accoda(pin, badge, opzione);
+    this.mostraEsito(item
+      ? { ok: true, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.queued', { time: item.dataDispositivo.substring(11, 16) }) }
+      : { ok: false, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.queuedNotSaved') });
   }
 
   /** Riga toccata (null: tempo scaduto, si timbra l'opzione di default). */
@@ -189,6 +257,11 @@ export class TimbraturaKioskPageComponent {
     if (!scelta)
       return;
     this.annullaScelta();
+    // senza rete: nessuna riga di default (dipende dal dipendente, ancora sconosciuto); senza scelta vale quella del dipendente
+    if (scelta.offline) {
+      void this.metti(scelta.pin, scelta.badge, opzione);
+      return;
+    }
     await this.timbra(scelta.pin, scelta.badge, opzione ?? scelta.opzioni[scelta.indiceDefault] ?? null);
   }
 
@@ -211,7 +284,13 @@ export class TimbraturaKioskPageComponent {
         ? { ok: true, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.done', { name: res.data?.nominativo ?? '', time: (res.data?.ora ?? '').substring(11, 16) }) }
         : { ok: false, testo: res.messages?.map(m => m.text).join(' ') ?? '' };
     }
-    catch {
+    catch (e) {
+      // rete caduta tra il riconoscimento e la timbratura (nessuna risposta del server): si accoda, il server verifica all'invio;
+      // con altri errori (server in difficolta') non si accoda, per non rischiare una timbratura doppia
+      if (!navigator.onLine || (e instanceof HttpErrorResponse && e.status === 0)) {
+        void this.metti(pin, badge, opzione);
+        return;
+      }
       this.esito = { ok: false, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.offline') };
     }
     this.mostraEsito(this.esito);
@@ -249,5 +328,6 @@ export class TimbraturaKioskPageComponent {
     this.pin = '';
     this.badge = '';
     try { localStorage.removeItem(TimbraturaKioskPageComponent.Chiave); } catch { }
+    this.kioskOffline.CancellaOpzioni();
   }
 }
