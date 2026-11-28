@@ -27,7 +27,10 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
         public Boolean Approva_Richieste_Timbrature { get; set; }
         public Boolean Approva_Richieste_Giustificativo { get; set; }
         public Boolean Genera_Timbrature_Mancanti { get; set; }
-        public Boolean Genera_Giustificativo_Assenza { get; set; }
+        // attiva di default: i ricalcoli automatici (salvataggio di timbrature, giustificativi, causali, richieste, turni)
+        // creano o tolgono l'assenza ingiustificata del giorno (solo giorni passati, se il profilo ha il giustificativo);
+        // il calcolo manuale dal Calendario HR invia sempre il valore scelto nel dialog
+        public Boolean Genera_Giustificativo_Assenza { get; set; } = true;
 
 
 
