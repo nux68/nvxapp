@@ -81,6 +81,8 @@ export class TimbraturaEvoluta_StampOutModel extends ModelResult {
   public info: Dip_GG_TimbraturaInfoModel | null = null;
   // l'id del dispositivo era gia' stato ricevuto: la timbratura esiste gia'
   public duplicato: boolean = false;
+  // lavoro senza rete: rifiuto definitivo del server (motivo nei messaggi); ogni altro errore e' temporaneo e la coda riprova
+  public scartata: boolean = false;
 }
 
 // reparto - attivita' della sede compatibili con il dipendente (AT-TIMB.7)
@@ -152,6 +154,31 @@ export class TimbraturaEvoluta_KioskStampOutModel extends ModelResult {
   public nominativo: string | null = null;
   public ora: string = '';
   public info: Dip_GG_TimbraturaInfoModel | null = null;
+}
+
+// kiosk senza rete, variante B (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md §3.7): la coda del kiosk si invia con PIN o badge da verificare
+export class TimbraturaEvoluta_KioskOfflineStampInModel extends TimbraturaEvoluta_KioskIdentificaInModel {
+  // reparto-attivita' scelti dall'elenco della sede salvato sul kiosk (0 = quella di default del dipendente)
+  public idAz_SubCommessaAttivita: number = 0;
+  public idAz_SediReparto: number | null = null;
+  // ora del dispositivo (ISO locale) e id univoco della timbratura (anti-doppione)
+  public dataDispositivo: string | null = null;
+  public idDispositivo: string | null = null;
+}
+// Scartata = scarto definitivo del server (limite delle differite, mese chiuso, kiosk annullato...); ogni altro errore e' temporaneo e la coda riprova
+export enum KioskOfflineEsito { Registrata = 0, Duplicato = 1, NonRiconosciuto = 2, Riprova = 3, Scartata = 4 }
+export class TimbraturaEvoluta_KioskOfflineStampOutModel extends ModelResult {
+  public esito: KioskOfflineEsito = KioskOfflineEsito.Registrata;
+  public info: Dip_GG_TimbraturaInfoModel | null = null;
+}
+// elenco reparto - attivita' della sede da salvare sul kiosk (nessun dato dei dipendenti)
+export class TimbraturaEvoluta_KioskOpzioniSedeInModel {
+  public idAz_Sedi: number = 0;
+  public kioskToken: string | null = null;
+}
+export class TimbraturaEvoluta_KioskOpzioniSedeOutModel extends ModelResult {
+  public opzioni: TimbraturaOpzioneModel[] = [];
+  public validitaGiorni: number = 7;
 }
 
 export class Dip_TimbraturaPinModel {

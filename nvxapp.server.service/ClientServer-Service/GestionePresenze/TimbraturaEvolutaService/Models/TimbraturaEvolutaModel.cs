@@ -111,6 +111,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         public Dip_GG_TimbraturaInfoModel? Info { get; set; }
         // true = l'id del dispositivo era gia' stato ricevuto: la timbratura esiste gia', non ne e' stata creata un'altra
         public bool Duplicato { get; set; }
+        // lavoro senza rete: rifiuto definitivo del server (errore di regola, con il motivo nei messaggi); ogni altro errore e' temporaneo e la coda riprova
+        public bool Scartata { get; set; }
     }
 
     // dati per timbrare senza rete (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md §3.4): solo dell'utente collegato, senza coordinate delle sedi
@@ -194,8 +196,11 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
     public class TimbraturaEvoluta_KioskIdentificaInModel
     {
         public int IdAz_Sedi { get; set; }
+        [LogSensitive] // credenziali del kiosk e del dipendente: mai nel log
         public string? KioskToken { get; set; }
+        [LogSensitive]
         public string? Pin { get; set; }
+        [LogSensitive]
         public string? Badge { get; set; }
     }
     public class TimbraturaEvoluta_KioskIdentificaOutModel : ModelResult
@@ -216,6 +221,53 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         public string? Nominativo { get; set; }
         public DateTime Ora { get; set; }
         public Dip_GG_TimbraturaInfoModel? Info { get; set; }
+    }
+
+    /*
+     Kiosk senza rete, variante B "fiducia differita" (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md §3.7): il kiosk accetta PIN o badge senza
+     verificarli e li mette in coda sul dispositivo; all'invio il server li verifica. Sul dispositivo non ci sono dati dei dipendenti.
+    */
+    public class TimbraturaEvoluta_KioskOfflineStampInModel : TimbraturaEvoluta_KioskIdentificaInModel
+    {
+        // reparto-attivita' scelti dall'elenco della sede salvato sul kiosk (0 = quella di default del dipendente)
+        public int IdAz_SubCommessaAttivita { get; set; }
+        public int? IdAz_SediReparto { get; set; }
+        // ora del dispositivo (ISO locale) e id univoco della timbratura (anti-doppione)
+        public string? DataDispositivo { get; set; }
+        public string? IdDispositivo { get; set; }
+    }
+
+    public enum KioskOfflineEsito
+    {
+        /// <summary>timbratura registrata (anche con attivita' di ripiego e avviso)</summary>
+        Registrata = 0,
+        /// <summary>id gia' ricevuto: la timbratura esiste, non ne e' stata creata un'altra</summary>
+        Duplicato = 1,
+        /// <summary>PIN o badge non riconosciuto: scartata, l'HR e' avvisato</summary>
+        NonRiconosciuto = 2,
+        /// <summary>troppi non riconosciuti da questo kiosk: la timbratura resta in coda e si riprova piu' tardi</summary>
+        Riprova = 3,
+        /// <summary>scarto definitivo (limite delle differite, mese chiuso, kiosk annullato...): motivo nei messaggi, non si riprova</summary>
+        Scartata = 4
+    }
+    public class TimbraturaEvoluta_KioskOfflineStampOutModel : ModelResult
+    {
+        public KioskOfflineEsito Esito { get; set; }
+        public Dip_GG_TimbraturaInfoModel? Info { get; set; }
+    }
+
+    // elenco reparto - attivita' della sede per il kiosk senza rete (salvato sul kiosk con la rete): nessun dato dei dipendenti
+    public class TimbraturaEvoluta_KioskOpzioniSedeInModel
+    {
+        public int IdAz_Sedi { get; set; }
+        [LogSensitive]
+        public string? KioskToken { get; set; }
+    }
+    public class TimbraturaEvoluta_KioskOpzioniSedeOutModel : ModelResult
+    {
+        public List<TimbraturaOpzioneModel> Opzioni { get; set; } = new();
+        // giorni di validita' della copia sul kiosk
+        public int ValiditaGiorni { get; set; }
     }
 
     public class Dip_TimbraturaPinModel

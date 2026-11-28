@@ -29,7 +29,7 @@ Here you record entry and exit. At the top you always see the last recorded cloc
 
 The clocking is recorded with the current date and time. If you forgot a clocking or recorded a wrong one you cannot change it directly: use the **Clocking request**.
 
-**Offline.** If there is no connection the clocking is not lost: it stays on the phone with its time and is sent by itself when the network returns, even without signing in again. You can also use it by opening the app without a network, from the **Work offline** page (at least one earlier sign-in with a network on that phone is needed). The proposed activities are those of the last connection, valid for 7 days: after that you can still clock but the activity will be the default one and HR will complete it. At the bottom of the page you see the clockings waiting to be sent, the sent ones and the rejected ones with the reason.
+**Offline.** If there is no connection the clocking is not lost: it stays on the phone with its time and is sent by itself when the network returns, even without signing in again. You can also use it by opening the app without a network, from the **Work offline** page (at least one earlier sign-in with a network on that phone is needed). The proposed activities are those of the last connection, valid for 7 days: after that you can still clock but the activity will be the default one and HR will complete it. At the bottom of the page you see the clockings waiting to be sent, the sent ones and the rejected ones with the reason. The phone asks the browser not to delete this data when space runs low.
 
 @@ /timbraturaqr
 Clocking at the company site: scan the workstation QR code with the camera (or choose the site) and press **Clock**. The phone asks for the position to check the site; if the company requires it, also choose department and activity.
@@ -73,7 +73,7 @@ Here you prepare and send a new expense report for a refund.
 
 For mileage refunds enter the km and the car. The attachments allowed are PDF and images, up to 5 MB each and 15 MB in total.
 
-**Offline** you can fill in the report, also with photos of the receipts: it stays on the phone and is sent by itself when the network returns (expense types and cars are those of the last connection, valid for 7 days). The sent report is checked like the ones made online; if it is rejected you see it at the bottom of the page with the reason and you can fix it and send it again. If the phone has no space to save it you are told so and the form stays as it is.
+**Offline** you can fill in the report, also with photos of the receipts: it stays on the phone and is sent by itself when the network returns (expense types and cars are those of the last connection, valid for 7 days). The sent report is checked like the ones made online; if it is rejected you see it at the bottom of the page with the reason and you can fix it and send it again. If the phone has no space to save it you are told so and the form stays as it is. At most 20 expense reports and 100 MB of attachments in total can wait on the phone: beyond that the report is not saved and you are told why; connect to the network and wait for the others to be sent.
 
 @@ /notaspeseuser
 The list of your expense reports with the status of each one. Open a report to see its expenses and attachments.
@@ -199,6 +199,13 @@ From here you manage the list of activities available for clocking.
 Skills are the abilities required by the activities. They serve to link the right people to the right work: a sub-job can only be linked to users with at least one of the required skills.
 
 From here you manage the company's list of skills.
+
+@@ /timbraturakiosk
+The kiosk is a shared device (a tablet at the entrance) where employees clock in with their PIN or badge. You register it from the page, signed in as an administrator, choosing the site (the kiosk must first be enabled in the site's **Clocking** page); with **Full screen** the tablet stays locked on the kiosk and you leave it only with the password of a CompanyPowerAdmin.
+
+**Offline** the kiosk keeps working: it accepts PINs and badges without being able to check them and puts the clocking in a queue on the tablet, with its time, the site and the activity (if the site offers more than one, you choose from the list saved when the network was available, otherwise the employee's default one applies). The kiosk tells the employee that the clocking is recorded and will be checked when the network is back. When the network returns the queue is sent by itself, even if nobody signed in again on the tablet (it is enough that the administrator the kiosk is registered with has signed in at least once with a network): the server checks PINs and badges and applies the same checks as the normal kiosk clocking (the site's deferred clocking limit, time not in the future, closed month, employment relationship). If the chosen activity is no longer valid the clocking is recorded with the default one and flagged. Unrecognised PINs and badges discard the clocking and the administrators receive a notification; a clocking already received is not recorded twice. No employee data stays on the tablet: only the queue, and the PINs and badges typed are erased as soon as the clocking is sent or discarded. Cancelling the kiosk registration from the site's **Clocking** page also stops sending the remaining queue.
+
+From the site's **Clocking** page, in the kiosk part, you see the offline clockings of the device you are using: queued, sent and discarded with the reason.
 
 ## First setup {CompanyPowerAdmin}
 On first access the **wizard** prepares the company with ready-made reason codes, justifications, working hours and parameters. After the wizard, sites, departments and employees are completed.

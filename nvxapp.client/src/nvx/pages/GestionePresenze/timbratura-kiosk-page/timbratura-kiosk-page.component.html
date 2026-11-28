@@ -29,9 +29,15 @@
     <div class="nvx-kiosk">
       <div class="nvx-sede">{{ sedeNome }}</div>
       <div class="nvx-ora">{{ ora | date: 'HH:mm:ss' }}</div>
+      @if (!inRete) {
+        <ion-note class="nvx-offline">{{ 'attendance.pages.timbraturaKiosk.offlineBanner' | transloco }}</ion-note>
+      }
+      @if (kioskOffline.DaInviare > 0) {
+        <ion-note class="nvx-offline">{{ 'attendance.pages.timbraturaKiosk.pending' | transloco: { n: kioskOffline.DaInviare } }}</ion-note>
+      }
       @if (scelta) {
-        <!-- dipendente riconosciuto: reparto - attivita' della sede compatibili con lui (AT-TIMB.7) -->
-        <div class="nvx-scelta-titolo">{{ 'attendance.pages.timbraturaKiosk.choose' | transloco: { name: scelta.nominativo } }}</div>
+        <!-- dipendente riconosciuto: reparto - attivita' della sede compatibili con lui (AT-TIMB.7); senza rete: elenco della sede, dipendente non ancora riconosciuto -->
+        <div class="nvx-scelta-titolo">{{ (scelta.offline ? 'attendance.pages.timbraturaKiosk.chooseOffline' : 'attendance.pages.timbraturaKiosk.choose') | transloco: { name: scelta.nominativo } }}</div>
         <div class="nvx-scelta">
           @for (o of scelta.opzioni; track $index) {
             <ion-button expand="block" [fill]="$index === scelta.indiceDefault ? 'solid' : 'outline'" (click)="scegli(o)">
@@ -43,7 +49,7 @@
             </ion-button>
           }
         </div>
-        <ion-note>{{ 'attendance.pages.timbraturaKiosk.chooseTimeout' | transloco: { s: secondi } }}</ion-note>
+        <ion-note>{{ (scelta.offline ? 'attendance.pages.timbraturaKiosk.chooseTimeoutOffline' : 'attendance.pages.timbraturaKiosk.chooseTimeout') | transloco: { s: secondi } }}</ion-note>
         <ion-button fill="clear" color="medium" (click)="annullaScelta()">{{ 'common.buttons.cancel' | transloco }}</ion-button>
       } @else {
       <div class="nvx-pin">{{ pin ? '•'.repeat(pin.length) : ('attendance.pages.timbraturaKiosk.pinPrompt' | transloco) }}</div>

@@ -21,6 +21,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
         public bool Duplicato { get; set; }
         // lo stesso id e' in elaborazione adesso (invio contemporaneo): la nota non e' stata scartata, il client riprova piu' tardi
         public bool InCorso { get; set; }
+        /// <summary>rifiuto definitivo del server (errore di regola, motivo nei messaggi); ogni altro errore e' temporaneo e la coda riprova</summary>
+        public bool Scartata { get; set; }
         public int? IdDip_GG_Richiesta { get; set; }
     }
 }

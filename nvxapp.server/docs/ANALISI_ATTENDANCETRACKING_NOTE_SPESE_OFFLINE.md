@@ -20,7 +20,7 @@ Stato: **implementata** (28/11/2026), da provare nel browser (§8). Sta sopra la
 ## 2. Soluzione
 
 ### 2.1 Pagina utilizzabile senza rete
-- Stessa pagina e stesso modulo dell'uso normale, raggiungibili anche da `/notaspesarequestoffline` (rotta protetta da `attendanceOfflineGuard`, come per le timbrature): voce **Nota spese** della pagina comune «Lavoro senza rete».
+- Stessa pagina e stesso modulo dell'uso normale, raggiungibili anche da `/notaspesarequestoffline` (rotta protetta dal meccanismo comune `offlineOr` + `consentiOffline`, come per le timbrature): voce **Nota spese** della pagina comune «Lavoro senza rete».
 - Si lavora con la **copia locale** dei dati di supporto (`PresenzeOfflineDatiService`) quando manca il login o la rete: tipi di spesa e autovetture dell'azienda e del dipendente, scaricati a ogni collegamento (dopo il login, al ritorno della rete, all'apertura delle pagine) con la data; **validità 7 giorni**; la copia è di un solo utente e si cancella quando ne lavora un altro. Senza copia valida non si può compilare (mancano i tipi di spesa): la pagina lo dice.
 - Con il login e la rete la pagina funziona come prima; se il server non risponde (errore di rete) la nota va in coda invece di perdersi. Le note già inviate si modificano solo con la rete.
 
@@ -79,7 +79,7 @@ Il servizio (`Dip_GG_NotaSpesaOfflineService`) non duplica nessuna regola: costr
 ---
 
 ## 6. Punti aperti
-- Non c'è un limite complessivo della coda (numero o byte); se il browser rifiuta il salvataggio l'utente lo vede. Valutare `navigator.storage.persist()` perché il browser non cancelli l'archivio sotto pressione di spazio.
+- ~~Non c'è un limite complessivo della coda; valutare `navigator.storage.persist()`~~ — **fatto il 28/11/2026 (NS.12)**: `PresenzeOfflineDb.richiediPersistenza()` chiama `navigator.storage.persist()` (se non è già concesso) all'apertura dell'archivio e a ogni accodamento di nota, di timbratura e di timbratura del kiosk; vale per tutto l'archivio del sito (IndexedDB e `localStorage`), quindi copre anche le code delle timbrature e del kiosk. Il browser può rifiutare (o chiedere il permesso all'utente): si lavora lo stesso. Limite complessivo della coda delle note spese (di tutti gli utenti del dispositivo, solo le note ancora in attesa): **20 note** e **100 MB** di allegati (`NotaSpesaOfflineService.MaxNote` / `MaxMb`), più il controllo dello spazio libero stimato dal browser (`navigator.storage.estimate()`, allegati in base64 ≈ 1,4 volte il peso). Oltre, la nota **non si salva**, il modulo resta com'è e un messaggio dice quale limite è stato superato (it/en: `notaCodaPiena`, `notaCodaPesante`, `notaSpazio`); le note inviate o scartate non contano (gli allegati delle inviate sono già cancellati).
 - Il limite di dimensione della richiesta del server (Kestrel, default 30 MB) vale anche per l'invio offline: una nota da 15 MB di allegati in base64 sta dentro.
 
 ---
@@ -97,4 +97,4 @@ Il servizio (`Dip_GG_NotaSpesaOfflineService`) non duplica nessuna regola: costr
 - [x] `NS.9` Testi it/en (transloco e resx) e manuale (`attendance.it/en.md`)
 - [x] `NS.10` Build server e client (sviluppo e produzione), `has-pending-model-changes` pulito
 - [ ] `NS.11` Prova nel browser (modalità aereo, foto come allegato, ritorno della rete senza login, doppio invio, tipo di spesa cancellato nel frattempo, altro utente sullo stesso dispositivo, credenziale revocata) e su database reale
-- [ ] `NS.12` `navigator.storage.persist()` e limite complessivo della coda (§6)
+- [x] `NS.12` `navigator.storage.persist()` e limite complessivo della coda (§6) — fatto il 28/11/2026: persistenza richiesta al primo uso dell'archivio e a ogni accodamento; limite di 20 note e 100 MB di allegati più controllo dello spazio, con messaggio chiaro (it/en); non provato nel browser (build server e client sviluppo/produzione pulite)
