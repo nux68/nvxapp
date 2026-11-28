@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { IonCard, IonCardContent, IonContent, IonIcon, IonInput, IonItem, IonLabel } from '@ionic/angular';
+import { IonButton, IonCard, IonCardContent, IonContent, IonIcon, IonInput, IonItem, IonLabel, IonNote } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { LoginPageComponent } from './login-page.component';
 import { SharedComponentInfrastructureModule } from '../../../shared/shared-component-infrastructure.module';
@@ -13,7 +13,7 @@ import { SharedComponentInfrastructureModule } from '../../../shared/shared-comp
     CommonModule,
     FormsModule,
     ReactiveFormsModule ,
-    IonCard, IonCardContent, IonContent, IonIcon, IonInput, IonItem, IonLabel,
+    IonButton, IonCard, IonCardContent, IonContent, IonIcon, IonInput, IonItem, IonLabel, IonNote,
     RouterModule.forChild([
       {
         path: '',
