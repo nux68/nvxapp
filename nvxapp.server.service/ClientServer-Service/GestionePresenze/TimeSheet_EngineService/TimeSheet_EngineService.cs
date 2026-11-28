@@ -1692,6 +1692,11 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                 var (ancore, facoltative) = AncoreDelGiorno(allData, IdDip_RapportoLavoro, day, coppie, pause);
                 var esito = GestionePresenzeSequenza.Interpreta(valide.Select(t => t.Timbratura).ToList(), ancore, facoltative);
 
+                // giorno senza timbrature coperto da un giustificativo di assenza a giornata intera (diretto o approvato):
+                // non si lavora, nessuna timbratura e' mancante
+                if (esito.TimbratureMancanti && valide.Count == 0 && GiornoCopertoDaGiustificativo(allData, IdDip_RapportoLavoro, day, soloApprovati: true))
+                    return retVal;
+
                 if (esito.TimbratureMancanti)
                 {
                     Dip_GG_Result_Helper.AddDetail(ref retVal, GG_ResultStato.Err_TimbratureMancanti);
@@ -1776,12 +1781,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
             return retVal;
         }
 
-        private static bool GiornoCopertoDaGiustificativo(Timesheet_AllData_OutModel allData, int IdDip_RapportoLavoro, DateTime day)
+        // soloApprovati: solo giustificativi diretti o approvati; altrimenti anche quelli in approvazione
+        private static bool GiornoCopertoDaGiustificativo(Timesheet_AllData_OutModel allData, int IdDip_RapportoLavoro, DateTime day, bool soloApprovati = false)
         {
             var parGiust = allData.OrariSchema_4User_OutModel.Par_Giustificativi;
             return allData.Dip_GG_AllData_OutModel.Dip_GG_Giustificativi.Any(g =>
                        g.IdDip_RapportoLavoro == IdDip_RapportoLavoro && g.Data.Date == day.Date && !g.ToBeDeleted &&
                        g.RichiestaStato != StatoRichiesta.Cancellata && g.RichiestaStato != StatoRichiesta.Rifiutata &&
+                       (!soloApprovati || g.RichiestaStato == StatoRichiesta.Diretta || g.RichiestaStato == StatoRichiesta.Approvata) &&
                        (g.InputType == JustificationInputType.AllDay || g.InputType == JustificationInputType.IntegrateDay) &&
                        parGiust.Any(pg => pg.Id == g.IdPar_Giustificativi && pg.Tipo != TipoValore.Importo &&
                                           !pg.AutorizzaStraordinario && !pg.AnnullaPausa && pg.Segno == SignWithNeutral.Down));
