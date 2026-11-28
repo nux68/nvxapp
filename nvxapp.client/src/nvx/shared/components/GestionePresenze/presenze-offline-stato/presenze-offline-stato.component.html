@@ -1,0 +1,57 @@
+@if (visibile) {
+  <ion-card>
+    <ion-card-content>
+      <ion-item class="nvx-item-4-title">
+        <ion-label>{{ 'attendance.offline.titolo' | transloco }}</ion-label>
+        @if (daInviare > 0) {
+          <ion-button slot="end" fill="outline" [disabled]="inInvio || !online" (click)="inviaOra()">{{ 'attendance.offline.inviaOra' | transloco }}</ion-button>
+        }
+      </ion-item>
+
+      @if (mostra === 'timbrature') {
+        @for (t of timbrature; track t.id) {
+          <ion-item>
+            <ion-icon slot="start" [name]="iconaStato(t.stato)" [color]="coloreStato(t.stato)"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ t.dataDispositivo | date: 'dd/MM HH:mm' }} · {{ tipoTimbratura(t) }}</h3>
+              <p>{{ statoTesto(t.stato) }}@if (t.motivo) { · {{ t.motivo }}}</p>
+            </ion-label>
+            @if (t.stato === 'scartata') {
+              <ion-button slot="end" fill="clear" (click)="riprovaTimbratura(t)"><ion-icon slot="icon-only" name="refresh-outline"></ion-icon></ion-button>
+            }
+            <ion-button slot="end" fill="clear" color="danger" (click)="togliTimbratura(t)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+          </ion-item>
+        }
+        @for (t of timbratureSenzaUtente; track t.id) {
+          <ion-item>
+            <ion-icon slot="start" name="help-circle-outline" color="warning"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ t.dataDispositivo | date: 'dd/MM HH:mm' }} · {{ tipoTimbratura(t) }}</h3>
+              <p>{{ 'attendance.offline.senzaUtente' | transloco }}</p>
+            </ion-label>
+            <ion-button slot="end" fill="outline" (click)="inviaComeUtenteAttuale(t)">{{ 'attendance.offline.inviaComeUtenteAttuale' | transloco }}</ion-button>
+            <ion-button slot="end" fill="clear" color="danger" (click)="togliTimbratura(t)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+          </ion-item>
+        }
+      } @else {
+        @for (n of note; track n.id) {
+          <ion-item>
+            <ion-icon slot="start" [name]="iconaStato(n.stato)" [color]="coloreStato(n.stato)"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ n.dataDispositivo | date: 'dd/MM HH:mm' }} · {{ n.totale | number: '1.2-2' }} € · {{ 'attendance.offline.numeroSpese' | transloco: { n: n.numeroSpese } }}</h3>
+              <p>@if (n.descrizione) { {{ n.descrizione }} · }{{ statoTesto(n.stato) }}@if (n.motivo) { · {{ n.motivo }}}</p>
+            </ion-label>
+            @if (n.stato === 'scartata') {
+              <ion-button slot="end" fill="clear" (click)="riprovaNota(n)"><ion-icon slot="icon-only" name="refresh-outline"></ion-icon></ion-button>
+            }
+            <ion-button slot="end" fill="clear" color="danger" (click)="togliNota(n)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+          </ion-item>
+        }
+      }
+
+      @if (altri > 0) {
+        <ion-note class="ion-padding">{{ 'attendance.offline.altriUtenti' | transloco: { n: altri } }}</ion-note>
+      }
+    </ion-card-content>
+  </ion-card>
+}

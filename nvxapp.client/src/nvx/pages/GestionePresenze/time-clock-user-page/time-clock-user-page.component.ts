@@ -3,7 +3,10 @@ import { UserNavigationService } from '../../../Utility/infrastructure/user-navi
 import { DipGGTimbraturaService } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Timbratura/dip-gg-timbratura.service';
 import { Dip_GG_Timbratura_Stamp_InModel, Dip_GG_Timbratura_StampPrepare_InModel, Dip_GG_Timbratura_StampPrepare_OutModel } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Timbratura/Models/dip-gg-timbratura-model';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
-import { NavController } from '@ionic/angular';
+import { NavController, ToastController } from '@ionic/angular';
+import { TimbraturaOfflineService } from '../../../Utility/GestionePresenze/timbratura-offline.service';
+import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
+import { TimbraturaEvoluta_StampInModel } from '../../../ClientServer-Service/GestionePresenze/TimbraturaEvoluta/Models/timbratura-evoluta-model';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -33,6 +36,11 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
   private userHasEdited: boolean = false;
   public par_AttivitaList: Par_AttivitaModel[] = []
   public az_SubCommessaAttivita_4FullList: Az_SubCommessaAttivita_4FullListModel[] = [];
+  /** attivita' tra cui scegliere (dal server o, senza rete, dalla copia salvata sul dispositivo) */
+  public attivitaOpzioni: { id: number, descrizione: string }[] = [];
+  /** senza rete la timbratura va in coda sul dispositivo (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md, OFF.9) */
+  public senzaRete = false;
+  private codaOffline = false;
 
   constructor(
     protected override navCtrl: NavController,
@@ -41,7 +49,10 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
     private sharedParameterGestionePresenzeService: SharedParameterGestionePresenzeService,
     private dipGGTimbraturaService: DipGGTimbraturaService,
     private azSubCommessaAttivitaService: AzSubCommessaAttivitaService,
-    private transloco: TranslocoService
+    private transloco: TranslocoService,
+    private timbraturaOfflineService: TimbraturaOfflineService,
+    private datiOffline: PresenzeOfflineDatiService,
+    private toastCtrl: ToastController
   ) {
     super(navCtrl, userInterfaceService, fb);
   }
@@ -55,7 +66,35 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
     });
   }
 
+  /**
+   * Senza rete (o senza login, pagina /timeclockuseroffline) le attivita' vengono dalla copia salvata sul dispositivo (valida 7 giorni).
+   * Senza copia valida la scelta dell'attivita' non e' obbligatoria: il server usa quella di default e segnala l'anomalia.
+   */
+  private caricaDaCopia = (): Observable<Dip_GG_Timbratura_StampPrepare_OutModel | null> => {
+    this.senzaRete = true;
+    const copia = this.datiOffline.CopiaValida();
+    this.attivitaOpzioni = (copia?.timbratura.attivitaNormali ?? []).map(a => ({ id: a.idAz_SubCommessaAttivita, descrizione: a.descrizione }));
+    const prepare = new Dip_GG_Timbratura_StampPrepare_OutModel();
+    prepare.idPar_Attivita = this.attivitaOpzioni.find(a => a.id === copia?.timbratura.idAttivitaProposta)?.id ?? this.attivitaOpzioni[0]?.id ?? null;
+    const campo = this._editForm?.get('idPar_Attivita');
+    if (campo) {
+      if (this.attivitaOpzioni.length === 0)
+        campo.clearValidators();
+      else
+        campo.setValidators([Validators.required, Validators.min(1)]);
+      campo.updateValueAndValidity();
+    }
+    return of(prepare);
+  };
+
   LoadData = (): Observable<Dip_GG_Timbratura_StampPrepare_OutModel | null> => {
+
+    this.senzaRete = false;
+    if (this.datiOffline.UsaCopiaLocale)
+      return this.caricaDaCopia();
+    // con il login e la rete si aggiorna anche la copia per il lavoro senza rete (in secondo piano)
+    void this.datiOffline.Aggiorna();
+    this._editForm?.get('idPar_Attivita')?.setValidators([Validators.required, Validators.min(1)]);
 
     // solo le attività consentite al dipendente (l'utente corrente)
     const request_att = new GenericRequest<Az_SubCommessaAttivita_GetAll_4FullList_4User_InModel>(Az_SubCommessaAttivita_GetAll_4FullList_4User_InModel);
@@ -70,6 +109,10 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
 
         this.par_AttivitaList = prepare.data.par_Attivita;
         this.az_SubCommessaAttivita_4FullList = attivita.data?.az_SubCommessaAttivita ?? [];
+        this.attivitaOpzioni = this.az_SubCommessaAttivita_4FullList.map(a => ({
+          id: a.subCommessaAttivita_Id,
+          descrizione: [a.cliente_Descrizione, a.commessa_Decrizione, a.subCommessa_Decrizione, a.subCommessaAttivita_Par_Attivita_Descrizione].filter(x => !!x).join(' ')
+        }));
 
         // preselezione: attività dell'ultima timbratura se ancora consentita, altrimenti la prima consentita
         if (attivita.data?.idAz_SubCommessaAttivita_Proposta)
@@ -79,7 +122,8 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
       }),
       catchError(error => {
         console.error('Errore durante PrepareStamp:', error);
-        return of(null);
+        // rete caduta mentre si apre la pagina: si lavora con la copia locale
+        return error?.status === 0 ? this.caricaDaCopia() : of(null);
       })
     );
   };
@@ -92,6 +136,10 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
     request.data.excludeRicalc = false;
     request.data.idAz_SubCommessaAttivita = this._editForm.get('idPar_Attivita')?.value;
 
+    // senza rete (o senza login): in coda sul dispositivo, legata all'utente, con l'ora scelta/del dispositivo
+    if (this.datiOffline.UsaCopiaLocale)
+      return of(this.accodaTimbratura(stampDate, request.data.idAz_SubCommessaAttivita));
+
     return this.dipGGTimbraturaService.Stamp(request).pipe(
       map(() => {
         this.lastAction = `${this.formatTime(stampDate)} (${this.formatDate(stampDate)})`;
@@ -99,10 +147,50 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
       }),
       catchError(error => {
         console.error('Errore durante Stamp:', error);
+        // server non raggiungibile (errore di rete, nessuna risposta): la timbratura non si perde, resta in coda
+        if (error?.status === 0)
+          return of(this.accodaTimbratura(stampDate, request.data.idAz_SubCommessaAttivita));
         return of(false);
       })
     );
   };
+
+  /** timbratura normale in coda sul dispositivo; l'invio la manda a TimbraturaEvoluta/Stamp (o OfflineStamp) come "normale" e "offline" */
+  private accodaTimbratura(stampDate: Date, idAttivita: number | null): boolean {
+    const dati = new TimbraturaEvoluta_StampInModel();
+    dati.idAz_SubCommessaAttivita = idAttivita ?? 0;
+    // senza copia valida o senza attivita' scelta il server usa quella di default e segnala l'anomalia "da completare"
+    dati.attivitaDaCompletare = !idAttivita || this.datiOffline.CopiaValida() == null;
+    const item = this.timbraturaOfflineService.accoda(dati, 'normale', this.userHasEdited ? stampDate : undefined);
+    if (!item) {
+      void this.avviso(this.transloco.translate('attendance.offline.nessunUtente'));
+      return false;
+    }
+    this.codaOffline = true;
+    this.lastAction = `${this.formatTime(stampDate)} (${this.formatDate(stampDate)})`;
+    void this.avviso(this.transloco.translate('attendance.pages.timbraturaQr.queued'));
+    return true;
+  }
+
+  private async avviso(messaggio: string): Promise<void> {
+    const toast = await this.toastCtrl.create({ message: messaggio, duration: 4000, position: 'bottom' });
+    await toast.present();
+  }
+
+  // senza login non c'e' "indietro": si torna alla pagina del lavoro senza rete
+  override AfterSave(saved: boolean): void {
+    if (saved && this.codaOffline && this.datiOffline.UsaCopiaLocale && !this.hasSession) {
+      this.codaOffline = false;
+      this.navCtrl.navigateRoot('/offlinework');
+      return;
+    }
+    this.codaOffline = false;
+    super.AfterSave(saved);
+  }
+
+  private get hasSession(): boolean {
+    return this.datiOffline.HaSessione;
+  }
 
   override ionViewWillEnter() {
     this.userHasEdited = false;

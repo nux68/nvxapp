@@ -1,6 +1,36 @@
 {
   "attendance": {
     "formule": {"faseGiorno": "Giorno (prima della qualifica straordinari)", "faseFinale": "Finale (prima della scrittura delle causali)"},
+    "offline": {
+      "timbraturaInSede": "Timbratura in sede",
+      "timbraturaInSedeDesc": "Con il QR della postazione o scegliendo la sede; reparto e attività come con la rete.",
+      "timbratura": "Timbratura",
+      "timbraturaDesc": "Timbratura normale, con l'attività scelta tra quelle consentite.",
+      "notaSpesa": "Nota spese",
+      "notaSpesaDesc": "Compila una nota spese, anche con le foto dei giustificativi.",
+      "codaTimbrature": "Timbrature",
+      "codaNoteSpese": "Note spese",
+      "titolo": "Senza rete: in attesa di invio",
+      "inviaOra": "Invia ora",
+      "stato": {
+        "inCoda": "In coda, partirà alla riconnessione",
+        "inviata": "Inviata",
+        "scartata": "Scartata dal server"
+      },
+      "tipoSede": "In sede",
+      "tipoNormale": "Normale",
+      "senzaUtente": "Di una versione precedente, senza utente: non parte da sola.",
+      "inviaComeUtenteAttuale": "Invia come utente attuale",
+      "altriUtenti": "{{ n }} elementi di un altro utente: verranno inviati al suo prossimo collegamento.",
+      "numeroSpese": "{{ n }} spese",
+      "nessunUtente": "Utente non riconosciuto su questo dispositivo: collegati almeno una volta con la rete.",
+      "avvisoSenzaRete": "Senza rete: la timbratura resta nel telefono con la sua ora e parte alla riconnessione.",
+      "avvisoSenzaCopia": "Senza rete e con i dati non aggiornati: puoi timbrare lo stesso, l'attività sarà quella predefinita e l'ufficio del personale la completerà.",
+      "notaSenzaRete": "Senza rete: la nota spese resta nel telefono, con gli allegati, e parte alla riconnessione.",
+      "notaSenzaCopia": "Senza rete e senza i dati di supporto (tipi di spesa): collegati alla rete almeno una volta per compilare una nota spese.",
+      "notaNonSalvata": "La nota spese non è stata salvata sul dispositivo (spazio insufficiente o archivio non disponibile). Riduci gli allegati o libera spazio e riprova.",
+      "notaInCoda": "Senza rete: la nota spese è stata salvata sul dispositivo e partirà alla riconnessione."
+    },
     "common": {
       "tipoValore": "Tipo",
       "tipoValoreOrario": "Ore",

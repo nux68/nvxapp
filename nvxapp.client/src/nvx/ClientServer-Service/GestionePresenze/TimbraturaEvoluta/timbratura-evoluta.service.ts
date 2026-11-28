@@ -9,6 +9,7 @@ import {
   TimbraturaEvoluta_ConfigGetInModel, TimbraturaEvoluta_ConfigGetOutModel, TimbraturaEvoluta_ConfigPutInModel, TimbraturaEvoluta_ConfigPutOutModel,
   TimbraturaEvoluta_KioskRegistraInModel, TimbraturaEvoluta_KioskRegistraOutModel, TimbraturaEvoluta_KioskAnnullaInModel, TimbraturaEvoluta_KioskAnnullaOutModel, TimbraturaEvoluta_KioskStampInModel, TimbraturaEvoluta_KioskStampOutModel,
   TimbraturaEvoluta_KioskIdentificaInModel, TimbraturaEvoluta_KioskIdentificaOutModel, TimbraturaEvoluta_OpzioniInModel, TimbraturaEvoluta_OpzioniOutModel,
+  TimbraturaEvoluta_OfflineDatiInModel, TimbraturaEvoluta_OfflineDatiOutModel,
   TimbraturaEvoluta_PinGetAllInModel, TimbraturaEvoluta_PinGetAllOutModel, TimbraturaEvoluta_PinPutInModel, TimbraturaEvoluta_PinPutOutModel,
   TimbraturaEvoluta_QrCodeInModel, TimbraturaEvoluta_QrCodeOutModel, TimbraturaEvoluta_SediInModel, TimbraturaEvoluta_SediOutModel,
   TimbraturaEvoluta_StampInModel, TimbraturaEvoluta_StampOutModel, TimbraturaEvoluta_TerminaleSbloccaInModel, TimbraturaEvoluta_TerminaleSbloccaOutModel
@@ -40,6 +41,8 @@ export class TimbraturaEvolutaService {
   KioskIdentifica(m: GenericRequest<TimbraturaEvoluta_KioskIdentificaInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_KioskIdentificaInModel, TimbraturaEvoluta_KioskIdentificaOutModel>('KioskIdentifica', m, senzaDialogErrori); }
   KioskStamp(m: GenericRequest<TimbraturaEvoluta_KioskStampInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_KioskStampInModel, TimbraturaEvoluta_KioskStampOutModel>('KioskStamp', m, senzaDialogErrori); }
   TerminaleSblocca(m: GenericRequest<TimbraturaEvoluta_TerminaleSbloccaInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_TerminaleSbloccaInModel, TimbraturaEvoluta_TerminaleSbloccaOutModel>('TerminaleSblocca', m, senzaDialogErrori); }
+  // dati per timbrare senza rete (copia sul dispositivo): sedi, opzioni reparto-attivita', attivita' della timbratura normale
+  OfflineDati(m: GenericRequest<TimbraturaEvoluta_OfflineDatiInModel>, senzaDialogErrori = true) { return this.post<TimbraturaEvoluta_OfflineDatiInModel, TimbraturaEvoluta_OfflineDatiOutModel>('OfflineDati', m, senzaDialogErrori); }
   PinGetAll(m: GenericRequest<TimbraturaEvoluta_PinGetAllInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_PinGetAllInModel, TimbraturaEvoluta_PinGetAllOutModel>('PinGetAll', m, senzaDialogErrori); }
   PinPut(m: GenericRequest<TimbraturaEvoluta_PinPutInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_PinPutInModel, TimbraturaEvoluta_PinPutOutModel>('PinPut', m, senzaDialogErrori); }
 }

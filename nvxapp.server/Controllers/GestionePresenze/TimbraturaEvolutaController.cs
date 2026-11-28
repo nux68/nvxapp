@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.TimbraturaEvolutaService;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.TimbraturaEvolutaService.Models;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
+using nvxapp.server.Utility;
 
 namespace nvxapp.server.Controllers.GestionePresenze
 {
@@ -52,6 +53,14 @@ namespace nvxapp.server.Controllers.GestionePresenze
 
         [Authorize, HttpPost, Route("PinPut")]
         public async Task<GenericResult<TimbraturaEvoluta_PinPutOutModel>> PinPut(GenericRequest<TimbraturaEvoluta_PinPutInModel> inModel) => await _service.PinPut(inModel, false);
+
+        // dati per timbrare senza rete (sessione normale: si scaricano quando c'e' la rete)
+        [Authorize, HttpPost, Route("OfflineDati")]
+        public async Task<GenericResult<TimbraturaEvoluta_OfflineDatiOutModel>> OfflineDati(GenericRequest<TimbraturaEvoluta_OfflineDatiInModel> inModel) => await _service.OfflineDati(inModel, false);
+
+        // invio di una timbratura fatta senza rete: solo con la credenziale del dispositivo (X-Offline-Credential), non con il login
+        [OfflineDeviceOnly, HttpPost, Route("OfflineStamp")]
+        public async Task<GenericResult<TimbraturaEvoluta_StampOutModel>> OfflineStamp(GenericRequest<TimbraturaEvoluta_StampInModel> inModel) => await _service.OfflineStamp(inModel, false);
 
         [Authorize, HttpPost, Route("Info4Giorno")]
         public async Task<GenericResult<TimbraturaEvoluta_Info4GiornoOutModel>> Info4Giorno(GenericRequest<TimbraturaEvoluta_Info4GiornoInModel> inModel) => await _service.Info4Giorno(inModel, false);
