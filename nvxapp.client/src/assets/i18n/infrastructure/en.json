@@ -1399,6 +1399,8 @@
       "hello": "Hello {{name}}",
       "offlineNote": "You are offline: only the functions below are available. Collected data is sent as soon as the network is back.",
       "backOnline": "The network is back. Collected data is about to be sent; sign in again to use all functions.",
+      "backOnlineNoQueue": "The network is back: there is nothing to send. Sign in again to use all functions.",
+      "backOnlineNoIdentity": "The network is back, but this device is no longer enabled for offline work: sign in again to send the queued data.",
       "login": "Sign in",
       "actions": "What you can do offline",
       "noActions": "No function is available offline in this installation.",
