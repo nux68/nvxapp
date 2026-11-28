@@ -9,6 +9,9 @@
       "notaSpesa": "Expense report",
       "notaSpesaDesc": "Fill in an expense report, also with photos of the receipts.",
       "codaTimbrature": "Clockings",
+      "kiosk": "Clock-in kiosk",
+      "kioskDesc": "Employee clock-ins with PIN or badge: checked when the network is back.",
+      "codaKiosk": "Kiosk",
       "codaNoteSpese": "Expense reports",
       "titolo": "Offline: waiting to be sent",
       "inviaOra": "Send now",
@@ -29,7 +32,10 @@
       "notaSenzaRete": "Offline: the expense report stays on the phone, with its attachments, and is sent when the connection returns.",
       "notaSenzaCopia": "Offline and without the support data (expense types): connect to the network at least once to fill in an expense report.",
       "notaNonSalvata": "The expense report could not be saved on the device (not enough space or storage unavailable). Reduce the attachments or free some space and try again.",
-      "notaInCoda": "Offline: the expense report was saved on the device and will be sent when the connection returns."
+      "notaInCoda": "Offline: the expense report was saved on the device and will be sent when the connection returns.",
+      "notaCodaPiena": "There are already {{ max }} expense reports waiting to be sent on this device: the report was not saved. Connect to the network and wait for the others to be sent before filling in new ones.",
+      "notaCodaPesante": "The attachments waiting to be sent on this device would reach {{ totale }} MB (limit {{ max }} MB): the report was not saved. Reduce the attachments or wait for the reports already queued to be sent.",
+      "notaSpazio": "Not enough space on the device: the report was not saved. Free some space or reduce the attachments and try again."
     },
     "common": {
       "tipoValore": "Type",
@@ -162,6 +168,12 @@
         "kioskReset": "Cancel the device registration",
         "kioskResetTitle": "Cancel the registration?",
         "kioskResetMessage": "The site kiosk device will not be able to clock in until it is registered again from its Kiosk page.",
+        "kioskOfflineNote": "Without network the kiosk accepts PINs and badges without checking them: the clock-in stays on the device and the server checks them when the network is back, within the deferred clock-in limit. Unrecognised PINs and badges discard the clock-in and alert the administrators.",
+        "kioskQueueTitle": "Kiosk clock-ins made without network (this device)",
+        "kioskQueueCounts": "Queued: {{ q }} · Sent: {{ i }} · Discarded: {{ s }}",
+        "kioskQueueEmpty": "No clock-in made without network on this device.",
+        "kioskQueueClear": "Remove sent and discarded",
+        "kioskQueueHint": "The queue is the one of the device in use: to see the kiosk queue open this page on the kiosk.",
         "offlineSection": "Offline clock-ins",
         "offlineHours": "Deferred clock-ins accepted within (hours, 0 = never)",
         "note": "QR, position and kiosk clock-ins use the server time; those made without network use the phone time, within the limit, and stay flagged as deferred."
@@ -218,7 +230,13 @@
         "chooseTimeout": "Without a choice, the highlighted one is used in {{ s }} seconds",
         "noDepartment": "No department",
         "done": "{{ name }}: clock-in at {{ time }} recorded",
-        "offline": "Server not reachable: try again."
+        "offline": "Server not reachable: try again.",
+        "offlineBanner": "No network: PINs and badges are accepted and checked when the network is back.",
+        "queued": "Clock-in at {{ time }} recorded: it will be checked when the network is back.",
+        "queuedNotSaved": "Clock-in not saved on the device (not enough space or storage not available): try again.",
+        "chooseOffline": "Choose department and activity",
+        "chooseTimeoutOffline": "Without a choice, the employee's default activity is used in {{ s }} seconds",
+        "pending": "{{ n }} clock-ins waiting to be checked"
       },
       "turni": {
         "wd0": "Mon",

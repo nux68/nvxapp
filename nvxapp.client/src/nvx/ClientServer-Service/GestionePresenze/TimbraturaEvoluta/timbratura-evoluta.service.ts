@@ -10,6 +10,7 @@ import {
   TimbraturaEvoluta_KioskRegistraInModel, TimbraturaEvoluta_KioskRegistraOutModel, TimbraturaEvoluta_KioskAnnullaInModel, TimbraturaEvoluta_KioskAnnullaOutModel, TimbraturaEvoluta_KioskStampInModel, TimbraturaEvoluta_KioskStampOutModel,
   TimbraturaEvoluta_KioskIdentificaInModel, TimbraturaEvoluta_KioskIdentificaOutModel, TimbraturaEvoluta_OpzioniInModel, TimbraturaEvoluta_OpzioniOutModel,
   TimbraturaEvoluta_OfflineDatiInModel, TimbraturaEvoluta_OfflineDatiOutModel,
+  TimbraturaEvoluta_KioskOfflineStampInModel, TimbraturaEvoluta_KioskOfflineStampOutModel, TimbraturaEvoluta_KioskOpzioniSedeInModel, TimbraturaEvoluta_KioskOpzioniSedeOutModel,
   TimbraturaEvoluta_PinGetAllInModel, TimbraturaEvoluta_PinGetAllOutModel, TimbraturaEvoluta_PinPutInModel, TimbraturaEvoluta_PinPutOutModel,
   TimbraturaEvoluta_QrCodeInModel, TimbraturaEvoluta_QrCodeOutModel, TimbraturaEvoluta_SediInModel, TimbraturaEvoluta_SediOutModel,
   TimbraturaEvoluta_StampInModel, TimbraturaEvoluta_StampOutModel, TimbraturaEvoluta_TerminaleSbloccaInModel, TimbraturaEvoluta_TerminaleSbloccaOutModel
@@ -40,6 +41,9 @@ export class TimbraturaEvolutaService {
   Opzioni(m: GenericRequest<TimbraturaEvoluta_OpzioniInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_OpzioniInModel, TimbraturaEvoluta_OpzioniOutModel>('Opzioni', m, senzaDialogErrori); }
   KioskIdentifica(m: GenericRequest<TimbraturaEvoluta_KioskIdentificaInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_KioskIdentificaInModel, TimbraturaEvoluta_KioskIdentificaOutModel>('KioskIdentifica', m, senzaDialogErrori); }
   KioskStamp(m: GenericRequest<TimbraturaEvoluta_KioskStampInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_KioskStampInModel, TimbraturaEvoluta_KioskStampOutModel>('KioskStamp', m, senzaDialogErrori); }
+  // kiosk senza rete: elenco reparto - attivita' della sede da salvare sul kiosk e invio della coda con il login (con la credenziale offline si usa 'TimbraturaEvoluta/KioskOfflineStamp')
+  KioskOpzioniSede(m: GenericRequest<TimbraturaEvoluta_KioskOpzioniSedeInModel>, senzaDialogErrori = true) { return this.post<TimbraturaEvoluta_KioskOpzioniSedeInModel, TimbraturaEvoluta_KioskOpzioniSedeOutModel>('KioskOpzioniSede', m, senzaDialogErrori); }
+  KioskOfflineStampSessione(m: GenericRequest<TimbraturaEvoluta_KioskOfflineStampInModel>, senzaDialogErrori = true) { return this.post<TimbraturaEvoluta_KioskOfflineStampInModel, TimbraturaEvoluta_KioskOfflineStampOutModel>('KioskOfflineStampSessione', m, senzaDialogErrori); }
   TerminaleSblocca(m: GenericRequest<TimbraturaEvoluta_TerminaleSbloccaInModel>, senzaDialogErrori = false) { return this.post<TimbraturaEvoluta_TerminaleSbloccaInModel, TimbraturaEvoluta_TerminaleSbloccaOutModel>('TerminaleSblocca', m, senzaDialogErrori); }
   // dati per timbrare senza rete (copia sul dispositivo): sedi, opzioni reparto-attivita', attivita' della timbratura normale
   OfflineDati(m: GenericRequest<TimbraturaEvoluta_OfflineDatiInModel>, senzaDialogErrori = true) { return this.post<TimbraturaEvoluta_OfflineDatiInModel, TimbraturaEvoluta_OfflineDatiOutModel>('OfflineDati', m, senzaDialogErrori); }

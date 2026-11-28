@@ -2,7 +2,7 @@
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ModalController, NavController } from '@ionic/angular';
 import { Observable, catchError, from, map, of, throwError } from 'rxjs';
-import { NotaSpesaOfflineService } from '../../../Utility/GestionePresenze/nota-spesa-offline.service';
+import { NotaSpesaCodaLimiteError, NotaSpesaOfflineService } from '../../../Utility/GestionePresenze/nota-spesa-offline.service';
 import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
@@ -252,8 +252,13 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
       await this.noteSpeseOffline.accoda(body, this.byteAllegati);
       this.accodata = true;
       return true;
-    } catch {
-      await this.avviso(this.transloco.translate('attendance.offline.notaNonSalvata'));
+    } catch (e) {
+      // coda al limite: si dice quale (numero di note, peso degli allegati, spazio); altrimenti archivio non disponibile
+      const chiave = e instanceof NotaSpesaCodaLimiteError
+        ? (e.motivo === 'numero' ? 'notaCodaPiena' : e.motivo === 'byte' ? 'notaCodaPesante' : 'notaSpazio')
+        : 'notaNonSalvata';
+      const totale = e instanceof NotaSpesaCodaLimiteError ? e.totaleMb : 0;
+      await this.avviso(this.transloco.translate('attendance.offline.' + chiave, { max: chiave === 'notaCodaPiena' ? NotaSpesaOfflineService.MaxNote : NotaSpesaOfflineService.MaxMb, totale }));
       return false;
     }
   }

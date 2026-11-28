@@ -9,6 +9,7 @@ import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-ca
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab-menu.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
+import { KioskInCoda, KioskOfflineService } from '../../../Utility/GestionePresenze/kiosk-offline.service';
 import { TimbraturaEvolutaService } from '../../../ClientServer-Service/GestionePresenze/TimbraturaEvoluta/timbratura-evoluta.service';
 import {
   Az_SediTimbraturaModel, RegolaGeofence, TimbraturaEvoluta_ConfigGetInModel, TimbraturaEvoluta_KioskAnnullaInModel, TimbraturaEvoluta_ConfigPutInModel, TimbraturaEvoluta_SediInModel
@@ -17,6 +18,7 @@ import {
 /*
  Timbratura della sede (AT-TIMB.1-3): QR della postazione, geofence (coordinate, raggio, regola), kiosk e limite delle
  timbrature differite (offline). Il "+" del fab apre i PIN e i badge dei dipendenti (postazione QR e kiosk: menu Terminali).
+ Nella parte del kiosk anche la coda delle timbrature fatte senza rete su questo dispositivo (in coda, inviate, scartate: OFF.18).
 */
 @Component({
   selector: 'app-timbratura-sede-page',
@@ -53,9 +55,20 @@ export class TimbraturaSedePageComponent extends BasePageConfirmCancelComponent<
     public fabMenuService: FabMenuService,
     private transloco: TranslocoService,
     private languageService: LanguageService,
-    private alertCtrl: AlertController
+    private alertCtrl: AlertController,
+    public kioskOffline: KioskOfflineService
   ) {
     super(navCtrl, userInterfaceService, fb);
+  }
+
+  /** timbrature del kiosk senza rete di questo dispositivo per la sede selezionata (mai PIN o badge: nella lista non ci sono) */
+  get kioskCoda(): KioskInCoda[] {
+    const idAz_Sedi = this._editModel?.idAz_Sedi;
+    return this.kioskOffline.coda$.value.filter(x => x.idAz_Sedi === idAz_Sedi).sort((a, b) => b.dataDispositivo.localeCompare(a.dataDispositivo));
+  }
+
+  kioskCodaConta(stato: 'inCoda' | 'inviata' | 'scartata'): number {
+    return this.kioskCoda.filter(x => x.stato === stato).length;
   }
 
   get Title(): string { return this.transloco.translate('attendance.pages.timbraturaSede.title'); }

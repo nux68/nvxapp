@@ -2236,6 +2236,18 @@
   <data name="TimbOfflineGiaRicevuta" xml:space="preserve">
     <value>Timbratura già ricevuta: non è stata registrata una seconda volta.</value>
   </data>
+  <data name="TimbKioskOfflineNonRiconosciuto" xml:space="preserve">
+    <value>PIN o badge non riconosciuto: la timbratura fatta senza rete è stata scartata.</value>
+  </data>
+  <data name="TimbKioskOfflineBloccato" xml:space="preserve">
+    <value>Troppi PIN o badge non riconosciuti da questo kiosk: l'invio riprenderà tra qualche minuto.</value>
+  </data>
+  <data name="TimbKioskOfflineNotificaTitolo" xml:space="preserve">
+    <value>Timbratura del kiosk senza rete scartata</value>
+  </data>
+  <data name="TimbKioskOfflineNotificaTesto" xml:space="preserve">
+    <value>Il kiosk della sede {0} ha scartato {1} timbrature fatte senza rete con un PIN o un badge non riconosciuto (l'ultima del {2}).</value>
+  </data>
   <data name="TimbOfflineAnomalia_DaCompletare" xml:space="preserve">
     <value>Timbratura fatta senza rete con dati non aggiornati: salvata con l'attività predefinita, da completare a cura dell'ufficio del personale.</value>
   </data>
