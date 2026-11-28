@@ -81,6 +81,12 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         // timbratura fatta offline: vale l'ora del dispositivo (ISO locale, es. 2026-11-12T08:01:00)
         public bool Offline { get; set; }
         public string? DataDispositivo { get; set; }
+        // lavoro senza rete: id univoco generato dal dispositivo (anti-doppione: un secondo invio dello stesso id non crea un'altra timbratura)
+        public string? IdDispositivo { get; set; }
+        // timbratura normale (pagina Timbratura): senza sede, attivita' tra quelle consentite
+        public bool Normale { get; set; }
+        // dati di supporto del dispositivo scaduti o mancanti: l'attivita' non e' stata scelta (salvata con quella di default + anomalia)
+        public bool AttivitaDaCompletare { get; set; }
     }
 
     public class Dip_GG_TimbraturaInfoModel
@@ -103,6 +109,38 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
     public class TimbraturaEvoluta_StampOutModel : ModelResult
     {
         public Dip_GG_TimbraturaInfoModel? Info { get; set; }
+        // true = l'id del dispositivo era gia' stato ricevuto: la timbratura esiste gia', non ne e' stata creata un'altra
+        public bool Duplicato { get; set; }
+    }
+
+    // dati per timbrare senza rete (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md §3.4): solo dell'utente collegato, senza coordinate delle sedi
+    public class TimbraturaOfflineSedeModel
+    {
+        public Az_SediTimbraturaModel Sede { get; set; } = new();
+        public List<TimbraturaOpzioneModel> Opzioni { get; set; } = new();
+        public int IndiceDefault { get; set; }
+    }
+
+    // attivita' della timbratura normale
+    public class TimbraturaOfflineAttivitaModel
+    {
+        public int IdAz_SubCommessaAttivita { get; set; }
+        public string Descrizione { get; set; } = string.Empty;
+    }
+
+    public class TimbraturaEvoluta_OfflineDatiInModel { }
+    public class TimbraturaEvoluta_OfflineDatiOutModel : ModelResult
+    {
+        public DateTime GeneratoIl { get; set; }
+        // giorni in cui la copia sul dispositivo e' ancora valida (poi si timbra senza attivita': "da completare")
+        public int ValiditaGiorni { get; set; } = 7;
+        public string IdAspNetUsers { get; set; } = string.Empty;
+        public int? IdAz_Sedi_Proposta { get; set; }
+        public List<TimbraturaOfflineSedeModel> Sedi { get; set; } = new();
+        public List<TimbraturaOfflineAttivitaModel> AttivitaNormali { get; set; } = new();
+        public int IdAttivitaProposta { get; set; }
+        // ultima timbratura nota dell'utente (per proporre entrata o uscita)
+        public DateTime? UltimaTimbratura { get; set; }
     }
 
     // reparto - attivita' proposti al dipendente che timbra in una sede (AT-TIMB.7)

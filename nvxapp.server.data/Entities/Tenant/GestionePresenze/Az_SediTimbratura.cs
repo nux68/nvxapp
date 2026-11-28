@@ -78,6 +78,43 @@ namespace nvxapp.server.data.Entities.Tenant.GestionePresenze
         // kiosk: utente del dispositivo che ha registrato la timbratura per il dipendente
         [MaxLength(450)]
         public string? IdAspNetUsers_Operatore { get; set; }
+
+        // lavoro senza rete (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md): id univoco generato dal dispositivo
+        // (anti-doppione: lo stesso id inviato due volte crea una sola timbratura) e anomalia trovata all'invio
+        [MaxLength(64)]
+        public string? IdDispositivo { get; set; }
+        public AnomaliaTimbraturaOffline Anomalia { get; set; } = AnomaliaTimbraturaOffline.Nessuna;
+    }
+
+    /// <summary>timbratura inviata senza rete che il server ha salvato con un'attivita' di ripiego: l'HR la vede nelle Anomalie presenze</summary>
+    public enum AnomaliaTimbraturaOffline
+    {
+        Nessuna = 0,
+        /// <summary>dati di supporto del dispositivo scaduti o mancanti: attivita' non scelta, salvata con quella di default</summary>
+        DaCompletare = 1,
+        /// <summary>l'attivita' scelta offline non e' piu' valida: salvata con quella di default</summary>
+        AttivitaNonValida = 2
+    }
+
+    /*
+     Nota spese inviata senza rete (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OFFLINE.md): anti-doppione. La richiesta comune
+     (Dip_GG_Richiesta, schema Common) non si tocca: qui si "prenota" l'id univoco del dispositivo PRIMA di creare la nota
+     (indice univoco: due invii contemporanei dello stesso id non passano entrambi) e a invio riuscito si salva la richiesta creata.
+    */
+    public class Dip_GG_RichiestaOffline : BaseEntity
+    {
+        [Required]
+        [MaxLength(64)]
+        public required string IdDispositivo { get; set; }
+
+        [Required]
+        [MaxLength(450)]
+        public required string IdAspNetUsers { get; set; }
+
+        // richiesta creata (null finche' l'invio e' in corso)
+        public int? IdDip_GG_Richiesta { get; set; }
+
+        public DateTime DataRicezione { get; set; }
     }
 
     public class Dip_TimbraturaPin : BaseEntity
