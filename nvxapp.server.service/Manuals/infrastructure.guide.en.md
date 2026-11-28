@@ -122,6 +122,22 @@ Press **Save password** and then sign in with the new password.
 
 => /dashboard
 
+@@ /offlinedevices
+### How to
+1. Open **My devices**: you see the devices on which you can work offline.
+2. To turn off the access of a device press **Revoke** and confirm.
+3. If the company uses the PIN, press **Change PIN**, enter the new PIN twice (4-6 digits) and press **Save**.
+
+### Working offline
+When the network is missing the app opens on **Offline work**, with only the functions that do not need the network. If the PIN is on, it is asked when you open it. Collected data is sent by itself when the network is back; for the other functions press **Sign in**.
+
+### Warning
+- After 5 wrong PINs the offline access of the device is deleted: a new login with the network is needed. Data waiting to be sent is not lost.
+- If you forget the PIN, log in with the network and choose a new one.
+- The first login of a device always needs the network.
+
+=> /user
+
 @@ /companypoweradmin
 ### What you can do
 As CompanyPowerAdmin you are the company's main administrator:
@@ -216,6 +232,20 @@ An application offers employees an item your company does not use: in the **User
 - Only the CompanyPowerAdmin can change this configuration.
 
 => /usercompanylist /companypoweradmin
+
+@@ /offlinesetting
+### How to
+1. Open **Offline work**.
+2. Leave **Offline work enabled** on to let users work offline, or turn it off.
+3. Turn on **PIN on the device** if you want each user to choose a PIN to open offline work.
+4. Press **Confirm**.
+
+### Warning
+- The PIN is off by default; if you turn it on, each user chooses it at the next login with the network.
+- Turning the function off immediately invalidates the access already issued.
+- Only the CompanyPowerAdmin can change this setting.
+
+=> /companymenurestriction
 
 @@ /superuser
 ### What you can do
