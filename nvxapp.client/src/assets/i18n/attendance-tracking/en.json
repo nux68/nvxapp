@@ -333,6 +333,17 @@
           "confirmDeleteFormulaProfile": "Do you confirm deleting the formula profile?",
         "title": "Edit employee",
         "segPersonalData": "Personal data",
+        "segShort": {
+          "segPersonalData": "Per",
+          "segOther": "Oth",
+          "segSkills": "Ski",
+          "segEmployment": "Emp {{id}}",
+          "segGeneral": "Gen",
+          "segWorkSchedules": "Sch",
+          "segFormulaProfiles": "For",
+          "segCounters": "Cnt",
+          "segExpense": "Exp"
+        },
         "segOther": "Other",
         "segSkills": "Skills",
         "segEmployment": "Employment (ID {{id}})",

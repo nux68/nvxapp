@@ -333,6 +333,17 @@
           "confirmDeleteFormulaProfile": "Confermi la cancellazione del profilo formule?",
         "title": "User Department Edit",
         "segPersonalData": "Anagrafica",
+        "segShort": {
+          "segPersonalData": "Ana",
+          "segOther": "Var",
+          "segSkills": "Com",
+          "segEmployment": "Rap {{id}}",
+          "segGeneral": "Gen",
+          "segWorkSchedules": "Ora",
+          "segFormulaProfiles": "For",
+          "segCounters": "Con",
+          "segExpense": "Spe"
+        },
         "segOther": "Varie",
         "segSkills": "Competenze",
         "segEmployment": "Rapporto Lavoro (ID {{id}})",
