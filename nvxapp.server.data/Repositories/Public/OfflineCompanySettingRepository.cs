@@ -23,6 +23,12 @@ namespace nvxapp.server.data.Repositories.Public
             var setting = await OfCompanyAsync(idCompany);
             return setting?.Enabled ?? true;
         }
+
+        public async Task<bool> IsPinRequiredAsync(int idCompany)
+        {
+            var setting = await OfCompanyAsync(idCompany);
+            return setting?.PinRequired ?? false;
+        }
     }
 
     public interface IOfflineCompanySettingRepository : IRepository<OfflineCompanySetting>
@@ -31,5 +37,7 @@ namespace nvxapp.server.data.Repositories.Public
         Task<OfflineCompanySetting?> OfCompanyAsync(int idCompany);
         /// <summary>lavoro senza rete attivo per l'azienda (senza impostazione: si')</summary>
         Task<bool> IsEnabledAsync(int idCompany);
+        /// <summary>PIN locale richiesto dall'azienda (senza impostazione: no)</summary>
+        Task<bool> IsPinRequiredAsync(int idCompany);
     }
 }
