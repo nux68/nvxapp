@@ -122,6 +122,22 @@ Premi **Salva password** e poi accedi con la password nuova.
 
 => /dashboard
 
+@@ /offlinedevices
+### Come fare
+1. Apri **I miei dispositivi**: vedi i dispositivi su cui puoi lavorare senza rete.
+2. Per spegnere l'accesso di un dispositivo premi **Revoca** e conferma.
+3. Se l'azienda usa il PIN, premi **Cambia PIN**, scrivi il nuovo PIN due volte (4-6 cifre) e premi **Salva**.
+
+### Lavorare senza rete
+Quando la rete manca l'app si apre su **Lavoro senza rete**, con le sole funzioni che non richiedono la rete. Se è attivo il PIN, ti viene chiesto all'apertura. I dati raccolti partono da soli quando la rete torna; per le altre funzioni premi **Accedi**.
+
+### Attenzione
+- Dopo 5 PIN sbagliati l'accesso senza rete del dispositivo si cancella: serve un nuovo login con la rete. I dati in attesa non si perdono.
+- Se dimentichi il PIN fai il login con la rete e scegline uno nuovo.
+- Il primo accesso di un dispositivo richiede sempre la rete.
+
+=> /user
+
 @@ /companypoweradmin
 ### Cosa puoi fare
 Come CompanyPowerAdmin sei l'amministratore principale dell'azienda:
@@ -216,6 +232,20 @@ Un applicativo prevede per i dipendenti una voce che nella tua azienda non si us
 - Solo il CompanyPowerAdmin può cambiare questa configurazione.
 
 => /usercompanylist /companypoweradmin
+
+@@ /offlinesetting
+### Come fare
+1. Apri **Lavoro senza rete**.
+2. Lascia acceso **Lavoro senza rete attivo** per permettere agli utenti di lavorare senza rete, oppure spegnilo.
+3. Accendi **PIN sul dispositivo** se vuoi che ogni utente scelga un PIN da usare per aprire il lavoro senza rete.
+4. Premi **Conferma**.
+
+### Attenzione
+- Il PIN è spento di default; se lo accendi, ogni utente lo sceglie al prossimo login con la rete.
+- Spegnendo la funzione gli accessi già rilasciati non valgono più subito.
+- Solo il CompanyPowerAdmin può cambiare questa impostazione.
+
+=> /companymenurestriction
 
 @@ /superuser
 ### Cosa puoi fare
