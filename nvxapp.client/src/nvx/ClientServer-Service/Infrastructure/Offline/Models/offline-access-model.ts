@@ -32,6 +32,8 @@ export class OfflineDeviceRegisterInModel {
 export class OfflineDeviceRegisterOutModel extends ModelResult {
   /** falso = lavoro senza rete spento per l'azienda (o non ammesso): nessuna credenziale */
   public enabled = false;
+  /** l'azienda chiede il PIN locale: lo sceglie l'utente sul dispositivo (il server non lo conosce) */
+  public pinRequired = false;
   /** valore della credenziale: restituito solo qui */
   public token = '';
   public offlineDevice: OfflineDeviceModel | null = null;
@@ -89,6 +91,8 @@ export class OfflineDevicePingOutModel extends ModelResult {
 
 export class OfflineCompanySettingModel {
   public enabled = true;
+  /** PIN locale per aprire le pagine del lavoro senza rete (spento di default) */
+  public pinRequired = false;
 }
 
 export class OfflineCompanySettingGetInModel {

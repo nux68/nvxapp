@@ -1408,6 +1408,28 @@
       "sendResult": "Inviati: {{sent}}. Da ritentare: {{failed}}.",
       "sendNotPossible": "Invio non possibile ora: riprova quando la rete è stabile."
     },
+    "offlinePin": {
+      "chooseTitle": "Scegli il PIN",
+      "chooseMessage": "Per lavorare senza rete scegli un PIN di 4-6 cifre. Resta solo su questo dispositivo e ti verrà chiesto per aprire le funzioni senza rete.",
+      "pinPlaceholder": "PIN (4-6 cifre)",
+      "confirmPlaceholder": "Ripeti il PIN",
+      "save": "Salva",
+      "invalidFormat": "Il PIN deve avere da 4 a 6 cifre.",
+      "mismatch": "I due PIN non coincidono.",
+      "unlockTitle": "PIN",
+      "unlockMessage": "Inserisci il PIN per lavorare senza rete.",
+      "unlock": "Sblocca",
+      "wrong": "PIN errato. Tentativi rimasti: {{remaining}}.",
+      "cancel": "Annulla",
+      "ok": "OK",
+      "lockedTitle": "Accesso senza rete bloccato",
+      "lockedMessage": "Troppi tentativi sbagliati: l'accesso senza rete di questo dispositivo è stato cancellato. Accedi di nuovo con la rete. I dati raccolti restano in coda e non vengono persi.",
+      "notActiveTitle": "Lavoro senza rete non attivo",
+      "notActiveMessage": "Senza il PIN il lavoro senza rete non è attivo su questo dispositivo. Al prossimo accesso con la rete ti verrà richiesto di sceglierlo.",
+      "notAvailableMessage": "Il PIN richiede una connessione sicura (https): il lavoro senza rete non è attivo su questo dispositivo.",
+      "changedTitle": "PIN cambiato",
+      "changedMessage": "Il nuovo PIN vale da subito su questo dispositivo."
+    },
     "offlineDeviceList": {
       "title": "I miei dispositivi",
       "note": "Dispositivi su cui puoi lavorare senza rete. Ogni dispositivo riceve la credenziale dopo un login (vale 30 giorni, rinnovati a ogni login). Revoca quelli che non usi più o che hai perso.",
@@ -1418,6 +1440,7 @@
       "columnState": "Stato",
       "never": "Mai",
       "thisDevice": "questo dispositivo",
+      "changePin": "Cambia PIN",
       "empty": "Nessun dispositivo.",
       "confirmRevoke": "Revocare la credenziale di \"{{name}}\"? Il dispositivo non potrà più lavorare senza rete finché non rifai il login.",
       "filter": {
@@ -1436,6 +1459,8 @@
       "note": "Con la funzione attiva, dopo il login ogni dispositivo degli utenti dell'azienda riceve una credenziale con cui, se la rete manca, l'app si apre e permette le funzioni previste per il lavoro senza rete. I dati raccolti vengono inviati al ritorno della rete.",
       "enabled": "Lavoro senza rete attivo",
       "enabledNote": "Spegnendo la funzione, le credenziali già rilasciate nell'azienda non valgono più subito.",
+      "pinRequired": "PIN sul dispositivo",
+      "pinRequiredNote": "Se attivo, al prossimo login ogni utente sceglie un PIN di 4-6 cifre che gli viene chiesto per aprire il lavoro senza rete. Il PIN resta sul dispositivo (il server non lo conosce); dopo 5 tentativi sbagliati l'accesso senza rete si cancella e serve di nuovo il login con la rete.",
       "securityTitle": "Sicurezza",
       "security": "La credenziale è personale, vale solo per inviare i dati raccolti senza rete (nessun'altra funzione), scade dopo 30 giorni, si revoca da \"I miei dispositivi\" e dalla scheda utente, e non vale più se l'utente cambia password o viene disattivato."
     },
