@@ -12,15 +12,15 @@
         <ion-segment [value]="currSection_segment_main" (ionChange)="segment_main_segmentChanged($event)">
           <!-- BUTTON Anagrafica -->
           <ion-segment-button value="{{SEGMENT_MAIN_ANAGRAFICA}}">
-            <ion-label>{{ 'attendance.pages.userDepartmentEdit.segPersonalData' | transloco }}</ion-label>
+            <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segPersonalData' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segPersonalData' | transloco }}</span></ion-label>
           </ion-segment-button>
           <!-- BUTTON Varie -->
           <ion-segment-button value="{{SEGMENT_MAIN_VARIE}}">
-            <ion-label>{{ 'attendance.pages.userDepartmentEdit.segOther' | transloco }}</ion-label>
+            <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segOther' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segOther' | transloco }}</span></ion-label>
           </ion-segment-button>
           <!-- BUTTON Competenze -->
           <ion-segment-button value="{{SEGMENT_MAIN_COMPETENZE}}">
-            <ion-label>{{ 'attendance.pages.userDepartmentEdit.segSkills' | transloco }}</ion-label>
+            <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segSkills' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segSkills' | transloco }}</span></ion-label>
           </ion-segment-button>
           <!-- BUTTON Rapporto lavoro (Dinamico) -->
           @if (_editModel && _editModel.dip_RapportoLavoro) {
@@ -231,26 +231,26 @@
                 <div>
                   <ion-segment [value]="currSection_segment_dip_rapp[item_main.id]" (ionChange)="segment_dip_rapp_segmentChanged($event, item_main.id)">
                     <ion-segment-button value="{{SEGMENT_MAIN_RAPP_LAV}}{{item_main.id}}_{{SEGMENT_DIPRAPP_GENERALE}}">
-                      <ion-label>{{ 'attendance.pages.userDepartmentEdit.segGeneral' | transloco }}</ion-label>
+                      <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segGeneral' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segGeneral' | transloco }}</span></ion-label>
                     </ion-segment-button>
                     <ion-segment-button value="{{SEGMENT_MAIN_RAPP_LAV}}{{item_main.id}}_{{SEGMENT_DIPRAPP_PROF_HH}}">
-                      <ion-label>{{ 'attendance.pages.userDepartmentEdit.segWorkSchedules' | transloco }}</ion-label>
+                      <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segWorkSchedules' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segWorkSchedules' | transloco }}</span></ion-label>
                     </ion-segment-button>
                     @if (funzionalitaGestionePresenzeService.formulePersonalizzate) {
                       <ion-segment-button value="{{SEGMENT_MAIN_RAPP_LAV}}{{item_main.id}}_{{SEGMENT_DIPRAPP_PROF_FORM}}">
-                        <ion-label>{{ 'attendance.pages.userDepartmentEdit.segFormulaProfiles' | transloco }}</ion-label>
+                        <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segFormulaProfiles' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segFormulaProfiles' | transloco }}</span></ion-label>
                       </ion-segment-button>
                     }
                     <ion-segment-button value="{{SEGMENT_MAIN_RAPP_LAV}}{{item_main.id}}_{{SEGMENT_DIPRAPP_CONTATORI}}">
-                      <ion-label>{{ 'attendance.pages.userDepartmentEdit.segCounters' | transloco }}</ion-label>
+                      <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segCounters' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segCounters' | transloco }}</span></ion-label>
                     </ion-segment-button>
                     @if (funzionalitaGestionePresenzeService.sezioneSpesaRapporto) {
                       <ion-segment-button value="{{SEGMENT_MAIN_RAPP_LAV}}{{item_main.id}}_{{SEGMENT_DIPRAPP_SPESA}}">
-                        <ion-label>{{ 'attendance.pages.userDepartmentEdit.segExpense' | transloco }}</ion-label>
+                        <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segExpense' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segExpense' | transloco }}</span></ion-label>
                       </ion-segment-button>
                     }
                     <ion-segment-button value="{{SEGMENT_MAIN_RAPP_LAV}}{{item_main.id}}_{{SEGMENT_DIPRAPP_VARIE}}">
-                      <ion-label>{{ 'attendance.pages.userDepartmentEdit.segOther' | transloco }}</ion-label>
+                      <ion-label><span class="nvx-seg-lungo">{{ 'attendance.pages.userDepartmentEdit.segOther' | transloco }}</span><span class="nvx-seg-breve">{{ 'attendance.pages.userDepartmentEdit.segShort.segOther' | transloco }}</span></ion-label>
                     </ion-segment-button>
                   </ion-segment>
                   <!-- CONTENUTO: Rapporto lavoro Generale -->
