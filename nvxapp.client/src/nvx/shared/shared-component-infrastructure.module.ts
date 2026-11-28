@@ -21,6 +21,7 @@ import { TicketAttachComponent } from './components/infrastructure/ticket-attach
 import { TicketActionDialogComponent } from './components/infrastructure/ticket-action-dialog/ticket-action-dialog.component';
 import { DeletionDialogComponent } from './components/infrastructure/deletion-dialog/deletion-dialog.component';
 import { DipSelectorModalComponent } from './components/infrastructure/dip-selector-modal/dip-selector-modal.component';
+import { RecordNavigatorComponent } from './components/infrastructure/record-navigator/record-navigator.component';
 
 
 @NgModule({
@@ -31,11 +32,11 @@ import { DipSelectorModalComponent } from './components/infrastructure/dip-selec
     IonBreadcrumb, IonBreadcrumbs, IonButton, IonButtons, IonCard, IonCardContent, IonCheckbox, IonCol, IonContent, IonFooter, IonGrid, IonHeader, IonIcon, IonInput, IonItem, IonItemOption, IonItemOptions, IonLabel, IonList, IonMenuButton, IonNote, IonPopover, IonProgressBar, IonRow, IonSearchbar, IonSelect, IonSelectOption, IonTextarea, IonTitle, IonToggle, IonToolbar,
     GenericFilterPipe,
     HoverPopupComponent, HoverPopupDirective,
-    NvxListComponent, NvxListCellDirective, NvxListMobileDirective, NvxListOptionsComponent, NvxActionsMenuComponent,
+    NvxListComponent, NvxListCellDirective, NvxListMobileDirective, NvxListOptionsComponent, NvxActionsMenuComponent, RecordNavigatorComponent,
     TranslocoPipe,
     NvxDatetimeLocaleDirective
   ],
   declarations: [BreadcrumbsImpersonateComponent, PageToolbarComponent, SlideButtonCancellaModificaComponent, PageButtonbarComponent, GenericDialogComponent, AddUserCompanyComponent, AddCompanyComponent, TicketAttachComponent, TicketActionDialogComponent, DeletionDialogComponent, DipSelectorModalComponent/*, FabMenuComponent*/],
-  exports: [BreadcrumbsImpersonateComponent, GenericFilterPipe, PageToolbarComponent, SlideButtonCancellaModificaComponent, PageButtonbarComponent, HoverPopupComponent, HoverPopupDirective, AddUserCompanyComponent, AddCompanyComponent, TicketAttachComponent, TicketActionDialogComponent, DeletionDialogComponent, DipSelectorModalComponent, NvxListComponent, NvxListCellDirective, NvxListMobileDirective, NvxListOptionsComponent, NvxActionsMenuComponent, TranslocoPipe, NvxDatetimeLocaleDirective/*, FabMenuComponent*/]
+  exports: [BreadcrumbsImpersonateComponent, GenericFilterPipe, PageToolbarComponent, SlideButtonCancellaModificaComponent, PageButtonbarComponent, HoverPopupComponent, HoverPopupDirective, AddUserCompanyComponent, AddCompanyComponent, TicketAttachComponent, TicketActionDialogComponent, DeletionDialogComponent, DipSelectorModalComponent, NvxListComponent, NvxListCellDirective, NvxListMobileDirective, NvxListOptionsComponent, NvxActionsMenuComponent, RecordNavigatorComponent, TranslocoPipe, NvxDatetimeLocaleDirective/*, FabMenuComponent*/]
 })
 export class SharedComponentInfrastructureModule { }
