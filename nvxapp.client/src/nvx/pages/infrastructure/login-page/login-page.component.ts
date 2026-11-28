@@ -17,6 +17,7 @@ import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-ca
 import { TranslocoService } from '@jsverse/transloco';
 import { OfflineStoreService } from '../../../Utility/infrastructure/offline-store.service';
 import { OfflineService } from '../../../Utility/infrastructure/offline.service';
+import { OfflinePinService } from '../../../Utility/infrastructure/offline-pin.service';
 import { OFFLINE_WORK_URL } from '../../RoleGuard/infrastructure/offline-guard';
 
 @Component({
@@ -40,7 +41,8 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
               private signalrService: SignalrService,
               private transloco: TranslocoService,
               private offlineStore: OfflineStoreService,
-              public offlineService: OfflineService
+              public offlineService: OfflineService,
+              private offlinePin: OfflinePinService
   ) {
     super(navCtrl, userInterfaceService, fb);
 
@@ -72,14 +74,15 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
     this.serverNonRaggiungibile = false;
     if (this.authService.Token != null)
       return;
+    // chi ha appena rinunciato al PIN resta sul login (con il pulsante "Lavora senza rete" per riprovare): niente rimando automatico
     if (!this.offlineService.IsOnline) {
-      if (this.offlineStore.HasValidIdentity)
+      if (this.offlineStore.HasValidIdentity && !this.offlinePin.Declined)
         this.lavoraSenzaRete();
       return;
     }
     void this.offlineService.IsServerReachable().then(raggiungibile => {
       this.serverNonRaggiungibile = !raggiungibile;
-      if (!raggiungibile && this.offlineStore.HasValidIdentity && this.authService.Token == null)
+      if (!raggiungibile && this.offlineStore.HasValidIdentity && this.authService.Token == null && !this.offlinePin.Declined)
         this.lavoraSenzaRete();
     });
   }

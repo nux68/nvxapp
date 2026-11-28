@@ -15,6 +15,11 @@ Il menu laterale è diviso in sezioni espandibili: **Accesso**, **Amministrazion
 ### Lavori in background
 Le operazioni lunghe (export, report, manuali) girano in background: l'avanzamento compare nella **barra dei lavori** in alto nella pagina. Quando un file è pronto premi il suo pulsante per scaricarlo; puoi chiudere la notifica quando non ti serve più.
 
+### Lavorare senza rete
+Se la tua azienda lo prevede, dopo un login con la rete il dispositivo si ricorda di te: quando la rete manca, l'app si apre sulla pagina **Lavoro senza rete**. Qui trovi solo le funzioni che si possono usare senza rete (per esempio registrare una timbratura) e quanto è in attesa di essere inviato; il menu mostra le stesse funzioni. I dati raccolti restano sul dispositivo e partono da soli appena la rete torna, senza rifare il login. Per usare tutte le funzioni premi **Accedi** quando la rete è tornata.
+> Il primo accesso richiede sempre la rete. L'accesso senza rete vale 30 giorni, rinnovati a ogni login, ed è personale di ogni dispositivo: finisce con il logout, con il cambio della password o se l'utente viene disattivato.
+Se l'azienda ha attivato il **PIN**, dopo il login scegli un PIN di 4-6 cifre: ti viene chiesto per aprire la pagina **Lavoro senza rete** e le funzioni senza rete. Il PIN resta solo sul dispositivo (il server non lo conosce) e si cambia da **I miei dispositivi**. Dopo 5 tentativi sbagliati l'accesso senza rete di quel dispositivo si cancella e serve di nuovo il login con la rete: i dati in attesa di invio non si perdono.
+
 ### Impersonare un utente {SuperUser, PowerAdmin, Admin, DealerPowerAdmin, DealerAdmin, FinancialAdvisorPowerAdmin, FinancialAdvisorAdmin, CompanyPowerAdmin, CompanyAdmin}
 Dagli elenchi degli utenti, dei centri, degli studi e delle aziende il pulsante **Impersona** ti fa entrare nell'applicazione "come" un altro utente, per vedere quello che vede o per aiutarlo. In alto compare il percorso degli utenti impersonati: cliccando su un nome torni a quell'utente.
 > Le operazioni fatte impersonando un utente restano tracciate con l'utente che ha fatto il login.
@@ -50,6 +55,14 @@ Da qui colleghi un **assistente AI** (Claude Code o Claude Desktop) a nvxapp: l'
 > Puoi chiedere all'assistente un report (per esempio "fammi il piano ferie di novembre"): riceve i dati del report, su cui puoi fargli domande, e ti dà un collegamento per scaricare il PDF, valido per pochi minuti.
 > Ogni collegamento ha un limite di chiamate al minuto e al giorno; gli elenchi molto lunghi arrivano all'assistente in parte, e lui ti propone di restringere la richiesta.
 
+@@ /offlinedevices
+I dispositivi su cui puoi lavorare senza rete. Ogni dispositivo riceve l'accesso senza rete dopo un login con la rete.
+1. Apri la voce: per ogni dispositivo vedi il nome, l'ultimo uso, la scadenza e lo stato; il dispositivo che stai usando è segnalato.
+2. Con **Revoca** spegni subito l'accesso senza rete di un dispositivo che non usi più o che hai perso: potrà lavorare di nuovo senza rete solo dopo un nuovo login con la rete.
+3. Se l'azienda ha attivato il PIN, premi **Cambia PIN** per sceglierne uno nuovo per questo dispositivo.
+> La revoca non si può annullare. L'accesso senza rete si revoca da solo quando cambi la password o l'utente viene disattivato; l'amministratore dell'azienda può revocarlo dalla scheda dell'utente.
+> Con **Tutti** vedi anche i dispositivi già revocati o scaduti.
+
 @@ /companypoweradmin
 La pagina riservata al CompanyPowerAdmin dell'azienda, con le informazioni sull'azienda e sugli applicativi attivi.
 
@@ -79,6 +92,14 @@ Qui il CompanyPowerAdmin decide se gli utenti dell'azienda possono collegare un 
 2. Conferma: da quel momento gli assistenti collegati dagli utenti vedono gli strumenti del loro ruolo.
 > Con l'accesso attivo, i dati che l'assistente legge vengono inviati al fornitore dell'AI scelto dall'utente: valuta se indicarlo nell'informativa ai dipendenti e nel registro dei trattamenti.
 > Puoi spegnere l'accesso in qualsiasi momento: vale subito per tutti i collegamenti, anche quelli creati da chi impersona un utente dell'azienda.
+
+@@ /offlinesetting
+Qui il CompanyPowerAdmin decide se gli utenti dell'azienda possono lavorare senza rete. La funzione è **attiva** finché non la spegni.
+1. Con **Lavoro senza rete attivo** acceso, dopo il login ogni dispositivo riceve l'accesso senza rete, valido solo per inviare i dati raccolti con le funzioni previste.
+2. Con **PIN sul dispositivo** acceso, al prossimo login ogni utente sceglie un PIN di 4-6 cifre che gli viene chiesto per aprire il lavoro senza rete. Il PIN è spento di default.
+3. Conferma per salvare.
+> Spegnendo la funzione gli accessi già rilasciati nell'azienda non valgono più subito.
+> Il PIN non arriva mai al server: dopo 5 tentativi sbagliati l'accesso senza rete del dispositivo si cancella e l'utente deve accedere di nuovo con la rete; i dati in attesa non si perdono.
 
 @@ /superuser
 La pagina del SuperUser, con le informazioni generali dell'installazione.
