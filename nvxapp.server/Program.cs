@@ -56,6 +56,8 @@ Boolean useCors = Installers.InstallCors(builder);
 Installers.InstallAuthentication(builder, useSignalR);
 // endpoint MCP per i client AI (Mcp:Enabled): autenticazione con il token personale, vedi Utility/McpEndpoint.cs
 Boolean useMcp = McpEndpoint.Install(builder);
+// credenziale offline del dispositivo (lavoro senza rete): schema "DeviceOffline" e limite di frequenza, vedi Utility/OfflineDeviceEndpoint.cs
+OfflineDeviceEndpoint.Install(builder);
 // dietro un reverse proxy (Docker): IP e schema originali da X-Forwarded-*; disattivato di default (ReverseProxy:Enabled)
 Boolean useReverseProxy = Installers.InstallForwardedHeaders(builder);
 
@@ -148,6 +150,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     FallBackToParentUICultures = true,
 });
 
+// limite di frequenza delle richieste con la credenziale offline (solo quelle: le altre non sono toccate)
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
