@@ -338,7 +338,7 @@
           "segPersonalData": "Anag",
           "segOther": "Var",
           "segSkills": "Comp",
-          "segEmployment": "Rap. {{id}}",
+          "segEmployment": "Rapp. {{id}}",
           "segGeneral": "Gen",
           "segWorkSchedules": "Prof",
           "segFormulaProfiles": "Form",
