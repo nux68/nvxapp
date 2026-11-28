@@ -18,6 +18,8 @@ import { ShowcaseService } from '../nvx/Utility/infrastructure/showcase.service'
 import { MenuLayoutService } from '../nvx/Utility/infrastructure/menu-layout.service';
 import { SlidingItemsService } from '../nvx/Utility/infrastructure/sliding-items.service';
 import { SITE_NAME } from '../nvx/Utility/infrastructure/site-name';
+import { OfflineService } from '../nvx/Utility/infrastructure/offline.service';
+import { OfflineUpdateService } from '../nvx/Utility/infrastructure/offline-update.service';
 import { ApplicationType, LivelloLicenza } from '../nvx/ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 
 
@@ -93,6 +95,8 @@ export class AppComponent implements OnInit {
               public showcaseService: ShowcaseService,
               public menuLayoutService: MenuLayoutService, // menu desktop fisso o chiuso
               slidingItemsService: SlidingItemsService, // richiude le righe a scorrimento aperte (mobile)
+              private offlineService: OfflineService, // lavoro senza rete: invio automatico delle code al ritorno della rete
+              private offlineUpdateService: OfflineUpdateService, // avviso "nuova versione disponibile" (service worker, solo produzione)
               titleService: Title
               )
   {
@@ -446,6 +450,7 @@ export class AppComponent implements OnInit {
       case 'LicenseCatalogListPageComponent':
       case 'LicenseManagementPageComponent':
       case 'McpTokenListPageComponent':
+      case 'OfflineDeviceListPageComponent':
         return this.authService.Token != null;
 
       // notifiche (tutti), scadenzario e prese visione (utenti dell'azienda, i ruoli li filtra la voce di menu): a login fatto
