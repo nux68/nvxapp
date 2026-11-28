@@ -1,6 +1,7 @@
 import { combineLatest } from 'rxjs';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { AccountService } from '../nvx/ClientServer-Service/Infrastructure/Account/account.service';
 import { AuthService } from '../nvx/Utility/infrastructure/auth.service';
 import { UserNavigationService } from '../nvx/Utility/infrastructure/user-navigation.service';
@@ -19,6 +20,10 @@ import { MenuLayoutService } from '../nvx/Utility/infrastructure/menu-layout.ser
 import { SlidingItemsService } from '../nvx/Utility/infrastructure/sliding-items.service';
 import { SITE_NAME } from '../nvx/Utility/infrastructure/site-name';
 import { OfflineService } from '../nvx/Utility/infrastructure/offline.service';
+import { OfflineStoreService } from '../nvx/Utility/infrastructure/offline-store.service';
+import { OfflineUiService } from '../nvx/Utility/infrastructure/offline-ui.service';
+import { OfflineUiAction } from '../nvx/Utility/infrastructure/offline-ui.model';
+import { OFFLINE_WORK_URL } from '../nvx/pages/RoleGuard/infrastructure/offline-guard';
 import { OfflineUpdateService } from '../nvx/Utility/infrastructure/offline-update.service';
 import { ApplicationType, LivelloLicenza } from '../nvx/ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 
@@ -97,6 +102,9 @@ export class AppComponent implements OnInit {
               slidingItemsService: SlidingItemsService, // richiude le righe a scorrimento aperte (mobile)
               private offlineService: OfflineService, // lavoro senza rete: invio automatico delle code al ritorno della rete
               private offlineUpdateService: OfflineUpdateService, // avviso "nuova versione disponibile" (service worker, solo produzione)
+              private offlineStore: OfflineStoreService, // identita' offline: decide il menu senza login
+              private offlineUi: OfflineUiService, // azioni dei moduli per il menu senza rete
+              private router: Router,
               titleService: Title
               )
   {
@@ -111,6 +119,32 @@ export class AppComponent implements OnInit {
       : undefined;
     this.showcaseMenuAperto = (sezioneLogin ?? this.groupedShowcaseMenu[0])?.menuHeader.title ?? '';
 
+  }
+
+  // ---- lavoro senza rete (ANALISI_INFRASTRUCTURE_OFFLINE.md): menu ridotto senza login ----------------------------------
+  public readonly offlineWorkUrl = OFFLINE_WORK_URL;
+
+  /**
+   * Senza login e con un'identita' offline valida, quando la rete manca o si e' nelle pagine del lavoro senza rete, il menu
+   * mostra solo cio' che funziona offline (le azioni dei moduli) e, a rete tornata, "Accedi": le voci dello showcase
+   * richiedono la rete. Con la rete e fuori da queste pagine resta lo showcase (si arriva al login).
+   */
+  public get menuSenzaRete(): boolean {
+    return this.authService.Token == null && this.offlineStore.HasValidIdentity
+      && (!this.offlineService.IsOnline || this.inPaginaOffline);
+  }
+
+  public get azioniSenzaRete(): OfflineUiAction[] {
+    return this.offlineUi.Actions;
+  }
+
+  public get reteDisponibile(): boolean {
+    return this.offlineService.IsOnline;
+  }
+
+  private get inPaginaOffline(): boolean {
+    const url = (this.router.url ?? '').split(/[?#]/)[0];
+    return url === OFFLINE_WORK_URL || this.offlineUi.Actions.some(a => url === a.url.split(/[?#]/)[0]);
   }
 
   // voci di menu per ruolo; quelle degli applicativi solo se attivi (MainMenuService)
