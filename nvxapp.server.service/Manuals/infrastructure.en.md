@@ -15,6 +15,11 @@ The side menu is divided into expandable sections: **Access**, **Administration*
 ### Background jobs
 Long operations (exports, reports, manuals) run in the background: progress appears in the **jobs bar** at the top of the page. When a file is ready press its button to download it; you can close the notification when you no longer need it.
 
+### Working offline
+If your company allows it, after a login with the network the device remembers you: when the network is missing the app opens on the **Offline work** page. Here you find only the functions that can be used offline (for example recording a clock-in) and what is waiting to be sent; the menu shows the same functions. Collected data stays on the device and is sent by itself as soon as the network is back, without logging in again. To use all the functions press **Sign in** when the network is back.
+> The first login always needs the network. Offline access is valid for 30 days, renewed at every login, and is personal to each device: it ends with the logout, with a password change or if the user is disabled.
+If the company has turned on the **PIN**, after logging in you choose a 4-6 digit PIN: it is asked to open the **Offline work** page and the offline functions. The PIN stays only on the device (the server does not know it) and is changed from **My devices**. After 5 wrong attempts the offline access of that device is deleted and a login with the network is needed again: data waiting to be sent is not lost.
+
 ### Impersonating a user {SuperUser, PowerAdmin, Admin, DealerPowerAdmin, DealerAdmin, FinancialAdvisorPowerAdmin, FinancialAdvisorAdmin, CompanyPowerAdmin, CompanyAdmin}
 From the lists of users, dealers, financial advisors and companies the **Impersonate** button lets you enter the application "as" another user, to see what they see or to help them. The path of the impersonated users appears at the top: clicking a name takes you back to that user.
 > Operations performed while impersonating are recorded with the user who logged in.
@@ -50,6 +55,14 @@ From here you connect an **AI assistant** (Claude Code or Claude Desktop) to nvx
 > You can ask the assistant for a report (for example "give me the November vacation plan"): it receives the report data, which you can ask questions about, and gives you a link to download the PDF, valid for a few minutes.
 > Each connection has a limit of calls per minute and per day; very long lists reach the assistant only in part, and it suggests narrowing the request.
 
+@@ /offlinedevices
+The devices on which you can work offline. Each device receives offline access after a login with the network.
+1. Open the item: for each device you see the name, last use, expiry and state; the device you are using is marked.
+2. With **Revoke** you immediately turn off the offline access of a device you no longer use or have lost: it will be able to work offline again only after a new login with the network.
+3. If the company has turned on the PIN, press **Change PIN** to choose a new one for this device.
+> Revoking cannot be undone. Offline access is revoked automatically when you change your password or the user is disabled; the company administrator can revoke it from the user record.
+> With **All** you also see devices already revoked or expired.
+
 @@ /companypoweradmin
 The page reserved to the company's CompanyPowerAdmin, with information about the company and the active applications.
 
@@ -79,6 +92,14 @@ Here the CompanyPowerAdmin decides whether the company's users can connect an AI
 2. Confirm: from then on the assistants connected by users see the tools of their role.
 > With access enabled, the data the assistant reads is sent to the AI provider chosen by the user: consider mentioning it in the employee privacy notice and in the record of processing activities.
 > You can turn access off at any time: it applies immediately to all connections, including those created by someone impersonating a user of the company.
+
+@@ /offlinesetting
+Here the CompanyPowerAdmin decides whether the company's users can work offline. The function is **on** until you turn it off.
+1. With **Offline work enabled** on, after logging in each device receives offline access, valid only to send the data collected with the functions provided.
+2. With **PIN on the device** on, at the next login each user chooses a 4-6 digit PIN that is asked to open offline work. The PIN is off by default.
+3. Confirm to save.
+> Turning the function off immediately invalidates the access already issued in the company.
+> The PIN never reaches the server: after 5 wrong attempts the offline access of the device is deleted and the user must log in again with the network; data waiting to be sent is not lost.
 
 @@ /superuser
 The SuperUser page, with general information about the installation.
