@@ -63,6 +63,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
         private readonly ILicenseGuard _licenseGuard;
         private readonly IPaymentSettlementManager _paymentSettlementManager;
         private readonly IApplicationActivationAuthorizer _authorizer;
+        private readonly IOfflineDeviceRepository _offlineDeviceRepository;
 
 
         public AccountService(IMapper mapper,
@@ -96,6 +97,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                               IPaymentSettlementManager paymentSettlementManager,
                               IApplicationActivationAuthorizer authorizer,
                               ICommonDipendenteUtility commonDipendenteUtility,
+                              IOfflineDeviceRepository offlineDeviceRepository,
 
                               SignInManager<ApplicationUser> signInManager
                               ) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
@@ -124,6 +126,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
             _paymentSettlementManager = paymentSettlementManager;
             _authorizer = authorizer;
             _hubContext = hubContext;
+            _offlineDeviceRepository = offlineDeviceRepository;
         }
 
 
@@ -1420,6 +1423,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                         if (userCompany.Disabled && !model.Data.UserCompanyEdit.Disabled.Value)
                             await VerificaLimiteUtentiAzienda(userCompany.IdCompany);
                         userCompany.Disabled = model.Data.UserCompanyEdit.Disabled.Value;
+                        // utente disattivato: le sue credenziali offline (lavoro senza rete) si revocano (ANALISI_INFRASTRUCTURE_OFFLINE.md)
+                        if (userCompany.Disabled)
+                            await _offlineDeviceRepository.RevocaDiUtenteAsync(userCompany.IdAspNetUsers, userCompany.IdCompany, DateTime.Now);
                     }
 
                     await _userCompanyRepository.UpdateAsync(userCompany);

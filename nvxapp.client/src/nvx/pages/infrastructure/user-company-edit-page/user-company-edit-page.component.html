@@ -104,6 +104,29 @@
         <ion-note class="nvx-nota-disabled">{{ 'pages.userCompanyEdit.disabledNote' | transloco }}</ion-note>
       </form>
 
+      <!-- lavoro senza rete: dispositivi con la credenziale offline attiva, revocabili dall'HR -->
+      @if (mostraDispositiviOffline) {
+        <br />
+        <ion-item class="nvx-item-4-title">
+          <ion-label>{{ 'pages.userCompanyEdit.offlineDevices' | transloco }}</ion-label>
+        </ion-item>
+        @if (offlineDevices.length === 0) {
+          <ion-note class="nvx-nota-disabled">{{ 'pages.userCompanyEdit.offlineDevicesNone' | transloco }}</ion-note>
+        } @else {
+          @for (d of offlineDevices; track d.id) {
+            <ion-item>
+              <ion-label>
+                <h3>{{ d.name }}</h3>
+                <p>{{ 'pages.userCompanyEdit.offlineDeviceExpires' | transloco: { date: (d.expiresAt | date: 'shortDate') } }}</p>
+              </ion-label>
+              <ion-button slot="end" fill="outline" color="danger" (click)="revocaDispositivoOffline(d.id)">{{ 'pages.userCompanyEdit.offlineDeviceRevoke' | transloco }}</ion-button>
+            </ion-item>
+          }
+          <ion-button expand="block" fill="outline" color="danger" (click)="revocaDispositivoOffline(0)">{{ 'pages.userCompanyEdit.offlineDeviceRevokeAll' | transloco }}</ion-button>
+        }
+        <ion-note class="nvx-nota-disabled">{{ 'pages.userCompanyEdit.offlineDevicesNote' | transloco }}</ion-note>
+      }
+
       <br />
 
     </ion-card-content>
