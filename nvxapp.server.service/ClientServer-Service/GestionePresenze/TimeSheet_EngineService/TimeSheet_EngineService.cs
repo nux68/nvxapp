@@ -1997,6 +1997,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
             if (par_ProfiloOrario.IdGiustificativo_Assenza_Ingiust > 0)
             {
                 var dip_GG_Giustificativi = allData.Dip_GG_AllData_OutModel.Dip_GG_Giustificativi.FindAll(x => x.IdPar_Giustificativi == par_ProfiloOrario.IdGiustificativo_Assenza_Ingiust &&
+                                                                                                               x.IdDip_RapportoLavoro == IdDip_RapportoLavoro &&
                                                                                                                x.Data == day).FirstOrDefault();
 
                 if (dip_GG_Result.HH_Teo.Ticks > 0)
@@ -2004,10 +2005,31 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                     bool justIsRequired = false;
                     TimeSpan diff = new TimeSpan();
 
-                    if (dip_GG_Result.HH_Teo > dip_GG_Result.HH_Lav)
+                    // ore ancora da coprire: teoriche - lavorate, al netto degli altri giustificativi del giorno (stessi criteri
+                    // di GeneraCausali: diretti o approvati, non a importo, ne' autorizzazione straordinario o pausa non fruita;
+                    // segno - riduce il dovuto, segno + lo aumenta). Prima non si toglievano: con 1 ora di ferie e 7 lavorate
+                    // nasceva anche 1 ora di assenza ingiustificata (assenze 2 ore, ordinarie 6, un'ora in eccedenza).
+                    var giustificato = TimeSpan.Zero;
+                    foreach (var g in allData.Dip_GG_AllData_OutModel.Dip_GG_Giustificativi)
+                    {
+                        if (g.IdDip_RapportoLavoro != IdDip_RapportoLavoro || g.Data.Date != day.Date || g.ToBeDeleted ||
+                            g.IdPar_Giustificativi == par_ProfiloOrario.IdGiustificativo_Assenza_Ingiust ||
+                            !(g.RichiestaStato == StatoRichiesta.Diretta || g.RichiestaStato == StatoRichiesta.Approvata))
+                            continue;
+                        var par = orariSchema.Par_Giustificativi.FirstOrDefault(pg => pg.Id == g.IdPar_Giustificativi);
+                        if (par == null || par.Tipo == TipoValore.Importo || par.AutorizzaStraordinario || par.AnnullaPausa)
+                            continue;
+                        if (par.Segno == SignWithNeutral.Down)
+                            giustificato += g.Hours ?? TimeSpan.Zero;
+                        else if (par.Segno == SignWithNeutral.Up)
+                            giustificato -= g.Hours ?? TimeSpan.Zero;
+                    }
+
+                    var mancanti = dip_GG_Result.HH_Teo.ToTimeSpan() - dip_GG_Result.HH_Lav.ToTimeSpan() - giustificato;
+                    if (mancanti > TimeSpan.Zero)
                     {
                         justIsRequired = true;
-                        diff = dip_GG_Result.HH_Teo - dip_GG_Result.HH_Lav;
+                        diff = mancanti;
                     }
 
 
