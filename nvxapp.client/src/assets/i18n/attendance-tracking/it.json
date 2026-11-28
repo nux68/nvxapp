@@ -322,6 +322,7 @@
         "outOfEmploymentNoMovements": "{{date}}: {{status}}, giorno fuori dal rapporto di lavoro. Non sono ammessi movimenti.",
         "outOfEmploymentDeleteOnly": "Giorno fuori dal rapporto di lavoro: si può solo cancellare",
         "noActiveEmployment": "Nessu rapporto di lavoro attivo per il {{date}}",
+        "lockedTimesheet": "Il cartellino del mese è chiuso: non si possono fare modifiche. Per modificarlo va prima riaperto con il tasto \"Riapri\".",
         "confirmDeleteReasonCode": "Confermi la cancellazione della causale",
         "confirmDeleteClocking": "Confermi la cancellazione della timbratura",
         "confirmDeleteJustification": "Confermi la cancellazione del gistificativo"
