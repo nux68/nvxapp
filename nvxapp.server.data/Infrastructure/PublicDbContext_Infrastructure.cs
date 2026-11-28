@@ -70,6 +70,10 @@ namespace nvxapp.server.data.Infrastructure
         public DbSet<McpCompanySetting> McpCompanySetting { get; set; }
         public DbSet<McpCallLog> McpCallLog { get; set; }
 
+        // lavoro senza rete (ANALISI_INFRASTRUCTURE_OFFLINE.md)
+        public DbSet<OfflineDevice> OfflineDevice { get; set; }
+        public DbSet<OfflineCompanySetting> OfflineCompanySetting { get; set; }
+
         private void Define_Table_DbContext_Infrastructure(ModelBuilder modelBuilder)
         {
             //1
@@ -90,6 +94,35 @@ namespace nvxapp.server.data.Infrastructure
             Gen_License(modelBuilder);
             Gen_Payments(modelBuilder);
             Gen_Mcp(modelBuilder);
+            Gen_Offline(modelBuilder);
+        }
+
+        /*
+         Lavoro senza rete (ANALISI_INFRASTRUCTURE_OFFLINE.md).
+            - OfflineDevice        : si cerca per impronta (unica); una sola credenziale attiva per dispositivo (indice univoco
+                                     filtrato sulle non revocate); eliminata con l'utente e con l'azienda
+            - OfflineCompanySetting: una riga per azienda
+        */
+        private void Gen_Offline(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<OfflineDevice>(entity =>
+            {
+                entity.ToTable("OfflineDevice", Schema);
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.TokenHash).IsUnique();
+                entity.HasIndex(e => e.IdAspNetUsers);
+                entity.HasIndex(e => e.DeviceId).IsUnique().HasFilter("\"RevokedAt\" IS NULL");
+                entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.IdAspNetUsers).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne<Company>().WithMany().HasForeignKey(e => e.IdCompany).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<OfflineCompanySetting>(entity =>
+            {
+                entity.ToTable("OfflineCompanySetting", Schema);
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.IdCompany).IsUnique();
+                entity.HasOne<Company>().WithMany().HasForeignKey(e => e.IdCompany).OnDelete(DeleteBehavior.Cascade);
+            });
         }
 
         /*
