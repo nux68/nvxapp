@@ -40,6 +40,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
         private readonly IDip_AnagraficaRepository _dip_AnagraficaRepository;
         private readonly IDip_RapportoLavoroRepository _dip_RapportoLavoroRepository;
         private readonly IDip_GG_TimbraturaRepository _dip_GG_TimbraturaRepository;
+        private readonly IDip_GG_TimbraturaInfoRepository _dip_GG_TimbraturaInfoRepository;
         private readonly IDip_GG_GiustificativiRepository _dip_GG_GiustificativiRepository;
         private readonly IDip_GG_ResultRepository _dip_GG_ResultRepository;
         private readonly IDip_ProfiloOrarioRepository _dip_ProfiloOrarioRepository;
@@ -54,6 +55,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
         public GestionePresenzeAnomalie(IDip_AnagraficaRepository dip_AnagraficaRepository,
                                         IDip_RapportoLavoroRepository dip_RapportoLavoroRepository,
                                         IDip_GG_TimbraturaRepository dip_GG_TimbraturaRepository,
+                                        IDip_GG_TimbraturaInfoRepository dip_GG_TimbraturaInfoRepository,
                                         IDip_GG_GiustificativiRepository dip_GG_GiustificativiRepository,
                                         IDip_GG_ResultRepository dip_GG_ResultRepository,
                                         IDip_ProfiloOrarioRepository dip_ProfiloOrarioRepository,
@@ -68,6 +70,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
             _dip_AnagraficaRepository = dip_AnagraficaRepository;
             _dip_RapportoLavoroRepository = dip_RapportoLavoroRepository;
             _dip_GG_TimbraturaRepository = dip_GG_TimbraturaRepository;
+            _dip_GG_TimbraturaInfoRepository = dip_GG_TimbraturaInfoRepository;
             _dip_GG_GiustificativiRepository = dip_GG_GiustificativiRepository;
             _dip_GG_ResultRepository = dip_GG_ResultRepository;
             _dip_ProfiloOrarioRepository = dip_ProfiloOrarioRepository;
@@ -85,6 +88,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
             new Dip_AnagraficaRepository(db, sp, hca),
             new Dip_RapportoLavoroRepository(db, sp, hca),
             new Dip_GG_TimbraturaRepository(db, sp, hca),
+            new Dip_GG_TimbraturaInfoRepository(db, sp, hca),
             new Dip_GG_GiustificativiRepository(db, sp, hca),
             new Dip_GG_ResultRepository(db, sp, hca),
             new Dip_ProfiloOrarioRepository(db, sp, hca),
@@ -120,9 +124,15 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
 
             var timbrature = _dip_GG_TimbraturaRepository.FindAll(t => idRapporti.Contains(t.IdDip_RapportoLavoro)
                                                                       && t.GiornoCompetenza >= dal && t.GiornoCompetenza < dopo)
-                                                        .Select(t => new { t.IdDip_RapportoLavoro, t.GiornoCompetenza, t.Timbratura, t.RichiestaStato })
+                                                        .Select(t => new { t.Id, t.IdDip_RapportoLavoro, t.GiornoCompetenza, t.Timbratura, t.RichiestaStato })
                                                         .ToList()
                                                         .ToLookup(t => (t.IdDip_RapportoLavoro, t.GiornoCompetenza.Date));
+            // timbrature inviate senza rete e salvate con un'attivita' di ripiego (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md, OFF.8)
+            var anomalieOffline = _dip_GG_TimbraturaInfoRepository.FindAll(i => idRapporti.Contains(i.IdDip_RapportoLavoro) && i.Anomalia != AnomaliaTimbraturaOffline.Nessuna
+                                                                               && i.Dip_GG_TimbraturaNavigation!.GiornoCompetenza >= dal && i.Dip_GG_TimbraturaNavigation.GiornoCompetenza < dopo)
+                                                                 .Select(i => new { i.IdDip_GG_Timbratura, i.Anomalia })
+                                                                 .ToList()
+                                                                 .ToDictionary(i => i.IdDip_GG_Timbratura, i => i.Anomalia);
             var giustificativi = _dip_GG_GiustificativiRepository.FindAll(g => idRapporti.Contains(g.IdDip_RapportoLavoro)
                                                                               && g.Data >= dal && g.Data < dopo)
                                                                 .Select(g => new { g.IdDip_RapportoLavoro, g.Data, g.RichiestaStato })
@@ -184,6 +194,11 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
 
                     if (inAttesa)
                         g.Aggiungi(AnomaliaTipo.RichiestaInAttesa, AnomaliaGravita.Errore);
+
+                    // timbrature fatte senza rete salvate con l'attivita' di default: da completare o da verificare
+                    foreach (var t in delGiorno.Where(t => anomalieOffline.ContainsKey(t.Id)).OrderBy(t => t.Timbratura))
+                        g.Aggiungi(anomalieOffline[t.Id] == AnomaliaTimbraturaOffline.DaCompletare ? AnomaliaTipo.TimbraturaDaCompletare : AnomaliaTipo.AttivitaNonValida,
+                                   AnomaliaGravita.Avviso, t.Timbratura.ToString("HH:mm"));
 
                     if (!calcolato)
                     {
@@ -616,6 +631,10 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
         PausaMancante = 7,
         PausaEccessiva = 8,
         Ritardo = 9,
+        /// <summary>timbratura fatta senza rete con i dati del dispositivo scaduti: attivita' non scelta</summary>
+        TimbraturaDaCompletare = 10,
+        /// <summary>timbratura fatta senza rete con un'attivita' non piu' valida all'invio</summary>
+        AttivitaNonValida = 11,
     }
 
     /// <summary>Errore = da sistemare prima dell'export paghe; Avviso = da verificare</summary>

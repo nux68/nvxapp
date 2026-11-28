@@ -29,6 +29,13 @@ Da qui registri l'entrata e l'uscita. In alto vedi sempre l'ultima timbratura re
 
 La timbratura si registra con data e ora correnti. Se hai dimenticato una timbratura o ne hai registrata una sbagliata non puoi modificarla direttamente: usa la **Richiesta timbratura**.
 
+**Senza rete.** Se manca la connessione la timbratura non si perde: resta nel telefono con la sua ora e parte da sola quando la rete torna, anche senza rifare il login. Puoi usarla anche aprendo l'app senza rete, dalla pagina **Lavoro senza rete** (serve almeno un accesso fatto in precedenza con la rete su quel telefono). Le attività proposte sono quelle dell'ultimo collegamento, valide 7 giorni: oltre, puoi timbrare lo stesso ma l'attività sarà quella predefinita e l'ufficio del personale la completerà. In fondo alla pagina vedi le timbrature in attesa, quelle inviate e quelle scartate con il motivo.
+
+@@ /timbraturaqr
+Timbratura nella sede dell'azienda: inquadra il QR della postazione con la fotocamera (oppure scegli la sede) e premi **Timbra**. Il telefono chiede la posizione per il controllo della sede; se l'azienda lo prevede scegli anche reparto e attività.
+
+**Senza rete** funziona come la timbratura normale: la timbratura resta nel telefono con la sua ora e il codice del QR, e parte da sola al ritorno della rete. Il controllo del QR e della sede lo rifà il server sull'ora in cui hai timbrato; se un controllo non torna la timbratura viene scartata e la vedi in fondo alla pagina con il motivo. Se l'attività scelta non è più valida la timbratura viene comunque registrata con l'attività predefinita e segnalata all'ufficio del personale.
+
 @@ /requests
 L'elenco di tutte le tue richieste (giustificativi, timbrature, correzioni) con il loro stato: **in attesa**, **approvata** o **rifiutata**. Apri una richiesta per vederne il dettaglio.
 
@@ -65,6 +72,8 @@ Da qui prepari e invii una nuova nota spese per il rimborso.
 4. Conferma per mandare la nota in approvazione.
 
 Per i rimborsi chilometrici indica i km e l'autovettura. Gli allegati ammessi sono PDF e immagini, fino a 5 MB ciascuno e 15 MB in tutto.
+
+**Senza rete** puoi compilare la nota anche con le foto dei giustificativi: resta nel telefono e parte da sola al ritorno della rete (tipi di spesa e autovetture sono quelli dell'ultimo collegamento, validi 7 giorni). La nota inviata viene controllata come quelle fatte con la rete; se viene scartata la vedi in fondo alla pagina con il motivo e puoi correggerla e rifarla. Se il telefono non ha spazio per salvarla ti viene detto e il modulo resta com'è.
 
 @@ /notaspeseuser
 L'elenco delle tue note spese con lo stato di ciascuna. Apri una nota per vedere spese e allegati.
@@ -199,6 +208,7 @@ I dipendenti sono gli utenti dell'azienda con ruolo User. Nella loro scheda si i
 ## Domande frequenti
 - **I dipendenti devono installare qualcosa?** No: usano il browser dello smartphone o del computer.
 - **Chi approva le richieste?** Gli approvatori del reparto del dipendente; l'amministratore può approvare per tutti.
+- **Posso timbrare o fare una nota spese senza rete?** Sì, dal telefono su cui hai già fatto un accesso con la rete: timbrature e note spese restano nel telefono e partono al ritorno della rete, senza rifare il login. Le trovi in fondo alle pagine di timbratura e di nota spese, con il loro stato.
 - **Posso usarlo con il mio programma paghe?** Sì: l'export delle causali si configura con modelli adatti al programma paghe che usi.
 - **Una timbratura è sbagliata, come la correggo?** Il dipendente fa una richiesta timbratura; l'amministratore può correggerla direttamente dal Calendario HR.
 - **Perché non riesco ad approvare un mese?** Si approvano solo i cartellini chiusi: un mese ancora in corso resta provvisorio.

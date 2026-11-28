@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { OfflineQueueSender, OfflineUiAction, iOfflineUiProvider } from './offline-ui.model';
+import { OfflineUiAttendanceTrackingService } from './offline-ui-attendance-tracking.service';
 
 /*
  Registro del lavoro senza rete (ANALISI_INFRASTRUCTURE_OFFLINE.md, sezione 5): unisce le azioni e gli inviatori dei moduli.
@@ -18,11 +19,12 @@ export class OfflineUiService {
 
   private registrati: iOfflineUiProvider[] = [];
 
-  constructor() { }
+  constructor(private attendanceTracking: OfflineUiAttendanceTrackingService) { }
 
-  /** fornitori dei rami (vedi punto 1 sopra): vuoto in Infrastructure */
+  /** fornitori dei rami (vedi punto 1 sopra): in Infrastructure sono vuoti, li valorizzano i rami */
   private get fornitori(): iOfflineUiProvider[] {
     return [
+      this.attendanceTracking,
     ];
   }
 

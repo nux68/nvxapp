@@ -12,7 +12,9 @@ export enum AnomaliaTipo {
   GiornoNonLavorativo = 6,
   PausaMancante = 7,
   PausaEccessiva = 8,
-  Ritardo = 9
+  Ritardo = 9,
+  TimbraturaDaCompletare = 10,
+  AttivitaNonValida = 11
 }
 
 export enum AnomaliaGravita {

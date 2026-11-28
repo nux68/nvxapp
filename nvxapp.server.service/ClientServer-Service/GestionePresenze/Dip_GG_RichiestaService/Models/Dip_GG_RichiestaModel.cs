@@ -66,6 +66,9 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
         public decimal Totale { get; set; }
         public int NumeroSpese { get; set; }
 
+        /// <summary>nota inviata senza rete: id univoco del dispositivo; resta nel riepilogo salvato nella richiesta e la rende rintracciabile (anti-doppione)</summary>
+        public string? IdDispositivo { get; set; }
+
         /// <summary>solo nell'invio: spese con i loro allegati</summary>
         public List<Dip_GG_Richiesta_Body_NotaSpesa_Spesa>? Spese { get; set; }
     }

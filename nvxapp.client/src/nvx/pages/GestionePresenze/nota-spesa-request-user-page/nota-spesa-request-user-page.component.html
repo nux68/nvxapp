@@ -5,6 +5,14 @@
 
 <ion-content [fullscreen]="true">
 
+  @if (senzaRete) {
+    <ion-card>
+      <ion-card-content>
+        <ion-note [color]="copiaMancante ? 'danger' : 'medium'">{{ (copiaMancante ? 'attendance.offline.notaSenzaCopia' : 'attendance.offline.notaSenzaRete') | transloco }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+  }
+
   <ion-card>
     <ion-card-content>
 
@@ -130,6 +138,8 @@
 
     </ion-card-content>
   </ion-card>
+
+  <app-presenze-offline-stato mostra="noteSpese"></app-presenze-offline-stato>
 
 </ion-content>
 

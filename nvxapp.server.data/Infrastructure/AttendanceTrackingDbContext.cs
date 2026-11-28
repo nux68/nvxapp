@@ -94,6 +94,7 @@ namespace nvxapp.server.data.Infrastructure
         // timbratura evoluta (AT-TIMB)
         public virtual DbSet<Az_SediTimbratura> Az_SediTimbratura { get; set; }
         public virtual DbSet<Dip_GG_TimbraturaInfo> Dip_GG_TimbraturaInfo { get; set; }
+        public virtual DbSet<Dip_GG_RichiestaOffline> Dip_GG_RichiestaOffline { get; set; }
         public virtual DbSet<Dip_TimbraturaPin> Dip_TimbraturaPin { get; set; }
 
         // smart working (AT-SW)
@@ -132,6 +133,13 @@ namespace nvxapp.server.data.Infrastructure
                 entity.HasIndex(t => t.IdDip_GG_Timbratura).IsUnique();
                 // anti-replay del QR: lo stesso codice (sede + slot) una sola volta per dipendente
                 entity.HasIndex(t => new { t.IdAz_Sedi, t.QrSlot, t.IdDip_RapportoLavoro }).IsUnique().HasFilter("\"QrSlot\" IS NOT NULL");
+                // anti-doppione del lavoro senza rete: lo stesso id del dispositivo una sola volta per rapporto di lavoro
+                entity.HasIndex(t => new { t.IdDip_RapportoLavoro, t.IdDispositivo }).IsUnique().HasFilter("\"IdDispositivo\" IS NOT NULL");
+            });
+
+            modelBuilder.Entity<Dip_GG_RichiestaOffline>(entity =>
+            {
+                entity.HasIndex(t => t.IdDispositivo).IsUnique();
             });
 
             modelBuilder.Entity<Dip_TimbraturaPin>(entity =>
