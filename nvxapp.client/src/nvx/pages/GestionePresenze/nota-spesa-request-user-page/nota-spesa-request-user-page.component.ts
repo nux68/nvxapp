@@ -1,7 +1,7 @@
-﻿import { Component, ChangeDetectionStrategy } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ModalController, NavController } from '@ionic/angular';
-import { Observable, catchError, from, map, of, throwError } from 'rxjs';
+import { Observable, catchError, from, map, of, throwError, timeout } from 'rxjs';
 import { NotaSpesaCodaLimiteError, NotaSpesaOfflineService } from '../../../Utility/GestionePresenze/nota-spesa-offline.service';
 import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
@@ -72,7 +72,8 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
               private modalCtrl: ModalController,
               private dipRapportoAutovettureService: DipRapportoAutovettureService,
               private noteSpeseOffline: NotaSpesaOfflineService,
-              private datiOffline: PresenzeOfflineDatiService) {
+              private datiOffline: PresenzeOfflineDatiService,
+              private cdr: ChangeDetectorRef) {
 
     super(navCtrl, userInterfaceService, fb);
   }
@@ -126,22 +127,41 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     if (!this.idRichiesta && this.datiOffline.UsaCopiaLocale)
       this.caricaDaCopia();
     else {
+      // nuova nota: intanto i tipi e le autovetture della copia locale, cosi' la pagina e' subito utilizzabile anche se la rete
+      // "c'e' ma non funziona" (wifi senza internet, segnale debole: la chiamata resterebbe appesa); la risposta del server li sostituisce
+      if (!this.idRichiesta) {
+        const copia = this.datiOffline.CopiaValida();
+        this.tipiSpesa = copia?.tipiSpesa ?? [];
+        this.autovetture = copia?.autovetture ?? [];
+      }
       // con il login e la rete si aggiorna anche la copia per il lavoro senza rete (in secondo piano)
       void this.datiOffline.Aggiorna();
-      this.parTipoSpesaService.GetAll(new GenericRequest<Par_TipoSpesaInModel>(Par_TipoSpesaInModel)).subscribe({
+      this.parTipoSpesaService.GetAll(new GenericRequest<Par_TipoSpesaInModel>(Par_TipoSpesaInModel))
+        .pipe(timeout(NotaSpesaRequestUserPageComponent.AttesaServerMs)).subscribe({
         next: res => {
+          if (!res.success && !this.idRichiesta) {
+            this.caricaDaCopia();
+            return;
+          }
           this.tipiSpesa = res.data?.par_TipoSpesa ?? [];
           this.spese.forEach(s => this.aggiornaTipo(s));
+          this.cdr.markForCheck();
         },
-        // rete caduta mentre si apre la pagina (nuova nota): si lavora con la copia locale
-        error: error => { if (error?.status === 0 && !this.idRichiesta) this.caricaDaCopia(); }
+        // rete caduta o server che non risponde in tempo mentre si apre la pagina (nuova nota): si lavora con la copia locale
+        error: error => { if ((error?.status === 0 || error?.name === 'TimeoutError') && !this.idRichiesta) this.caricaDaCopia(); }
       });
-      this.dipRapportoAutovettureService.GetAll4User(new GenericRequest<Dip_RapportoAutovetture_GetAll4User_InModel>(Dip_RapportoAutovetture_GetAll4User_InModel)).subscribe({
+      this.dipRapportoAutovettureService.GetAll4User(new GenericRequest<Dip_RapportoAutovetture_GetAll4User_InModel>(Dip_RapportoAutovetture_GetAll4User_InModel))
+        .pipe(timeout(NotaSpesaRequestUserPageComponent.AttesaServerMs)).subscribe({
         next: res => {
+          if (!res.success && !this.idRichiesta) {
+            this.caricaDaCopia();
+            return;
+          }
           this.autovetture = res.data?.dip_RapportoAutovetture ?? [];
           this.spese.filter(s => this.isRimborsoKm(s)).forEach(s => this.ricalcolaImporto(s));
+          this.cdr.markForCheck();
         },
-        error: error => { if (error?.status === 0 && !this.idRichiesta) this.caricaDaCopia(); }
+        error: error => { if ((error?.status === 0 || error?.name === 'TimeoutError') && !this.idRichiesta) this.caricaDaCopia(); }
       });
     }
 
@@ -167,6 +187,9 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     }));
   };
 
+  /** attesa massima della risposta del server per tipi di spesa e autovetture, poi si usa la copia locale */
+  private static readonly AttesaServerMs = 8000;
+
   /** tipi di spesa e autovetture dalla copia salvata sul dispositivo; scaduta o mancante: non si puo' compilare */
   private caricaDaCopia(): void {
     this.senzaRete = true;
@@ -176,6 +199,9 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     this.autovetture = copia?.autovetture ?? [];
     this.spese.forEach(s => this.aggiornaTipo(s));
     this.spese.filter(s => this.isRimborsoKm(s)).forEach(s => this.ricalcolaImporto(s));
+    // la pagina si apre spesso senza un evento che ridisegni la vista (navigazione senza rete): avviso e righe subito visibili
+    this.cdr.markForCheck();
+    setTimeout(() => this.cdr.detectChanges());
   }
 
   /** modello con le spese gia' nel form (il patch del form non aggiunge righe al FormArray) */
