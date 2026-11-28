@@ -54,6 +54,12 @@ export class TimbraturaEvoluta_StampInModel {
   public precisioneMetri: number | null = null;
   public offline: boolean = false;
   public dataDispositivo: string | null = null;
+  // lavoro senza rete: id univoco generato dal dispositivo (anti-doppione sul server)
+  public idDispositivo: string | null = null;
+  // timbratura normale (pagina Timbratura): senza sede, attivita' tra quelle consentite
+  public normale: boolean = false;
+  // dati di supporto del dispositivo scaduti o mancanti: attivita' non scelta (il server usa quella di default e segnala l'anomalia)
+  public attivitaDaCompletare: boolean = false;
 }
 
 export class Dip_GG_TimbraturaInfoModel {
@@ -71,7 +77,11 @@ export class Dip_GG_TimbraturaInfoModel {
   public esitoGeofence: EsitoGeofence = EsitoGeofence.NonRichiesto;
   public operatore: string | null = null;
 }
-export class TimbraturaEvoluta_StampOutModel extends ModelResult { public info: Dip_GG_TimbraturaInfoModel | null = null; }
+export class TimbraturaEvoluta_StampOutModel extends ModelResult {
+  public info: Dip_GG_TimbraturaInfoModel | null = null;
+  // l'id del dispositivo era gia' stato ricevuto: la timbratura esiste gia'
+  public duplicato: boolean = false;
+}
 
 // reparto - attivita' della sede compatibili con il dipendente (AT-TIMB.7)
 export class TimbraturaOpzioneModel {
@@ -90,6 +100,28 @@ export class TimbraturaEvoluta_OpzioniOutModel extends ModelResult {
   public ticket: string | null = null;
   public opzioni: TimbraturaOpzioneModel[] = [];
   public indiceDefault: number = 0;
+}
+
+// dati per timbrare senza rete (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md §3.4): copia salvata sul dispositivo
+export class TimbraturaOfflineSedeModel {
+  public sede: Az_SediTimbraturaModel = new Az_SediTimbraturaModel();
+  public opzioni: TimbraturaOpzioneModel[] = [];
+  public indiceDefault: number = 0;
+}
+export class TimbraturaOfflineAttivitaModel {
+  public idAz_SubCommessaAttivita: number = 0;
+  public descrizione: string = '';
+}
+export class TimbraturaEvoluta_OfflineDatiInModel { }
+export class TimbraturaEvoluta_OfflineDatiOutModel extends ModelResult {
+  public generatoIl: string = '';
+  public validitaGiorni: number = 7;
+  public idAspNetUsers: string = '';
+  public idAz_Sedi_Proposta: number | null = null;
+  public sedi: TimbraturaOfflineSedeModel[] = [];
+  public attivitaNormali: TimbraturaOfflineAttivitaModel[] = [];
+  public idAttivitaProposta: number = 0;
+  public ultimaTimbratura: string | null = null;
 }
 
 export class TimbraturaEvoluta_KioskRegistraInModel { public idAz_Sedi: number = 0; }

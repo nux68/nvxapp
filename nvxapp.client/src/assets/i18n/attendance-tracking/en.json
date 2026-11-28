@@ -1,6 +1,36 @@
 {
   "attendance": {
     "formule": {"faseGiorno": "Day (before overtime qualification)", "faseFinale": "Final (before writing the reasons)"},
+    "offline": {
+      "timbraturaInSede": "Clock in at site",
+      "timbraturaInSedeDesc": "With the workstation QR code or by choosing the site; department and activity as online.",
+      "timbratura": "Clocking",
+      "timbraturaDesc": "Regular clocking, with the activity chosen among the allowed ones.",
+      "notaSpesa": "Expense report",
+      "notaSpesaDesc": "Fill in an expense report, also with photos of the receipts.",
+      "codaTimbrature": "Clockings",
+      "codaNoteSpese": "Expense reports",
+      "titolo": "Offline: waiting to be sent",
+      "inviaOra": "Send now",
+      "stato": {
+        "inCoda": "Queued, it will be sent when back online",
+        "inviata": "Sent",
+        "scartata": "Rejected by the server"
+      },
+      "tipoSede": "At site",
+      "tipoNormale": "Regular",
+      "senzaUtente": "From a previous version, without a user: it is not sent automatically.",
+      "inviaComeUtenteAttuale": "Send as current user",
+      "altriUtenti": "{{ n }} items of another user: they will be sent at that user's next sign-in.",
+      "numeroSpese": "{{ n }} expenses",
+      "nessunUtente": "User not recognised on this device: sign in at least once with a network connection.",
+      "avvisoSenzaRete": "Offline: the clocking stays on the phone with its time and is sent when the connection returns.",
+      "avvisoSenzaCopia": "Offline with outdated data: you can still clock, the activity will be the default one and HR will complete it.",
+      "notaSenzaRete": "Offline: the expense report stays on the phone, with its attachments, and is sent when the connection returns.",
+      "notaSenzaCopia": "Offline and without the support data (expense types): connect to the network at least once to fill in an expense report.",
+      "notaNonSalvata": "The expense report could not be saved on the device (not enough space or storage unavailable). Reduce the attachments or free some space and try again.",
+      "notaInCoda": "Offline: the expense report was saved on the device and will be sent when the connection returns."
+    },
     "common": {
       "tipoValore": "Type",
       "tipoValoreOrario": "Hours",

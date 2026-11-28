@@ -2230,4 +2230,41 @@
     <value>Report {0}, {1}: {2} tabelle, {3} righe. I dati sono qui sotto; il PDF si scarica dal collegamento.</value>
     <comment>{0} = report, {1} = mese, {2} = tabelle, {3} = righe (assistente AI via MCP)</comment>
   </data>
+  <data name="TimbIdDispositivoNonValido" xml:space="preserve">
+    <value>Identificativo della timbratura del dispositivo mancante o non valido.</value>
+  </data>
+  <data name="TimbOfflineGiaRicevuta" xml:space="preserve">
+    <value>Timbratura già ricevuta: non è stata registrata una seconda volta.</value>
+  </data>
+  <data name="TimbOfflineAnomalia_DaCompletare" xml:space="preserve">
+    <value>Timbratura fatta senza rete con dati non aggiornati: salvata con l'attività predefinita, da completare a cura dell'ufficio del personale.</value>
+  </data>
+  <data name="TimbOfflineAnomalia_AttivitaNonValida" xml:space="preserve">
+    <value>L'attività scelta senza rete non è più valida: timbratura salvata con l'attività predefinita, da verificare a cura dell'ufficio del personale.</value>
+  </data>
+  <data name="AnomaliaTipo_TimbraturaDaCompletare" xml:space="preserve">
+    <value>Timbratura da completare (senza rete)</value>
+    <comment>anomalie</comment>
+  </data>
+  <data name="Anomalia_TimbraturaDaCompletare" xml:space="preserve">
+    <value>Timbratura delle {0} fatta senza rete con dati non aggiornati: attività predefinita, da completare</value>
+    <comment>anomalie</comment>
+  </data>
+  <data name="AnomaliaTipo_AttivitaNonValida" xml:space="preserve">
+    <value>Attività non più valida (timbratura senza rete)</value>
+    <comment>anomalie</comment>
+  </data>
+  <data name="Anomalia_AttivitaNonValida" xml:space="preserve">
+    <value>Timbratura delle {0} fatta senza rete: l'attività scelta non era più valida, salvata con quella predefinita</value>
+    <comment>anomalie</comment>
+  </data>
+  <data name="NotaSpesaOfflineIdNonValido" xml:space="preserve">
+    <value>Identificativo della nota spese del dispositivo mancante o non valido.</value>
+  </data>
+  <data name="NotaSpesaOfflineGiaRicevuta" xml:space="preserve">
+    <value>Nota spese già ricevuta: non è stata creata una seconda volta.</value>
+  </data>
+  <data name="NotaSpesaOfflineNonRegistrata" xml:space="preserve">
+    <value>Nota spese non registrata.</value>
+  </data>
 </root>

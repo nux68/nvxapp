@@ -1295,6 +1295,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
                 Descrizione = (notaSpesa.Descrizione ?? string.Empty).Trim(),
                 Totale = notaSpesa.Spese!.Sum(x => Math.Round(x.Importo, 2)),
                 NumeroSpese = notaSpesa.Spese!.Count,
+                IdDispositivo = notaSpesa.IdDispositivo,
                 Spese = null
             });
             return await SalvaRichiestaAsync(dip_GG_Richiesta);

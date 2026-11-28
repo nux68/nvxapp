@@ -29,6 +29,13 @@ Here you record entry and exit. At the top you always see the last recorded cloc
 
 The clocking is recorded with the current date and time. If you forgot a clocking or recorded a wrong one you cannot change it directly: use the **Clocking request**.
 
+**Offline.** If there is no connection the clocking is not lost: it stays on the phone with its time and is sent by itself when the network returns, even without signing in again. You can also use it by opening the app without a network, from the **Work offline** page (at least one earlier sign-in with a network on that phone is needed). The proposed activities are those of the last connection, valid for 7 days: after that you can still clock but the activity will be the default one and HR will complete it. At the bottom of the page you see the clockings waiting to be sent, the sent ones and the rejected ones with the reason.
+
+@@ /timbraturaqr
+Clocking at the company site: scan the workstation QR code with the camera (or choose the site) and press **Clock**. The phone asks for the position to check the site; if the company requires it, also choose department and activity.
+
+**Offline** it works like the regular clocking: the clocking stays on the phone with its time and the QR code, and is sent by itself when the network returns. The QR and site checks are made again by the server on the time you clocked; if a check fails the clocking is rejected and you see it at the bottom of the page with the reason. If the chosen activity is no longer valid the clocking is still recorded with the default activity and reported to HR.
+
 @@ /requests
 The list of all your requests (justifications, clockings, corrections) with their status: **pending**, **approved** or **rejected**. Open a request to see its details.
 
@@ -65,6 +72,8 @@ Here you prepare and send a new expense report for a refund.
 4. Confirm to send the report for approval.
 
 For mileage refunds enter the km and the car. The attachments allowed are PDF and images, up to 5 MB each and 15 MB in total.
+
+**Offline** you can fill in the report, also with photos of the receipts: it stays on the phone and is sent by itself when the network returns (expense types and cars are those of the last connection, valid for 7 days). The sent report is checked like the ones made online; if it is rejected you see it at the bottom of the page with the reason and you can fix it and send it again. If the phone has no space to save it you are told so and the form stays as it is.
 
 @@ /notaspeseuser
 The list of your expense reports with the status of each one. Open a report to see its expenses and attachments.
@@ -199,6 +208,7 @@ Employees are the company users with the User role. Their card holds the employm
 ## Frequently asked questions
 - **Do employees need to install anything?** No: they use the browser of their smartphone or computer.
 - **Who approves requests?** The approvers of the employee's department; the administrator can approve for everybody.
+- **Can I clock in or make an expense report offline?** Yes, from the phone where you have already signed in with a network: clockings and expense reports stay on the phone and are sent when the network returns, without signing in again. You find them at the bottom of the clocking and expense report pages, with their status.
 - **Can I use it with my payroll program?** Yes: the reason code export is configured with models suited to your payroll program.
 - **A clocking is wrong, how do I correct it?** The employee makes a clocking request; the administrator can correct it directly from the HR calendar.
 - **Why can't I approve a month?** Only closed time sheets can be approved: a month still in progress stays provisional.

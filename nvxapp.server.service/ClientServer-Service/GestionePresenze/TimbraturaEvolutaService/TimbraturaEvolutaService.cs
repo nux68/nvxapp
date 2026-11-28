@@ -340,6 +340,32 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             public bool Differita;
             public DateTime? DataDispositivo;
             public string? Avviso;
+            public string? IdDispositivo;
+            public AnomaliaTimbraturaOffline Anomalia = AnomaliaTimbraturaOffline.Nessuna;
+            // l'id del dispositivo era gia' stato ricevuto (anche in contemporanea): la timbratura esiste, non ne e' stata creata un'altra
+            public bool Duplicato;
+        }
+
+        private static string? IdDispositivoValido(string? id)
+        {
+            id = id?.Trim();
+            if (string.IsNullOrEmpty(id))
+                return null;
+            if (id.Length > 64 || !id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-' || c == '_'))
+                throw new UserMessageException(Msg("TimbIdDispositivoNonValido"));
+            return id;
+        }
+
+        // timbratura gia' ricevuta con questo id del dispositivo (stesso rapporto di lavoro): risposta gia' pronta
+        private TimbraturaEvoluta_StampOutModel? GiaRicevuta(int idDip_RapportoLavoro, string idDispositivo)
+        {
+            var info = _dip_GG_TimbraturaInfoRepository.FindAll(i => i.IdDip_RapportoLavoro == idDip_RapportoLavoro && i.IdDispositivo == idDispositivo).FirstOrDefault();
+            if (info == null)
+                return null;
+            var ora = _dip_GG_TimbraturaRepository.FindAll(t => t.Id == info.IdDip_GG_Timbratura).Select(t => t.Timbratura).FirstOrDefault();
+            var retVal = new TimbraturaEvoluta_StampOutModel { Info = ModelloInfo(info, ora), Duplicato = true };
+            retVal.Messages.Add(new Message(Msg("TimbOfflineGiaRicevuta"), MessageType.Information));
+            return retVal;
         }
 
         public virtual async Task<GenericResult<TimbraturaEvoluta_StampOutModel>> Stamp(GenericRequest<TimbraturaEvoluta_StampInModel> model, bool isSubProcess)
@@ -359,8 +385,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
                     Ora = new DateTime(adesso.Year, adesso.Month, adesso.Day, adesso.Hour, adesso.Minute, 0),
                     Latitudine = m.Latitudine,
                     Longitudine = m.Longitudine,
-                    Precisione = m.PrecisioneMetri
+                    Precisione = m.PrecisioneMetri,
+                    IdDispositivo = IdDispositivoValido(m.IdDispositivo)
                 };
+
+                // anti-doppione (lavoro senza rete): l'id del dispositivo gia' ricevuto non crea un'altra timbratura (prima di ogni altro controllo:
+                // il QR, ad esempio, risulterebbe gia' usato)
+                if (esito.IdDispositivo != null && GiaRicevuta(rapporto.Id, esito.IdDispositivo) is { } giaRicevuta)
+                    return giaRicevuta;
 
                 var idSediAzienda = _az_SediRepository.FindAll(s => s.IdAz_Anagrafica == idAzienda).Select(s => s.Id).ToList();
 
@@ -371,7 +403,13 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
                 var qr = ticket != null || string.IsNullOrWhiteSpace(m.Codice) ? null : LeggiCodice(m.Codice);
                 if (ticket == null && !string.IsNullOrWhiteSpace(m.Codice) && qr == null)
                     throw new UserMessageException(Msg("TimbQrNonValido"));
-                esito.IdAz_Sedi = ticket?.IdAz_Sedi ?? qr?.IdAz_Sedi ?? m.IdAz_Sedi ?? SedeDelDipendente(CurrentUserId, idSediAzienda);
+                // timbratura normale differita dalla coda offline (Normale vale solo con Offline: online il campo si ignora): niente QR ne' sede
+                // indicati dal client; la sede e' quella del dipendente e ne valgono TUTTI i vincoli (limite delle differite, QR obbligatorio,
+                // geofence che blocca): la normale non ha mai meno vincoli della timbratura in sede. L'attivita' e' tra quelle consentite.
+                var normale = m.Normale && m.Offline;
+                if (normale && (ticket != null || qr != null))
+                    throw new UserMessageException(Msg("TimbQrNonValido"));
+                esito.IdAz_Sedi = normale ? SedeDelDipendente(CurrentUserId, idSediAzienda) : ticket?.IdAz_Sedi ?? qr?.IdAz_Sedi ?? m.IdAz_Sedi ?? SedeDelDipendente(CurrentUserId, idSediAzienda);
                 if (esito.IdAz_Sedi != null && !idSediAzienda.Contains(esito.IdAz_Sedi.Value))
                     throw new UserMessageException(ticket != null || qr != null ? Msg("TimbQrNonValido") : Msg("TimbSedeNonValida"));
                 var config = esito.IdAz_Sedi != null ? _az_SediTimbraturaRepository.FindAll(c => c.IdAz_Sedi == esito.IdAz_Sedi).FirstOrDefault() : null;
@@ -443,24 +481,58 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
 
                 // reparto-attivita': una delle opzioni della sede (AT-TIMB.7); senza sede l'attivita' consentita (come la timbratura semplice)
                 int idAttivita;
-                if (esito.IdAz_Sedi != null)
+                if (esito.IdAz_Sedi != null && !normale)
                 {
                     var (opzioni, indiceDefault) = await OpzioniAsync(dip.dip_Anagrafica, rapporto.Id, esito.IdAz_Sedi.Value);
-                    var scelta = Scelta(opzioni, indiceDefault, m.IdAz_SubCommessaAttivita, m.IdAz_SediReparto);
+                    TimbraturaOpzioneModel scelta;
+                    if (m.Offline && m.AttivitaDaCompletare && opzioni.Count > 0)
+                    {
+                        // dati del dispositivo scaduti o mancanti: attivita' non scelta, si salva con quella di default
+                        scelta = opzioni[Math.Clamp(indiceDefault, 0, opzioni.Count - 1)];
+                        esito.Anomalia = AnomaliaTimbraturaOffline.DaCompletare;
+                    }
+                    else if (m.Offline && opzioni.Count > 0 && m.IdAz_SubCommessaAttivita > 0
+                             && !opzioni.Any(o => o.IdAz_SubCommessaAttivita == m.IdAz_SubCommessaAttivita && o.IdAz_SediReparto == m.IdAz_SediReparto))
+                    {
+                        // attivita' scelta offline non piu' valida (revocata, competenza tolta...): non si scarta la timbratura
+                        scelta = opzioni[Math.Clamp(indiceDefault, 0, opzioni.Count - 1)];
+                        esito.Anomalia = AnomaliaTimbraturaOffline.AttivitaNonValida;
+                    }
+                    else
+                        scelta = Scelta(opzioni, indiceDefault, m.IdAz_SubCommessaAttivita, m.IdAz_SediReparto);
                     idAttivita = scelta.IdAz_SubCommessaAttivita;
                     esito.IdAz_SediReparto = scelta.IdAz_SediReparto;
+                }
+                else if (m.Offline && m.AttivitaDaCompletare)
+                {
+                    idAttivita = await _gestionePresenzeUserUtility.GetIdAz_SubCommessaAttivita_4Timbratura(rapporto.Id, 0);
+                    esito.Anomalia = AnomaliaTimbraturaOffline.DaCompletare;
                 }
                 else
                 {
                     idAttivita = await _gestionePresenzeUserUtility.GetIdAz_SubCommessaAttivita_4Timbratura(rapporto.Id, m.IdAz_SubCommessaAttivita);
                     var nonConsentita = await _gestionePresenzeUserUtility.VerificaAttivitaConsentita(rapporto.Id, idAttivita);
                     if (nonConsentita != null)
-                        throw new UserMessageException(nonConsentita);
+                    {
+                        if (!m.Offline)
+                            throw new UserMessageException(nonConsentita);
+                        // offline: attivita' non piu' valida, si salva con quella di default e l'HR ne e' informato
+                        idAttivita = await _gestionePresenzeUserUtility.GetIdAz_SubCommessaAttivita_4Timbratura(rapporto.Id, 0);
+                        esito.Anomalia = AnomaliaTimbraturaOffline.AttivitaNonValida;
+                    }
                 }
 
                 retVal.Info = await Registra(rapporto, idAttivita, esito, esito.QrSlot != null ? OrigineTimbratura.Qr : OrigineTimbratura.App, null);
-                if (esito.Avviso != null)
-                    retVal.Messages.Add(new Message(esito.Avviso, MessageType.Warning));
+                retVal.Duplicato = esito.Duplicato;
+                if (esito.Duplicato)
+                    retVal.Messages.Add(new Message(Msg("TimbOfflineGiaRicevuta"), MessageType.Information));
+                else
+                {
+                    if (esito.Avviso != null)
+                        retVal.Messages.Add(new Message(esito.Avviso, MessageType.Warning));
+                    if (esito.Anomalia != AnomaliaTimbraturaOffline.Nessuna)
+                        retVal.Messages.Add(new Message(Msg("TimbOfflineAnomalia_" + esito.Anomalia), MessageType.Warning));
+                }
                 return retVal;
             }, isSubProcess);
         }
@@ -626,7 +698,9 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
                 DistanzaMetri = esito.Distanza,
                 EsitoGeofence = esito.Geofence,
                 QrSlot = esito.QrSlot,
-                IdAspNetUsers_Operatore = operatore
+                IdAspNetUsers_Operatore = operatore,
+                IdDispositivo = esito.IdDispositivo,
+                Anomalia = esito.Anomalia
             };
             try
             {
@@ -634,10 +708,20 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             }
             catch (DbUpdateException)
             {
-                // stesso QR usato in contemporanea: la timbratura appena creata si toglie
+                // stesso QR o stesso id del dispositivo usato in contemporanea: la timbratura appena creata si toglie
                 var t = await _dip_GG_TimbraturaRepository.FindByIdAsync(timbratura.Id);
                 if (t != null)
                     await _dip_GG_TimbraturaRepository.DeleteAsync(t);
+                if (esito.IdDispositivo != null)
+                {
+                    var esistente = _dip_GG_TimbraturaInfoRepository.FindAll(i => i.IdDip_RapportoLavoro == rapporto.Id && i.IdDispositivo == esito.IdDispositivo).FirstOrDefault();
+                    if (esistente != null)
+                    {
+                        esito.Duplicato = true;
+                        var oraEsistente = _dip_GG_TimbraturaRepository.FindAll(x => x.Id == esistente.IdDip_GG_Timbratura).Select(x => x.Timbratura).FirstOrDefault();
+                        return ModelloInfo(esistente, oraEsistente);
+                    }
+                }
                 throw new UserMessageException(Msg("TimbQrGiaUsato"));
             }
             return ModelloInfo(info, timbratura.Timbratura);
@@ -913,6 +997,66 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             }, isSubProcess);
         }
 
+        // ── lavoro senza rete (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md) ──────
+
+        /// <summary>giorni di validita' della copia dei dati sul dispositivo (D4); poi si timbra senza attivita': "da completare"</summary>
+        public const int ValiditaCopiaOfflineGiorni = 7;
+
+        // dati per timbrare senza rete dell'utente collegato: sedi (senza coordinate, D7), opzioni reparto-attivita' di ogni sede,
+        // attivita' della timbratura normale, ultima timbratura. Il client li salva sul dispositivo con la data di aggiornamento.
+        public virtual async Task<GenericResult<TimbraturaEvoluta_OfflineDatiOutModel>> OfflineDati(GenericRequest<TimbraturaEvoluta_OfflineDatiInModel> model, bool isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                var retVal = new TimbraturaEvoluta_OfflineDatiOutModel { GeneratoIl = DateTime.Now, ValiditaGiorni = ValiditaCopiaOfflineGiorni, IdAspNetUsers = CurrentUserId };
+                int idAzienda = await _turniUtility.IdAziendaAsync(CurrentCompany);
+                var dip = await _gestionePresenzeUserUtility.Get_DipAna_DipRapp(CurrentUserId, true);
+                if (dip?.dip_RapportoLavoro == null || dip.dip_Anagrafica == null)
+                    throw new UserMessageException(Msg("EmploymentNotFound"));
+
+                var sedi = _az_SediRepository.FindAll(s => s.IdAz_Anagrafica == idAzienda).OrderBy(s => s.Descrizione).ToList();
+                var idSedi = sedi.Select(s => s.Id).ToList();
+                var config = _az_SediTimbraturaRepository.FindAll(c => idSedi.Contains(c.IdAz_Sedi)).ToList();
+                foreach (var sede in sedi)
+                {
+                    var modello = Modello(sede, config.FirstOrDefault(c => c.IdAz_Sedi == sede.Id));
+                    // il geofence lo calcola il server all'invio: le coordinate non vanno sul dispositivo; nemmeno il segreto o lo stato del kiosk
+                    modello.Latitudine = null;
+                    modello.Longitudine = null;
+                    modello.KioskRegistrato = false;
+                    var (opzioni, indiceDefault) = await OpzioniAsync(dip.dip_Anagrafica, dip.dip_RapportoLavoro.Id, sede.Id);
+                    retVal.Sedi.Add(new TimbraturaOfflineSedeModel { Sede = modello, Opzioni = opzioni, IndiceDefault = indiceDefault });
+                }
+                retVal.IdAz_Sedi_Proposta = SedeDelDipendente(CurrentUserId, idSedi);
+
+                var attivita = await _az_SubCommessaAttivitaService.GetAll_4FullList_4User(new GenericRequest<Az_SubCommessaAttivita_GetAll_4FullList_4User_InModel>(), true);
+                retVal.AttivitaNormali = (attivita.Data?.Az_SubCommessaAttivita ?? new List<Az_SubCommessaAttivita_4FullListModel>())
+                    .Select(a => new TimbraturaOfflineAttivitaModel
+                    {
+                        IdAz_SubCommessaAttivita = a.SubCommessaAttivita_Id,
+                        Descrizione = string.Join(" ", new[] { a.Cliente_Descrizione, a.Commessa_Decrizione, a.SubCommessa_Decrizione, a.SubCommessaAttivita_Par_Attivita_Descrizione }
+                                                           .Where(x => !string.IsNullOrWhiteSpace(x)))
+                    }).ToList();
+                retVal.IdAttivitaProposta = attivita.Data?.IdAz_SubCommessaAttivita_Proposta ?? 0;
+
+                var inizioOggi = DateTime.Today;
+                var ultima = _dip_GG_TimbraturaRepository.FindAll(t => t.IdDip_RapportoLavoro == dip.dip_RapportoLavoro.Id && t.Timbratura >= inizioOggi)
+                                                         .OrderByDescending(t => t.Timbratura).Select(t => (DateTime?)t.Timbratura).FirstOrDefault();
+                retVal.UltimaTimbratura = ultima;
+                return retVal;
+            }, isSubProcess);
+        }
+
+        // invio di una timbratura fatta senza rete con la credenziale del dispositivo ([OfflineDeviceOnly]): sempre "offline" (ora del dispositivo,
+        // differita), mai l'ora del server; gli stessi controlli di Stamp, anti-doppione sull'id del dispositivo
+        public virtual async Task<GenericResult<TimbraturaEvoluta_StampOutModel>> OfflineStamp(GenericRequest<TimbraturaEvoluta_StampInModel> model, bool isSubProcess)
+        {
+            model.Data.Offline = true;
+            if (string.IsNullOrWhiteSpace(model.Data.IdDispositivo))
+                return ErrorResponse<TimbraturaEvoluta_StampOutModel>(Msg("TimbIdDispositivoNonValido"));
+            return await Stamp(model, isSubProcess);
+        }
+
         // ── informazioni delle timbrature di un giorno (cartellino) ──────
 
         public virtual async Task<GenericResult<TimbraturaEvoluta_Info4GiornoOutModel>> Info4Giorno(GenericRequest<TimbraturaEvoluta_Info4GiornoInModel> model, bool isSubProcess)
@@ -954,6 +1098,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         Task<GenericResult<TimbraturaEvoluta_PinGetAllOutModel>> PinGetAll(GenericRequest<TimbraturaEvoluta_PinGetAllInModel> model, bool isSubProcess);
         Task<GenericResult<TimbraturaEvoluta_PinPutOutModel>> PinPut(GenericRequest<TimbraturaEvoluta_PinPutInModel> model, bool isSubProcess);
         Task<GenericResult<TimbraturaEvoluta_Info4GiornoOutModel>> Info4Giorno(GenericRequest<TimbraturaEvoluta_Info4GiornoInModel> model, bool isSubProcess);
+        Task<GenericResult<TimbraturaEvoluta_OfflineDatiOutModel>> OfflineDati(GenericRequest<TimbraturaEvoluta_OfflineDatiInModel> model, bool isSubProcess);
+        Task<GenericResult<TimbraturaEvoluta_StampOutModel>> OfflineStamp(GenericRequest<TimbraturaEvoluta_StampInModel> model, bool isSubProcess);
     }
 
     /// <summary>Giorno di lavoro agile approvato (AT-SW): il geofence non si applica.</summary>

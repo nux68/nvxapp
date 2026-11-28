@@ -47,6 +47,7 @@ Solo CompanyAdmin/CompanyPowerAdmin: restituisce il codice corrente della sede, 
 
 ### 4.4 Offline
 Coda nel `localStorage` del client (`TimbraturaOfflineService`): se la chiamata fallisce per rete (o il browser è offline) la timbratura resta in coda con `dataDispositivo`; all'evento `online`, all'avvio della pagina e con "Invia ora" si inviano in ordine con `Offline = true`. Le risposte di rifiuto (oltre il limite) tolgono la timbratura dalla coda e restano visibili come scartate.
+**Evoluzione realizzata** (app apribile senza rete, credenziale comune del dispositivo, attività salvate in locale, coda legata all'utente, id univoco anti-doppione, anomalie per l'HR, timbratura normale e note spese senza rete): `ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md` e `ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OFFLINE.md`. Le risposte di rifiuto ora restano in coda come "scartate" con il motivo (non si perdono) e le inviate restano visibili 7 giorni.
 
 ### 4.5 Terminali (`AT-TIMB.6`)
 Postazione QR e Kiosk stanno nella sezione di menu **Terminali** (non più nel fab "+" di Timbratura della sede, che apre solo PIN e badge).
@@ -83,7 +84,7 @@ Nessuno: la timbratura evoluta crea una normale `Dip_GG_Timbratura` (stato Diret
 | B4 | NFC | **Estensione documentata, non implementata**: un tag NFC statico con l'indirizzo `/timbraturaqr?n=<codice tag>` si leggerebbe con la Web NFC (`NDEFReader`, solo Chrome Android) o aprendo l'URL; un tag statico non ruota e quindi non è anti-replay (va unito al geofence) |
 | B5 | Kiosk | **Scelta provvisoria**: dispositivo con un amministratore dell'azienda collegato + token del dispositivo per sede; il dipendente si identifica con PIN (4-8 cifre) o badge |
 | B6 | Ora della timbratura evoluta | **Scelta provvisoria**: ora del server online, ora del dispositivo solo per le differite entro `DifferitaMaxOre` (default 24) |
-| B7 | PWA offline | **Scelta provvisoria**: coda in `localStorage` e invio alla riconnessione. Il caricamento dell'app senza rete richiede un service worker (`@angular/service-worker`, non installato): estensione |
+| B7 | PWA offline | Coda in `localStorage` e invio alla riconnessione; app apribile senza rete con service worker e credenziale offline comune (Infrastructure): vedi `ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md` |
 | B8 | Timbratura semplice esistente (`/timeclockuser`) | Invariata |
 | B9 | Geofence nei giorni di lavoro agile | Non si applica se il giorno ha un giustificativo di lavoro agile approvato (AT-SW) |
 | B11 | Reparti mostrati nel kiosk e nel QR | **Scelta provvisoria**: tutti i reparti della sede in cui si svolge un'attività compatibile col dipendente (anche se non ne fa parte); un reparto senza attività configurate solo se il dipendente ne fa parte |

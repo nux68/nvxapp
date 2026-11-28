@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { SharedComponentInfrastructureModule } from '../../../shared/shared-component-infrastructure.module';
 import { SharedComponentGestionePresenzeModuleModule } from '../../../shared/shared-component-gestione-presenze-module.module';
 import { NotaSpesaRequestUserPageComponent } from './nota-spesa-request-user-page.component';
+import { PresenzeOfflineStatoComponent } from '../../../shared/components/GestionePresenze/presenze-offline-stato/presenze-offline-stato.component';
 
 @NgModule({
   imports: [
@@ -21,6 +22,7 @@ import { NotaSpesaRequestUserPageComponent } from './nota-spesa-request-user-pag
     ]),
     SharedComponentInfrastructureModule,
     SharedComponentGestionePresenzeModuleModule,
+    PresenzeOfflineStatoComponent,
   ],
   declarations: [NotaSpesaRequestUserPageComponent]
 })

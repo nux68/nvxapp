@@ -60,26 +60,5 @@
     </ion-card-content>
   </ion-card>
 
-  @if (coda.length > 0) {
-    <ion-card>
-      <ion-card-content>
-        <ion-item class="nvx-item-4-title">
-          <ion-label>{{ 'attendance.pages.timbraturaQr.queue' | transloco }}</ion-label>
-          <ion-button slot="end" fill="outline" (click)="inviaOra()">{{ 'attendance.pages.timbraturaQr.sendNow' | transloco }}</ion-button>
-        </ion-item>
-        @for (c of coda; track c.id) {
-          <ion-item>
-            <ion-icon slot="start" [name]="c.scartata ? 'close-circle' : 'cloud-offline-outline'" [color]="c.scartata ? 'danger' : 'medium'"></ion-icon>
-            <ion-label class="ion-text-wrap">
-              <h3>{{ c.dataDispositivo | date: 'dd/MM HH:mm' }}</h3>
-              @if (c.scartata) { <p>{{ c.scartata }}</p> }
-            </ion-label>
-            @if (c.scartata) {
-              <ion-button slot="end" fill="clear" color="danger" (click)="togli(c)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
-            }
-          </ion-item>
-        }
-      </ion-card-content>
-    </ion-card>
-  }
+  <app-presenze-offline-stato mostra="timbrature"></app-presenze-offline-stato>
 </ion-content>
