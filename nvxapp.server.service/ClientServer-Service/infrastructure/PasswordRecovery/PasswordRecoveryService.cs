@@ -43,6 +43,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.PasswordReco
         private const string PaginaReset = "/reset-password";
 
         private readonly IEmailService _emailService;
+        private readonly IOfflineDeviceRepository _offlineDeviceRepository;
 
         public PasswordRecoveryService(IMapper mapper,
                                        UserManager<ApplicationUser> userManager,
@@ -51,9 +52,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.PasswordReco
                                        IHttpContextAccessor httpContextAccessor,
                                        IConfiguration configuration,
 
-                                       IEmailService emailService) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                       IEmailService emailService,
+                                       IOfflineDeviceRepository offlineDeviceRepository) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _emailService = emailService;
+            _offlineDeviceRepository = offlineDeviceRepository;
         }
 
         public virtual async Task<GenericResult<PasswordRecoveryRequestOutModel>> PasswordRecoveryRequest(GenericRequest<PasswordRecoveryRequestInModel> model, Boolean isSubProcess)
@@ -141,6 +144,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.PasswordReco
                     return retVal;
                 }
 
+                // cambio password: le credenziali offline (lavoro senza rete) dell'utente non valgono piu' (ANALISI_INFRASTRUCTURE_OFFLINE.md)
+                await _offlineDeviceRepository.RevocaDiUtenteAsync(user.Id, null, DateTime.Now);
                 retVal.UserName = user.UserName ?? string.Empty;
 
                 await Task.Delay(DelayAsyncMethod);
@@ -186,6 +191,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.PasswordReco
                     return retVal;
                 }
 
+                // cambio password: le credenziali offline (lavoro senza rete) dell'utente non valgono piu' (ANALISI_INFRASTRUCTURE_OFFLINE.md)
+                await _offlineDeviceRepository.RevocaDiUtenteAsync(user.Id, null, DateTime.Now);
                 retVal.UserName = user.UserName ?? userName;
 
                 await Task.Delay(DelayAsyncMethod);

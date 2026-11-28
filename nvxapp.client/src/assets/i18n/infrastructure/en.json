@@ -1,5 +1,10 @@
 {
   "common": {
+    "updateAvailable": {
+      "message": "New version available.",
+      "update": "Update",
+      "later": "Later"
+    },
     "requestState": {
       "direct": "Direct entry",
       "pending": "Pending",
@@ -149,6 +154,8 @@
     "calendarFeed": "Calendar",
     "aiAccess": "AI access",
     "aiAccessSetting": "Company AI access",
+    "offlineDevices": "My devices",
+    "offlineSetting": "Offline work",
     "acknowledgements": "Acknowledgements",
     "requests": "My requests",
     "requestsAdmin": "Requests to approve",
@@ -391,7 +398,10 @@
       "userName": "User Name",
       "password": "Password",
       "forgotPassword": "Forgot your password?",
-      "changePassword": "Change password"
+      "changePassword": "Change password",
+      "needNetwork": "A network connection is needed for the first sign-in: this device has not been used with an account yet.",
+      "offlineAvailable": "Without a network you can keep working as {{name}}.",
+      "workOffline": "Work offline"
     },
     "logout": {
       "title": "Logout",
@@ -568,7 +578,13 @@
       "role": "Role",
       "rolesAriaLabel": "Roles",
       "disabled": "Disabled",
-      "disabledNote": "Disabled rows do not appear in lists unless \"Show disabled too\" is enabled."
+      "disabledNote": "Disabled rows do not appear in lists unless \"Show disabled too\" is enabled.",
+      "offlineDevices": "Devices for offline work",
+      "offlineDevicesNone": "No device has an active offline credential.",
+      "offlineDeviceExpires": "Valid until {{date}}",
+      "offlineDeviceRevoke": "Revoke",
+      "offlineDeviceRevokeAll": "Revoke all devices",
+      "offlineDevicesNote": "Once revoked, the device can no longer send data collected offline until the user signs in again. Revocation is automatic when the password is changed or the user is disabled."
     },
     "userCompanyWizard": {
       "title": "Company user wizard",
@@ -1377,6 +1393,51 @@
       "afterConnect": "Once connected, ask the assistant \"who am I in HR++?\": it answers with user, company and available tools.",
       "copied": "Copied to the clipboard.",
       "copyFailed": "Copy failed: select the text and copy it manually."
+    },
+    "offlineWork": {
+      "title": "Offline work",
+      "hello": "Hello {{name}}",
+      "offlineNote": "You are offline: only the functions below are available. Collected data is sent as soon as the network is back.",
+      "backOnline": "The network is back. Collected data is about to be sent; sign in again to use all functions.",
+      "login": "Sign in",
+      "actions": "What you can do offline",
+      "noActions": "No function is available offline in this installation.",
+      "queue": "To be sent",
+      "sendNow": "Send now",
+      "willSend": "They will be sent as soon as the network is back.",
+      "sendResult": "Sent: {{sent}}. To retry: {{failed}}.",
+      "sendNotPossible": "Sending is not possible now: try again when the network is stable."
+    },
+    "offlineDeviceList": {
+      "title": "My devices",
+      "note": "Devices on which you can work offline. Each device receives the credential after a sign-in (valid for 30 days, renewed at every sign-in). Revoke the ones you no longer use or have lost.",
+      "columnName": "Device",
+      "columnLastUsed": "Last used",
+      "columnCreated": "Created on",
+      "columnExpires": "Expires on",
+      "columnState": "Status",
+      "never": "Never",
+      "thisDevice": "this device",
+      "empty": "No devices.",
+      "confirmRevoke": "Revoke the credential of \"{{name}}\"? The device will not be able to work offline until you sign in again.",
+      "filter": {
+        "active": "Active",
+        "all": "All"
+      },
+      "state": {
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      }
+    },
+    "offlineCompanySetting": {
+      "title": "Offline work",
+      "info": "Company offline work",
+      "note": "With the feature on, after sign-in each device of the company users receives a credential that, when the network is missing, lets the app open and offer the functions provided for offline work. Collected data is sent when the network is back.",
+      "enabled": "Offline work enabled",
+      "enabledNote": "Turning the feature off immediately invalidates the credentials already issued in the company.",
+      "securityTitle": "Security",
+      "security": "The credential is personal, only allows sending data collected offline (no other function), expires after 30 days, can be revoked from \"My devices\" and from the user record, and stops working if the user changes password or is disabled."
     },
     "mcpCompanySetting": {
       "title": "Company AI access",

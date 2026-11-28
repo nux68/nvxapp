@@ -1,5 +1,10 @@
 {
   "common": {
+    "updateAvailable": {
+      "message": "Nuova versione disponibile.",
+      "update": "Aggiorna",
+      "later": "Più tardi"
+    },
     "requestState": {
       "direct": "Inserimento diretto",
       "pending": "In attesa",
@@ -149,6 +154,8 @@
     "calendarFeed": "Calendario",
     "aiAccess": "Accesso AI",
     "aiAccessSetting": "Accesso AI dell'azienda",
+    "offlineDevices": "I miei dispositivi",
+    "offlineSetting": "Lavoro senza rete",
     "acknowledgements": "Prese visione",
     "requests": "Le mie richieste",
     "requestsAdmin": "Richieste da approvare",
@@ -391,7 +398,10 @@
       "userName": "User Name",
       "password": "Password",
       "forgotPassword": "Password dimenticata?",
-      "changePassword": "Cambia password"
+      "changePassword": "Cambia password",
+      "needNetwork": "Serve la rete per il primo accesso: questo dispositivo non è ancora stato usato con un account.",
+      "offlineAvailable": "Senza rete puoi continuare a lavorare come {{name}}.",
+      "workOffline": "Lavora senza rete"
     },
     "logout": {
       "title": "Logout",
@@ -568,7 +578,13 @@
       "role": "Ruolo",
       "rolesAriaLabel": "Ruoli",
       "disabled": "Disabilitato",
-      "disabledNote": "Le righe disabilitate non compaiono nelle liste, salvo \"Mostra anche i disabilitati\"."
+      "disabledNote": "Le righe disabilitate non compaiono nelle liste, salvo \"Mostra anche i disabilitati\".",
+      "offlineDevices": "Dispositivi per il lavoro senza rete",
+      "offlineDevicesNone": "Nessun dispositivo con la credenziale offline attiva.",
+      "offlineDeviceExpires": "Valida fino al {{date}}",
+      "offlineDeviceRevoke": "Revoca",
+      "offlineDeviceRevokeAll": "Revoca tutti i dispositivi",
+      "offlineDevicesNote": "Revocando, il dispositivo non può più inviare dati raccolti senza rete finché l'utente non fa di nuovo il login. La revoca è automatica al cambio password e alla disattivazione dell'utente."
     },
     "userCompanyWizard": {
       "title": "User Company WizardPage",
@@ -1377,6 +1393,51 @@
       "afterConnect": "Fatto il collegamento, chiedi all'assistente «chi sono in HR++?»: risponde con utente, azienda e strumenti disponibili.",
       "copied": "Copiato negli appunti.",
       "copyFailed": "Non è stato possibile copiare: seleziona il testo e copialo a mano."
+    },
+    "offlineWork": {
+      "title": "Lavoro senza rete",
+      "hello": "Ciao {{name}}",
+      "offlineNote": "Sei senza rete: puoi usare solo le funzioni qui sotto. I dati raccolti vengono inviati appena la rete torna.",
+      "backOnline": "La rete è tornata. I dati raccolti stanno per essere inviati; per usare tutte le funzioni accedi di nuovo.",
+      "login": "Accedi",
+      "actions": "Cosa puoi fare senza rete",
+      "noActions": "Nessuna funzione disponibile senza rete in questa installazione.",
+      "queue": "Da inviare",
+      "sendNow": "Invia ora",
+      "willSend": "Verranno inviati appena la rete torna.",
+      "sendResult": "Inviati: {{sent}}. Da ritentare: {{failed}}.",
+      "sendNotPossible": "Invio non possibile ora: riprova quando la rete è stabile."
+    },
+    "offlineDeviceList": {
+      "title": "I miei dispositivi",
+      "note": "Dispositivi su cui puoi lavorare senza rete. Ogni dispositivo riceve la credenziale dopo un login (vale 30 giorni, rinnovati a ogni login). Revoca quelli che non usi più o che hai perso.",
+      "columnName": "Dispositivo",
+      "columnLastUsed": "Ultimo uso",
+      "columnCreated": "Creato il",
+      "columnExpires": "Scade il",
+      "columnState": "Stato",
+      "never": "Mai",
+      "thisDevice": "questo dispositivo",
+      "empty": "Nessun dispositivo.",
+      "confirmRevoke": "Revocare la credenziale di \"{{name}}\"? Il dispositivo non potrà più lavorare senza rete finché non rifai il login.",
+      "filter": {
+        "active": "Attivi",
+        "all": "Tutti"
+      },
+      "state": {
+        "active": "Attivo",
+        "expired": "Scaduto",
+        "revoked": "Revocato"
+      }
+    },
+    "offlineCompanySetting": {
+      "title": "Lavoro senza rete",
+      "info": "Lavoro senza rete dell'azienda",
+      "note": "Con la funzione attiva, dopo il login ogni dispositivo degli utenti dell'azienda riceve una credenziale con cui, se la rete manca, l'app si apre e permette le funzioni previste per il lavoro senza rete. I dati raccolti vengono inviati al ritorno della rete.",
+      "enabled": "Lavoro senza rete attivo",
+      "enabledNote": "Spegnendo la funzione, le credenziali già rilasciate nell'azienda non valgono più subito.",
+      "securityTitle": "Sicurezza",
+      "security": "La credenziale è personale, vale solo per inviare i dati raccolti senza rete (nessun'altra funzione), scade dopo 30 giorni, si revoca da \"I miei dispositivi\" e dalla scheda utente, e non vale più se l'utente cambia password o viene disattivato."
     },
     "mcpCompanySetting": {
       "title": "Accesso AI dell'azienda",

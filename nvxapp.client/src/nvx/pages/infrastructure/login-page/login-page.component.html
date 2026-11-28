@@ -13,6 +13,14 @@
           <h1>{{ siteName }}</h1>
           <p>{{ 'pages.login.subtitle' | transloco }}</p>
         </div>
+        <!-- lavoro senza rete: primo accesso che richiede la rete, oppure utente gia' noto su questo dispositivo -->
+        @if (serveRete) {
+          <ion-note color="warning" class="nvx-login-offline">{{ 'pages.login.needNetwork' | transloco }}</ion-note>
+        }
+        @if (puoLavorareSenzaRete) {
+          <ion-note class="nvx-login-offline">{{ 'pages.login.offlineAvailable' | transloco: { name: nomeUtenteOffline } }}</ion-note>
+          <ion-button expand="block" fill="outline" (click)="lavoraSenzaRete()">{{ 'pages.login.workOffline' | transloco }}</ion-button>
+        }
         <form [formGroup]="_editForm">
           <ion-item>
             <ion-label position="floating">{{ 'pages.login.userName' | transloco }}</ion-label>
