@@ -13,7 +13,14 @@
       }
 
       @if (online) {
-        <ion-note color="success" class="nvx-offline-note">{{ 'pages.offlineWork.backOnline' | transloco }}</ion-note>
+        <!-- rete tornata: il messaggio dipende da cosa puo' succedere davvero (identita' ancora valida? qualcosa in coda?) -->
+        @if (!identity) {
+          <ion-note color="warning" class="nvx-offline-note">{{ 'pages.offlineWork.backOnlineNoIdentity' | transloco }}</ion-note>
+        } @else if (totaleInCoda > 0) {
+          <ion-note color="success" class="nvx-offline-note">{{ 'pages.offlineWork.backOnline' | transloco }}</ion-note>
+        } @else {
+          <ion-note color="success" class="nvx-offline-note">{{ 'pages.offlineWork.backOnlineNoQueue' | transloco }}</ion-note>
+        }
         <ion-button expand="block" (click)="accedi()">{{ 'pages.offlineWork.login' | transloco }}</ion-button>
       } @else {
         <ion-note color="warning" class="nvx-offline-note">{{ 'pages.offlineWork.offlineNote' | transloco }}</ion-note>
