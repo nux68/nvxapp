@@ -1,0 +1,34 @@
+<app-page-toolbar [title]="Title"
+  [showFilter]="ShowFilter"
+  [showBreadcrumbs]="true">
+</app-page-toolbar>
+
+<ion-content [fullscreen]="true">
+
+  <ion-card>
+    <ion-card-content>
+
+      <ion-item class="nvx-item-4-title">
+        <ion-label>{{ 'pages.offlineCompanySetting.info' | transloco }}</ion-label>
+      </ion-item>
+      <ion-note class="nvx-offline-note">{{ 'pages.offlineCompanySetting.note' | transloco }}</ion-note>
+
+      <form [formGroup]="_editForm">
+        <ion-item>
+          <ion-toggle formControlName="enabled" justify="start">{{ 'pages.offlineCompanySetting.enabled' | transloco }}</ion-toggle>
+        </ion-item>
+        <ion-note class="nvx-nota-disabled">{{ 'pages.offlineCompanySetting.enabledNote' | transloco }}</ion-note>
+      </form>
+
+      <br />
+      <ion-item class="nvx-item-4-title">
+        <ion-label>{{ 'pages.offlineCompanySetting.securityTitle' | transloco }}</ion-label>
+      </ion-item>
+      <ion-note class="nvx-offline-note">{{ 'pages.offlineCompanySetting.security' | transloco }}</ion-note>
+
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
+
+<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>

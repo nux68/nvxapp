@@ -1664,4 +1664,28 @@ In allegato il rendiconto.</value>
   <data name="DocumentTicketTypeApplicationMismatch" xml:space="preserve">
     <value>I tipi di richiesta devono essere dell'applicativo del documento (con Generale solo i tipi generali).</value>
   </data>
+  <data name="OfflineNotAllowed" xml:space="preserve">
+    <value>Operazione non consentita</value>
+    <comment>lavoro senza rete (offline)</comment>
+  </data>
+  <data name="OfflineNoCompany" xml:space="preserve">
+    <value>Il lavoro senza rete richiede un'azienda</value>
+    <comment>lavoro senza rete (offline)</comment>
+  </data>
+  <data name="OfflineDeviceNotFound" xml:space="preserve">
+    <value>Dispositivo non trovato</value>
+    <comment>lavoro senza rete (offline)</comment>
+  </data>
+  <data name="OfflineDeviceIdInvalid" xml:space="preserve">
+    <value>Identificativo del dispositivo non valido</value>
+    <comment>lavoro senza rete (offline)</comment>
+  </data>
+  <data name="OfflineDeviceDefaultName" xml:space="preserve">
+    <value>Dispositivo</value>
+    <comment>lavoro senza rete (offline)</comment>
+  </data>
+  <data name="OfflineDeviceConflict" xml:space="preserve">
+    <value>Registrazione del dispositivo gia' in corso: riprova tra un momento</value>
+    <comment>lavoro senza rete (offline)</comment>
+  </data>
 </root>
