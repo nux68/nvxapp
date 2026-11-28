@@ -55,9 +55,9 @@
         <ion-item>
           <ion-label position="stacked">{{ 'attendance.pages.timeClockUser.commessaAttivita' | transloco }}</ion-label>
           <ion-select formControlName="idPar_Attivita" [placeholder]="'attendance.pages.timeClockUser.attivitaPlaceholder' | transloco">
-            @for (attivita of az_SubCommessaAttivita_4FullList; track attivita) {
-              <ion-select-option [value]="attivita.subCommessaAttivita_Id">
-                {{ attivita.cliente_Descrizione }} {{ attivita.commessa_Decrizione }} {{ attivita.subCommessa_Decrizione }} {{ attivita.subCommessaAttivita_Par_Attivita_Descrizione }}
+            @for (attivita of attivitaOpzioni; track attivita.id) {
+              <ion-select-option [value]="attivita.id">
+                {{ attivita.descrizione }}
               </ion-select-option>
             }
           </ion-select>
@@ -67,6 +67,9 @@
             {{ 'attendance.pages.timeClockUser.attivitaRequired' | transloco }}
           </ion-note>
         }
+        @if (senzaRete) {
+          <ion-note class="ion-padding">{{ (attivitaOpzioni.length > 0 ? 'attendance.offline.avvisoSenzaRete' : 'attendance.offline.avvisoSenzaCopia') | transloco }}</ion-note>
+        }
 
 
       </div>
@@ -75,6 +78,8 @@
 
   </ion-card-content>
 </ion-card>
+
+  <app-presenze-offline-stato mostra="timbrature"></app-presenze-offline-stato>
 
 </ion-content>
 

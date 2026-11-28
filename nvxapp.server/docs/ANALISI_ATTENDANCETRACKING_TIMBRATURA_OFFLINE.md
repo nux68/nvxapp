@@ -2,7 +2,7 @@
 
 Timbratura **senza rete** anche quando l'app non è già aperta e collegata: app apribile offline, identità del dipendente sul dispositivo, dati di supporto (attività, sedi, regole) salvati in locale e verifica completa del server all'invio.
 
-Stato: **analisi** (27/11/2026). Nessuna implementazione ancora. Completa `ANALISI_ATTENDANCETRACKING_TIMBRATURA.md` §4.4.
+Stato: **implementata** (28/11/2026), da provare nel browser (vedi §8 e checklist). Completa `ANALISI_ATTENDANCETRACKING_TIMBRATURA.md` §4.4. Sta sopra la parte comune di Infrastructure (`ANALISI_INFRASTRUCTURE_OFFLINE.md`: service worker, credenziale del dispositivo, registro «Lavoro senza rete»). Le note spese senza rete hanno un'analisi propria: `ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OFFLINE.md`.
 
 ---
 
@@ -44,21 +44,14 @@ Stato: **analisi** (27/11/2026). Nessuna implementazione ancora. Completa `ANALI
 - Elementi già in coda senza utente (versione precedente): non si inviano in automatico, si mostrano con «Invia come utente attuale» / «Elimina».
 - È indipendente dal resto: si può fare subito.
 
-### 3.2 App apribile senza rete (L1)
-- Service worker Angular (`@angular/service-worker`, `ngsw-config.json`) che mette in cache la shell dell'app (index, bundle JS/CSS, icone, font, traduzioni `assets/i18n/**` usate dalla schermata).
-- Le chiamate alle API **non** vanno in cache (dati personali, sempre dal server): offline falliscono e la pagina lo gestisce.
-- All'avvio senza rete e senza sessione: invece del login, se sul dispositivo c'è una credenziale di timbratura (§3.3), si apre la **schermata «Timbra offline»** (nome dell'utente, ora, attività, verso, posizione, coda); altrimenti il login con il messaggio «serve la rete per il primo accesso».
-- Aggiornamento dell'app: con il service worker la nuova versione si attiva al riavvio; avviso «nuova versione disponibile» (SwUpdate) per non restare su versioni vecchie.
-- Attenzione: in sviluppo e con Caddy locale il service worker va disattivato o gestito (cache che nasconde le modifiche); attivarlo solo nella configurazione di produzione.
+### 3.2 App apribile senza rete (L1) — coperto dalla parte comune
+Service worker Angular (solo configurazione `production`, cache della shell e di `assets/i18n/**`, mai delle API) e avviso «nuova versione disponibile»: sono di Infrastructure (`ANALISI_INFRASTRUCTURE_OFFLINE.md` §2.3). All'avvio senza rete, con un'identità offline valida sul dispositivo, si apre la pagina comune **Lavoro senza rete** (`/offlinework`), che elenca le azioni registrate dai moduli. Per le Presenze: **Timbratura in sede** (`/timbraturaqroffline`), **Timbratura** (`/timeclockuseroffline`), **Nota spese** (`/notaspesarequestoffline`): sono le stesse pagine dell'uso normale (stessi moduli) con una rotta protetta da `attendanceOfflineGuard` invece che dal login; senza identità il login mostra «serve la rete per il primo accesso».
 
-### 3.3 Credenziale di timbratura del dispositivo (L2)
-Token **personale e revocabile**, come i token dell'Accesso AI, ma con un solo permesso: inviare timbrature differite.
-- **Rilascio**: dopo un login riuscito, se la funzione è attiva per l'azienda, il client chiede `TimbraturaOffline/Registra` (nome del dispositivo, es. «Telefono di Mario» dallo user agent) e salva la credenziale nel dispositivo (IndexedDB/localStorage).
-- **Server**: nuova tabella (es. `Dip_TimbraturaDispositivo`: utente, azienda, nome, impronta SHA-256 del token, creato il, ultimo uso, revocato il). Nel database solo l'impronta, mai il token.
-- **Uso**: `TimbraturaOffline/Invia` accetta **solo** questa credenziale (schema di autenticazione dedicato, come `McpToken`) e **solo** timbrature con `Offline = true`; nessun'altra API la accetta, nessuna lettura di dati.
-- **Validità**: scadenza lunga (es. 30 giorni, rinnovata a ogni login), revoca dall'utente («I miei dispositivi») e dall'HR (scheda utente), revoca automatica al cambio password e alla disattivazione dell'utente.
-- **PIN locale (facoltativo, per azienda)**: per timbrare offline si chiede un PIN scelto dall'utente alla registrazione; il dispositivo salva solo una sua impronta. Protegge da chi trova il telefono sbloccato. Il server non lo conosce (il PIN locale non sostituisce la credenziale).
-- Senza credenziale (funzione disattivata o non ancora rilasciata) resta il comportamento attuale: la coda parte al prossimo login dello stesso utente.
+### 3.3 Credenziale del dispositivo (L2) — coperta dalla parte comune
+Non c'è una tabella di credenziali di timbratura: vale la **credenziale offline comune** di Infrastructure (token `hrpo_…` personale e revocabile, 30 giorni rinnovati a ogni login, revoca da «I miei dispositivi» e dall'HR, revoca automatica a cambio password e disattivazione, attivazione per azienda con l'impostazione «Lavoro senza rete», attiva di default).
+- **Uso**: l'API di invio della timbratura `TimbraturaEvoluta/OfflineStamp` è marcata `[OfflineDeviceOnly]` (intestazione `X-Offline-Credential`; nessun'altra API accetta la credenziale, il JWT su questo endpoint non vale). Imposta sempre `Offline = true` e rifà tutti i controlli della timbratura normale; l'utente e l'azienda sono quelli della credenziale (`CurrentUserId`, `CurrentCompany`).
+- **Con il login**: se il dispositivo ha la sessione quando la rete torna, la coda parte con `TimbraturaEvoluta/Stamp` (stessa logica, stesso anti-doppione).
+- **PIN locale (D6/OFF.15)**: escluso per ora.
 
 ### 3.4 Dati di supporto salvati sul dispositivo (L4)
 A ogni collegamento (login, apertura della pagina di timbratura, rinnovo periodico) il client scarica e salva i **dati di timbratura** dell'utente con la data di aggiornamento: nuova API `TimbraturaOffline/Dati` (o estensione di `Sedi` + `Opzioni`).
@@ -99,13 +92,25 @@ Il kiosk verifica PIN e badge sul server: offline le strade sono due, entrambe c
 
 ---
 
+### 3.8 Come è realizzato (28/11/2026)
+- **Server**: `Dip_GG_TimbraturaInfo.IdDispositivo` (max 64) con indice univoco filtrato `(IdDip_RapportoLavoro, IdDispositivo)` e `Anomalia` (`AnomaliaTimbraturaOffline`: Nessuna, DaCompletare, AttivitaNonValida); migration `AttendanceTracking_OfflineTimbratureNoteSpese` (contesto `AttendanceTrackingDbContext`, una sola per il contesto, `has-pending-model-changes` pulito).
+- `TimbraturaEvoluta/Stamp` (sessione) e `TimbraturaEvoluta/OfflineStamp` (`[OfflineDeviceOnly]`): nuovi campi `IdDispositivo`, `Normale` e `AttivitaDaCompletare`. `Normale` e `AttivitaDaCompletare` valgono **solo con `Offline = true`** (sulla rotta online `/Stamp` senza `Offline` si ignorano: la timbratura normale online resta quella di prima). Una timbratura normale differita non ha mai meno vincoli della timbratura in sede: il server ignora sede e QR del client, usa la sede del dipendente e ne applica **tutti** i vincoli (limite `DifferitaMaxOre`, QR obbligatorio, geofence che blocca) oltre ai controlli della timbratura normale (rapporto di lavoro, giorni nel rapporto, attività consentita); l'attività è scelta tra le consentite, non tra le opzioni della sede. Conseguenza: in una sede con QR obbligatorio o geofence che blocca la normale differita è scartata con il motivo (senza posizione il geofence «Blocca» la rifiuta). Un id già ricevuto restituisce la timbratura esistente (`Duplicato = true`), prima di ogni altro controllo (un QR già usato risulterebbe rifiutato); in caso di invii contemporanei vince l'indice univoco e il perdente restituisce l'esistente. Attività non più valida (non tra le opzioni della sede o non più consentita) o dati scaduti: si salva con l'attività di default, l'anomalia nella riga `Dip_GG_TimbraturaInfo` e un avviso nella risposta.
+- `TimbraturaEvoluta/OfflineDati` (sessione): sedi **senza coordinate** né stato del kiosk (D7), opzioni reparto – attività di ogni sede con l'indice di default, attività della timbratura normale con quella proposta, ultima timbratura del giorno, `ValiditaGiorni` (7). Solo dati dell'utente collegato.
+- **Anomalie presenze**: nuovi tipi `TimbraturaDaCompletare` (10) e `AttivitaNonValida` (11), gravità **Avviso**: non contano come «giornata da sistemare» e **non bloccano l'export paghe** (che guarda solo gli Errori); testi it/en nelle resx (`AnomaliaTipo_*`, `Anomalia_*`), il client mostra le descrizioni del server e il filtro «solo da sistemare» è per gravità, quindi non serve altro.
+- **Guardia delle rotte**: `attendanceOfflineGuard` con il login controlla ruolo User e applicativo attivo (come `RoleGuard4User`); senza login segna l'applicativo attivo solo per la durata della navigazione verso le tre rotte `*offline` e poi lo ripristina (navigazione finita, annullata o fallita); il login normale lo sostituisce (`UserPush`), il logout lo azzera.
+- **Client**: `TimbraturaOfflineService` (coda in `localStorage` legata all'utente, id del dispositivo, stato inCoda / inviata / scartata con il motivo, inviate e scartate visibili 7 giorni; invio con sessione o con la credenziale tramite l'inviatore del registro comune), `PresenzeOfflineDatiService` (copia locale per utente, scadenza 7 giorni, cancellata quando lavora un altro utente), `OfflineUiAttendanceTrackingService` (azioni e inviatori nel registro comune, aggiornamento della copia dopo il login e al ritorno della rete), `attendanceOfflineGuard`, componente `app-presenze-offline-stato` (elementi in coda, inviati, scartati; di altri utenti solo il numero).
+- **Pagine**: `timbratura-qr-page` e `time-clock-user-page` usano la copia locale (sedi, opzioni, attività) quando manca il login o la rete e mettono in coda; con il login e la rete funzionano come prima (se il server non risponde la timbratura va comunque in coda).
+- **QR differito**: in coda si salva il **codice** (mai il ticket, che vale 3 minuti); il server lo verifica con lo slot dell'ora del dispositivo (già previsto da `VerificaCodiceQr` con l'ora di riferimento della differita) e l'anti-replay sullo slot resta.
+- **Elementi della versione precedente** (senza utente): non partono da soli; l'elenco di stato offre «Invia come utente attuale» o il cestino.
+
 ## 4. Sicurezza
 
-- La credenziale di timbratura permette **solo** di inviare timbrature differite dell'utente a cui appartiene; nessuna lettura, nessun'altra API.
-- Token casuale (32 byte), nel database solo l'impronta SHA-256; revoca da utente e HR; revoca automatica a cambio password / disattivazione.
+- La credenziale offline comune permette, per le Presenze, **solo** di inviare timbrature differite (`TimbraturaEvoluta/OfflineStamp`, sempre con `Offline = true`) e note spese (`Dip_GG_NotaSpesaOffline/Invia`) dell'utente a cui appartiene; nessuna lettura, nessun'altra API.
+- Token casuale (32 byte), nel database solo l'impronta SHA-256; revoca da utente e HR; revoca automatica a cambio password / disattivazione (tutto nella parte comune).
 - Dati salvati sul dispositivo: solo quelli dell'utente (attività, sedi). Nessun dato di colleghi (kiosk escluso, §3.7 A).
 - Le timbrature differite restano **marcate** (cartellino: icona e popup «Fatta senza rete», `DataDispositivo`, `DataRicezione`): l'HR le vede e può verificarle.
-- Limite di frequenza su `TimbraturaOffline/Invia` (es. 50 timbrature per credenziale all'ora) contro l'abuso.
+- Limite di frequenza: quello comune della credenziale (120 richieste al minuto, parte comune); non c'è un limite orario specifico per le timbrature.
+- L'id del dispositivo si accetta solo con lettere, cifre, `-` e `_` (max 64) e vale per rapporto di lavoro: non si può usare per scavalcare le timbrature di un altro dipendente.
 - Log delle chiamate senza il token (`[LogSensitive]`) come per le altre autorizzazioni di timbratura.
 
 ---
@@ -114,8 +119,8 @@ Il kiosk verifica PIN e badge sul server: offline le strade sono due, entrambe c
 
 | Area | Impatto |
 |---|---|
-| Client (Infrastructure) | service worker e configurazione di produzione, avvio senza rete (scelta tra login e «Timbra offline»), avviso di nuova versione |
-| Client (Presenze) | coda legata all'utente, schermata «Timbra offline», copia locale dei dati, coda anche nella timbratura normale, gestione «I miei dispositivi» |
+| Client (Infrastructure) | già fatto nella parte comune: service worker, avvio senza rete, registro «Lavoro senza rete», «I miei dispositivi» |
+| Client (Presenze) | coda legata all'utente, pagine usabili senza rete, copia locale dei dati, coda anche nella timbratura normale, stato visibile all'utente, fornitore del registro offline comune |
 | Server (Presenze) | API `TimbraturaOffline` (Registra, Dati, Invia, Revoca, elenco), schema di autenticazione della credenziale, verifica dell'attività sul giorno, QR differito, id univoco anti-doppione, anomalie «da completare» / «attività non più valida» |
 | Database | tabella delle credenziali di timbratura; colonna dell'id del dispositivo in `Dip_GG_TimbraturaInfo` (indice univoco filtrato) |
 | Configurazione azienda/sede | attivazione della timbratura offline con credenziale, giorni di validità della copia dei dati, PIN locale sì/no |
@@ -125,38 +130,45 @@ Il kiosk verifica PIN e badge sul server: offline le strade sono due, entrambe c
 
 ---
 
-## 6. Decisioni da prendere
+## 6. Decisioni
 
-| # | Decisione | Proposta |
+| # | Decisione | Scelta |
 |---|---|---|
-| D1 | Credenziale di timbratura del dispositivo: sì/no, attivabile per azienda | Sì, disattivata di default, attivabile dall'HR |
-| D2 | Validità della credenziale | 30 giorni, rinnovata a ogni login |
+| D1 | Credenziale del dispositivo, attivazione per azienda | Credenziale comune di Infrastructure; **attiva di default** (impostazione d'azienda «Lavoro senza rete») |
+| D2 | Validità della credenziale | 30 giorni, rinnovata a ogni login (parte comune) |
 | D3 | Attività non più valida all'invio | Si salva con l'attività di default + anomalia per l'HR (non si scarta) |
-| D4 | Validità della copia locale dei dati | 7 giorni, poi timbratura senza attività «da completare» |
-| D5 | Timbratura normale offline | Coda condivisa che invia con `TimbraturaEvoluta/Stamp` (`Offline = true`) |
-| D6 | PIN locale per timbrare offline | Facoltativo per azienda, disattivato di default |
-| D7 | Coordinate della sede al dipendente (avviso «sei fuori sede» offline) | No: il geofence lo calcola il server all'invio; offline solo l'avviso generico |
-| D8 | Kiosk offline | Rimandato; se serve, variante B (fiducia differita) |
+| D4 | Validità della copia locale dei dati | 7 giorni (`ValiditaCopiaOfflineGiorni`), poi timbratura senza attività «da completare» |
+| D5 | Timbratura normale offline | Coda condivisa che invia con `TimbraturaEvoluta/Stamp` / `OfflineStamp` (`Offline = true`, `Normale = true`) |
+| D6 | PIN locale per timbrare offline | Escluso per ora |
+| D7 | Coordinate della sede al dipendente | No: il geofence lo calcola il server all'invio; offline nessun avviso «sei fuori sede» |
+| D8 | Kiosk offline | Escluso (OFF.18) |
 
 ---
 
-## 7. Checklist
+## 7. Checklist (28/11/2026)
 
-- [ ] `OFF.1` Coda legata all'utente: utente e azienda in ogni elemento, invio solo per l'utente collegato, elementi di altri utenti visibili e non inviati, gestione degli elementi vecchi senza utente (§3.1)
-- [ ] `OFF.2` Id univoco del dispositivo in ogni elemento della coda e anti-doppione sul server (colonna + indice in `Dip_GG_TimbraturaInfo`, migrazione) (§3.5)
-- [ ] `OFF.3` QR differito: in coda il codice e non il ticket; verifica sul server con lo slot dell'ora del dispositivo (§3.5)
-- [ ] `OFF.4` API `TimbraturaOffline/Dati`: sedi con configurazione, opzioni reparto – attività per sede con default, attività della timbratura normale, ultimo verso, giorni di lavoro agile (§3.4)
-- [ ] `OFF.5` Copia locale dei dati con data di aggiornamento, scadenza (D4), cancellazione al cambio utente (§3.4)
-- [ ] `OFF.6` Lista reparto – attività offline nella Timbratura in sede dalla copia locale (§3.4)
-- [ ] `OFF.7` Verifica all'invio: attività valida nel giorno, senza attività / non più valida → attività di default + anomalia (D3) (§3.5)
-- [ ] `OFF.8` Anomalie «timbratura da completare» e «attività non più valida» nelle Anomalie presenze
-- [ ] `OFF.9` Timbratura normale offline con la coda condivisa (D5) (§3.6)
-- [ ] `OFF.10` Credenziale di timbratura: tabella, migrazione, `Registra` / `Revoca` / elenco, schema di autenticazione dedicato, `Invia` solo con `Offline = true`, limite di frequenza, revoca a cambio password e disattivazione (§3.3)
-- [ ] `OFF.11` Configurazione azienda: attivazione della timbratura offline con credenziale (D1), validità (D2), PIN locale (D6)
-- [ ] `OFF.12` «I miei dispositivi» per l'utente e revoca dalla scheda utente per l'HR
-- [ ] `OFF.13` Service worker in produzione (shell, icone, font, traduzioni; API escluse), avviso di nuova versione (§3.2)
-- [ ] `OFF.14` Avvio senza rete: schermata «Timbra offline» con la credenziale, altrimenti login con messaggio (§3.2)
+- [x] `OFF.1` Coda legata all'utente: utente e azienda in ogni elemento, invio solo per l'utente collegato, elementi di altri utenti visibili e non inviati, gestione degli elementi vecchi senza utente (§3.1) — fatto: stato inCoda / inviata / scartata, di altri utenti solo il numero, elementi vecchi con «Invia come utente attuale»
+- [x] `OFF.2` Id univoco del dispositivo in ogni elemento della coda e anti-doppione sul server (colonna + indice in `Dip_GG_TimbraturaInfo`, migrazione) (§3.5) — fatto: migration `AttendanceTracking_OfflineTimbratureNoteSpese`
+- [x] `OFF.3` QR differito: in coda il codice e non il ticket; verifica sul server con lo slot dell'ora del dispositivo (§3.5)
+- [x] `OFF.4` API `TimbraturaOffline/Dati`: sedi con configurazione, opzioni reparto – attività per sede con default, attività della timbratura normale, ultimo verso, giorni di lavoro agile (§3.4) — fatto come `TimbraturaEvoluta/OfflineDati`; ultima timbratura del giorno al posto del «verso» (tutte le timbrature sono senza verso); i giorni di lavoro agile non servono (D7: il geofence si calcola all'invio)
+- [x] `OFF.5` Copia locale dei dati con data di aggiornamento, scadenza (D4), cancellazione al cambio utente (§3.4)
+- [x] `OFF.6` Lista reparto – attività offline nella Timbratura in sede dalla copia locale (§3.4)
+- [x] `OFF.7` Verifica all'invio: attività valida nel giorno, senza attività / non più valida → attività di default + anomalia (D3) (§3.5)
+- [x] `OFF.8` Anomalie «timbratura da completare» e «attività non più valida» nelle Anomalie presenze
+- [x] `OFF.9` Timbratura normale offline con la coda condivisa (D5) (§3.6)
+- [x] `OFF.10` Credenziale di timbratura: tabella, migrazione, `Registra` / `Revoca` / elenco, schema di autenticazione dedicato, `Invia` solo con `Offline = true`, limite di frequenza, revoca a cambio password e disattivazione (§3.3) — coperto dalla parte comune (credenziale `OfflineDevice`); `OfflineStamp` con `[OfflineDeviceOnly]` e `Offline` forzato
+- [x] `OFF.11` Configurazione azienda: attivazione della timbratura offline con credenziale (D1), validità (D2), PIN locale (D6) — coperto dalla parte comune (D1 attivo di default, D2 30 giorni); PIN locale escluso (D6)
+- [x] `OFF.12` «I miei dispositivi» per l'utente e revoca dalla scheda utente per l'HR — coperto dalla parte comune
+- [x] `OFF.13` Service worker in produzione (shell, icone, font, traduzioni; API escluse), avviso di nuova versione (§3.2) — coperto dalla parte comune
+- [x] `OFF.14` Avvio senza rete: schermata «Timbra offline» con la credenziale, altrimenti login con messaggio (§3.2) — parte Presenze: azioni «Timbratura in sede» e «Timbratura» nella pagina comune Lavoro senza rete, pagine usabili senza login
 - [ ] `OFF.15` PIN locale facoltativo (D6) (§3.3)
 - [ ] `OFF.16` Prova completa: telefono in modalità aereo dall'apertura, timbratura con attività e QR, ritorno della rete senza login, doppio invio, dati scaduti, attività revocata, altro utente sullo stesso dispositivo, credenziale revocata
-- [ ] `OFF.17` Manuali presenze (Manuals/*.md) e aggiornamento di `ANALISI_ATTENDANCETRACKING_TIMBRATURA.md` §4.4
+- [x] `OFF.17` Manuali presenze (Manuals/*.md) e aggiornamento di `ANALISI_ATTENDANCETRACKING_TIMBRATURA.md` §4.4 — manuale `attendance.it/en.md` (sezioni `/timeclockuser`, `/timbraturaqr`, note spese, FAQ) e §4.4 aggiornato; il manuale con «Lavoro senza rete» comune resta alla parte comune
 - [ ] `OFF.18` (facoltativo, D8) Kiosk offline, variante B (§3.7)
+
+## 8. Punti aperti e cosa non è provato
+- **Non provato nel browser** (né con service worker offline, né su database reale): login, registrazione del dispositivo, modalità aereo dall'apertura, timbratura con QR e posizione, ritorno della rete senza login, doppio invio, dati scaduti, attività revocata, altro utente sullo stesso dispositivo, credenziale revocata (OFF.16). Verificate solo le build (server, client sviluppo e produzione) e la migration.
+- **Guardia delle rotte**: `RouteService` aggiunge `applicationGuard` a tutte le rotte del ramo e senza login l'applicativo non risulta attivo; `attendanceOfflineGuard`, messa per prima, lo imposta come attivo solo per la durata della navigazione verso le tre rotte offline. Soluzione pulita (parte comune): una guardia di `RouteService` che salti `applicationGuard` per le rotte dichiarate «offline».
+- Il fornitore del registro comune è il file `offline-ui-attendance-tracking.service.ts` (lo stub vuoto viene da Infrastructure, qui è valorizzato); `offline-ui.service.ts` non è toccato.
+- Le pagine offline si aprono dal menu della pagina comune; il menu laterale senza login resta quello dello showcase.
+- Le timbrature inviate con la sessione in modo normale restano invariate; la timbratura normale online (`Dip_GG_Timbratura/Stamp`) non cambia.

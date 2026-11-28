@@ -1,7 +1,9 @@
 ﻿import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ModalController, NavController } from '@ionic/angular';
-import { Observable, map, of } from 'rxjs';
+import { Observable, catchError, from, map, of, throwError } from 'rxjs';
+import { NotaSpesaOfflineService } from '../../../Utility/GestionePresenze/nota-spesa-offline.service';
+import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { DipGGRichiestaService } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Richiesta/dip-gg-richiesta.service';
@@ -30,6 +32,10 @@ type AllegatoInCompilazione = Dip_GG_Richiesta_Body_NotaSpesa_Allegato & { dimen
  del controllo "allegati" della riga).
  Rimborso km (tipo di spesa RimborsoKm): km e autovettura si indicano nel dialog dedicato, l'importo
  e' calcolato (km x rimborso per km dell'autovettura) e non si modifica; il server lo ricalcola.
+ Senza rete (anche aprendo l'app senza login, route /notaspesarequestoffline) tipi di spesa e autovetture vengono dalla copia salvata sul
+ dispositivo (valida 7 giorni) e la nota, con le sue spese e gli allegati, resta in coda sul dispositivo (IndexedDB), legata all'utente: parte
+ da sola al ritorno della rete e il server rifa gli stessi controlli (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OFFLINE.md). Le note gia' inviate
+ si modificano solo con la rete.
 */
 @Component({
   selector: 'app-nota-spesa-request-user-page',
@@ -48,6 +54,11 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
   /** autovetture del proprio rapporto di lavoro, per i rimborsi km */
   public autovetture: Dip_RapportoAutovettureModel[] = [];
   public invio = false;
+  /** senza rete: la nota si salva sul dispositivo */
+  public senzaRete = false;
+  /** senza rete e senza copia valida dei dati (tipi di spesa): non si puo' compilare */
+  public copiaMancante = false;
+  private accodata = false;
 
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
@@ -59,7 +70,9 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
               private refresherService: RefresherService,
               private transloco: TranslocoService,
               private modalCtrl: ModalController,
-              private dipRapportoAutovettureService: DipRapportoAutovettureService) {
+              private dipRapportoAutovettureService: DipRapportoAutovettureService,
+              private noteSpeseOffline: NotaSpesaOfflineService,
+              private datiOffline: PresenzeOfflineDatiService) {
 
     super(navCtrl, userInterfaceService, fb);
   }
@@ -107,14 +120,30 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     this.speseArray.clear();
     this.idRichiesta = history.state?.idRichiesta ?? null;
     this.btnConfirm.text = this.transloco.translate(this.idRichiesta ? 'attendance.pages.notaSpesaRequestUser.salva' : 'common.buttons.send');
-    this.parTipoSpesaService.GetAll(new GenericRequest<Par_TipoSpesaInModel>(Par_TipoSpesaInModel)).subscribe(res => {
-      this.tipiSpesa = res.data?.par_TipoSpesa ?? [];
-      this.spese.forEach(s => this.aggiornaTipo(s));
-    });
-    this.dipRapportoAutovettureService.GetAll4User(new GenericRequest<Dip_RapportoAutovetture_GetAll4User_InModel>(Dip_RapportoAutovetture_GetAll4User_InModel)).subscribe(res => {
-      this.autovetture = res.data?.dip_RapportoAutovetture ?? [];
-      this.spese.filter(s => this.isRimborsoKm(s)).forEach(s => this.ricalcolaImporto(s));
-    });
+    this.accodata = false;
+    this.senzaRete = false;
+    this.copiaMancante = false;
+    if (!this.idRichiesta && this.datiOffline.UsaCopiaLocale)
+      this.caricaDaCopia();
+    else {
+      // con il login e la rete si aggiorna anche la copia per il lavoro senza rete (in secondo piano)
+      void this.datiOffline.Aggiorna();
+      this.parTipoSpesaService.GetAll(new GenericRequest<Par_TipoSpesaInModel>(Par_TipoSpesaInModel)).subscribe({
+        next: res => {
+          this.tipiSpesa = res.data?.par_TipoSpesa ?? [];
+          this.spese.forEach(s => this.aggiornaTipo(s));
+        },
+        // rete caduta mentre si apre la pagina (nuova nota): si lavora con la copia locale
+        error: error => { if (error?.status === 0 && !this.idRichiesta) this.caricaDaCopia(); }
+      });
+      this.dipRapportoAutovettureService.GetAll4User(new GenericRequest<Dip_RapportoAutovetture_GetAll4User_InModel>(Dip_RapportoAutovetture_GetAll4User_InModel)).subscribe({
+        next: res => {
+          this.autovetture = res.data?.dip_RapportoAutovetture ?? [];
+          this.spese.filter(s => this.isRimborsoKm(s)).forEach(s => this.ricalcolaImporto(s));
+        },
+        error: error => { if (error?.status === 0 && !this.idRichiesta) this.caricaDaCopia(); }
+      });
+    }
 
     if (!this.idRichiesta) {
       this.aggiungiSpesa();
@@ -137,6 +166,17 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
       return this.modello(spese[0]?.richiestaDescrizione ?? '');
     }));
   };
+
+  /** tipi di spesa e autovetture dalla copia salvata sul dispositivo; scaduta o mancante: non si puo' compilare */
+  private caricaDaCopia(): void {
+    this.senzaRete = true;
+    const copia = this.datiOffline.CopiaValida();
+    this.copiaMancante = copia == null || copia.tipiSpesa.length === 0;
+    this.tipiSpesa = copia?.tipiSpesa ?? [];
+    this.autovetture = copia?.autovetture ?? [];
+    this.spese.forEach(s => this.aggiornaTipo(s));
+    this.spese.filter(s => this.isRimborsoKm(s)).forEach(s => this.ricalcolaImporto(s));
+  }
 
   /** modello con le spese gia' nel form (il patch del form non aggiunge righe al FormArray) */
   private modello(descrizione: string): Dip_GG_Richiesta_Body_NotaSpesa {
@@ -170,10 +210,10 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
 
     this.invio = true;
     this.btnConfirm.disabled = true;
-    const fine = (success: boolean) => {
+    const fine = (success: boolean, inCoda = false) => {
       this.invio = false;
       this.btnConfirm.disabled = !this._editForm.valid;
-      if (success)
+      if (success && !inCoda)
         this.refresherService.Dip_GG_Richiesta_triggerRefresh();
       return success;
     };
@@ -186,6 +226,10 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
       return this.dipGGRichiestaService.NotaSpesaUpdate(update).pipe(map(res => fine(res.success)));
     }
 
+    // senza rete (o senza login): la nota resta sul dispositivo; non salvata = il modulo resta com'e'
+    if (this.datiOffline.UsaCopiaLocale)
+      return from(this.accodaNota(body)).pipe(map(ok => fine(ok, true)));
+
     const date = righe.map(s => s.data).sort();
     const request = new GenericRequest<Dip_GG_Richiesta_Send_InModel>(Dip_GG_Richiesta_Send_InModel);
     request.data.dip_GG_Richiesta.id = 0;
@@ -196,13 +240,34 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     request.data.dip_GG_Richiesta.data = this.ddmmyyyy(date[0]);
     request.data.dip_GG_Richiesta.dataA = this.ddmmyyyy(date[date.length - 1]);
     request.data.dip_GG_Richiesta.dati = JSON.stringify(body);
-    return this.dipGGRichiestaService.Send(request).pipe(map(res => fine(res.success)));
+    return this.dipGGRichiestaService.Send(request).pipe(
+      map(res => fine(res.success)),
+      // server non raggiungibile (errore di rete, nessuna risposta): la nota non si perde, resta in coda sul dispositivo
+      catchError(error => error?.status === 0 ? from(this.accodaNota(body)).pipe(map(ok => fine(ok, true))) : throwError(() => error)));
   };
 
-  // modifica: si torna da dove si e' venuti; nuova nota: all'elenco delle proprie note spese
+  /** salva la nota (spese e allegati) nell'archivio del dispositivo; se non riesce lo dice all'utente e il modulo resta com'e' */
+  private async accodaNota(body: Dip_GG_Richiesta_Body_NotaSpesa): Promise<boolean> {
+    try {
+      await this.noteSpeseOffline.accoda(body, this.byteAllegati);
+      this.accodata = true;
+      return true;
+    } catch {
+      await this.avviso(this.transloco.translate('attendance.offline.notaNonSalvata'));
+      return false;
+    }
+  }
+
+  // modifica: si torna da dove si e' venuti; nuova nota: all'elenco delle proprie note spese (senza rete: alla pagina del lavoro senza rete)
   override AfterSave(saved: boolean): void {
     if (!saved)
       return;
+    if (this.accodata) {
+      this.accodata = false;
+      void this.avviso(this.transloco.translate('attendance.offline.notaInCoda'));
+      this.navCtrl.navigateRoot(!this.datiOffline.HaSessione ? '/offlinework' : '/home');
+      return;
+    }
     if (this.idRichiesta)
       this.navCtrl.back();
     else
