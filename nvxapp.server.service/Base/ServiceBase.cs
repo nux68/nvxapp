@@ -149,7 +149,9 @@ namespace nvxapp.server.Base
 
 
 
-            if (!string.IsNullOrEmpty(CurrentUserId))
+            // la credenziale offline del dispositivo (ANALISI_INFRASTRUCTURE_OFFLINE.md) non deve mai fruttare un token di login completo
+            bool daCredenzialeOffline = _httpContextAccessor.HttpContext?.User?.HasClaim(c => c.Type == nvxapp.server.service.ClientServer_Service.Infrastructure.Offline.OfflineDeviceClaims.DeviceId) == true;
+            if (!string.IsNullOrEmpty(CurrentUserId) && !daCredenzialeOffline)
             {
                 var applicationUser = await _userManager.FindByIdAsync(this.CurrentUserId);
                 if (applicationUser != null)

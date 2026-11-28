@@ -5,6 +5,7 @@ import { NavController } from '@ionic/angular';
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { OfflineService } from '../../../Utility/infrastructure/offline.service';
 
 @Component({
   selector: 'app-logout-page',
@@ -24,7 +25,8 @@ export class LogoutPageComponent  implements OnInit {
               protected userInterfaceService: UserInterfaceService,
               private navCtrl: NavController,
               private userNavigationService: UserNavigationService,
-              private transloco: TranslocoService
+              private transloco: TranslocoService,
+              private offlineService: OfflineService
   ) {
     this.title = this.transloco.translate('pages.logout.title');
 
@@ -47,7 +49,9 @@ export class LogoutPageComponent  implements OnInit {
     });
   }
 
-  logout() {
+  async logout() {
+    // lavoro senza rete: la credenziale di questo dispositivo si revoca PRIMA di uscire (serve ancora il login); i dati in coda dei moduli restano
+    await this.offlineService.RevokeOnLogout();
     this.userNavigationService.LogOut();
     this.navCtrl.navigateForward('/home');
   }
