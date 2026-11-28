@@ -45,7 +45,16 @@ export class OfflineService {
       if (online)
         void this.SendAll();
     });
+    // nuovo tentativo periodico: l'evento "online" arriva una volta sola, ma il server puo' non essere ancora raggiungibile
+    // (rete senza internet, server giu'): finche' c'e' qualcosa in coda si riprova ogni minuto (SendAll esce subito se non c'e' nulla)
+    if (typeof window !== 'undefined')
+      window.setInterval(() => {
+        if (this.IsOnline && this.store.Identity)
+          void this.SendAll();
+      }, OfflineService.RiprovaOgniMs);
   }
+
+  private static readonly RiprovaOgniMs = 60000;
 
   private setOnline(value: boolean): void {
     if (this.online$.getValue() !== value)
