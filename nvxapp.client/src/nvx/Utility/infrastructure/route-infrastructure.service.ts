@@ -19,6 +19,7 @@ import { RoleGuard4User } from '../../pages/RoleGuard/infrastructure/role-guard-
 import { RoleGuard4UserCompanyList } from '../../pages/RoleGuard/infrastructure/role-guard-4-user-company-list';
 import { RoleGuard4UserImpersonate } from '../../pages/RoleGuard/infrastructure/role-guard-4-user-impersonate';
 import { authenticatedGuard, paginaIngresso } from '../../pages/RoleGuard/infrastructure/showcase-guard';
+import { offlineWorkGuard } from '../../pages/RoleGuard/infrastructure/offline-guard';
 
 @Injectable({
   providedIn: 'root'
@@ -127,6 +128,11 @@ export class RouteInfrastructureService {
       { path: 'aiaccesstoken', loadChildren: () => import('../../pages/infrastructure/mcp-token-edit-page/mcp-token-edit-page.module').then(m => m.McpTokenEditPageModule), canActivate: [authenticatedGuard] },
       { path: 'aiaccesslog', loadChildren: () => import('../../pages/infrastructure/mcp-call-log-page/mcp-call-log-page.module').then(m => m.McpCallLogPageModule), canActivate: [authenticatedGuard] },
       { path: 'aiaccesssetting', loadChildren: () => import('../../pages/infrastructure/mcp-company-setting-page/mcp-company-setting-page.module').then(m => m.McpCompanySettingPageModule), canActivate: [RoleGuard4CompanyPowerAdmin] },
+      // lavoro senza rete (ANALISI_INFRASTRUCTURE_OFFLINE.md): la pagina si usa SENZA login con l'identita' offline del dispositivo;
+      // "I miei dispositivi" per gli utenti collegati, impostazione dell'azienda solo per il CompanyPowerAdmin (i permessi li ricontrolla il server)
+      { path: 'offlinework', loadChildren: () => import('../../pages/infrastructure/offline-work-page/offline-work-page.module').then(m => m.OfflineWorkPageModule), canActivate: [offlineWorkGuard] },
+      { path: 'offlinedevices', loadChildren: () => import('../../pages/infrastructure/offline-device-list-page/offline-device-list-page.module').then(m => m.OfflineDeviceListPageModule), canActivate: [authenticatedGuard] },
+      { path: 'offlinesetting', loadChildren: () => import('../../pages/infrastructure/offline-company-setting-page/offline-company-setting-page.module').then(m => m.OfflineCompanySettingPageModule), canActivate: [RoleGuard4CompanyPowerAdmin] },
       { path: 'digests', loadChildren: () => import('../../pages/infrastructure/digest-list-page/digest-list-page.module').then(m => m.DigestListPageModule), canActivate: [authenticatedGuard] },
       { path: 'digestdetail', loadChildren: () => import('../../pages/infrastructure/digest-detail-page/digest-detail-page.module').then(m => m.DigestDetailPageModule), canActivate: [authenticatedGuard] },
 
