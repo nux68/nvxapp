@@ -1586,6 +1586,20 @@
     "nvxActionsMenu": {
       "more": "More actions"
     },
+    "recordNavigator": {
+      "group": "Navigation",
+      "more": "More navigation actions",
+      "previous": "Previous",
+      "next": "Next",
+      "goTo": "Go to...",
+      "unsaved": {
+        "title": "Unsaved changes",
+        "message": "There are unsaved changes. Save them before moving?",
+        "save": "Save",
+        "discard": "Don't save",
+        "cancel": "Cancel"
+      }
+    },
     "mainMenu": {
       "showMenu": "Show menu",
       "hideMenu": "Hide menu"

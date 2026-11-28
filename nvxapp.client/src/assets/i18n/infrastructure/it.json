@@ -1586,6 +1586,20 @@
     "nvxActionsMenu": {
       "more": "Altre azioni"
     },
+    "recordNavigator": {
+      "group": "Navigazione",
+      "more": "Altre azioni di navigazione",
+      "previous": "Precedente",
+      "next": "Successivo",
+      "goTo": "Vai a...",
+      "unsaved": {
+        "title": "Modifiche non salvate",
+        "message": "Ci sono modifiche non salvate. Salvarle prima di spostarti?",
+        "save": "Salva",
+        "discard": "Non salvare",
+        "cancel": "Annulla"
+      }
+    },
     "mainMenu": {
       "showMenu": "Mostra il menu",
       "hideMenu": "Nascondi il menu"
