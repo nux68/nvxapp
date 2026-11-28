@@ -29,7 +29,7 @@ Da qui registri l'entrata e l'uscita. In alto vedi sempre l'ultima timbratura re
 
 La timbratura si registra con data e ora correnti. Se hai dimenticato una timbratura o ne hai registrata una sbagliata non puoi modificarla direttamente: usa la **Richiesta timbratura**.
 
-**Senza rete.** Se manca la connessione la timbratura non si perde: resta nel telefono con la sua ora e parte da sola quando la rete torna, anche senza rifare il login. Puoi usarla anche aprendo l'app senza rete, dalla pagina **Lavoro senza rete** (serve almeno un accesso fatto in precedenza con la rete su quel telefono). Le attività proposte sono quelle dell'ultimo collegamento, valide 7 giorni: oltre, puoi timbrare lo stesso ma l'attività sarà quella predefinita e l'ufficio del personale la completerà. In fondo alla pagina vedi le timbrature in attesa, quelle inviate e quelle scartate con il motivo.
+**Senza rete.** Se manca la connessione la timbratura non si perde: resta nel telefono con la sua ora e parte da sola quando la rete torna, anche senza rifare il login. Puoi usarla anche aprendo l'app senza rete, dalla pagina **Lavoro senza rete** (serve almeno un accesso fatto in precedenza con la rete su quel telefono). Le attività proposte sono quelle dell'ultimo collegamento, valide 7 giorni: oltre, puoi timbrare lo stesso ma l'attività sarà quella predefinita e l'ufficio del personale la completerà. In fondo alla pagina vedi le timbrature in attesa, quelle inviate e quelle scartate con il motivo. Il telefono chiede al browser di non cancellare questi dati quando lo spazio scarseggia.
 
 @@ /timbraturaqr
 Timbratura nella sede dell'azienda: inquadra il QR della postazione con la fotocamera (oppure scegli la sede) e premi **Timbra**. Il telefono chiede la posizione per il controllo della sede; se l'azienda lo prevede scegli anche reparto e attività.
@@ -73,7 +73,7 @@ Da qui prepari e invii una nuova nota spese per il rimborso.
 
 Per i rimborsi chilometrici indica i km e l'autovettura. Gli allegati ammessi sono PDF e immagini, fino a 5 MB ciascuno e 15 MB in tutto.
 
-**Senza rete** puoi compilare la nota anche con le foto dei giustificativi: resta nel telefono e parte da sola al ritorno della rete (tipi di spesa e autovetture sono quelli dell'ultimo collegamento, validi 7 giorni). La nota inviata viene controllata come quelle fatte con la rete; se viene scartata la vedi in fondo alla pagina con il motivo e puoi correggerla e rifarla. Se il telefono non ha spazio per salvarla ti viene detto e il modulo resta com'è.
+**Senza rete** puoi compilare la nota anche con le foto dei giustificativi: resta nel telefono e parte da sola al ritorno della rete (tipi di spesa e autovetture sono quelli dell'ultimo collegamento, validi 7 giorni). La nota inviata viene controllata come quelle fatte con la rete; se viene scartata la vedi in fondo alla pagina con il motivo e puoi correggerla e rifarla. Se il telefono non ha spazio per salvarla ti viene detto e il modulo resta com'è. Sul telefono possono aspettare al massimo 20 note spese e 100 MB di allegati in tutto: oltre, la nota non viene salvata e ti viene spiegato perché; collegati alla rete e aspetta l'invio delle altre.
 
 @@ /notaspeseuser
 L'elenco delle tue note spese con lo stato di ciascuna. Apri una nota per vedere spese e allegati.
@@ -199,6 +199,13 @@ Da qui gestisci l'elenco delle attività disponibili per la timbratura.
 Le competenze sono le capacità richieste dalle attività. Servono a collegare le persone giuste alle lavorazioni giuste: a una sub commessa si possono collegare solo gli utenti con almeno una delle competenze richieste.
 
 Da qui gestisci l'elenco delle competenze dell'azienda.
+
+@@ /timbraturakiosk
+Il kiosk è un dispositivo condiviso (un tablet all'ingresso) dove i dipendenti timbrano con il PIN o con il badge. Si registra dalla pagina, collegato con un amministratore, scegliendo la sede (il kiosk va attivato prima nella **Timbratura della sede**); con **Schermo intero** il tablet resta bloccato sul kiosk e si esce solo con la password di un CompanyPowerAdmin.
+
+**Senza rete** il kiosk continua a funzionare: accetta PIN e badge senza poterli verificare e mette la timbratura in coda nel tablet, con la sua ora, la sede e l'attività (se la sede ne offre più di una scegli dall'elenco salvato quando c'era la rete, altrimenti vale quella predefinita del dipendente). Al dipendente il kiosk dice che la timbratura è registrata e verrà verificata al ritorno della rete. Quando la rete torna la coda parte da sola, anche se nessuno ha rifatto il login sul tablet (basta che l'amministratore con cui è registrato abbia fatto l'accesso almeno una volta con la rete): il server verifica PIN e badge e applica gli stessi controlli della timbratura normale del kiosk (limite delle timbrature differite della sede, ora non nel futuro, mese chiuso, rapporto di lavoro). Se l'attività scelta non è più valida la timbratura viene registrata con quella predefinita e segnalata. I PIN e i badge non riconosciuti scartano la timbratura e gli amministratori ricevono una notifica; una timbratura già ricevuta non viene registrata due volte. Nel tablet non resta nessun dato dei dipendenti: solo la coda, e i PIN e i badge digitati si cancellano appena la timbratura è inviata o scartata. Annullare la registrazione del kiosk dalla **Timbratura della sede** interrompe anche l'invio della coda rimasta.
+
+Dalla **Timbratura della sede**, nella parte del kiosk, vedi le timbrature senza rete del dispositivo che stai usando: in coda, inviate e scartate con il motivo.
 
 ## Prima configurazione {CompanyPowerAdmin}
 Al primo accesso il **wizard** prepara l'azienda con causali, giustificativi, orari e parametri già pronti. Dopo il wizard si completano sedi, reparti e dipendenti.

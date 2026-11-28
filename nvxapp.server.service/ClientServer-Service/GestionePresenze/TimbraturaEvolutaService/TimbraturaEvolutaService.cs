@@ -23,10 +23,12 @@ using nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Timbrat
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_TimbraturaService.Models;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.TimbraturaEvolutaService.Models;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.TurniService;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.Notification;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
 using nvxapp.server.service.ServerModels;
 using QRCoder;
+using Serilog;
 
 namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimbraturaEvolutaService
 {
@@ -42,6 +44,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
     {
         private static readonly ConcurrentDictionary<string, (int Errori, DateTime Inizio, DateTime BloccatoFino)> _tentativiKiosk = new();
         private const int MaxErroriKiosk = 5;
+        // kiosk senza rete: PIN o badge non riconosciuti all'invio (per kiosk); oltre il limite le timbrature restano in coda e si riprova piu' tardi
+        private static readonly ConcurrentDictionary<string, (int Errori, DateTime Inizio, DateTime BloccatoFino)> _tentativiKioskOffline = new();
+        private const int MaxNonRiconosciutiKioskOffline = 20;
+        private static readonly TimeSpan FinestraKioskOffline = TimeSpan.FromMinutes(10);
+        // avviso all'HR sui non riconosciuti: al massimo uno ogni 5 minuti per kiosk
+        private static readonly ConcurrentDictionary<string, (DateTime Ultimo, int InAttesa, DateTime UltimaOra)> _avvisiKioskOffline = new();
+        // elenco reparto - attivita' per il kiosk senza rete: oltre questo numero non si salva (si usera' sempre quella di default del dipendente)
+        private const int MaxOpzioniKioskOffline = 100;
         // sblocco dei terminali (postazione QR e kiosk) con la password di un CompanyPowerAdmin: stesso limite del kiosk, per utente collegato
         private static readonly ConcurrentDictionary<string, (int Errori, DateTime Inizio, DateTime BloccatoFino)> _tentativiSblocco = new();
         private const double MaxPrecisioneMetri = 100;
@@ -66,6 +76,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         private readonly IAz_SediRepartoAttivitaRepository _az_SediRepartoAttivitaRepository;
         private readonly IPar_AttivitaCompetenzaRepository _par_AttivitaCompetenzaRepository;
         private readonly IDip_CompetenzaCommonRepository _dip_CompetenzaRepository;
+        private readonly INotificationSender _notificationSender;
+        private readonly ICompanyRecipients _companyRecipients;
 
         public TimbraturaEvolutaService(IMapper mapper,
                                         UserManager<ApplicationUser> userManager,
@@ -91,7 +103,9 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
                                         IAz_SubCommessaAttivitaService az_SubCommessaAttivitaService,
                                         IAz_SediRepartoAttivitaRepository az_SediRepartoAttivitaRepository,
                                         IPar_AttivitaCompetenzaRepository par_AttivitaCompetenzaRepository,
-                                        IDip_CompetenzaCommonRepository dip_CompetenzaRepository) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                        IDip_CompetenzaCommonRepository dip_CompetenzaRepository,
+                                        INotificationSender notificationSender,
+                                        ICompanyRecipients companyRecipients) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _turniUtility = turniUtility;
             _gestionePresenzeUserUtility = gestionePresenzeUserUtility;
@@ -111,6 +125,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             _az_SediRepartoAttivitaRepository = az_SediRepartoAttivitaRepository;
             _par_AttivitaCompetenzaRepository = par_AttivitaCompetenzaRepository;
             _dip_CompetenzaRepository = dip_CompetenzaRepository;
+            _notificationSender = notificationSender;
+            _companyRecipients = companyRecipients;
         }
 
         private static string Msg(string key, params object?[] args) => AttendanceTrackingMessages.Get(key, args);
@@ -368,7 +384,25 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             return retVal;
         }
 
+        // lavoro senza rete: un errore di regola (UserMessageException) e' uno scarto definitivo con il motivo (Scartata); ogni altro errore resta
+        // tecnico e la coda riprova. Online (Offline = false) nessuna differenza.
         public virtual async Task<GenericResult<TimbraturaEvoluta_StampOutModel>> Stamp(GenericRequest<TimbraturaEvoluta_StampInModel> model, bool isSubProcess)
+        {
+            if (!model.Data.Offline)
+                return await StampCore(model, isSubProcess);
+            return await ExecuteAction(model, async () =>
+            {
+                try { return (await StampCore(model, true)).Data!; }
+                catch (UserMessageException ex)
+                {
+                    var scartata = new TimbraturaEvoluta_StampOutModel { Scartata = true };
+                    scartata.Messages.Add(new Message(ex.Message, MessageType.Warning));
+                    return scartata;
+                }
+            }, isSubProcess);
+        }
+
+        private async Task<GenericResult<TimbraturaEvoluta_StampOutModel>> StampCore(GenericRequest<TimbraturaEvoluta_StampInModel> model, bool isSubProcess)
         {
             return await ExecuteAction(model, async () =>
             {
@@ -788,19 +822,44 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             return Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes($"{idAzienda}:{pin}")));
         }
 
-        // dispositivo kiosk della sede (token) e dipendente dell'azienda dal PIN o dal badge, con il limite dei tentativi per dispositivo
-        private async Task<(Az_Sedi Sede, Dip_Anagrafica Anagrafica, Dip_RapportoLavoro Rapporto)> KioskDipendenteAsync(TimbraturaEvoluta_KioskIdentificaInModel m)
+        // kiosk registrato sulla sede (token): amministratore dell'azienda collegato (con la sessione o con la credenziale del dispositivo) e token della sede
+        private async Task<(int IdAzienda, Az_Sedi Sede, Az_SediTimbratura Config)> KioskSedeAsync(int idAz_Sedi, string? kioskToken)
         {
             // il dispositivo e' collegato con un amministratore dell'azienda: e' il permesso di timbrare per altri
             await VerificaAdmin();
             int idAzienda = await _turniUtility.IdAziendaAsync(CurrentCompany);
-            var sede = SedeAzienda(m.IdAz_Sedi, idAzienda);
+            var sede = SedeAzienda(idAz_Sedi, idAzienda);
             var c = _az_SediTimbraturaRepository.FindAll(x => x.IdAz_Sedi == sede.Id).FirstOrDefault();
             if (c == null || !c.KioskAttivo || string.IsNullOrEmpty(c.KioskToken))
                 throw new UserMessageException(Msg("TimbKioskNonAttivo"));
-            if (string.IsNullOrEmpty(m.KioskToken) ||
-                !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(c.KioskToken), Encoding.UTF8.GetBytes(m.KioskToken)))
+            if (string.IsNullOrEmpty(kioskToken) ||
+                !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(c.KioskToken), Encoding.UTF8.GetBytes(kioskToken)))
                 throw new UserMessageException(Msg("TimbKioskNonRegistrato"));
+            return (idAzienda, sede, c);
+        }
+
+        // dipendente dell'azienda dal PIN o dal badge (null se non riconosciuto; mai PIN o badge nei log)
+        private Dip_Anagrafica? CercaDipendenteKiosk(int idAzienda, string? pin, string? badge)
+        {
+            Dip_TimbraturaPin? cred = null;
+            if (!string.IsNullOrWhiteSpace(badge))
+            {
+                var badgeTrim = badge.Trim();
+                cred = _dip_TimbraturaPinRepository.FindAll(p => p.IdAz_Anagrafica == idAzienda && p.Badge == badgeTrim).FirstOrDefault();
+            }
+            else if (!string.IsNullOrWhiteSpace(pin))
+            {
+                var hash = PinHash(idAzienda, pin.Trim());
+                cred = _dip_TimbraturaPinRepository.FindAll(p => p.IdAz_Anagrafica == idAzienda && p.PinHash == hash).FirstOrDefault();
+            }
+            var anagrafica = cred != null ? _dip_AnagraficaRepository.FindAll(a => a.Id == cred.IdDip_Anagrafica && a.IdAz_Anagrafica == idAzienda).FirstOrDefault() : null;
+            return anagrafica?.IdAspNetUsers == null ? null : anagrafica;
+        }
+
+        // dispositivo kiosk della sede (token) e dipendente dell'azienda dal PIN o dal badge, con il limite dei tentativi per dispositivo
+        private async Task<(Az_Sedi Sede, Dip_Anagrafica Anagrafica, Dip_RapportoLavoro Rapporto)> KioskDipendenteAsync(TimbraturaEvoluta_KioskIdentificaInModel m)
+        {
+            var (idAzienda, sede, c) = await KioskSedeAsync(m.IdAz_Sedi, m.KioskToken);
 
             // limite dei tentativi per dispositivo
             var chiave = $"{idAzienda}:{sede.Id}:{c.KioskToken}";
@@ -809,29 +868,17 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             if (stato.BloccatoFino > adesso)
                 throw new UserMessageException(Msg("TimbKioskBloccato"));
 
-            Dip_TimbraturaPin? cred = null;
-            if (!string.IsNullOrWhiteSpace(m.Badge))
-            {
-                var badge = m.Badge.Trim();
-                cred = _dip_TimbraturaPinRepository.FindAll(p => p.IdAz_Anagrafica == idAzienda && p.Badge == badge).FirstOrDefault();
-            }
-            else if (!string.IsNullOrWhiteSpace(m.Pin))
-            {
-                var hash = PinHash(idAzienda, m.Pin.Trim());
-                cred = _dip_TimbraturaPinRepository.FindAll(p => p.IdAz_Anagrafica == idAzienda && p.PinHash == hash).FirstOrDefault();
-            }
-
-            var anagrafica = cred != null ? _dip_AnagraficaRepository.FindAll(a => a.Id == cred.IdDip_Anagrafica && a.IdAz_Anagrafica == idAzienda).FirstOrDefault() : null;
-            if (anagrafica?.IdAspNetUsers == null)
+            var anagrafica = CercaDipendenteKiosk(idAzienda, m.Pin, m.Badge);
+            if (anagrafica == null)
             {
                 var errori = adesso - stato.Inizio > TimeSpan.FromMinutes(1) ? 1 : stato.Errori + 1;
                 var inizio = errori == 1 ? adesso : stato.Inizio;
                 _tentativiKiosk[chiave] = (errori, inizio, errori >= MaxErroriKiosk ? adesso.AddMinutes(1) : DateTime.MinValue);
                 throw new UserMessageException(Msg("TimbKioskCredenzialiErrate"));
             }
-            _tentativiKiosk.TryRemove(chiave, out _);
+            // il contatore non si azzera con un PIN giusto (si 'ripulirebbe' con un PIN valido dopo errori a caso): scade con la finestra
 
-            var dip = await _gestionePresenzeUserUtility.Get_DipAna_DipRapp(anagrafica.IdAspNetUsers, false);
+            var dip = await _gestionePresenzeUserUtility.Get_DipAna_DipRapp(anagrafica.IdAspNetUsers!, false);
             if (dip?.dip_RapportoLavoro == null)
                 throw new UserMessageException(Msg("EmploymentNotFound"));
             return (sede, anagrafica, dip.dip_RapportoLavoro);
@@ -875,6 +922,199 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
                     Ora = esito.Ora,
                     Info = await Registra(rapporto, scelta.IdAz_SubCommessaAttivita, esito, OrigineTimbratura.Kiosk, CurrentUserId)
                 };
+            }, isSubProcess);
+        }
+
+        /*
+         Kiosk senza rete, variante B "fiducia differita" (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md §3.7).
+         Il kiosk, senza rete, accetta PIN o badge senza verificarli e mette in coda la timbratura (ora del dispositivo, sede, id univoco,
+         attivita'). Al ritorno della rete la coda arriva qui, con la credenziale offline dell'amministratore con cui il kiosk e' collegato
+         (rotta [OfflineDeviceOnly], senza sessione) e con il token del kiosk della sede: senza il token (annullato con KioskAnnulla, o di un'altra
+         sede) la richiesta e' rifiutata, quindi la credenziale vale per le sole timbrature del kiosk registrato.
+         Il server verifica PIN o badge adesso e applica gli stessi controlli della timbratura del kiosk (sede, limite delle differite, ora non nel
+         futuro, rapporto di lavoro, mese chiuso dalla timbratura; attivita' non valida = default + anomalia).
+         PIN o badge non riconosciuti: timbratura scartata e avviso all'HR (notifica agli amministratori, mai con il PIN o il badge), con un limite
+         per kiosk; oltre il limite la timbratura resta in coda e si riprova.
+        */
+        public virtual async Task<GenericResult<TimbraturaEvoluta_KioskOfflineStampOutModel>> KioskOfflineStamp(GenericRequest<TimbraturaEvoluta_KioskOfflineStampInModel> model, bool isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                // errore di regola (kiosk annullato, limite delle differite, mese chiuso, ora nel futuro...): scarto definitivo con il motivo.
+                // Ogni altro errore (database, timeout...) resta tecnico e la coda riprova. Il solo errore di regola NON definitivo e' l'assenza di
+                // permesso dell'utente della credenziale.
+                try { return await KioskOfflineStampCoreAsync(model.Data); }
+                catch (UserMessageException ex) when (ex.Message != Msg("TimbNonAutorizzato"))
+                {
+                    var scartata = new TimbraturaEvoluta_KioskOfflineStampOutModel { Esito = KioskOfflineEsito.Scartata };
+                    scartata.Messages.Add(new Message(ex.Message, MessageType.Warning));
+                    return scartata;
+                }
+            }, isSubProcess);
+        }
+
+        private async Task<TimbraturaEvoluta_KioskOfflineStampOutModel> KioskOfflineStampCoreAsync(TimbraturaEvoluta_KioskOfflineStampInModel m)
+        {
+            {
+                var (idAzienda, sede, config) = await KioskSedeAsync(m.IdAz_Sedi, m.KioskToken);
+                var retVal = new TimbraturaEvoluta_KioskOfflineStampOutModel();
+
+                var idDispositivo = IdDispositivoValido(m.IdDispositivo) ?? throw new UserMessageException(Msg("TimbIdDispositivoNonValido"));
+                if (!DateTime.TryParse(m.DataDispositivo, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var oraDispositivo))
+                    throw new UserMessageException(Msg("TimbDataDispositivoNonValida"));
+
+                // un solo kiosk registrato per sede: sede + token lo identificano (una nuova registrazione riparte da zero)
+                // anti-doppione PRIMA del riconoscimento (il PIN potrebbe essere cambiato dal primo invio): id gia' ricevuto da questo kiosk (sede), nessuna altra timbratura
+                var giaInfo = _dip_GG_TimbraturaInfoRepository.FindAll(i => i.IdAz_Sedi == sede.Id && i.IdDispositivo == idDispositivo && i.Origine == OrigineTimbratura.Kiosk).FirstOrDefault();
+                if (giaInfo != null)
+                {
+                    var oraGia = _dip_GG_TimbraturaRepository.FindAll(t => t.Id == giaInfo.IdDip_GG_Timbratura).Select(t => t.Timbratura).FirstOrDefault();
+                    retVal.Esito = KioskOfflineEsito.Duplicato;
+                    retVal.Info = ModelloInfo(giaInfo, oraGia);
+                    retVal.Messages.Add(new Message(Msg("TimbOfflineGiaRicevuta"), MessageType.Information));
+                    return retVal;
+                }
+
+                var chiave = $"{idAzienda}:{sede.Id}:{config.KioskToken}";
+                var adesso = DateTime.Now;
+                var stato = _tentativiKioskOffline.GetOrAdd(chiave, _ => (0, adesso, DateTime.MinValue));
+                if (stato.BloccatoFino > adesso)
+                {
+                    retVal.Esito = KioskOfflineEsito.Riprova;
+                    retVal.Messages.Add(new Message(Msg("TimbKioskOfflineBloccato"), MessageType.Warning));
+                    return retVal;
+                }
+
+                var anagrafica = CercaDipendenteKiosk(idAzienda, m.Pin, m.Badge);
+                if (anagrafica == null)
+                {
+                    var errori = adesso - stato.Inizio > FinestraKioskOffline ? 1 : stato.Errori + 1;
+                    var inizio = errori == 1 ? adesso : stato.Inizio;
+                    _tentativiKioskOffline[chiave] = (errori, inizio, errori >= MaxNonRiconosciutiKioskOffline ? adesso.AddMinutes(10) : DateTime.MinValue);
+                    await AvvisaKioskNonRiconosciuti(chiave, sede, oraDispositivo, 1);
+                    retVal.Esito = KioskOfflineEsito.NonRiconosciuto;
+                    retVal.Messages.Add(new Message(Msg("TimbKioskOfflineNonRiconosciuto"), MessageType.Warning));
+                    return retVal;
+                }
+                // il contatore non si azzera con un PIN giusto: scade con la finestra
+                await AvvisaKioskNonRiconosciuti(chiave, sede, oraDispositivo, 0);
+
+                var dip = await _gestionePresenzeUserUtility.Get_DipAna_DipRapp(anagrafica.IdAspNetUsers!, false);
+                if (dip?.dip_RapportoLavoro == null)
+                    throw new UserMessageException(Msg("EmploymentNotFound"));
+                var rapporto = dip.dip_RapportoLavoro;
+
+                // anti-doppione: id gia' ricevuto, nessun'altra timbratura
+                if (GiaRicevuta(rapporto.Id, idDispositivo) is { } giaRicevuta)
+                {
+                    retVal.Esito = KioskOfflineEsito.Duplicato;
+                    retVal.Info = giaRicevuta.Info;
+                    retVal.Messages.Add(new Message(Msg("TimbOfflineGiaRicevuta"), MessageType.Information));
+                    return retVal;
+                }
+
+                // ora del dispositivo: entro il limite della sede e non nel futuro
+                int maxOre = config.DifferitaMaxOre;
+                if (maxOre <= 0)
+                    throw new UserMessageException(Msg("TimbDifferitaNonAccettata"));
+                if (oraDispositivo > adesso.AddMinutes(5))
+                    throw new UserMessageException(Msg("TimbDifferitaFutura"));
+                if (adesso - oraDispositivo > TimeSpan.FromHours(maxOre))
+                    throw new UserMessageException(Msg("TimbDifferitaOltreLimite", maxOre));
+
+                var esito = new Esito
+                {
+                    Ora = new DateTime(oraDispositivo.Year, oraDispositivo.Month, oraDispositivo.Day, oraDispositivo.Hour, oraDispositivo.Minute, 0),
+                    IdAz_Sedi = sede.Id,
+                    Differita = true,
+                    DataDispositivo = oraDispositivo,
+                    IdDispositivo = idDispositivo
+                };
+
+                // reparto - attivita' tra quelle della sede compatibili col dipendente; scelta non piu' valida: default + anomalia (come le altre differite)
+                var (opzioni, indiceDefault) = await OpzioniAsync(anagrafica, rapporto.Id, sede.Id);
+                TimbraturaOpzioneModel scelta;
+                if (opzioni.Count > 0 && m.IdAz_SubCommessaAttivita > 0
+                    && !opzioni.Any(o => o.IdAz_SubCommessaAttivita == m.IdAz_SubCommessaAttivita && o.IdAz_SediReparto == m.IdAz_SediReparto))
+                {
+                    scelta = opzioni[Math.Clamp(indiceDefault, 0, opzioni.Count - 1)];
+                    esito.Anomalia = AnomaliaTimbraturaOffline.AttivitaNonValida;
+                }
+                else
+                    scelta = Scelta(opzioni, indiceDefault, m.IdAz_SubCommessaAttivita, m.IdAz_SediReparto);
+                esito.IdAz_SediReparto = scelta.IdAz_SediReparto;
+
+                // mese chiuso, giorni nel rapporto, ricalcolo del giorno: come ogni timbratura (Registra)
+                retVal.Info = await Registra(rapporto, scelta.IdAz_SubCommessaAttivita, esito, OrigineTimbratura.Kiosk, CurrentUserId);
+                if (esito.Duplicato)
+                {
+                    retVal.Esito = KioskOfflineEsito.Duplicato;
+                    retVal.Messages.Add(new Message(Msg("TimbOfflineGiaRicevuta"), MessageType.Information));
+                }
+                else if (esito.Anomalia != AnomaliaTimbraturaOffline.Nessuna)
+                    retVal.Messages.Add(new Message(Msg("TimbOfflineAnomalia_" + esito.Anomalia), MessageType.Warning));
+                return retVal;
+            }
+        }
+
+        // avviso agli amministratori dell'azienda: al massimo uno ogni 5 minuti per kiosk; senza PIN ne' badge
+        // i non riconosciuti nel periodo si sommano e l'avviso li riporta tutti (anche quelli arrivati durante la pausa); aggiungi = 0 solo per spedire
+        // quelli in attesa quando passa la pausa (ogni invio del kiosk lo richiama)
+        private async Task AvvisaKioskNonRiconosciuti(string chiave, Az_Sedi sede, DateTime oraDispositivo, int aggiungi)
+        {
+            var adesso = DateTime.Now;
+            var stato = _avvisiKioskOffline.AddOrUpdate(chiave, (DateTime.MinValue, aggiungi, oraDispositivo),
+                                                        (_, s) => (s.Ultimo, s.InAttesa + aggiungi, aggiungi > 0 ? oraDispositivo : s.UltimaOra));
+            if (stato.InAttesa == 0 || adesso - stato.Ultimo < TimeSpan.FromMinutes(5))
+                return;
+            _avvisiKioskOffline[chiave] = (adesso, 0, stato.UltimaOra);
+            try
+            {
+                int.TryParse(CurrentCompany, out var idCompany);
+                var admins = await _companyRecipients.AdminsAsync(idCompany);
+                if (admins.Count == 0)
+                    return;
+                await _notificationSender.SendAsync(new NotificationMessage
+                {
+                    UserIds = admins,
+                    IdCompany = idCompany,
+                    Titolo = Msg("TimbKioskOfflineNotificaTitolo"),
+                    Messaggio = Msg("TimbKioskOfflineNotificaTesto", sede.Descrizione, stato.InAttesa, stato.UltimaOra.ToString("dd/MM/yyyy HH:mm", CultureInfo.CurrentCulture)),
+                    Url = "/timbraturapin"
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Kiosk senza rete: avviso non inviato");
+            }
+        }
+
+        // elenco reparto - attivita' della sede da salvare sul kiosk quando c'e' la rete (nessun dato dei dipendenti): serve a scegliere senza rete;
+        // il server all'invio lo confronta con le opzioni del dipendente riconosciuto
+        public virtual async Task<GenericResult<TimbraturaEvoluta_KioskOpzioniSedeOutModel>> KioskOpzioniSede(GenericRequest<TimbraturaEvoluta_KioskOpzioniSedeInModel> model, bool isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                var (_, sede, _) = await KioskSedeAsync(model.Data.IdAz_Sedi, model.Data.KioskToken);
+                var retVal = new TimbraturaEvoluta_KioskOpzioniSedeOutModel { ValiditaGiorni = ValiditaCopiaOfflineGiorni };
+
+                var elenco = (await _az_SubCommessaAttivitaService.GetAll_4FullList(new GenericRequest<Az_SubCommessaAttivita_GetAll_4FullList_InModel>(), true)).Data?.Az_SubCommessaAttivita
+                             ?? new List<Az_SubCommessaAttivita_4FullListModel>();
+                var reparti = _az_SediRepartoRepository.FindAll(r => r.IdAz_Sedi == sede.Id).OrderBy(r => r.Descrizione).ToList();
+                var idReparti = reparti.Select(r => r.Id).ToList();
+                var svolte = _az_SediRepartoAttivitaRepository.FindAll(x => idReparti.Contains(x.IdAz_SediReparto)).ToList();
+
+                var opzioni = new List<TimbraturaOpzioneModel>();
+                foreach (var reparto in reparti)
+                {
+                    var attivitaReparto = svolte.Where(x => x.IdAz_SediReparto == reparto.Id).Select(x => x.IdPar_Attivita).ToList();
+                    opzioni.AddRange(elenco.Where(a => attivitaReparto.Count == 0 || attivitaReparto.Contains(a.SubCommessaAttivita_IdPar_Attivita))
+                                           .Select(a => Opzione(a, reparto.Id, reparto.Descrizione)));
+                }
+                // elenco troppo lungo o con una sola voce: senza scelta, si usera' l'attivita' di default del dipendente
+                if (opzioni.Count > 1 && opzioni.Count <= MaxOpzioniKioskOffline)
+                    retVal.Opzioni = opzioni;
+                return retVal;
             }, isSubProcess);
         }
 
@@ -1094,6 +1334,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         Task<GenericResult<TimbraturaEvoluta_OpzioniOutModel>> Opzioni(GenericRequest<TimbraturaEvoluta_OpzioniInModel> model, bool isSubProcess);
         Task<GenericResult<TimbraturaEvoluta_KioskIdentificaOutModel>> KioskIdentifica(GenericRequest<TimbraturaEvoluta_KioskIdentificaInModel> model, bool isSubProcess);
         Task<GenericResult<TimbraturaEvoluta_KioskStampOutModel>> KioskStamp(GenericRequest<TimbraturaEvoluta_KioskStampInModel> model, bool isSubProcess);
+        Task<GenericResult<TimbraturaEvoluta_KioskOfflineStampOutModel>> KioskOfflineStamp(GenericRequest<TimbraturaEvoluta_KioskOfflineStampInModel> model, bool isSubProcess);
+        Task<GenericResult<TimbraturaEvoluta_KioskOpzioniSedeOutModel>> KioskOpzioniSede(GenericRequest<TimbraturaEvoluta_KioskOpzioniSedeInModel> model, bool isSubProcess);
         Task<GenericResult<TimbraturaEvoluta_TerminaleSbloccaOutModel>> TerminaleSblocca(GenericRequest<TimbraturaEvoluta_TerminaleSbloccaInModel> model, bool isSubProcess);
         Task<GenericResult<TimbraturaEvoluta_PinGetAllOutModel>> PinGetAll(GenericRequest<TimbraturaEvoluta_PinGetAllInModel> model, bool isSubProcess);
         Task<GenericResult<TimbraturaEvoluta_PinPutOutModel>> PinPut(GenericRequest<TimbraturaEvoluta_PinPutInModel> model, bool isSubProcess);

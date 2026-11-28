@@ -62,6 +62,18 @@ namespace nvxapp.server.Controllers.GestionePresenze
         [OfflineDeviceOnly, HttpPost, Route("OfflineStamp")]
         public async Task<GenericResult<TimbraturaEvoluta_StampOutModel>> OfflineStamp(GenericRequest<TimbraturaEvoluta_StampInModel> inModel) => await _service.OfflineStamp(inModel, false);
 
+        // kiosk senza rete (variante B, ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md §3.7): elenco reparto - attivita' della sede da salvare sul kiosk (sessione)
+        [Authorize, HttpPost, Route("KioskOpzioniSede")]
+        public async Task<GenericResult<TimbraturaEvoluta_KioskOpzioniSedeOutModel>> KioskOpzioniSede(GenericRequest<TimbraturaEvoluta_KioskOpzioniSedeInModel> inModel) => await _service.KioskOpzioniSede(inModel, false);
+
+        // invio della coda del kiosk al ritorno della rete: solo con la credenziale del dispositivo (X-Offline-Credential) e il token del kiosk della sede
+        [OfflineDeviceOnly, HttpPost, Route("KioskOfflineStamp")]
+        public async Task<GenericResult<TimbraturaEvoluta_KioskOfflineStampOutModel>> KioskOfflineStamp(GenericRequest<TimbraturaEvoluta_KioskOfflineStampInModel> inModel) => await _service.KioskOfflineStamp(inModel, false);
+
+        // stesso invio con il login (kiosk collegato quando la rete torna)
+        [Authorize, HttpPost, Route("KioskOfflineStampSessione")]
+        public async Task<GenericResult<TimbraturaEvoluta_KioskOfflineStampOutModel>> KioskOfflineStampSessione(GenericRequest<TimbraturaEvoluta_KioskOfflineStampInModel> inModel) => await _service.KioskOfflineStamp(inModel, false);
+
         [Authorize, HttpPost, Route("Info4Giorno")]
         public async Task<GenericResult<TimbraturaEvoluta_Info4GiornoOutModel>> Info4Giorno(GenericRequest<TimbraturaEvoluta_Info4GiornoInModel> inModel) => await _service.Info4Giorno(inModel, false);
     }

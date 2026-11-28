@@ -9,7 +9,8 @@ import { RoleGuard4CompanyPowerAdmin } from '../../pages/RoleGuard/infrastructur
 import { RoleGuard4JustClockRequest } from '../../pages/RoleGuard/infrastructure/role-guard-4-just-clock-request';
 import { licenseLevelGuard } from '../../pages/RoleGuard/infrastructure/license-level-guard';
 import { terminaleGuard } from '../GestionePresenze/terminale.service';
-import { attendanceOfflineGuard } from '../GestionePresenze/attendance-offline-guard';
+import { soloKioskRegistrato } from '../GestionePresenze/attendance-offline-guard';
+import { offlineOr } from '../../pages/RoleGuard/infrastructure/offline-guard';
 import { ApplicationType, LivelloLicenza } from '../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 
 @Injectable({
@@ -35,10 +36,12 @@ export class RouteAttendanceTrackingService {
       { path: 'tipospesaedit', loadChildren: () => import('../../pages/GestionePresenze/tipo-spesa-edit-page/tipo-spesa-edit-page.module').then(m => m.TipoSpesaEditPageModule), canActivate: [RoleGuard4CompanyPowerAdmin] },
       { path: 'usertimesheet', loadChildren: () => import('../../pages/GestionePresenze/time-sheet-user-page/time-sheet-user-page.module').then(m => m.TimeSheetUserModule), canActivate: [RoleGuard4User] },
       // lavoro senza rete (ANALISI_ATTENDANCETRACKING_TIMBRATURA_OFFLINE.md, ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OFFLINE.md): le stesse pagine, usabili anche senza login
-      // con l'identita' offline del dispositivo; attendanceOfflineGuard va per prima (vedi il commento della guardia)
-      { path: 'timbraturaqroffline', loadChildren: () => import('../../pages/GestionePresenze/timbratura-qr-page/timbratura-qr-page.module').then(m => m.TimbraturaQrPageModule), canActivate: [attendanceOfflineGuard] },
-      { path: 'timeclockuseroffline', loadChildren: () => import('../../pages/GestionePresenze/time-clock-user-page/time-clock-user-page.module').then(m => m.TimeClockUserPageModule), canActivate: [attendanceOfflineGuard] },
-      { path: 'notaspesarequestoffline', loadChildren: () => import('../../pages/GestionePresenze/nota-spesa-request-user-page/nota-spesa-request-user-page.module').then(m => m.NotaSpesaRequestUserPageModule), canActivate: [attendanceOfflineGuard] },
+      // con l'identita' offline del dispositivo; identita' e PIN: offlineOr / consentiOffline (parte comune)
+      { path: 'timbraturaqroffline', loadChildren: () => import('../../pages/GestionePresenze/timbratura-qr-page/timbratura-qr-page.module').then(m => m.TimbraturaQrPageModule), data: { offline: true }, canActivate: [offlineOr(RoleGuard4User)] },
+      { path: 'timeclockuseroffline', loadChildren: () => import('../../pages/GestionePresenze/time-clock-user-page/time-clock-user-page.module').then(m => m.TimeClockUserPageModule), data: { offline: true }, canActivate: [offlineOr(RoleGuard4User)] },
+      // kiosk senza rete (variante B): il tablet registrato come kiosk con la credenziale dell'amministratore, senza login
+      { path: 'timbraturakioskoffline', loadChildren: () => import('../../pages/GestionePresenze/timbratura-kiosk-page/timbratura-kiosk-page.module').then(m => m.TimbraturaKioskPageModule), data: { offline: true }, canActivate: [offlineOr(RoleGuard4CompanyAdmin), soloKioskRegistrato], canDeactivate: [terminaleGuard] },
+      { path: 'notaspesarequestoffline', loadChildren: () => import('../../pages/GestionePresenze/nota-spesa-request-user-page/nota-spesa-request-user-page.module').then(m => m.NotaSpesaRequestUserPageModule), data: { offline: true }, canActivate: [offlineOr(RoleGuard4User)] },
       { path: 'timeclockuser', loadChildren: () => import('../../pages/GestionePresenze/time-clock-user-page/time-clock-user-page.module').then(m => m.TimeClockUserPageModule), canActivate: [RoleGuard4User] },
       { path: 'requestjustificationuser', loadChildren: () => import('../../pages/GestionePresenze/request-justification-user-page/request-justification-user-page.module').then(m => m.RequestJustificationUserPageModule), canActivate: [RoleGuard4JustClockRequest] },
       { path: 'requestclockinguser', loadChildren: () => import('../../pages/GestionePresenze/request-clocking-user-page/request-clocking-user-page.module').then(m => m.RequestClockingUserPageModule), canActivate: [RoleGuard4JustClockRequest] },
