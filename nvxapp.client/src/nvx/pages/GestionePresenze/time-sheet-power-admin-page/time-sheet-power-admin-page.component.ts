@@ -23,7 +23,7 @@ import { TimeSheetEngineService } from '../../../ClientServer-Service/GestionePr
 import { Timesheet_AllData_InModel, TimeSheet_CalculateInModel } from '../../../ClientServer-Service/GestionePresenze/TimeSheet_EngineService/Models/time-sheet-engine-model';
 import { LongJobNotifierService } from '../../../Utility/infrastructure/long-job-notifier.service';
 import { GestionePresenze_JobType } from '../../../Utility/GestionePresenze/GestionePresenze_JobType';
-import { Dip_GG_ResultModel } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Result/Models/dip-gg-result-model';
+import { Dip_GG_ResultModel, GG_ResultStato } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Result/Models/dip-gg-result-model';
 import { Dip_GG_Causali_DeleteInModel, Dip_GG_CausaliGetInModel, Dip_GG_CausaliModel, Dip_GG_CausaliPutInModel } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Causali/Models/dip-gg-causali-model';
 import { ParCausaliToShortTextPipe } from '../../../shared/pipe/GestionePresenze/par-causali-to-short-text.pipe';
 import { Par_Causali_DeleteInModel } from '../../../ClientServer-Service/GestionePresenze/Par_Causali/Models/par-causali-model';
@@ -159,12 +159,14 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
     this.fabMenuService.fabMenuItem = [
 
       new FabMenuItem('Elemento 1', 'calendar-number-outline', () => {
+        if (this.meseBloccato) { this.avvisoBloccato(); return; }
         this.navCtrl.navigateForward('/requestjustificationuser', {
           state: { currUserId: this.currUserId, fromHR:true }
         });
       }),
 
       new FabMenuItem('Elemento 1', 'time-outline', () => {
+        if (this.meseBloccato) { this.avvisoBloccato(); return; }
         this.navCtrl.navigateForward('/requestclockinguser', {
           state: { currUserId: this.currUserId, fromHR: true }
         });
@@ -559,7 +561,33 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
   public actionSheetHeader = '';
   public actionSheetSubHeader = '';
 
+  /*
+   Cartellino chiuso (mese approvato): i giorni hanno lo stato Locked e il server rifiuta ogni modifica.
+   Invece dei comandi si mostra subito l'avviso; resta libero solo "Riapri" del cartellino di quadratura
+   (e il PDF, che non modifica nulla).
+  */
+  private giornoDi(obj: any): DayData | undefined {
+    return this.currentDays.find(d => d === obj || d.dip_GG_Timbratura?.includes(obj) ||
+                                      d.dip_GG_Giustificativi?.includes(obj) || d.dip_GG_Causali?.includes(obj));
+  }
+
+  private static giornoBloccato(day: DayData | undefined): boolean {
+    return !!day?.dip_GG_Result && (day.dip_GG_Result.stato & GG_ResultStato.Locked) !== 0;
+  }
+
+  public get meseBloccato(): boolean {
+    return this.currentDays.some(d => TimeSheetPowerAdminPageComponent.giornoBloccato(d));
+  }
+
+  private avvisoBloccato() {
+    this.collectionDialogService.ConfirmCancelDialog(this.transloco.translate('attendance.pages.timeSheetPowerAdmin.lockedTimesheet'));
+  }
+
   actionSheetOpen(obj: any) {
+    if (TimeSheetPowerAdminPageComponent.giornoBloccato(this.giornoDi(obj))) {
+      this.avvisoBloccato();
+      return;
+    }
     if ('idPar_Giustificativi' in obj) { //JUST
 
       const giustificativo = obj as Dip_GG_GiustificativiModel;
