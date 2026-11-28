@@ -7,6 +7,7 @@ import { TimbraturaEvoluta_StampInModel, TimbraturaEvoluta_StampOutModel } from 
 import { OfflineSendContext, OfflineSendResult } from '../infrastructure/offline-ui.model';
 import { AuthService } from '../infrastructure/auth.service';
 import { PresenzeOfflineDatiService } from './presenze-offline-dati.service';
+import { PresenzeOfflineDb } from './presenze-offline-db';
 
 /** stato di un elemento della coda: da inviare, inviato (resta visibile qualche giorno) o scartato dal server (con il motivo) */
 export type StatoCodaOffline = 'inCoda' | 'inviata' | 'scartata';
@@ -121,6 +122,8 @@ export class TimbraturaOfflineService {
     const idUtente = this.IdUtente;
     if (!idUtente)
       return null;
+    // archivio del sito persistente (anche il localStorage): il browser non lo cancella sotto pressione di spazio
+    void PresenzeOfflineDb.richiediPersistenza();
     const ora = TimbraturaOfflineService.oraLocale(quando ?? new Date());
     const id = TimbraturaOfflineService.nuovoId();
     const copia: TimbraturaEvoluta_StampInModel = { ...dati, ticket: null, offline: true, dataDispositivo: ora, idDispositivo: id, normale: tipo === 'normale' };
@@ -187,11 +190,17 @@ export class TimbraturaOfflineService {
         request.data = { ...item.dati, idDispositivo: item.id, offline: true };
         const res = await invia(request);
         const testo = res.messages?.filter(m => m.text).map(m => m.text).join(' ') || undefined;
+        // errore senza esito del server (database, timeout...): temporaneo, resta in coda e si riprova; si scarta solo con uno scarto esplicito (Scartata)
+        if (!res.success || !res.data) {
+          risultato.failed++;
+          continue;
+        }
         const adesso = new Date().toISOString();
+        const scartata = res.data.scartata === true;
         this.scrivi(this.leggi().map(x => x.id !== item.id ? x
-          : res.success ? { ...x, stato: 'inviata' as StatoCodaOffline, inviataIl: adesso, motivo: testo }
-                        : { ...x, stato: 'scartata' as StatoCodaOffline, inviataIl: adesso, motivo: testo || 'KO' }));
-        if (res.success)
+          : !scartata ? { ...x, stato: 'inviata' as StatoCodaOffline, inviataIl: adesso, motivo: testo }
+                      : { ...x, stato: 'scartata' as StatoCodaOffline, inviataIl: adesso, motivo: testo || 'KO' }));
+        if (!scartata)
           risultato.sent++;
       }
       catch {

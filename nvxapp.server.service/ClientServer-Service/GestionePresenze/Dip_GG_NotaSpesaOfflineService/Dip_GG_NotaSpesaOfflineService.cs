@@ -71,8 +71,21 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
         {
             return await ExecuteAction(model, async () =>
             {
+                // errore di regola (UserMessageException): scarto definitivo con il motivo; ogni altro errore resta tecnico (la coda riprova)
+                try { return await InviaCoreAsync(model.Data); }
+                catch (UserMessageException ex)
+                {
+                    var scartata = new Dip_GG_NotaSpesaOffline_InviaOutModel { Scartata = true };
+                    scartata.Messages.Add(new Message(ex.Message, MessageType.Warning));
+                    return scartata;
+                }
+            }, isSubProcess);
+        }
+
+        private async Task<Dip_GG_NotaSpesaOffline_InviaOutModel> InviaCoreAsync(Dip_GG_NotaSpesaOffline_InviaInModel m)
+        {
+            {
                 var retVal = new Dip_GG_NotaSpesaOffline_InviaOutModel();
-                var m = model.Data;
 
                 var id = (m.IdDispositivo ?? string.Empty).Trim();
                 if (id.Length == 0 || id.Length > 64 || !id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-' || c == '_'))
@@ -173,7 +186,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
                 try { await _dip_GG_RichiestaOfflineRepository.UpdateAsync(prenotazione); } catch { /* il collegamento si ritrova dal riepilogo della nota */ }
                 retVal.IdDip_GG_Richiesta = idRichiesta;
                 return retVal;
-            }, isSubProcess);
+            }
         }
     }
 

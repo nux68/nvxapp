@@ -2232,6 +2232,18 @@
   <data name="TimbOfflineGiaRicevuta" xml:space="preserve">
     <value>Clocking already received: it was not recorded a second time.</value>
   </data>
+  <data name="TimbKioskOfflineNonRiconosciuto" xml:space="preserve">
+    <value>PIN or badge not recognised: the clocking made without network was discarded.</value>
+  </data>
+  <data name="TimbKioskOfflineBloccato" xml:space="preserve">
+    <value>Too many unrecognised PINs or badges from this kiosk: sending will resume in a few minutes.</value>
+  </data>
+  <data name="TimbKioskOfflineNotificaTitolo" xml:space="preserve">
+    <value>Kiosk clocking made without network discarded</value>
+  </data>
+  <data name="TimbKioskOfflineNotificaTesto" xml:space="preserve">
+    <value>The kiosk of site {0} discarded {1} clockings made without network with an unrecognised PIN or badge (the last one on {2}).</value>
+  </data>
   <data name="TimbOfflineAnomalia_DaCompletare" xml:space="preserve">
     <value>Clocking made offline with outdated data: saved with the default activity, to be completed by HR.</value>
   </data>

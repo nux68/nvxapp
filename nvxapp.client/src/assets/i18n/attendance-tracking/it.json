@@ -10,6 +10,9 @@
       "notaSpesaDesc": "Compila una nota spese, anche con le foto dei giustificativi.",
       "codaTimbrature": "Timbrature",
       "codaNoteSpese": "Note spese",
+      "kiosk": "Kiosk timbrature",
+      "kioskDesc": "Timbrature dei dipendenti con PIN o badge: si verificano al ritorno della rete.",
+      "codaKiosk": "Kiosk",
       "titolo": "Senza rete: in attesa di invio",
       "inviaOra": "Invia ora",
       "stato": {
@@ -29,7 +32,10 @@
       "notaSenzaRete": "Senza rete: la nota spese resta nel telefono, con gli allegati, e parte alla riconnessione.",
       "notaSenzaCopia": "Senza rete e senza i dati di supporto (tipi di spesa): collegati alla rete almeno una volta per compilare una nota spese.",
       "notaNonSalvata": "La nota spese non è stata salvata sul dispositivo (spazio insufficiente o archivio non disponibile). Riduci gli allegati o libera spazio e riprova.",
-      "notaInCoda": "Senza rete: la nota spese è stata salvata sul dispositivo e partirà alla riconnessione."
+      "notaInCoda": "Senza rete: la nota spese è stata salvata sul dispositivo e partirà alla riconnessione.",
+      "notaCodaPiena": "Ci sono già {{ max }} note spese in attesa di invio su questo dispositivo: la nota non è stata salvata. Collegati alla rete e attendi l'invio delle altre prima di compilarne di nuove.",
+      "notaCodaPesante": "Gli allegati in attesa di invio su questo dispositivo arriverebbero a {{ totale }} MB (limite {{ max }} MB): la nota non è stata salvata. Riduci gli allegati o attendi l'invio delle note già in coda.",
+      "notaSpazio": "Spazio insufficiente sul dispositivo: la nota non è stata salvata. Libera spazio o riduci gli allegati e riprova."
     },
     "common": {
       "tipoValore": "Tipo",
@@ -162,6 +168,12 @@
         "kioskReset": "Annulla la registrazione del dispositivo",
         "kioskResetTitle": "Annullare la registrazione?",
         "kioskResetMessage": "Il dispositivo kiosk della sede non potrà più timbrare finché non verrà registrato di nuovo dalla sua pagina Kiosk.",
+        "kioskOfflineNote": "Senza rete il kiosk accetta PIN e badge senza verificarli: la timbratura resta nel dispositivo e il server li verifica al ritorno della rete, entro il limite delle timbrature differite. I PIN e i badge non riconosciuti scartano la timbratura e avvisano gli amministratori.",
+        "kioskQueueTitle": "Timbrature del kiosk senza rete (questo dispositivo)",
+        "kioskQueueCounts": "In coda: {{ q }} · Inviate: {{ i }} · Scartate: {{ s }}",
+        "kioskQueueEmpty": "Nessuna timbratura senza rete su questo dispositivo.",
+        "kioskQueueClear": "Togli le inviate e le scartate",
+        "kioskQueueHint": "La coda è quella del dispositivo in uso: per vedere quella del kiosk apri questa pagina sul kiosk.",
         "offlineSection": "Timbrature offline",
         "offlineHours": "Timbrature differite accettate entro (ore, 0 = mai)",
         "note": "Le timbrature con QR, posizione o dal kiosk usano l'ora del server; quelle fatte senza rete l'ora del telefono, entro il limite indicato, e restano marcate come differite."
@@ -218,7 +230,13 @@
         "chooseTimeout": "Senza scelta, tra {{ s }} secondi si timbra con quella evidenziata",
         "noDepartment": "Senza reparto",
         "done": "{{ name }}: timbratura delle {{ time }} registrata",
-        "offline": "Server non raggiungibile: riprova."
+        "offline": "Server non raggiungibile: riprova.",
+        "offlineBanner": "Senza rete: PIN e badge vengono accettati e verificati al ritorno della rete.",
+        "queued": "Timbratura delle {{ time }} registrata: verrà verificata al ritorno della rete.",
+        "queuedNotSaved": "Timbratura non salvata sul dispositivo (spazio insufficiente o archivio non disponibile): riprova.",
+        "chooseOffline": "Scegli reparto e attività",
+        "chooseTimeoutOffline": "Senza scelta, tra {{ s }} secondi si timbra con l'attività predefinita del dipendente",
+        "pending": "{{ n }} timbrature in attesa di verifica"
       },
       "turni": {
         "wd0": "Lun",
