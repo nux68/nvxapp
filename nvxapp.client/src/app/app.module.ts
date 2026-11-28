@@ -21,6 +21,8 @@ import { DIALOG_REDEFINITION } from '../nvx/Utility/infrastructure/dialog-redefi
 import { DialogRedefinitionAttendanceTrackingService } from '../nvx/Utility/GestionePresenze/dialog-redefinition-attendance-tracking.service';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { provideNvxI18n } from '../nvx/Utility/infrastructure/i18n.providers';
+import { provideServiceWorker } from '@angular/service-worker';
+import { environment } from '../environments/environment';
 
 @NgModule({
   declarations: [AppComponent,
@@ -40,6 +42,8 @@ import { provideNvxI18n } from '../nvx/Utility/infrastructure/i18n.providers';
   providers: [
               provideIonicAngular({ mode: 'md' }), // stesso aspetto su desktop, Android e iOS
               provideNvxI18n(), // multilingua: traduzioni, LOCALE_ID e lingua scelta (LanguageService)
+              // service worker (lavoro senza rete, ANALISI_INFRASTRUCTURE_OFFLINE.md): solo in produzione; cache della shell e delle traduzioni, mai delle API (ngsw-config.json)
+              provideServiceWorker('ngsw-worker.js', { enabled: environment.production, registrationStrategy: 'registerWhenStable:30000' }),
               provideHttpClient(withXhr(), withInterceptorsFromDi()),
               { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
               { provide: HTTP_INTERCEPTORS, useClass: NvxHttpInterceptor, multi: true },
