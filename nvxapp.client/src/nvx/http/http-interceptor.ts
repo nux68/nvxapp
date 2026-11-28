@@ -8,6 +8,7 @@ import { NavController } from '@ionic/angular';
 import { UserNavigationService } from '../Utility/infrastructure/user-navigation.service';
 import { GenericResult } from '../ClientServer-Service/ModelsBase/generic-result';
 import { LanguageService } from '../Utility/infrastructure/language.service';
+import { OfflineStoreService } from '../Utility/infrastructure/offline-store.service';
 
 
 /**
@@ -16,6 +17,18 @@ import { LanguageService } from '../Utility/infrastructure/language.service';
  * Uso: this.http.post(url, model, { context: new HttpContext().set(NVX_SENZA_DIALOG_ERRORI, true) })
  */
 export const NVX_SENZA_DIALOG_ERRORI = new HttpContextToken<boolean>(() => false);
+
+/**
+ * Chiamata fatta con la credenziale offline del dispositivo (lavoro senza rete, ANALISI_INFRASTRUCTURE_OFFLINE.md) invece che
+ * con il login: la credenziale va nell'intestazione "X-Offline-Credential", NON si manda l'intestazione Authorization e un 401
+ * non fa uscire l'utente (la credenziale si segna come non valida: OfflineStoreService.Invalidate).
+ * Di norma si usa tramite OfflineHttpService; chi usa HttpClient direttamente:
+ *   this.http.post(url, model, { context: new HttpContext().set(NVX_OFFLINE_CREDENTIAL, credenziale) })
+ */
+export const NVX_OFFLINE_CREDENTIAL = new HttpContextToken<string | null>(() => null);
+
+/** intestazione che porta la credenziale offline (stesso nome dell'intestazione letta dal server) */
+export const OFFLINE_CREDENTIAL_HEADER = 'X-Offline-Credential';
 
 @Injectable()
 export class NvxHttpInterceptor implements HttpInterceptor {
@@ -26,14 +39,36 @@ export class NvxHttpInterceptor implements HttpInterceptor {
               private nvxHttpInterceptorService: NvxHttpInterceptorService,
               private navCtrl: NavController,
               private languageService: LanguageService,
+              private offlineStore: OfflineStoreService,
              )
   {
   }
 
-  
+
 
   intercept(req: HttpRequest<any>,
             next: HttpHandler): Observable<HttpEvent<any>> {
+    // chiamata con la credenziale offline: niente login, nessun effetto su sessione, token e dialog degli errori
+    const credenziale = req.context.get(NVX_OFFLINE_CREDENTIAL);
+    if (credenziale) {
+      const offlineReq = req.clone({
+        setHeaders: { [OFFLINE_CREDENTIAL_HEADER]: credenziale, 'Accept-Language': this.languageService.current }
+      });
+      return next.handle(offlineReq).pipe(
+        tap((event: HttpEvent<any>) => {
+          const body = event instanceof HttpResponse ? event.body : null;
+          if (body && typeof body.success === 'boolean' && body.success === false && !req.context.get(NVX_SENZA_DIALOG_ERRORI))
+            this.nvxHttpInterceptorService.HttpError_Add(body);
+        }),
+        catchError((error: HttpErrorResponse) => {
+          // credenziale rifiutata (revocata, scaduta, password cambiata): non vale piu', ma la sessione normale non si tocca
+          if (error.status === 401)
+            this.offlineStore.Invalidate(credenziale);
+          return throwError(() => error);
+        })
+      );
+    }
+
     // Clona la richiesta per aggiungere il nuovo header
     const authReq = req.clone({
       setHeaders: {
