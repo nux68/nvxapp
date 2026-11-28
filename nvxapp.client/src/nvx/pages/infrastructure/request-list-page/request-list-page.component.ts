@@ -52,7 +52,14 @@ export class RequestListPageComponent {
   public readonly iconOf = (item: RequestItemModel) => RequestListPageComponent.icona(item.stato);
   /** richiesta ancora da decidere: barra del dettaglio spessa */
   public readonly inAttesa = (item: RequestItemModel) => item.stato === RequestState.InAttesa || item.stato === RequestState.InApprovazione;
-  public readonly sortByDal = (a: RequestItemModel, b: RequestItemModel) => (b.dal ?? '').localeCompare(a.dal ?? '');
+  /** richiesta su cui si puo' agire (approva, rifiuta, annulla, chiedi o ritira l'annullamento) */
+  private static conAzione(item: RequestItemModel): boolean {
+    return item.canApprove || item.canReject || item.canCancel;
+  }
+  /** dalla piu' recente; nella sezione "Tutte" prima le richieste su cui si puo' agire */
+  public readonly sortByDal = (a: RequestItemModel, b: RequestItemModel) =>
+    (this.filtro === RequestFilter.Tutte ? Number(RequestListPageComponent.conAzione(b)) - Number(RequestListPageComponent.conAzione(a)) : 0) ||
+    (b.dal ?? '').localeCompare(a.dal ?? '');
 
   private changedSub: Subscription | null = null;
 
