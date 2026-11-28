@@ -1399,6 +1399,8 @@
       "hello": "Ciao {{name}}",
       "offlineNote": "Sei senza rete: puoi usare solo le funzioni qui sotto. I dati raccolti vengono inviati appena la rete torna.",
       "backOnline": "La rete è tornata. I dati raccolti stanno per essere inviati; per usare tutte le funzioni accedi di nuovo.",
+      "backOnlineNoQueue": "La rete è tornata: non c'è nulla da inviare. Per usare tutte le funzioni accedi di nuovo.",
+      "backOnlineNoIdentity": "La rete è tornata, ma questo dispositivo non è più abilitato al lavoro senza rete: accedi di nuovo per inviare i dati in coda.",
       "login": "Accedi",
       "actions": "Cosa puoi fare senza rete",
       "noActions": "Nessuna funzione disponibile senza rete in questa installazione.",
