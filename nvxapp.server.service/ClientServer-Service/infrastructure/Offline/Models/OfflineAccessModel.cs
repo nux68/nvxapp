@@ -40,6 +40,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline.Mode
     {
         /// <summary>falso = il lavoro senza rete e' spento per l'azienda (o non ammesso per questo accesso): nessuna credenziale rilasciata</summary>
         public bool Enabled { get; set; }
+        /// <summary>l'azienda chiede il PIN locale: il client lo fa scegliere (se non c'e' gia') e ne salva solo l'impronta; il server non lo conosce</summary>
+        public bool PinRequired { get; set; }
         /// <summary>valore della credenziale: restituito solo qui, non e' piu' leggibile in seguito</summary>
         [LogSensitive]
         public string Token { get; set; } = string.Empty;
@@ -114,6 +116,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline.Mode
     public class OfflineCompanySettingModel
     {
         public bool Enabled { get; set; } = true;
+        /// <summary>PIN locale per aprire le pagine del lavoro senza rete (spento di default)</summary>
+        public bool PinRequired { get; set; }
     }
 
     public class OfflineCompanySettingGetInModel

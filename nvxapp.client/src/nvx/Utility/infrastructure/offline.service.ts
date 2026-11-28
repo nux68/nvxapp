@@ -7,6 +7,8 @@ import { OfflineAccessService } from '../../ClientServer-Service/Infrastructure/
 import { UserDataModel } from '../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { OfflineSendResult } from './offline-ui.model';
 import { OfflineHttpService } from './offline-http.service';
+import { OfflinePinService } from './offline-pin.service';
+import { TranslocoService } from '@jsverse/transloco';
 import { OfflineStoreService } from './offline-store.service';
 import { OfflineUiService } from './offline-ui.service';
 
@@ -31,7 +33,9 @@ export class OfflineService {
   constructor(private store: OfflineStoreService,
               private offlineAccess: OfflineAccessService,
               private offlineHttp: OfflineHttpService,
-              private offlineUi: OfflineUiService) {
+              private offlineUi: OfflineUiService,
+              private pin: OfflinePinService,
+              private transloco: TranslocoService) {
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => this.setOnline(true));
       window.addEventListener('offline', () => this.setOnline(false));
@@ -83,8 +87,10 @@ export class OfflineService {
   public async RegisterAfterLogin(userData: UserDataModel): Promise<void> {
     try {
       // utente diverso da quello salvato: l'identita' precedente va via SUBITO, prima della chiamata al server (che puo' fallire o essere lenta)
-      if (userData?.id)
+      if (userData?.id) {
         this.store.ClearIfOtherUser(userData.id);
+        this.pin.RemoveIfOtherUser(userData.id);
+      }
 
       const deviceId = this.store.DeviceId;
       if (!deviceId || !userData?.id)
@@ -99,6 +105,23 @@ export class OfflineService {
       if (!res.success || !res.data?.enabled || !res.data.token || !res.data.offlineDevice) {
         this.store.Clear();
         return;
+      }
+
+      // PIN locale (se l'azienda lo chiede): si sceglie ora, una volta; senza PIN il lavoro senza rete non si attiva su questo dispositivo.
+      // Se l'azienda non lo chiede (piu') quello salvato si toglie. Il login con la rete vale come sblocco.
+      if (res.data.pinRequired) {
+        if (this.pin.HasPinOf(userData.id))
+          this.pin.MarkUnlocked();
+        else if (!await this.pin.ChooseAndSave(userData.id)) {
+          this.store.Clear();
+          await this.revokeDevice(deviceId);
+          await this.pin.Info(this.transloco.translate('pages.offlinePin.notActiveTitle'),
+            this.transloco.translate(this.pin.Available ? 'pages.offlinePin.notActiveMessage' : 'pages.offlinePin.notAvailableMessage'));
+          return;
+        }
+      } else {
+        this.pin.Remove();
+        this.pin.MarkUnlocked();
       }
 
       this.store.Save({
@@ -127,16 +150,23 @@ export class OfflineService {
    */
   public async RevokeOnLogout(): Promise<void> {
     try {
-      if (this.store.Identity || this.store.DeviceId) {
-        const request = new GenericRequest<OfflineDeviceRevokeInModel>(OfflineDeviceRevokeInModel);
-        request.data.deviceId = this.store.DeviceId;
-        if (request.data.deviceId)
-          await firstValueFrom(this.offlineAccess.OfflineDeviceRevoke(request, true));
-      }
-    } catch (error) {
-      console.warn('Revoca della credenziale offline non riuscita', error);
+      if (this.store.Identity || this.store.DeviceId)
+        await this.revokeDevice(this.store.DeviceId);
     } finally {
       this.store.Clear();
+    }
+  }
+
+  // revoca sul server la credenziale di un dispositivo (login ancora valido); non lancia mai
+  private async revokeDevice(deviceId: string): Promise<void> {
+    try {
+      if (!deviceId)
+        return;
+      const request = new GenericRequest<OfflineDeviceRevokeInModel>(OfflineDeviceRevokeInModel);
+      request.data.deviceId = deviceId;
+      await firstValueFrom(this.offlineAccess.OfflineDeviceRevoke(request, true));
+    } catch (error) {
+      console.warn('Revoca della credenziale offline non riuscita', error);
     }
   }
 
