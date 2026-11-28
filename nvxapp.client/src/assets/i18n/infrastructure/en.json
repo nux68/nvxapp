@@ -1408,6 +1408,28 @@
       "sendResult": "Sent: {{sent}}. To retry: {{failed}}.",
       "sendNotPossible": "Sending is not possible now: try again when the network is stable."
     },
+    "offlinePin": {
+      "chooseTitle": "Choose your PIN",
+      "chooseMessage": "To work offline choose a 4-6 digit PIN. It stays only on this device and is asked to open the offline functions.",
+      "pinPlaceholder": "PIN (4-6 digits)",
+      "confirmPlaceholder": "Repeat the PIN",
+      "save": "Save",
+      "invalidFormat": "The PIN must have 4 to 6 digits.",
+      "mismatch": "The two PINs do not match.",
+      "unlockTitle": "PIN",
+      "unlockMessage": "Enter the PIN to work offline.",
+      "unlock": "Unlock",
+      "wrong": "Wrong PIN. Attempts left: {{remaining}}.",
+      "cancel": "Cancel",
+      "ok": "OK",
+      "lockedTitle": "Offline access locked",
+      "lockedMessage": "Too many wrong attempts: the offline access of this device has been deleted. Sign in again with the network. Collected data stays in the queue and is not lost.",
+      "notActiveTitle": "Offline work not active",
+      "notActiveMessage": "Without the PIN offline work is not active on this device. At the next sign-in with the network you will be asked to choose it.",
+      "notAvailableMessage": "The PIN needs a secure connection (https): offline work is not active on this device.",
+      "changedTitle": "PIN changed",
+      "changedMessage": "The new PIN applies immediately on this device."
+    },
     "offlineDeviceList": {
       "title": "My devices",
       "note": "Devices on which you can work offline. Each device receives the credential after a sign-in (valid for 30 days, renewed at every sign-in). Revoke the ones you no longer use or have lost.",
@@ -1418,6 +1440,7 @@
       "columnState": "Status",
       "never": "Never",
       "thisDevice": "this device",
+      "changePin": "Change PIN",
       "empty": "No devices.",
       "confirmRevoke": "Revoke the credential of \"{{name}}\"? The device will not be able to work offline until you sign in again.",
       "filter": {
@@ -1436,6 +1459,8 @@
       "note": "With the feature on, after sign-in each device of the company users receives a credential that, when the network is missing, lets the app open and offer the functions provided for offline work. Collected data is sent when the network is back.",
       "enabled": "Offline work enabled",
       "enabledNote": "Turning the feature off immediately invalidates the credentials already issued in the company.",
+      "pinRequired": "PIN on the device",
+      "pinRequiredNote": "When on, at the next sign-in each user chooses a 4-6 digit PIN that is asked to open offline work. The PIN stays on the device (the server does not know it); after 5 wrong attempts the offline access is deleted and a sign-in with the network is needed again.",
       "securityTitle": "Security",
       "security": "The credential is personal, only allows sending data collected offline (no other function), expires after 30 days, can be revoked from \"My devices\" and from the user record, and stops working if the user changes password or is disabled."
     },
