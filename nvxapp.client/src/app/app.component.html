@@ -24,7 +24,33 @@
       <ion-content>
 
         <!-- prima del login: solo le voci dello showcase (ShowcaseService); dopo il login i menu per ruolo -->
-        @if (authService.Token == null) {
+        @if (menuSenzaRete) {
+          <!-- lavoro senza rete: solo cio' che funziona senza rete (azioni dei moduli) e, a rete tornata, il login -->
+          <ion-list id="nvx-list">
+            <ion-menu-toggle auto-hide="false">
+              <ion-item routerDirection="root" [routerLink]="[offlineWorkUrl]" lines="none" detail="false" routerLinkActive="selected">
+                <ion-icon aria-hidden="true" slot="start" name="cloud-offline-outline"></ion-icon>
+                <ion-label>{{ 'pages.offlineWork.title' | transloco }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+            @for (a of azioniSenzaRete; track a.key) {
+              <ion-menu-toggle auto-hide="false">
+                <ion-item routerDirection="root" [routerLink]="[a.url]" lines="none" detail="false" routerLinkActive="selected">
+                  <ion-icon aria-hidden="true" slot="start" [name]="a.icon || 'create-outline'"></ion-icon>
+                  <ion-label>{{ a.title | transloco }}</ion-label>
+                </ion-item>
+              </ion-menu-toggle>
+            }
+            @if (reteDisponibile) {
+              <ion-menu-toggle auto-hide="false">
+                <ion-item routerDirection="root" [routerLink]="['/login']" lines="none" detail="false">
+                  <ion-icon aria-hidden="true" slot="start" name="log-in-outline"></ion-icon>
+                  <ion-label>{{ 'pages.offlineWork.login' | transloco }}</ion-label>
+                </ion-item>
+              </ion-menu-toggle>
+            }
+          </ion-list>
+        } @else if (authService.Token == null) {
           <!-- sezioni che si aprono una alla volta, come dopo il login (all'inizio la prima) -->
           <ion-accordion-group class="nvx-menu-root" [value]="showcaseMenuAperto">
             @for (group of groupedShowcaseMenu; track group.menuHeader.title) {

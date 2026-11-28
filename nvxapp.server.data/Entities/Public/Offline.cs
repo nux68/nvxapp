@@ -68,5 +68,11 @@ namespace nvxapp.server.data.Entities.Public
         public int IdCompany { get; set; }
 
         public bool Enabled { get; set; } = true;
+
+        /// <summary>
+        /// PIN locale: se attivo, chi registra il dispositivo sceglie un PIN (4-6 cifre) che sul dispositivo serve per aprire le pagine
+        /// del lavoro senza rete. Il PIN resta solo sul dispositivo (impronta con sale): il server non lo conosce. Spento di default.
+        /// </summary>
+        public bool PinRequired { get; set; }
     }
 }
