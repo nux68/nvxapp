@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NavController } from '@ionic/angular';
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { OfflineService } from '../../../Utility/infrastructure/offline.service';
 
 @Component({
   selector: 'app-user-impersonate-page',
@@ -27,7 +28,8 @@ export class UserImpersonatePageComponent {
               private navCtrl: NavController,
               protected userInterfaceService: UserInterfaceService,
               private fb: FormBuilder,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              private offlineService: OfflineService) {
 
     this.title = this.transloco.translate('pages.userImpersonate.title');
 
@@ -53,7 +55,9 @@ export class UserImpersonatePageComponent {
     this.userNavigationService.UserGoTo(this.selectedValue);
   }
 
-  LogOut() {
+  async LogOut() {
+    // lavoro senza rete: revoca della credenziale di questo dispositivo prima di uscire (come nella pagina di logout)
+    await this.offlineService.RevokeOnLogout();
     this.userNavigationService.LogOut();
     this.navCtrl.navigateForward('/home');
   }
