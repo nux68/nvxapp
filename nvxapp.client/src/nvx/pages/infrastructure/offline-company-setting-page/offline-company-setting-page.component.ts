@@ -14,6 +14,8 @@ import { UserInterfaceService } from '../../../Utility/infrastructure/user-inter
    - attivo di default (siamo in beta): con la funzione attiva i dispositivi degli utenti ricevono, dopo il login, una
      credenziale per lavorare senza rete con le funzioni dei moduli
    - spegnendola, le credenziali gia' rilasciate nell'azienda non valgono piu' subito
+   - PIN locale (spento di default): se attivo, al prossimo login ogni utente sceglie sul dispositivo un PIN di 4-6 cifre
+     (il server non lo conosce) che serve per aprire le pagine del lavoro senza rete
 */
 @Component({
   selector: 'app-offline-company-setting-page',
@@ -37,6 +39,7 @@ export class OfflineCompanySettingPageComponent extends BasePageConfirmCancelCom
   get EditForm(): FormGroup {
     return this.fb.group({
       enabled: [true],
+      pinRequired: [false],
     });
   }
 
@@ -51,7 +54,7 @@ export class OfflineCompanySettingPageComponent extends BasePageConfirmCancelCom
 
   SaveData = (editModel: OfflineCompanySettingModel): Observable<boolean> => {
     const request = new GenericRequest<OfflineCompanySettingPutInModel>(OfflineCompanySettingPutInModel);
-    request.data.offlineCompanySetting = { enabled: !!editModel.enabled };
+    request.data.offlineCompanySetting = { enabled: !!editModel.enabled, pinRequired: !!editModel.pinRequired };
     return this.offlineAccessService.OfflineCompanySettingPut(request).pipe(
       map(res => res.success),
       catchError((error) => {
