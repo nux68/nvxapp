@@ -118,7 +118,9 @@ export class MainMenuInfrastructureService implements iMainMenuService{
       // dopo le voci delle presenze
       { menuType: MenuType.MenuItem  , zorder: 208000, group: 1, title: 'menu.menuRestriction'      , roles: ['CompanyPowerAdmin']  , component: "CompanyMenuRestrictionPageComponent", url: '/companymenurestriction', icon: 'options' },
       // accesso degli assistenti AI ai dati dell'azienda (ANALISI_INFRASTRUCTURE_MCP.md): spento finche' non viene attivato qui
-      { menuType: MenuType.MenuItem  , zorder: 208100, group: 1, title: 'menu.aiAccessSetting'      , roles: ['CompanyPowerAdmin']  , component: "McpCompanySettingPageComponent", url: '/aiaccesssetting', icon: 'hardware-chip' }
+      { menuType: MenuType.MenuItem  , zorder: 208100, group: 1, title: 'menu.aiAccessSetting'      , roles: ['CompanyPowerAdmin']  , component: "McpCompanySettingPageComponent", url: '/aiaccesssetting', icon: 'hardware-chip' },
+      // lavoro senza rete dell'azienda (ANALISI_INFRASTRUCTURE_OFFLINE.md): attivo di default, si spegne qui
+      { menuType: MenuType.MenuItem  , zorder: 208200, group: 1, title: 'menu.offlineSetting'       , roles: ['CompanyPowerAdmin']  , component: "OfflineCompanySettingPageComponent", url: '/offlinesetting', icon: 'cloud-offline' }
     ];
   }
 
@@ -157,6 +159,8 @@ export class MainMenuInfrastructureService implements iMainMenuService{
       { menuType: MenuType.MenuItem,   zorder: 545, group: 0, title: 'menu.digests', roles: RUOLI_RIEPILOGHI, component: "DigestListPageComponent", url: '/digests', icon: 'sparkles' },
       // accesso AI (ANALISI_INFRASTRUCTURE_MCP.md): token personali per collegare Claude a nvxapp, per tutti gli utenti collegati
       { menuType: MenuType.MenuItem,   zorder: 548, group: 0, title: 'menu.aiAccess', component: "McpTokenListPageComponent", url: '/aiaccess', icon: 'hardware-chip' },
+      // lavoro senza rete (ANALISI_INFRASTRUCTURE_OFFLINE.md): i dispositivi dell'utente con la credenziale offline, per tutti gli utenti collegati
+      { menuType: MenuType.MenuItem,   zorder: 549, group: 0, title: 'menu.offlineDevices', component: "OfflineDeviceListPageComponent", url: '/offlinedevices', icon: 'phone-portrait' },
       // licenze (ANALISI_INFRASTRUCTURE_LICENZE.md §10), dopo il login: gestione delle licenze per studio e azienda
       // (i listini stanno nelle sezioni SuperUser e Centro, sopra i pagamenti)
       { menuType: MenuType.MenuItem,   zorder: 610, group: 0, title: 'menu.licenseManagement', roles: RUOLI_LICENZE_SOGGETTO, component: "LicenseManagementPageComponent", url: '/licensemanagement', icon: 'ribbon' }

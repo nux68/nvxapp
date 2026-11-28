@@ -15,6 +15,9 @@ import { SHOWCASE_AFTER_LOGIN } from '../../RoleGuard/infrastructure/showcase-gu
 import { SITE_NAME } from '../../../Utility/infrastructure/site-name';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { TranslocoService } from '@jsverse/transloco';
+import { OfflineStoreService } from '../../../Utility/infrastructure/offline-store.service';
+import { OfflineService } from '../../../Utility/infrastructure/offline.service';
+import { OFFLINE_WORK_URL } from '../../RoleGuard/infrastructure/offline-guard';
 
 @Component({
   selector: 'app-login-page',
@@ -35,7 +38,9 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
               private userNavigationService: UserNavigationService,
               private authService: AuthService,
               private signalrService: SignalrService,
-              private transloco: TranslocoService
+              private transloco: TranslocoService,
+              private offlineStore: OfflineStoreService,
+              public offlineService: OfflineService
   ) {
     super(navCtrl, userInterfaceService, fb);
 
@@ -45,6 +50,39 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
   }
 
   get Title(): string { return this.transloco.translate('pages.login.title'); }
+
+  /** la rete manca (o il server non risponde) e sul dispositivo non c'e' un'identita' offline: serve la rete per il primo accesso */
+  public serverNonRaggiungibile = false;
+  public get serveRete(): boolean {
+    return (!this.offlineService.IsOnline || this.serverNonRaggiungibile) && !this.offlineStore.HasValidIdentity;
+  }
+  /** la rete manca ma il dispositivo e' gia' stato usato da un utente: si puo' lavorare senza rete */
+  public get puoLavorareSenzaRete(): boolean {
+    return (!this.offlineService.IsOnline || this.serverNonRaggiungibile) && this.offlineStore.HasValidIdentity;
+  }
+  public get nomeUtenteOffline(): string { return this.offlineStore.Identity?.displayName ?? ''; }
+
+  public lavoraSenzaRete(): void {
+    this.navCtrl.navigateRoot(OFFLINE_WORK_URL);
+  }
+
+  // senza rete (o con il server che non risponde) e con un utente gia' conosciuto, al posto del login si apre "Lavoro senza rete"
+  override ionViewWillEnter() {
+    super.ionViewWillEnter();
+    this.serverNonRaggiungibile = false;
+    if (this.authService.Token != null)
+      return;
+    if (!this.offlineService.IsOnline) {
+      if (this.offlineStore.HasValidIdentity)
+        this.lavoraSenzaRete();
+      return;
+    }
+    void this.offlineService.IsServerReachable().then(raggiungibile => {
+      this.serverNonRaggiungibile = !raggiungibile;
+      if (!raggiungibile && this.offlineStore.HasValidIdentity && this.authService.Token == null)
+        this.lavoraSenzaRete();
+    });
+  }
 
   get EditForm(): FormGroup {
 
@@ -104,6 +142,9 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
         const userDataAdditional: UserDataAdditionalModel = new UserDataAdditionalModel();
         userDataAdditional.gotoBackPage = SHOWCASE_AFTER_LOGIN;
         this.userNavigationService.UserPush(usl.data.userData, userDataAdditional);
+
+        // lavoro senza rete: se l'azienda lo prevede, il dispositivo riceve la credenziale offline (non blocca ne' disturba il login)
+        void this.offlineService.RegisterAfterLogin(usl.data.userData);
         return true;
       }));
     }));

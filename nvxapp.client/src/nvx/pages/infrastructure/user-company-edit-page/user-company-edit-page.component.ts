@@ -13,6 +13,9 @@ import { ParameterService } from '../../../ClientServer-Service/Infrastructure/P
 import { RolesModel } from '../../../ClientServer-Service/Infrastructure/Parameter/Models/roles-model';
 
 import { UserCompanyEditModel, UserCompanyGetInModel, UserCompanyPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-company-model';
+import { OfflineDeviceModel, OfflineDeviceUserListInModel, OfflineDeviceUserRevokeInModel } from '../../../ClientServer-Service/Infrastructure/Offline/Models/offline-access-model';
+import { OfflineAccessService } from '../../../ClientServer-Service/Infrastructure/Offline/offline-access.service';
+import { AuthService } from '../../../Utility/infrastructure/auth.service';
 import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
 
 @Component({
@@ -32,10 +35,43 @@ export class UserCompanyEditPageComponent extends BasePageConfirmCancelComponent
     private parameterService: ParameterService,
     private stringHelperService: StringHelperService,
     private accountService: AccountService,
-    private transloco: TranslocoService) {
+    private transloco: TranslocoService,
+    private offlineAccessService: OfflineAccessService,
+    private authService: AuthService) {
 
     super(navCtrl, userInterfaceService, fb);
 
+  }
+
+  // lavoro senza rete (ANALISI_INFRASTRUCTURE_OFFLINE.md): dispositivi dell'utente con la credenziale offline attiva; l'HR puo' revocarli
+  public offlineDevices: OfflineDeviceModel[] = [];
+
+  public get mostraDispositiviOffline(): boolean {
+    return !!this._editModel && this._editModel.idUserCompany > 0 && this.authService.IsInGroupCompanyAdmin;
+  }
+
+  private caricaDispositiviOffline(idAspNetUsers: string): void {
+    this.offlineDevices = [];
+    if (!idAspNetUsers || !this.authService.IsInGroupCompanyAdmin)
+      return;
+    const request = new GenericRequest<OfflineDeviceUserListInModel>(OfflineDeviceUserListInModel);
+    request.data.idAspNetUsers = idAspNetUsers;
+    this.offlineAccessService.OfflineDeviceUserList(request).subscribe(res => {
+      this.offlineDevices = res.success && res.data ? res.data.offlineDevice : [];
+    });
+  }
+
+  /** revoca la credenziale di un dispositivo (id) o di tutti (0) */
+  public revocaDispositivoOffline(id: number): void {
+    if (!this._editModel)
+      return;
+    const request = new GenericRequest<OfflineDeviceUserRevokeInModel>(OfflineDeviceUserRevokeInModel);
+    request.data.idAspNetUsers = this._editModel.idAspNetUsers;
+    request.data.id = id;
+    this.offlineAccessService.OfflineDeviceUserRevoke(request).subscribe(res => {
+      if (res.success)
+        this.caricaDispositiviOffline(this._editModel!.idAspNetUsers);
+    });
   }
 
 
@@ -69,7 +105,10 @@ export class UserCompanyEditPageComponent extends BasePageConfirmCancelComponent
       request.data.id = state.id;
 
       return this.accountService.UserCompanyGet(request).pipe(
-        map((res) => res.data.userCompanyEdit), // Estrae il dato richiesto
+        map((res) => {
+          this.caricaDispositiviOffline(res.data.userCompanyEdit?.idAspNetUsers);
+          return res.data.userCompanyEdit; // Estrae il dato richiesto
+        }),
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
