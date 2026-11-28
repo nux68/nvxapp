@@ -22,3 +22,10 @@ ion-item.nvx-field:has(> .nvx-data-imposta) > ion-label.label-floating[position]
   padding: 2px 16px 6px 16px;
   font-size: 0.85em;
 }
+
+// schede: su mobile i nomi completi non ci stanno, si mostra l'abbreviazione di 3 lettere
+.nvx-seg-breve { display: none; }
+@media (max-width: 767px) {
+  .nvx-seg-lungo { display: none; }
+  .nvx-seg-breve { display: inline; }
+}
