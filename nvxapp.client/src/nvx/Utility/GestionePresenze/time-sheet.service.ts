@@ -388,7 +388,7 @@ export class TimeSheetService {
         dip_GG_Timbratura: timbratureByDay.get(day) || [],
         dip_GG_Giustificativi: giustificativiByDay.get(day) || [],
         dip_GG_Result: this.get_dip_GG_Result(remoteData, day),
-        dip_GG_Causali: causaliByDay.get(day) || [],
+        dip_GG_Causali: this.ordinaCausali(causaliByDay.get(day) || []),
         idDip_RapportoLavoro:0
       };
     });
@@ -445,6 +445,27 @@ export class TimeSheetService {
       }),
       catchError(() => of(null))
     );
+  }
+
+  /*
+   Ordine delle causali del giorno nei cartellini: prima le ore ordinarie (lavoro), poi quelle dei giustificativi,
+   poi le ore in piu' (straordinario, supplementare, eccedenze, banca ore: causali dei profili orario). Dentro ogni
+   gruppo resta l'ordine di prima. Ordinarie = causali che non sono ne' di un giustificativo ne' delle ore in piu'.
+  */
+  ordinaCausali(causali: Dip_GG_CausaliModel[]): Dip_GG_CausaliModel[] {
+    if (causali.length < 2)
+      return causali;
+    const daGiustificativi = new Set((this.sharedParameterGestionePresenzeService.Par_Giustificativi ?? [])
+      .map(g => g.idCausale).filter((id): id is number => !!id));
+    const oreInPiu = new Set<number>();
+    for (const p of this.sharedParameterGestionePresenzeService.Par_ProfiloOrario ?? [])
+      for (const id of [p.idCausale_Lavoro_Strao, p.idCausale_Lavoro_StraoNott, p.idCausale_Lavoro_StraoFest, p.idCausale_Lavoro_StraoFestNott,
+                        p.idCausale_Lavoro_Suppl, p.idCausale_Lavoro_SupplEcc, p.idCausale_Lavoro_EccOrd, p.idCausale_BancaOre])
+        if (id) oreInPiu.add(id);
+    const gruppo = (c: Dip_GG_CausaliModel) => oreInPiu.has(c.idPar_Causali) ? 2 : daGiustificativi.has(c.idPar_Causali) ? 1 : 0;
+    return causali.map((c, i) => ({ c, i, g: gruppo(c) }))
+                  .sort((a, b) => a.g - b.g || a.i - b.i)
+                  .map(x => x.c);
   }
 
   get_IdDip_RapportoLavoro(currentMonth: MonthData,idAspNetUsers: string, data: Date): number {
