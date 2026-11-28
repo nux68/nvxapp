@@ -15,6 +15,7 @@ L'app si apre anche senza rete e, se il dispositivo è già stato usato da un ut
 - **Revoca** (`OfflineDeviceRevoke`, per id o per `DeviceId`), **I miei dispositivi** (`OfflineDeviceList`), revoca dell'HR (`OfflineDeviceUserList` / `OfflineDeviceUserRevoke`: CompanyAdmin e CompanyPowerAdmin, solo utenti collegati all'azienda corrente). Proprietario = utente del login (anche durante un'impersonificazione).
 - **Revoca automatica**: cambio password (reset e cambio: `PasswordRecoveryService`), disattivazione dell'utente nell'azienda (`AccountService.UserCompanyPut`), spegnimento della funzione per l'azienda. In più la verifica a ogni uso controlla il security stamp (copre ogni altro cambio password), il collegamento non disabilitato dell'utente all'azienda e l'impostazione dell'azienda.
 - **Attivazione per azienda**: `OfflineCompanySetting.Enabled`, senza riga = **attivo** (siamo in beta). Pagina `/offlinesetting` (CompanyPowerAdmin), dove stanno le altre impostazioni d'azienda.
+- **PIN locale per azienda**: `OfflineCompanySetting.PinRequired`, **spento di default** (migration `AddOfflinePinRequired`, una colonna). `OfflineDeviceRegister` restituisce `PinRequired`; il server non riceve mai il PIN (vedi 2.4).
 
 ### 2.2 Come vale la credenziale (sicurezza)
 - Schema di autenticazione dedicato `DeviceOffline`, policy `DeviceOffline`, attributo **`[OfflineDeviceOnly]`**: l'unico modo per far accettare la credenziale a un endpoint. Intestazione dedicata **`X-Offline-Credential`** (non `Authorization`): le API normali (`[Authorize]`, solo JWT) la ignorano, quindi con la credenziale **nessun'altra API funziona**; e sugli endpoint `DeviceOffline` il JWT non vale.
@@ -31,6 +32,18 @@ L'app si apre anche senza rete e, se il dispositivo è già stato usato da un ut
 - Avvio senza rete: con identità valida si apre `/offlinework` (ingresso del sito, showcase, login); senza identità il login mostra «serve la rete per il primo accesso». Rete tornata: la pagina avvisa e offre «Accedi»; le code partono da sole.
 - «I miei dispositivi» (`/offlinedevices`), revoca dell'HR nella scheda utente (`/usercompanyedit`), impostazione dell'azienda (`/offlinesetting`). Testi it/en.
 
+### 2.4 PIN locale (decisione OFF-D7, generica per tutto il lavoro senza rete)
+- Se l'azienda lo attiva, alla registrazione del dispositivo (dopo il login) l'utente sceglie un PIN di 4-6 cifre (con conferma). `OfflinePinService` salva in `localStorage` solo `{ userId, sale, impronta, iterazioni, tentativi falliti }`: impronta PBKDF2-SHA256 (WebCrypto, 210.000 iterazioni, sale casuale di 16 byte), mai il PIN. Senza WebCrypto (contesto non sicuro, non https/localhost) il PIN non si puo' scegliere e il lavoro senza rete non si attiva (messaggio all'utente).
+- **Punto unico**: `consentiOffline()` in `offline-guard.ts` (identita' offline valida + PIN se presente, una sola richiesta anche con piu' guardie insieme). Lo usano `offlineIdentityGuard`, `offlineWorkGuard`, `offlineOr(...)` e `applicationGuard` per le rotte `data: { offline: true }`: i moduli non reimplementano il PIN.
+- Lo sblocco vale finche' la pagina resta aperta (in memoria): a ogni riapertura dell'app si richiede. Il login con la rete vale come sblocco. L'invio automatico delle code a rete tornata non richiede il PIN (spedisce soltanto cio' che c'e' in coda con la credenziale).
+- **5 tentativi sbagliati** (`OfflinePinService.MaxAttempts`, il contatore e' salvato: ricaricare la pagina non lo azzera): si cancellano identita' offline e PIN e serve di nuovo il login con la rete. Le code dei moduli non si toccano. Chi annulla la richiesta va al login, che in quel caso non lo rimanda subito al lavoro senza rete (resta il pulsante "Lavora senza rete").
+- Il PIN e' dell'utente della credenziale: resta dopo il logout (stesso utente), si toglie se entra un altro utente, se l'azienda non lo chiede piu' (al login successivo) o dopo il blocco.
+- **Cambio PIN**: da "I miei dispositivi" (pulsante "Cambia PIN", solo per chi e' collegato, quindi senza chiedere il vecchio). Se l'azienda attiva il PIN dopo, al login successivo il dispositivo senza PIN lo fa scegliere; se l'utente rinuncia, la credenziale appena rilasciata si revoca e il lavoro senza rete resta spento su quel dispositivo.
+- Limite dichiarato: il PIN protegge dall'uso dell'app da parte di altri, non cifra i dati in coda (restano nel browser) ne' protegge da chi ha accesso agli strumenti del browser.
+
+### 2.5 Pagina "Lavoro senza rete" e menu
+- Senza login il menu laterale non mostra piu' lo showcase (voci che richiedono la rete) quando c'e' un'identita' offline valida e la rete manca o si e' nelle pagine del lavoro senza rete: mostra "Lavoro senza rete", le azioni registrate dai moduli e, a rete tornata, "Accedi" (`AppComponent.menuSenzaRete`). La pagina mostra azioni, code da inviare e il pulsante "Accedi" a rete tornata.
+
 ## 3. Interfaccia per i moduli
 
 **Server**
@@ -39,8 +52,14 @@ L'app si apre anche senza rete e, se il dispositivo è già stato usato da un ut
 
 **Client**
 - `OfflineUiService` (registro, vuoto in Infrastructure): un modulo aggiunge un fornitore `iOfflineUiProvider` (`offline-ui-<ramo>.service.ts`, nell'elenco `fornitori`, come `RequestUiService`) oppure `Register(fornitore)` a runtime.
-  - `Actions`: `{ key, title (transloco), description?, icon?, url }`: voci della pagina «Lavoro senza rete». La route del modulo si protegge con **`offlineIdentityGuard`** (non `authenticatedGuard`).
+  - `Actions`: `{ key, title (transloco), description?, icon?, url }`: voci della pagina «Lavoro senza rete» e del menu senza login. La route del modulo si protegge con **`offlineIdentityGuard`** (non `authenticatedGuard`).
   - `Senders`: `{ key, title, pending(), send(context) }`: chiamato a rete tornata (e dopo il login) con `context.identity` (`userId`: inviare **solo** gli elementi di quell'utente) e `context.http.post(path, body)`; deve restituire `{ sent, failed }` e non lanciare.
+- **Rotte offline di un modulo** (senza guardie proprie): `RouteService` aggiunge `applicationGuard` a tutte le rotte del modulo. Per le pagine che devono aprirsi anche senza login basta marcare la rotta:
+  `{ path: 'xxxoffline', loadChildren: ..., data: { offline: true }, canActivate: [offlineIdentityGuard] }`
+  - senza login, con identita' offline valida (e PIN, se attivo) `applicationGuard` lascia passare; con login vale come oggi (applicativo attivo per l'azienda). Senza identita' o con il PIN annullato/bloccato: login.
+  - le guardie di ruolo che il modulo mette sulla rotta bloccano senza login: per la rotta offline si usa `offlineIdentityGuard`, oppure `offlineOr(RoleGuard4User)` per mantenere il ruolo quando si e' collegati (senza login vale l'identita' offline). Non serve piu' un guard proprio messo per primo ne' segnare l'applicativo attivo a mano.
+  - e' un aiuto all'interfaccia: ogni invio lo ricontrolla il server (credenziale, ruolo, applicativo).
+  - Adeguamento di Presenze (non fatto qui): togliere `attendanceOfflineGuard`, mettere `data: { offline: true }` e `canActivate: [offlineOr(RoleGuard4User)]` sulle tre rotte `*offline`.
 - `OfflineHttpService.post(path, body)` / `Headers()`: chiamate con la credenziale (`NVX_OFFLINE_CREDENTIAL` nell'interceptor: niente `Authorization`, nessun dialog errori, un 401 toglie solo l'identità, non fa il logout).
 - `OfflineService.IsOnline` / `Online$`; `OfflineStoreService.Identity` (utente e nome per le pagine offline).
 - La coda e i dati dei moduli sono dei moduli: la parte comune non li cancella mai.
@@ -55,11 +74,14 @@ L'app si apre anche senza rete e, se il dispositivo è già stato usato da un ut
 | OFF-D4 | Impersonificazione | Nessuna credenziale mentre si impersona; «I miei dispositivi» e il logout riguardano l'utente del login |
 | OFF-D5 | Intestazione | `X-Offline-Credential`, non `Authorization`: separa nettamente le due autenticazioni |
 | OFF-D6 | Rilevare la rete | `navigator.onLine` + prova del server (`IsServerReachable`) all'apertura del login |
+| OFF-D7 | PIN locale | Per azienda, spento di default; 4-6 cifre; sul dispositivo solo PBKDF2 con sale, il server non lo conosce; 5 tentativi poi si cancella l'identita' (non le code); sblocco in memoria per la sessione della pagina |
+| OFF-D8 | Rotte offline dei moduli | `data: { offline: true }` letto da `applicationGuard` + `consentiOffline` comune; i moduli non hanno guardie proprie |
+| OFF-D9 | Menu senza login | Con identita' offline: solo "Lavoro senza rete", azioni dei moduli e "Accedi" (a rete tornata), non lo showcase |
 
 ## 5. Punti aperti
 - Service worker: collegato (solo produzione). Le traduzioni con `?v=<build>` sono servite dalla cache perché il service worker confronta il percorso senza query; da provare nel browser con rete spenta.
 - Provare nel browser (login, registrazione, spegnimento rete, ritorno rete, revoca) e con un database reale: non fatto.
-- Il menu mostrato sulla pagina «Lavoro senza rete» è quello dello showcase (voci che richiedono la rete): da rifinire con i moduli.
+- PIN: uno sblocco ricordato oltre la sessione della pagina (o un blocco per inattivita') non e' previsto; da valutare dopo le prove sul campo.
 - Contatore dei tentativi falliti in memoria: con più istanze del server ognuna conta per conto suo.
 
 ## 6. Checklist
@@ -78,5 +100,10 @@ L'app si apre anche senza rete e, se il dispositivo è già stato usato da un ut
 - [x] Client: «I miei dispositivi», revoca dell'HR nella scheda utente, impostazione dell'azienda, testi it/en
 - [x] Build server e client (sviluppo e produzione)
 - [x] Service worker (`@angular/service-worker` 22.2.1, solo configurazione `production`, `ngsw-config.json` senza cache delle API) e avviso «nuova versione disponibile» (`OfflineUpdateService`, SwUpdate, it/en); la build di produzione genera `ngsw.json`
-- [ ] Prova nel browser (anche service worker offline) e su database reale
-- [ ] Manuale utente (Manuals) con «Lavoro senza rete» e «I miei dispositivi»
+- [x] PIN locale: `PinRequired` nell'impostazione d'azienda (migration `AddOfflinePinRequired`, `has-pending-model-changes` pulito), scelta alla registrazione, impronta PBKDF2 sul dispositivo, richiesta nel punto unico, blocco a 5 tentativi, cambio da «I miei dispositivi», testi it/en
+- [x] Pagina e menu «Lavoro senza rete» senza login: solo azioni registrate e «Accedi» a rete tornata
+- [x] Rotte offline dei moduli: `data: { offline: true }` in `applicationGuard`, `consentiOffline`, `offlineOr` (documentato in 3)
+- [x] Manuale utente (Manuals, it/en): «Lavorare senza rete», «I miei dispositivi» (PIN e revoca), «Lavoro senza rete» (impostazione), anche nelle guide
+- [x] Build server, `has-pending-model-changes` e client (sviluppo e produzione) dopo il PIN
+- [ ] Adeguamento di Presenze alla rotta offline comune (ramo Presenze, a parte)
+- [ ] Prova nel browser (anche service worker offline, PIN, blocco, menu senza rete) e su database reale
