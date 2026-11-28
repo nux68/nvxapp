@@ -7,6 +7,7 @@ import { OfflineAccessService } from '../../../ClientServer-Service/Infrastructu
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { NvxListAction, NvxListColumn } from '../../../shared/components/infrastructure/nvx-list/nvx-list.component';
 import { LanguageService } from '../../../Utility/infrastructure/language.service';
+import { OfflinePinService } from '../../../Utility/infrastructure/offline-pin.service';
 import { OfflineStoreService } from '../../../Utility/infrastructure/offline-store.service';
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 
@@ -18,6 +19,7 @@ type OfflineDeviceFilter = 'active' | 'all';
    - ogni riga e' la credenziale offline di un dispositivo, rilasciata dopo un login (30 giorni, rinnovati a ogni login)
    - "Revoca" la spegne subito e non si puo' annullare; il dispositivo potra' di nuovo lavorare senza rete dopo il prossimo login
    - il dispositivo in uso e' segnalato
+ - se l'azienda ha attivato il PIN locale, qui si cambia il PIN di questo dispositivo (resta solo sul dispositivo)
  La pagina non conosce nessun modulo.
 */
 @Component({
@@ -45,6 +47,7 @@ export class OfflineDeviceListPageComponent {
   constructor(private userInterfaceService: UserInterfaceService,
               private offlineAccessService: OfflineAccessService,
               private offlineStore: OfflineStoreService,
+              private offlinePin: OfflinePinService,
               private collectionDialogService: CollectionDialogService,
               private languageService: LanguageService,
               private transloco: TranslocoService) {
@@ -76,7 +79,23 @@ export class OfflineDeviceListPageComponent {
   }
 
   ionViewWillEnter() {
+    this.aggiornaBottoni();
     this.load();
+  }
+
+  // PIN locale: se questo dispositivo ne ha uno, qui si cambia (si e' collegati, quindi non serve il vecchio)
+  private aggiornaBottoni() {
+    const btnPin = new ButtonItem(this.transloco.translate('pages.offlineDeviceList.changePin'), 'keypad-outline', 'medium', false, () => { void this.cambiaPin(); });
+    btnPin.fill = 'outline';
+    this.buttonbar = this.offlinePin.HasPin ? [btnPin] : [];
+  }
+
+  private async cambiaPin() {
+    const identity = this.offlineStore.Identity;
+    if (!identity)
+      return;
+    if (await this.offlinePin.ChooseAndSave(identity.userId))
+      await this.offlinePin.Info(this.transloco.translate('pages.offlinePin.changedTitle'), this.transloco.translate('pages.offlinePin.changedMessage'));
   }
 
   load() {

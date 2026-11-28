@@ -131,6 +131,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline
                 }
 
                 retVal.Enabled = true;
+                retVal.PinRequired = await _offlineCompanySettingRepository.IsPinRequiredAsync(idCompany.Value);
                 retVal.Token = token;
                 retVal.OfflineDevice = (await Modelli(new List<OfflineDevice> { entity }, now)).First();
                 return retVal;
@@ -239,6 +240,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline
                 var retVal = new OfflineCompanySettingGetOutModel();
                 int idCompany = await AziendaDaAmministrare();
                 retVal.OfflineCompanySetting.Enabled = await _offlineCompanySettingRepository.IsEnabledAsync(idCompany);
+                retVal.OfflineCompanySetting.PinRequired = await _offlineCompanySettingRepository.IsPinRequiredAsync(idCompany);
                 return retVal;
             }, isSubProcess);
         }
@@ -250,13 +252,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline
                 var retVal = new OfflineCompanySettingPutOutModel();
                 int idCompany = await AziendaDaAmministrare();
                 bool enabled = model.Data?.OfflineCompanySetting?.Enabled ?? true;
+                bool pinRequired = model.Data?.OfflineCompanySetting?.PinRequired ?? false;
 
                 var setting = await _offlineCompanySettingRepository.OfCompanyAsync(idCompany);
                 if (setting == null)
-                    setting = await _offlineCompanySettingRepository.CreateAsync(new OfflineCompanySetting { IdCompany = idCompany, Enabled = enabled });
+                    setting = await _offlineCompanySettingRepository.CreateAsync(new OfflineCompanySetting { IdCompany = idCompany, Enabled = enabled, PinRequired = pinRequired });
                 else
                 {
                     setting.Enabled = enabled;
+                    setting.PinRequired = pinRequired;
                     setting = await _offlineCompanySettingRepository.UpdateAsync(setting);
                 }
 
