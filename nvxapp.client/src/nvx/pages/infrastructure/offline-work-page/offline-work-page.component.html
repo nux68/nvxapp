@@ -1,0 +1,78 @@
+<app-page-toolbar [title]="title"
+  [showFilter]="false"
+  [showBreadcrumbs]="false">
+</app-page-toolbar>
+
+<ion-content [fullscreen]="true">
+
+  <ion-card>
+    <ion-card-content>
+
+      @if (identity) {
+        <h2 class="nvx-offline-user">{{ 'pages.offlineWork.hello' | transloco: { name: identity.displayName || identity.userName } }}</h2>
+      }
+
+      @if (online) {
+        <ion-note color="success" class="nvx-offline-note">{{ 'pages.offlineWork.backOnline' | transloco }}</ion-note>
+        <ion-button expand="block" (click)="accedi()">{{ 'pages.offlineWork.login' | transloco }}</ion-button>
+      } @else {
+        <ion-note color="warning" class="nvx-offline-note">{{ 'pages.offlineWork.offlineNote' | transloco }}</ion-note>
+      }
+
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-item class="nvx-item-4-title">
+        <ion-label>{{ 'pages.offlineWork.actions' | transloco }}</ion-label>
+      </ion-item>
+
+      @if (actions.length === 0) {
+        <ion-note class="nvx-offline-note">{{ 'pages.offlineWork.noActions' | transloco }}</ion-note>
+      } @else {
+        <ion-list>
+          @for (a of actions; track a.key) {
+            <ion-item button detail (click)="apri(a)">
+              <ion-icon slot="start" [name]="iconOf(a)"></ion-icon>
+              <ion-label>
+                <h3>{{ a.title | transloco }}</h3>
+                @if (a.description) {
+                  <p>{{ a.description | transloco }}</p>
+                }
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  @if (code.length > 0) {
+    <ion-card>
+      <ion-card-content>
+        <ion-item class="nvx-item-4-title">
+          <ion-label>{{ 'pages.offlineWork.queue' | transloco }}</ion-label>
+        </ion-item>
+        <ion-list>
+          @for (c of code; track c.title) {
+            <ion-item>
+              <ion-label>{{ c.title | transloco }}</ion-label>
+              <ion-note slot="end">{{ c.pending }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+        @if (online && totaleInCoda > 0) {
+          <ion-button expand="block" fill="outline" [disabled]="sending" (click)="inviaOra()">{{ 'pages.offlineWork.sendNow' | transloco }}</ion-button>
+        }
+        @if (sendMessage) {
+          <ion-note class="nvx-offline-note">{{ sendMessage }}</ion-note>
+        }
+        @if (!online && totaleInCoda > 0) {
+          <ion-note class="nvx-offline-note">{{ 'pages.offlineWork.willSend' | transloco }}</ion-note>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+</ion-content>
