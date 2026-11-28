@@ -1776,6 +1776,17 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
             return retVal;
         }
 
+        private static bool GiornoCopertoDaGiustificativo(Timesheet_AllData_OutModel allData, int IdDip_RapportoLavoro, DateTime day)
+        {
+            var parGiust = allData.OrariSchema_4User_OutModel.Par_Giustificativi;
+            return allData.Dip_GG_AllData_OutModel.Dip_GG_Giustificativi.Any(g =>
+                       g.IdDip_RapportoLavoro == IdDip_RapportoLavoro && g.Data.Date == day.Date && !g.ToBeDeleted &&
+                       g.RichiestaStato != StatoRichiesta.Cancellata && g.RichiestaStato != StatoRichiesta.Rifiutata &&
+                       (g.InputType == JustificationInputType.AllDay || g.InputType == JustificationInputType.IntegrateDay) &&
+                       parGiust.Any(pg => pg.Id == g.IdPar_Giustificativi && pg.Tipo != TipoValore.Importo &&
+                                          !pg.AutorizzaStraordinario && !pg.AnnullaPausa && pg.Segno == SignWithNeutral.Down));
+        }
+
         private void GeneraTimbratureMancanti(Timesheet_AllData_OutModel allData, int IdDip_RapportoLavoro, int IdAz_SubCommessaAttivita, DateTime day)
         {
             var orariSchema = allData.OrariSchema_4User_OutModel;
@@ -1795,6 +1806,12 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                 .FirstOrDefault(o => o.Id == orarioBase.IdPar_Orario);
 
             if (parOrario == null)
+                return;
+
+            // giorno coperto da un giustificativo di assenza a giornata intera (o che integra la giornata):
+            // non si lavora, quindi niente timbrature generate (altrimenti ore lavorate + giustificativo = eccedenza).
+            // Vale anche se la richiesta e' ancora in approvazione: se poi viene rifiutata, il giorno torna da completare
+            if (GiornoCopertoDaGiustificativo(allData, IdDip_RapportoLavoro, day))
                 return;
 
             var timbratureEsistenti = allData.Dip_GG_AllData_OutModel.Dip_GG_Timbratura.Where(t => t.IdDip_RapportoLavoro == IdDip_RapportoLavoro &&
