@@ -8,6 +8,8 @@ using nvxapp.server.service.ClientServer_Service.ModelsBase;
 
 namespace nvxapp.server.Controllers.Infrastructure
 {
+    // Solo utenti con login (JWT): l'utente e l'azienda sono quelli del token, mai quelli indicati dal client (AS1)
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ChatAIController : NvxControllerBase
@@ -23,7 +25,6 @@ namespace nvxapp.server.Controllers.Infrastructure
             _chatAIService = chatAIService;
         }
 
-        //[Authorize]
         [HttpPost]
         [Route("SendMessage")]
         public async Task<GenericResult<ChatAIOutModel>> SendMessage(GenericRequest<ChatAIInModel> inModel)
