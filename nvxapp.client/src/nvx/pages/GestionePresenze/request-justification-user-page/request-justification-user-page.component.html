@@ -112,7 +112,12 @@
 @if (richiedeDalle) {
   <ion-item>
     <ion-label position="stacked">{{ 'attendance.pages.requestJustificationUser.dalle' | transloco }}</ion-label>
-    <ion-datetime-button datetime="dalleDatetime"></ion-datetime-button>
+    <div class="nvx-dalle-riga">
+      <ion-datetime-button datetime="dalleDatetime"></ion-datetime-button>
+      @if (alle) {
+        <span class="nvx-alle">{{ 'attendance.pages.requestJustificationUser.alle' | transloco }} {{ alle }}</span>
+      }
+    </div>
     <ion-modal [keepContentsMounted]="true">
       <ng-template>
         <ion-datetime id="dalleDatetime" minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
@@ -128,8 +133,6 @@
   </ion-item>
   @if (_editForm.hasError('dalleRequired')) {
     <ion-note color="danger">{{ 'attendance.pages.requestJustificationUser.dalleObbligatorio' | transloco }}</ion-note>
-  } @else if (intervallo) {
-    <ion-note>{{ 'attendance.pages.requestJustificationUser.intervallo' | transloco }}: {{ intervallo }}</ion-note>
   }
 }
 

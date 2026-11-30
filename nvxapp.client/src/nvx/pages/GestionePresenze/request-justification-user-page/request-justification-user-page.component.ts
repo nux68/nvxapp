@@ -110,10 +110,10 @@ export class RequestJustificationUserPageComponent extends BasePageConfirmCancel
     return m == null ? null : this.hhmmDi(m);
   }
 
-  /** intervallo risultante di ogni giorno, es. "09:00 - 10:00" */
-  get intervallo(): string {
+  /** ora di fine calcolata di ogni giorno (dalle + ore), mostrata accanto al "dalle", es. "10:00" */
+  get alle(): string {
     const dalle = this.minutiDi(this._editForm?.get('dalle')?.value);
-    return dalle == null ? '' : `${this.hhmmDi(dalle)} - ${this.hhmmDi(dalle + this.hours * 60 + this.minutes)}`;
+    return dalle == null ? '' : this.hhmmDi(dalle + this.hours * 60 + this.minutes);
   }
 
   onDalleChange(event: any) {

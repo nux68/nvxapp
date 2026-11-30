@@ -100,11 +100,12 @@ export class EditDipGGGiustificativiDialogComponent extends BaseDialogConfirmCan
   }
 
   /** intervallo risultante "HH:mm - HH:mm" (dalle, dalle + ore) */
-  public get intervallo(): string {
+  /** ora di fine calcolata (dalle + ore), mostrata accanto al "dalle", es. "10:00" */
+  public get alle(): string {
     const dalle = this.minuti(this._editForm?.get('from')?.value);
     const ore = this.minuti(this._editForm?.get('hours')?.value);
     if (dalle == null || ore == null) return '';
-    return `${this.hhmm(dalle)} - ${this.hhmm(dalle + ore)}`;
+    return this.hhmm(dalle + ore);
   }
 
   /** "HH:mm", "HH:mm:ss" o data ISO con ora -> minuti dalla mezzanotte (null se non valido) */
