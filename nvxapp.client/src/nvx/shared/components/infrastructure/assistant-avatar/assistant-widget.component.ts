@@ -12,6 +12,7 @@ import {
 /*
  Personaggio dell'assistente (passo 2 del percorso "Chat e voce"), visibile solo in modalita' "Assistente".
  - Un clic (o Invio/Spazio) fa la stessa cosa del tasto dell'assistente nel FAB: ChatPreferenceStateService.toggleAssistant().
+   Mentre l'assistente parla un clic ne interrompe la voce (invece di spegnerlo).
    Lo stato acceso/spento e la sincronia con i comandi vocali stanno in FabMenuComponent, che usa gli stessi oggetti
    dei comandi vocali (SpeechService, bozza con il pulsante Invia, protezione dall'eco).
  - Spostabile: trascinamento con mouse e touch (soglia di 5 px tra clic e trascinamento), Alt + frecce da tastiera;
@@ -170,6 +171,11 @@ export class AssistantWidgetComponent implements OnInit, OnDestroy {
 
   onClick(e: Event): void {
     if (this.suppressClick) { e.preventDefault(); return; }
+    // l'assistente sta parlando: il clic interrompe la voce (a voce non si distingue dall'eco); il microfono riapre dopo il margine
+    if (this.chatPreference.assistantActive && this.speechOutput.isSpeaking) {
+      this.speechOutput.cancel();
+      return;
+    }
     this.chatPreference.toggleAssistant();
   }
 

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy, NgZone } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy, NgZone } from '@angular/core';
 import { IonContent, IonModal, NavController, ToastController } from '@ionic/angular';
 import { SpeechService } from '../../../../Utility/infrastructure/speech.service';
 import { SpeechOutputService } from '../../../../Utility/infrastructure/speech-output.service';
@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { IonFab } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { MainMenuService } from '../../../../Utility/infrastructure/main-menu.service';
+import { EchoGuard } from '../../../../Utility/infrastructure/echo-guard';
 import { ChatPreferenceStateService } from '../../../../Utility/infrastructure/chat-preference-state.service';
 import { noticePlacement, NoticePlacement } from '../../../../Utility/infrastructure/assistant-drag';
 import { connectAssistantToVoice, isManualSend } from '../../../../Utility/infrastructure/assistant-voice-sync';
@@ -23,7 +24,11 @@ import { connectAssistantToVoice, isManualSend } from '../../../../Utility/infra
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class FabMenuComponent implements OnInit, AfterViewInit {
+export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
+
+  // protezione dall'eco (unica, per i comandi vocali del FAB e per l'assistente, che li usa): mentre la voce
+  // parla il microfono e' fermo e le frasi simili alla sua voce si scartano
+  private echoGuard: EchoGuard | null = null;
 
   // -------------------------------------------------------------------------
   // Stato chat
@@ -141,6 +146,8 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     // preferenza "Chat e voce" cambiata (o utente/azienda diversi): il FAB si aggiorna subito;
     // se il microfono sparisce mentre e' acceso, si spegne
+    this.echoGuard = new EchoGuard(this.speechService, this.speechOutput);
+
     // assistente acceso = comandi vocali accesi (stessi oggetti: SpeechService, bozza con Invia, protezione dall'eco)
     connectAssistantToVoice(this.chatPreference, this.speechService);
     this.chatPreference.mode$.subscribe(() => this.cdRef.markForCheck());
@@ -148,7 +155,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
 
     this.speechService.Phrase$.subscribe(phrase => {
       // la voce dell'assistente captata dal microfono non e' un messaggio dell'utente
-      if (this.speechOutput.isEcho(phrase)) return;
+      if (!this.echoGuard!.accept(phrase)) return;
       // l'utente parla: la voce dell'assistente si interrompe
       this.speechOutput.cancel();
       this.onVoicePhrase(phrase);
@@ -181,6 +188,10 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
     this.themeService.isDark$.subscribe(() => {
       this.cdRef.markForCheck();
     });
+  }
+
+  ngOnDestroy() {
+    this.echoGuard?.dispose();
   }
 
   ngAfterViewInit() {
@@ -460,7 +471,9 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
   // "tieni premuto per parlare" (alternativa all'ascolto continuo)
   startPushToTalk(event: Event) {
     event.preventDefault();
+    // interruzione con il pulsante (a voce non si distingue dall'eco): ferma la voce e riapre subito il microfono
     this.speechOutput.cancel();
+    this.echoGuard?.release();
     this.speechService.startPushToTalk();
   }
 

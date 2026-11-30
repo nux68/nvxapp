@@ -487,6 +487,7 @@ Decisioni e scelte:
 - **Pop-up del testo dettato**: è lo stesso riquadro dei comandi vocali (bozza con testo e pulsante Invia), con la sola posizione cambiata: in modalità Assistente si apre vicino al personaggio, sopra se questo sta nella metà bassa dello schermo e sotto se sta in quella alta, centrato su di lui e dentro la finestra. Fuori dalla modalità Assistente resta dov'era (in alto al centro).
 - **Accessibilità**: il personaggio è un pulsante con `aria-pressed`, `aria-label` e suggerimento di spostamento in it/en, `aria-keyshortcuts` per Alt + frecce, anello di fuoco visibile; `prefers-reduced-motion` ferma tutte le animazioni.
 - **Invio sempre manuale con l'assistente attivo** (richiesta esplicita dell'utente): in modalità Assistente il testo dettato resta in bozza nel riquadro con il pulsante **Invia**, indipendentemente dall'impostazione di invio dei comandi vocali salvata nel browser; quella impostazione **non viene modificata** (fuori dalla modalità Assistente i comandi vocali restano come l'utente li ha configurati). In modalità Assistente il pulsante di cambio modalità di invio non compare nella finestra vocale.
+- **Protezione dall'eco, una sola** (ripristinata il 30/11/2026: era andata persa con un reset del ramo): `EchoGuard` (`echo-guard.ts`) è l'unico meccanismo, per i comandi vocali del FAB e per l'assistente (che li usa). Mentre la sintesi del browser parla il microfono è fermo (`SpeechService.suspend()`, con abort) e i risultati che arrivassero comunque si scartano; riprende dopo ~500 ms dalla fine, solo se l'ascolto continuo era acceso; si scarta anche per somiglianza con il testo detto negli ultimi 8 s; le risposte di 1-2 parole ("sì", "no") non sono mai eco. Il vecchio `isEcho()` di `SpeechOutputService` è stato tolto (era un secondo meccanismo parziale). Con la voce del browser **l'interruzione mentre parla si fa col pulsante o col tasto, non a voce**: "premi per parlare" nella finestra vocale, oppure un clic sul personaggio mentre parla (ferma la voce senza spegnere l'assistente; un secondo clic lo spegne).
 
 Checklist del passo 2:
 
@@ -499,6 +500,8 @@ Checklist del passo 2:
 - [x] P2.7 Test unitari: trascinamento (clic o trascinamento, limiti, posizione ricordata, tastiera, posizione del riquadro), sincronia con i comandi vocali, visibilità solo in modalità Assistente
 - [x] P2.8 `ng build` di sviluppo
 - [x] P2.11 Invio sempre manuale in modalità Assistente (`isManualSend`), senza toccare l'impostazione salvata; test dedicato
+- [x] P2.12 Protezione dall'eco ripristinata e unificata (`EchoGuard` + `suspend/resume` di `SpeechService` + eventi di `SpeechOutputService`, `isEcho()` tolto); clic sul personaggio che parla = interrompe la voce; test: niente testo dell'assistente in bozza mentre parla, ripresa dopo il margine, scarto per somiglianza
+- [x] P2.13 Menu in alto: "Configura" (Chat e voce) chiude il pannello e poi apre la pagina; test
 - [ ] P2.9 Prova nell'app avviata (microfono, riquadro con Invia, trascinamento con mouse e touch, riposo/ascolto, riquadro in alto e in basso)
 - [ ] P2.10 Merge verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente)
 - [ ] P3 Passi successivi dell'assistente: da decidere con l'utente
