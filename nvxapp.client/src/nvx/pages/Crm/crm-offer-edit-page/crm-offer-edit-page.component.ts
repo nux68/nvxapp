@@ -12,6 +12,7 @@ import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { CrmOfferSendDialogComponent } from '../../../shared/components/Crm/crm-offer-send-dialog/crm-offer-send-dialog.component';
 
 @Component({
@@ -27,6 +28,9 @@ import { CrmOfferSendDialogComponent } from '../../../shared/components/Crm/crm-
  PDF con un job (barra dei job); l'esito "accettata" chiude la scadenza e porta l'opportunita' collegata in una fase vinta (server).
 */
 export class CrmOfferEditPageComponent extends BasePageConfirmCancelComponent<M.CrmOffertaModel> {
+
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
 
   private id = 0;
   public sezione = 'dati';
@@ -48,10 +52,27 @@ export class CrmOfferEditPageComponent extends BasePageConfirmCancelComponent<M.
               private collectionDialogService: CollectionDialogService,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'crm.pages.navTitoli.offerta',
+      loadItems: () => this.service.OffertaList(new GenericRequest<M.CrmOffertaListInModel>(M.CrmOffertaListInModel)).pipe(
+        // stesso ordine della pagina elenco (quello del server)
+        map(res => (res.success && res.data ? res.data.offerte : []).map(x => ({ id: x.id, descrizione: x.numeroCompleto, dettaglio: [x.cliente, x.oggetto].filter(v => !!v).join(' - ') || undefined })))),
+      form: () => this._editForm, model: () => this._editModel,
+      extraState: () => [this.righe],
+      resetOnNavigate: () => { this.id = 0; },
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
     this.btnPdf = userInterfaceService.Btn_Pdf;
     this.btnPdf.event = () => this.setupService.pdfOfferta(this.id);
     this.btnInvia = userInterfaceService.Btn_Invia;
     this.btnInvia.event = () => this.invia();
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string {
@@ -82,7 +103,7 @@ export class CrmOfferEditPageComponent extends BasePageConfirmCancelComponent<M.
         return of(Object.assign(new M.CrmOffertaModel(), { data: new Date().toISOString().substring(0, 10) }, preset));
       }
       return this.carica();
-    }));
+    }), this.nav.afterLoad());
   };
 
   private carica(): Observable<M.CrmOffertaModel | null> {
@@ -157,8 +178,13 @@ export class CrmOfferEditPageComponent extends BasePageConfirmCancelComponent<M.
     }), catchError(() => of(false)));
   };
 
+  // dopo il salvataggio si ricarica la scheda (totali, numero); se il salvataggio parte dal navigatore l'esito arriva a ricarica finita
   override AfterSave(saved: boolean): void {
-    if (saved) this.ricarica();
+    if (!saved) {
+      this.nav.handleAfterSave(saved);
+      return;
+    }
+    this.carica().pipe(this.nav.afterLoad()).subscribe(() => this.nav.handleAfterSave(true));
   }
 
   async invia() {
