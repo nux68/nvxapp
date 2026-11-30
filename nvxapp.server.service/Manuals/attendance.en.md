@@ -96,6 +96,8 @@ The HR calendar is the tool to correct the data of any employee.
 
 On days outside the employee's employment relationship no new entries are allowed: existing ones can only be deleted.
 
+**Cancelling an approved request**: click a clocking or a justification that comes from an already approved request and choose **Cancel approved request**. You can write an optional note with the reason. The cancellation is immediate: the request is marked as cancelled, the entries it had generated are removed, the day is recalculated and the employee receives a notification with your note. It is not possible if the month's time sheet is closed (reopen it first), and a request that is already cancelled or whose cancellation has already been decided cannot be cancelled again.
+
 @@ /quadraturamensile
 The month closing: here you check the time sheets and approve them in bulk.
 1. Choose the month.

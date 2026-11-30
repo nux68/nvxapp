@@ -96,6 +96,8 @@ Il Calendario HR è lo strumento per correggere i dati di qualsiasi dipendente.
 
 Nei giorni fuori dal rapporto di lavoro del dipendente non sono ammessi nuovi movimenti: si possono solo cancellare quelli esistenti.
 
+**Annullare una richiesta approvata**: clicca una timbratura o un giustificativo nato da una richiesta già approvata e scegli **Annulla richiesta approvata**. Puoi scrivere una nota (facoltativa) con il motivo. L'annullamento è immediato: la richiesta risulta annullata, i movimenti che aveva generato vengono tolti, il giorno viene ricalcolato e il dipendente riceve una notifica con la tua nota. Non si può fare se il cartellino del mese è chiuso (va prima riaperto) e una richiesta già annullata o con un annullamento già deciso non si annulla di nuovo.
+
 @@ /quadraturamensile
 La chiusura del mese: qui controlli i cartellini e li approvi in blocco.
 1. Scegli il mese.

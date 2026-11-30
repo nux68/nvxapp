@@ -2279,4 +2279,26 @@
   <data name="NotaSpesaOfflineNonRegistrata" xml:space="preserve">
     <value>Nota spese non registrata.</value>
   </data>
+  <data name="RequestHrCancelType" xml:space="preserve">
+    <value>Questo tipo di richiesta non si può annullare dal calendario HR.</value>
+    <comment>annullamento HR di una richiesta approvata (calendario HR)</comment>
+  </data>
+  <data name="RequestHrCancelState" xml:space="preserve">
+    <value>Si può annullare solo una richiesta approvata e non ancora annullata: una richiesta di annullamento già presente si decide dalla pagina delle richieste.</value>
+  </data>
+  <data name="RequestHrCancelRecalc" xml:space="preserve">
+    <value>Richiesta annullata, ma il ricalcolo dei giorni non è riuscito: ricalcolare il cartellino.</value>
+  </data>
+  <data name="RequestHrCancelNotifyTitle" xml:space="preserve">
+    <value>Richiesta approvata annullata</value>
+  </data>
+  <data name="RequestHrCancelNotifyText" xml:space="preserve">
+    <value>{0} del {1:d}: la richiesta approvata è stata annullata dall'ufficio del personale.</value>
+  </data>
+  <data name="RequestHrCancelNotifyTextPeriod" xml:space="preserve">
+    <value>{0} dal {1:d} al {2:d}: la richiesta approvata è stata annullata dall'ufficio del personale.</value>
+  </data>
+  <data name="RequestHrCancelNotifyNote" xml:space="preserve">
+    <value>Nota: {0}</value>
+  </data>
 </root>

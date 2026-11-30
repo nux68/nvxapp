@@ -7,7 +7,7 @@ import { MonthData, SegmentoItem, SegmentoRichiesta } from '../../../Utility/Ges
 import { SharedParameterGestionePresenzeService } from '../../../shared/shared-parameter-gestione-presenze.service';
 import { Dip_GG_Timbratura_DeleteInModel, Dip_GG_TimbraturaGetInModel, Dip_GG_TimbraturaModel, Dip_GG_TimbraturaPutInModel, TipoTimbratura } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Timbratura/Models/dip-gg-timbratura-model';
 import { Dip_GG_Giustificativi_DeleteInModel, Dip_GG_GiustificativiGetInModel, Dip_GG_GiustificativiModel, Dip_GG_GiustificativiPutInModel } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Giustificativi/Models/dip-gg-giustificativi-model';
-import { Dip_GG_Richiesta_SetState_InModel, Dip_GG_RichiestaModel, StatoRichiesta } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Richiesta/Models/dip-gg-richiesta-model';
+import { Dip_GG_Richiesta_AnnullaApprovata_InModel, Dip_GG_Richiesta_SetState_InModel, Dip_GG_RichiestaModel, StatoRichiesta, TipoRichiesta } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Richiesta/Models/dip-gg-richiesta-model';
 import { DipGGRichiestaService } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Richiesta/dip-gg-richiesta.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { ParGiustificativiToLongTextPipe } from '../../../shared/pipe/GestionePresenze/par-giustificativi-to-long-text.pipe';
@@ -34,6 +34,7 @@ import { EditDipGGCausaliDialogComponent } from '../../../shared/components/Gest
 import { DipGGTimbraturaService } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Timbratura/dip-gg-timbratura.service';
 import { EditDipGGTimbraturaDialogComponent } from '../../../shared/components/GestionePresenze/edit-dip-gg-timbratura-dialog/edit-dip-gg-timbratura-dialog.component';
 import { DipGGGiustificativiService } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Giustificativi/dip-gg-giustificativi.service';
+import { AnnullaRichiestaDialogComponent, AnnullaRichiestaDialogModel } from '../../../shared/components/GestionePresenze/annulla-richiesta-dialog/annulla-richiesta-dialog.component';
 import { EditDipGGGiustificativiDialogComponent } from '../../../shared/components/GestionePresenze/edit-dip-gg-giustificativi-dialog/edit-dip-gg-giustificativi-dialog.component';
 import { JobNotifierService } from '../../../Utility/infrastructure/job-notifier.service';
 import { TranslocoService } from '@jsverse/transloco';
@@ -419,6 +420,17 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
 
   ];
   
+  // richiesta gia' approvata: l'HR la puo' annullare (revoca auto-approvata con nota e notifica al dipendente)
+  public actionSheetButtonsRequestApprovata = [
+    {
+      text: this.transloco.translate('attendance.pages.timeSheetPowerAdmin.cancelApprovedRequest'),
+      role: actionSheet_Action.richieste_PREFIX + "_" + actionSheet_Action.annullarichiesta,
+      data: {
+        action: actionSheet_Action.richieste_PREFIX + "_" + actionSheet_Action.annullarichiesta,
+      },
+    },
+  ];
+
   public actionSheetButtonsCausali = [
     {
       text: this.transloco.translate('attendance.pages.timeSheetPowerAdmin.editReasonCode'),
@@ -599,8 +611,8 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
       }
       else
       {
-        // approvazione richieste
-        this.actionSheetButtons = this.actionSheetButtonsRequest;
+        // approvazione richieste (o annullamento se gia' approvata)
+        this.actionSheetButtons = this.buttonsRichiesta(this.get_Dip_GG_Richiesta(giustificativo.idDip_GG_Richiesta));
       }
       
 
@@ -622,8 +634,8 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
         this.actionSheetButtons = this.actionSheetButtonsTimbrature;
       }
       else {
-        // approvazione richieste
-        this.actionSheetButtons = this.actionSheetButtonsRequest;
+        // approvazione richieste (o annullamento se gia' approvata)
+        this.actionSheetButtons = this.buttonsRichiesta(this.get_Dip_GG_Richiesta(timbratura.idDip_GG_Richiesta));
       }
 
       
@@ -697,7 +709,7 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
     const fuori = this.timeSheetService.fuoriRapporto(this.currentMonth, giorno);
     if (fuori) {
       const ammessi = (this.actionSheetButtons ?? []).filter((b: any) =>
-        b.role === 'cancel' || b.role?.includes('cancella') || b.role?.includes(actionSheet_Action.rifiuta));
+        b.role === 'cancel' || b.role?.includes('cancella') || b.role?.includes(actionSheet_Action.rifiuta) || b.role?.includes(actionSheet_Action.annullarichiesta));
       if (!ammessi.some((b: any) => b.role !== 'cancel')) {
         this.collectionDialogService.ConfirmCancelDialog(
           this.transloco.translate('attendance.pages.timeSheetPowerAdmin.outOfEmploymentNoMovements', { date: this.datePipe.transform(giorno, 'dd-MM-yyyy'), status: this.timeSheetService.fuoriRapportoTesto(fuori).toLowerCase() }));
@@ -716,6 +728,12 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
     /*RICHIESTE*/
     if (event?.detail?.data?.action?.startsWith(actionSheet_Action.richieste_PREFIX))
     {
+      // annullamento HR di una richiesta approvata: dialog con la nota, poi la revoca auto-approvata sul server
+      if (event.detail.data.action === actionSheet_Action.richieste_PREFIX + "_" + actionSheet_Action.annullarichiesta) {
+        this.annullaRichiestaApprovata();
+        return;
+      }
+
       let IdDip_GG_Richiesta: number[] = [];
       if ('idPar_Giustificativi' in this.actionSheetOpenSelectObj)
       {
@@ -1168,10 +1186,54 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
 
 
 
+  /*
+   Richiesta approvata (o diretta), di timbratura o giustificativo e senza annullamento gia' chiesto: l'HR la puo' annullare.
+   Il cartellino chiuso e' gia' escluso da actionSheetOpen; il server ricontrolla tutto (permessi, giorni, stato).
+  */
+  puoAnnullareApprovata(richiesta: Dip_GG_RichiestaModel | null | undefined): boolean {
+    return !!richiesta
+      && (richiesta.richiestaTipo === TipoRichiesta.Timbratura || richiesta.richiestaTipo === TipoRichiesta.Giustificativo)
+      && (richiesta.richiestaStato === StatoRichiesta.Approvata || richiesta.richiestaStato === StatoRichiesta.Diretta)
+      && richiesta.revocaStato == null;
+  }
+
+  private buttonsRichiesta(richiesta: Dip_GG_RichiestaModel | null | undefined) {
+    return this.puoAnnullareApprovata(richiesta) ? this.actionSheetButtonsRequestApprovata : this.actionSheetButtonsRequest;
+  }
+
+  private async annullaRichiestaApprovata(): Promise<void> {
+    const obj = this.actionSheetOpenSelectObj as Dip_GG_GiustificativiModel | Dip_GG_TimbraturaModel;
+    const idRichiesta = (obj as any)?.idDip_GG_Richiesta as number | null | undefined;
+    if (idRichiesta == null)
+      return;
+
+    const modal = await this.modalCtrl.create({
+      component: AnnullaRichiestaDialogComponent,
+      componentProps: {
+        descrizione: this.actionSheetHeader
+      },
+    });
+    await modal.present();
+
+    const { data, role } = await modal.onWillDismiss<AnnullaRichiestaDialogModel | null>();
+    if (role !== 'confirm' || !data)
+      return;
+
+    const request: GenericRequest<Dip_GG_Richiesta_AnnullaApprovata_InModel> = new GenericRequest<Dip_GG_Richiesta_AnnullaApprovata_InModel>(Dip_GG_Richiesta_AnnullaApprovata_InModel);
+    request.data.idDip_GG_Richiesta = idRichiesta;
+    request.data.nota = data.nota?.trim() ? data.nota.trim() : null;
+    // a esito ottenuto (anche con errore) si rilegge il mese: il server e' la fonte dello stato
+    this.dipGGRichiestaService.AnnullaApprovata(request).subscribe({
+      next: () => this.loadMonth(),
+      error: () => this.loadMonth()
+    });
+  }
+
   CanOpenMenuActionTimbratura(record: Dip_GG_TimbraturaModel): boolean {
 
     let retval = this.timeSheetService.Dip_GG_Richiesta_Admin_Can_Approve(this.get_Dip_GG_Richiesta(record.idDip_GG_Richiesta)) ||
                  this.timeSheetService.Dip_GG_Richiesta_Admin_Can_Reject(this.get_Dip_GG_Richiesta(record.idDip_GG_Richiesta)) ||
+                 this.puoAnnullareApprovata(this.get_Dip_GG_Richiesta(record.idDip_GG_Richiesta)) ||
                  record.idDip_GG_Richiesta == null;
 
     return retval;
@@ -1183,6 +1245,7 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
 
     let retval = this.timeSheetService.Dip_GG_Richiesta_Admin_Can_Approve(this.get_Dip_GG_Richiesta(just.idDip_GG_Richiesta)) ||
                  this.timeSheetService.Dip_GG_Richiesta_Admin_Can_Reject(this.get_Dip_GG_Richiesta(just.idDip_GG_Richiesta)) ||
+                 this.puoAnnullareApprovata(this.get_Dip_GG_Richiesta(just.idDip_GG_Richiesta)) ||
                  just.idDip_GG_Richiesta == null;;
 
     return retval;
@@ -1199,6 +1262,7 @@ enum actionSheet_Action {
   richieste_PREFIX = "richieste",
   approva = "approva",
   rifiuta = "rifiuta",
+  annullarichiesta = "annullarichiesta",
 
 
   Causali_PREFIX = "causali",
