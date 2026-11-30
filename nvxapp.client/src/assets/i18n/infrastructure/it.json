@@ -1610,7 +1610,8 @@
       "voiceCancelWords": "annulla|cancella",
       "assistantOn": "Assistente acceso: tocca per spegnerlo",
       "assistantOff": "Assistente spento: tocca per accenderlo",
-      "assistantMoveHint": "trascinalo per spostarlo, oppure Alt + frecce"
+      "assistantMoveHint": "trascinalo per spostarlo, oppure Alt + frecce",
+      "autoSendHint": "Parte da solo tra {{ s }} secondi, oppure premi Annulla"
     },
     "httpBackgroundErrorDialog": {
       "title": "Si è verificato un errore",

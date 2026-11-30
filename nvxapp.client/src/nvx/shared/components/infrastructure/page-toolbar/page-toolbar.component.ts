@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject, DestroyRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject, DestroyRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserInterfaceService } from '../../../../Utility/infrastructure/user-interface.service';
 import { UserNavigationService } from '../../../../Utility/infrastructure/user-navigation.service';
@@ -6,7 +6,7 @@ import { LongJobNotifierService, LongJobProgressUpdate, LongJobCategory } from '
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
-import { NavController, Platform, ToastController } from '@ionic/angular';
+import { IonPopover, NavController, Platform, ToastController } from '@ionic/angular';
 import { apriDownload } from '../../../../Utility/infrastructure/scarica-file';
 import { AuthService } from '../../../../Utility/infrastructure/auth.service';
 import { nomeUtente } from '../../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
@@ -57,9 +57,13 @@ export class PageToolbarComponent {
     this.themeService.setMode(mode);
   }
 
-  // pagina delle preferenze "Chat e voce"
-  apriChatPreference(): void {
+  // pannello del menu impostazioni (tema, lingua, chat e voce)
+  @ViewChild(IonPopover) menuImpostazioni?: IonPopover;
+
+  // pagina delle preferenze "Chat e voce": prima si chiude il pannello (altrimenti resterebbe aperto sopra la pagina), poi si naviga
+  async apriChatPreference(): Promise<void> {
     this.menuImpostazioniAperto = false;
+    try { await this.menuImpostazioni?.dismiss(); } catch { }
     this.navCtrl.navigateForward('/chatpreference');
   }
 
