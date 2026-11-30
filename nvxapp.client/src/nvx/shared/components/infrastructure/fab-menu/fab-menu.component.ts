@@ -15,6 +15,9 @@ import { MainMenuService } from '../../../../Utility/infrastructure/main-menu.se
 import { ChatPreferenceStateService } from '../../../../Utility/infrastructure/chat-preference-state.service';
 import { noticePlacement, NoticePlacement } from '../../../../Utility/infrastructure/assistant-drag';
 import { connectAssistantToVoice, isManualSend } from '../../../../Utility/infrastructure/assistant-voice-sync';
+import { AccountService } from '../../../../ClientServer-Service/Infrastructure/Account/account.service';
+import { UserLoadInModel } from '../../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
+import { UserDataAdditionalModel, UserNavigationService } from '../../../../Utility/infrastructure/user-navigation.service';
 
 @Component({
   selector: 'app-fab-menu',
@@ -125,7 +128,9 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
     private transloco:     TranslocoService,
     private mainMenuService: MainMenuService,
     private zone:          NgZone,
-    public  chatPreference: ChatPreferenceStateService
+    public  chatPreference: ChatPreferenceStateService,
+    private accountService: AccountService,
+    private userNavigationService: UserNavigationService
   ) {
     this.fabMenuService.fabMenuItem$.subscribe(() => {
       if (this.fab) this.fab.close();
@@ -446,7 +451,29 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
     } else if (action.action === 'language' && (SUPPORTED_LANGUAGES as readonly string[]).includes(action.value)) {
       // il cambio di lingua ricarica la pagina: si lascia il tempo di leggere la risposta
       setTimeout(() => this.languageService.setLanguage(action.value as Language), 1500);
+    } else if (action.action === 'impersonate' && action.value) {
+      this.impersona(action.value);
     }
+  }
+
+  // "impersona <dipendente>": come il pulsante "Impersona" delle liste utenti. Il server (UserLoad) controlla di nuovo
+  // che l'utente del login possa lavorare come lui; "torna indietro" riporta alla pagina da cui si e' partiti
+  private impersona(idUser: string) {
+    const request = new GenericRequest<UserLoadInModel>(UserLoadInModel);
+    request.data.id = idUser;
+    const paginaDiPartenza = this.router.url || '/home';
+    this.accountService.UserLoad(request).subscribe(usl => {
+      if (!usl.success || !usl.data?.userData)
+        return;
+      const userDataAdditional = new UserDataAdditionalModel();
+      userDataAdditional.gotoBackPage = paginaDiPartenza;
+      this.userNavigationService.UserPush(usl.data.userData, userDataAdditional);
+      const vai = () => this.navCtrl.navigateForward('/home');
+      if (this.isModalOpen)
+        this.chatModal.dismiss(null, 'navigate').then(vai);
+      else
+        vai();
+    });
   }
 
   // -------------------------------------------------------------------------
