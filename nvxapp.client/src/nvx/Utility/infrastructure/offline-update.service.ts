@@ -6,8 +6,11 @@ import { filter } from 'rxjs';
 
 /*
  Aggiornamento dell'app con il service worker (ANALISI_INFRASTRUCTURE_OFFLINE.md, sezione 2.3): il service worker tiene in cache la
- shell, quindi una nuova versione si attiva solo al riavvio. Quando e' pronta (VERSION_READY) si avvisa l'utente con
- "Nuova versione disponibile" e un pulsante "Aggiorna" che ricarica la pagina. Attivo solo in produzione (SwUpdate.isEnabled).
+ shell, quindi una nuova versione si attiva solo al riavvio. Si controlla all'avvio, ogni volta che si torna sull'app
+ (pagina di nuovo visibile, rete tornata) e ogni ora. Quando la nuova versione e' pronta (VERSION_READY):
+   - entro il primo minuto dall'apertura dell'app si ricarica da sola (non c'e' ancora lavoro in corso da perdere)
+   - dopo, si avvisa con "Nuova versione disponibile" e il pulsante "Aggiorna" che ricarica la pagina
+ Attivo solo in produzione (SwUpdate.isEnabled).
 */
 @Injectable({
   providedIn: 'root'
@@ -15,6 +18,11 @@ import { filter } from 'rxjs';
 export class OfflineUpdateService {
 
   private readonly swUpdate = inject(SwUpdate, { optional: true });
+  /** entro questo tempo dall'apertura una nuova versione pronta si attiva da sola */
+  private static readonly AggiornaSubitoEntroMs = 60000;
+  private readonly apertaIl = Date.now();
+  private ultimoControllo = 0;
+  private avvisoAperto = false;
 
   constructor(private toastController: ToastController, private transloco: TranslocoService) {
     if (!this.swUpdate?.isEnabled)
@@ -22,13 +30,32 @@ export class OfflineUpdateService {
 
     this.swUpdate.versionUpdates
       .pipe(filter((e): e is VersionReadyEvent => e.type === 'VERSION_READY'))
-      .subscribe(() => void this.avvisa());
+      .subscribe(() => {
+        if (Date.now() - this.apertaIl < OfflineUpdateService.AggiornaSubitoEntroMs)
+          document.location.reload();
+        else
+          void this.avvisa();
+      });
 
-    // controllo periodico: ogni ora, e al ritorno sull'app
-    setInterval(() => { this.swUpdate!.checkForUpdate().catch(() => false); }, 60 * 60 * 1000);
+    // controllo all'avvio, ogni ora e al ritorno sull'app
+    this.controlla();
+    setInterval(() => this.controlla(), 60 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.controlla(); });
+    window.addEventListener('online', () => this.controlla());
+  }
+
+  // al massimo un controllo ogni 30 secondi (gli eventi del browser possono arrivare a raffica)
+  private controlla(): void {
+    if (!navigator.onLine || Date.now() - this.ultimoControllo < 30000)
+      return;
+    this.ultimoControllo = Date.now();
+    this.swUpdate!.checkForUpdate().catch(() => false);
   }
 
   private async avvisa(): Promise<void> {
+    if (this.avvisoAperto)
+      return;
+    this.avvisoAperto = true;
     const toast = await this.toastController.create({
       message: this.transloco.translate('common.updateAvailable.message'),
       position: 'bottom',
@@ -40,6 +67,7 @@ export class OfflineUpdateService {
     });
     await toast.present();
     const { role } = await toast.onDidDismiss();
+    this.avvisoAperto = false;
     if (role === 'update')
       document.location.reload();
   }
