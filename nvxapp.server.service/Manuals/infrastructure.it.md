@@ -40,6 +40,9 @@ I tuoi dati: nome utente, email e lingua. Da qui cambi anche la **password**.
 2. Per cambiare la password inserisci quella attuale e quella nuova, poi conferma.
 > Se hai dimenticato la password usa **Password dimenticata** nella pagina di login: ricevi un'email con il collegamento per impostarne una nuova.
 
+@@ /chatpreference
+Scegli cosa vedere nel pulsante in basso a destra: **Nessuna** (né chat né microfono), **Chat**, **Chat + vocale** (predefinita) o **Assistente** (compare il tasto per accendere e spegnere l'assistente). La pagina si apre dal menu in alto a destra (tema e lingua), voce **Chat e voce**; la scelta vale solo per te, su ogni dispositivo.
+
 @@ /aiaccess
 Da qui colleghi un **assistente AI** (Claude Code o Claude Desktop) a nvxapp: l'assistente legge i tuoi dati e risponde alle tue domande ("chi è presente oggi?", "quante ferie mi restano?") con i tuoi stessi permessi. Non vede più di quello che vedi tu.
 1. Premi **Nuovo token**, dai un nome al collegamento (per esempio "Claude Desktop ufficio") e scegli la durata.
