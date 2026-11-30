@@ -26,6 +26,7 @@ import { CollectionDialogService } from '../../../shared/components/infrastructu
 import { AzSubCommessaService } from '../../../ClientServer-Service/GestionePresenze/Az_SubCommessa/az-subcommessa.service';
 import { Az_SubCommessa_GetCompatibili_InModel, Az_SubCommessa_GetCompatibili_OutModel } from '../../../ClientServer-Service/GestionePresenze/Az_SubCommessa/Models/az-subcommessa-model';
 import { TranslocoService } from '@jsverse/transloco';
+import { ParametroNavigazione, perDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 
 @Component({
   selector: 'app-commessa-edit-page',
@@ -35,6 +36,9 @@ import { TranslocoService } from '@jsverse/transloco';
   standalone: false
 })
 export class CommessaEditPageComponent extends BasePageConfirmCancelComponent<Az_CommessaGetOutModel> {
+
+  /** navigazione tra le commesse (stesso ordine della lista: per descrizione) */
+  public readonly nav: ParametroNavigazione;
 
   public override _editForm: FormGroup;
   public _az_ClienteModelList: Az_ClienteModel[] = [];
@@ -96,6 +100,28 @@ export class CommessaEditPageComponent extends BasePageConfirmCancelComponent<Az
         idAz_Cliente: [null, [Validators.required]],
       })
     });
+
+    // sub commesse, attivita', reparti e utenti si modificano nel modello (i dialog non salvano sul server: si salva con la
+    // commessa), quindi il modello nella fotografia le vede; la sub commessa selezionata (tmp_az_SubCommessa) e' solo una
+    // selezione e non conta come modifica
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.commessa',
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Az_Commessa ?? [])].sort(perDescrizione)
+        .map(c => ({ id: c.id, descrizione: c.descrizione }))),
+      form: () => this._editForm, model: () => this._editModel,
+      formValue: () => this._editForm.get('az_Commessa')?.getRawValue(),
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      // la sub commessa selezionata e i compatibili appartengono alla commessa aperta; le schede restano quelle in cui si e'
+      resetOnNavigate: () => { this.idxCurrCommessa = -1; this.compatibili = null; },
+      onLoaded: () => this.setfabMenuService()
+    });
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   override get EditForm(): FormGroup {
@@ -103,6 +129,7 @@ export class CommessaEditPageComponent extends BasePageConfirmCancelComponent<Az
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     super.ionViewWillEnter();
     this._az_ClienteModelList = this.sharedParameterGestionePresenzeService.Az_Cliente;
     this._az_SediRepartoList = this.sharedParameterGestionePresenzeService.Az_SediReparto;
@@ -144,7 +171,8 @@ export class CommessaEditPageComponent extends BasePageConfirmCancelComponent<Az
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     } else {
       return new Observable<Az_CommessaGetOutModel | null>((subscriber) => {
