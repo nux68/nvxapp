@@ -761,7 +761,7 @@
         "fatto": "Fatto",
         "dalle": "Dalle",
         "dalleObbligatorio": "Indica a che ora inizia il giustificativo (dalle).",
-        "intervallo": "Intervallo"
+        "alle": "alle"
       },
       "notaSpeseAdmin": {
         "title": "Esame spese",
@@ -1363,7 +1363,7 @@
         "valore": "Valore",
         "dalle": "Dalle",
         "dalleObbligatorio": "Indicare l'ora di inizio (dalle) del giustificativo a ore.",
-        "intervallo": "Intervallo"
+        "alle": "alle"
       },
       "editDipGgTimbraturaDialog": {
         "title": "Timbratura",
