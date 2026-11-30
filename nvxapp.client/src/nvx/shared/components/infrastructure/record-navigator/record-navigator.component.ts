@@ -65,6 +65,8 @@ export class RecordNavigatorComponent {
   readonly beforeNavigate = input<(() => boolean | Promise<boolean>) | null>(null);
   /** disabilita tutti i comandi (es. caricamento in corso) */
   readonly disabled = input(false);
+  /** icona di "vai a": di default generica (elenco); per le anagrafiche es. 'people-outline' */
+  readonly goToIcon = input<string>('list-outline');
 
   /** il chiamante carica il record indicato */
   readonly navigate = output<RecordNavigatorEvent>();
@@ -91,7 +93,7 @@ export class RecordNavigatorComponent {
   readonly menuButtons = computed<ButtonItem[]>(() => [
     new ButtonItem(this.textPrevious, 'chevron-back-outline', 'medium', !this.canPrevious(), () => this.goPrevious()),
     new ButtonItem(this.textNext, 'chevron-forward-outline', 'medium', !this.canNext(), () => this.goNext()),
-    new ButtonItem(this.textGoTo, 'people-outline', 'medium', !this.canGoTo(), () => this.goTo())
+    new ButtonItem(this.textGoTo, this.goToIcon(), 'medium', !this.canGoTo(), () => this.goTo())
   ]);
 
   async goPrevious(): Promise<void> {
