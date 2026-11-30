@@ -85,7 +85,7 @@ export class TimbraturaOfflineService {
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   }
 
-  private static nuovoId(): string {
+  static nuovoId(): string {
     const casuale = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(16) + Math.random().toString(16).slice(2);
     return casuale.replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   }
@@ -117,7 +117,10 @@ export class TimbraturaOfflineService {
     return this.coda$.value.filter(x => x.stato === 'inCoda' && x.idUtente !== '').length;
   }
 
-  /** mette in coda una timbratura dell'utente che sta lavorando; `dati` ha gia' il codice del QR (non il ticket, che vale 3 minuti) */
+  /**
+   * mette in coda una timbratura dell'utente che sta lavorando; `dati` ha gia' il codice del QR (non il ticket, che vale 3 minuti).
+   * Se `dati.idDispositivo` e' valorizzato (lo stesso id del tentativo diretto al server) resta quello: il server riconosce il doppione.
+   */
   accoda(dati: TimbraturaEvoluta_StampInModel, tipo: 'sede' | 'normale' = 'sede', quando?: Date): TimbraturaInCoda | null {
     const idUtente = this.IdUtente;
     if (!idUtente)
@@ -125,7 +128,7 @@ export class TimbraturaOfflineService {
     // archivio del sito persistente (anche il localStorage): il browser non lo cancella sotto pressione di spazio
     void PresenzeOfflineDb.richiediPersistenza();
     const ora = TimbraturaOfflineService.oraLocale(quando ?? new Date());
-    const id = TimbraturaOfflineService.nuovoId();
+    const id = dati.idDispositivo || TimbraturaOfflineService.nuovoId();
     const copia: TimbraturaEvoluta_StampInModel = { ...dati, ticket: null, offline: true, dataDispositivo: ora, idDispositivo: id, normale: tipo === 'normale' };
     const item: TimbraturaInCoda = { id, idUtente, tipo, dati: copia, dataDispositivo: ora, stato: 'inCoda' };
     this.scrivi([...this.leggi(), item]);
@@ -134,6 +137,11 @@ export class TimbraturaOfflineService {
 
   togli(id: string) {
     this.scrivi(this.leggi().filter(x => x.id !== id));
+  }
+
+  /** toglie l'elemento solo se e' ancora in coda (il tentativo diretto ha risposto in ritardo: la timbratura e' gia' sul server) */
+  togliSeInCoda(id: string) {
+    this.scrivi(this.leggi().filter(x => !(x.id === id && x.stato === 'inCoda')));
   }
 
   /** elemento della versione precedente (senza utente): si manda come utente attuale */

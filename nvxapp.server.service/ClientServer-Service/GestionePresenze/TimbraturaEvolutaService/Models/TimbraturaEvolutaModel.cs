@@ -215,6 +215,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         // reparto-attivita' scelti (0 = l'opzione di default)
         public int IdAz_SubCommessaAttivita { get; set; }
         public int? IdAz_SediReparto { get; set; }
+        /// <summary>facoltativo (lavoro senza rete): id univoco del dispositivo, lo stesso della copia in coda (KioskOfflineStamp lo riconosce prima del PIN)</summary>
+        public string? IdDispositivo { get; set; }
     }
     public class TimbraturaEvoluta_KioskStampOutModel : ModelResult
     {
