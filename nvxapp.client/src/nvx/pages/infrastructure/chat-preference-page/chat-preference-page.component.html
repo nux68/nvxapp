@@ -1,0 +1,29 @@
+<app-page-toolbar [title]="Title"
+  [showFilter]="ShowFilter"
+  [showBreadcrumbs]="true">
+</app-page-toolbar>
+
+<ion-content [fullscreen]="true">
+
+  <ion-card>
+    <ion-card-content>
+
+      <ion-note class="nvx-chatpref-note">{{ 'pages.chatPreference.note' | transloco }}</ion-note>
+
+      <form [formGroup]="_editForm">
+        <ion-item>
+          <ion-select formControlName="modalita" [label]="'pages.chatPreference.mode' | transloco" labelPlacement="floating">
+            @for (m of modes; track m) {
+              <ion-select-option [value]="m">{{ ('pages.chatPreference.modeName.' + m) | transloco }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-note class="nvx-nota-disabled">{{ modeNote }}</ion-note>
+      </form>
+
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
+
+<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>
