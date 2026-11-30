@@ -83,7 +83,17 @@ export class DeadlineListPageComponent {
     const btnRiapri = userInterfaceService.Btn_Riapri;
     btnRiapri.event = (item: DeadlineModel) => this.chiudi(item, false);
     const btnModifica = userInterfaceService.Btn_Modifica;
-    btnModifica.event = (item: DeadlineModel) => this.navCtrl.navigateForward('/deadlineedit', { state: { id: item.id } });
+    // i filtri attivi vanno alla modifica: la navigazione tra le scadenze usa lo stesso elenco
+    btnModifica.event = (item: DeadlineModel) => this.navCtrl.navigateForward('/deadlineedit', {
+      state: {
+        id: item.id,
+        filtro: {
+          stato: this.stato === 'open' ? DeadlineState.Aperta : this.stato === 'closed' ? DeadlineState.Chiusa : null,
+          entroGiorni: this.entroGiorni,
+          soloMie: this.soloMie
+        }
+      }
+    });
 
     this.actions = [
       { button: btnApri, visible: d => !!d.url },

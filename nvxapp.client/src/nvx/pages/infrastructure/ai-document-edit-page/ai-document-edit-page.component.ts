@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
@@ -9,10 +9,9 @@ import { CollectionDialogService } from '../../../shared/components/infrastructu
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { ApplicationType } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { TicketLevel, TicketTypeOptionModel } from '../../../ClientServer-Service/Infrastructure/SupportTicket/Models/ticket-model';
-import {
-  DocumentEditModel, DocumentFileGetInModel, DocumentFileTextInModel, DocumentGetInModel, DocumentPutInModel, DocumentScopeInModel, DocumentSection
-} from '../../../ClientServer-Service/Infrastructure/Documentation/Models/document-model';
+import { DocumentEditModel, DocumentFileGetInModel, DocumentFileTextInModel, DocumentGetInModel, DocumentPutInModel, DocumentScopeInModel, DocumentSection, DocumentListInModel } from '../../../ClientServer-Service/Infrastructure/Documentation/Models/document-model';
 import { DocumentService } from '../../../ClientServer-Service/Infrastructure/Documentation/document.service';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 // stessi limiti del server (DocumentService): il server li ricontrolla comunque
 export const DOCUMENT_FILE_MAX_SIZE = 10 * 1024 * 1024;
@@ -34,6 +33,9 @@ export const DOCUMENT_FILE_EXTENSIONS = ['.pdf', '.docx', '.odt', '.ods', '.xlsx
 })
 export class AiDocumentEditPageComponent extends BasePageConfirmCancelComponent<DocumentEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   // applicativi veri (non i dati comuni e non Moke); per azienda e studio solo quelli abilitati (DocumentScopeModel.applications)
   private static readonly tuttiApplicativi = Object.values(ApplicationType)
     .filter((v): v is ApplicationType => typeof v === 'number' && v !== ApplicationType.Common && v !== ApplicationType.Moke);
@@ -52,8 +54,39 @@ export class AiDocumentEditPageComponent extends BasePageConfirmCancelComponent<
               protected override fb: FormBuilder,
               private collectionDialogService: CollectionDialogService,
               private documentService: DocumentService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.documento',
+      loadItems: () => {
+        const level = history.state?.level ?? null;
+        if (level === null)
+          return of([]);
+        const request = new GenericRequest<DocumentListInModel>(DocumentListInModel);
+        request.data.section = DocumentSection.TicketAi;
+        request.data.level = level;
+        return this.documentService.DocumentList(request).pipe(
+          map(res => [...(res.success && res.data ? res.data.document : [])]
+            .sort((a, b) => a.ordine - b.ordine || a.titolo.localeCompare(b.titolo))
+            .map(x => ({ id: x.id, descrizione: x.titolo ?? '', dettaglio: x.descrizione })))); },
+      resetOnNavigate: () => {
+        // il documento precedente poteva essere in sola lettura
+        this._editForm.enable();
+        this.buttonbar = [this.btnConfirm, this.btnCancel];
+        this.fileError = null;
+        this.tipiTolti = [];
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string { return this.transloco.translate('pages.aiDocumentEdit.title'); }
@@ -118,7 +151,8 @@ export class AiDocumentEditPageComponent extends BasePageConfirmCancelComponent<
       catchError((error) => {
         console.error('Errore durante la chiamata API:', error);
         return of(null);
-      })
+      }),
+      this.nav.afterLoad()
     );
   };
 
@@ -161,6 +195,8 @@ export class AiDocumentEditPageComponent extends BasePageConfirmCancelComponent<
 
   // in caso di errore si resta sulla pagina
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (saved)
       this.navCtrl.back();
   }
