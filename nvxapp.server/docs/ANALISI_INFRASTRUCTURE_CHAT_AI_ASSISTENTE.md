@@ -4,11 +4,11 @@
 >
 > **Obiettivo**: conversazione naturale a voce con un personaggio animato (stile app per imparare le lingue), sopra la chat AI e i comandi vocali già esistenti. Il personaggio è **originale**: niente personaggi o mascotte di terzi.
 
-**Stato al 30/11/2026: 1 punto su 57 (AS1: autorizzazione della chat chiusa nel worktree, non ancora mergiata). Resta da provare nell'app avviata. Idea approvata dall'utente, scelte da confermare nella sezione 9.**
+**Stato al 30/11/2026: 1 punto su 64 (AS1: autorizzazione della chat chiusa nel worktree, non ancora mergiata, da provare nell'app avviata). Il MVP usa la voce del browser (46 punti, costo zero); la fase Azure è successiva e opzionale (18 punti). Decise dall'utente il 30/11/2026: D1 (Rive 2D, personaggio originale) e D3 (MVP con voce del browser, Azure poi).**
 
 Legenda: ✅ svolto · ⏳ da fare · 🔍 da valutare. Lo stato si aggiorna nella checklist (sezione 11); la tabella della sezione 10 riassume per area.
 
-Questo documento **estende** `ANALISI_INFRASTRUCTURE_CHAT_AI.md` (motore di dialogo, comandi, voce V1–V4 del browser). Quel documento ha ancora aperta la prova della voce in Chrome/Edge (sezione 10): qui la voce passa da "funzione del browser" a "servizio configurabile del server", con un personaggio che parla.
+Questo documento **estende** `ANALISI_INFRASTRUCTURE_CHAT_AI.md` (motore di dialogo, comandi, voce V1–V4 del browser). Quel documento ha ancora aperta la prova della voce in Chrome/Edge (sezione 10): qui la voce del browser resta quella del MVP, ma passa dietro interfacce comuni (provider) così che un servizio cloud come Azure possa sostituirla per configurazione in una fase successiva, con un personaggio che parla.
 
 ## 1. Stato attuale
 
@@ -32,8 +32,8 @@ Questo documento **estende** `ANALISI_INFRASTRUCTURE_CHAT_AI.md` (motore di dial
 
 | # | Limite | Effetto |
 |---|---|---|
-| A1 | Voci del browser: qualità diversa per sistema operativo, nessun evento di "visema" | Niente labbra sincronizzate, voce poco naturale |
-| A2 | Web Speech (riconoscimento): solo Chrome/Edge; in Chrome l'audio va ai server Google | Firefox escluso; punto privacy da dichiarare |
+| A1 | Voci del browser: qualità diversa per PC e browser, nessun evento di "visema" (solo `boundary` sulle parole, non sempre emesso) | Lip-sync approssimato nel MVP; visemi veri solo con Azure |
+| A2 | Web Speech (riconoscimento): solo Chrome/Edge; Chrome invia l'audio a Google, Edge a Microsoft | Firefox escluso dal parlato (si scrive, il personaggio risponde a voce); informativa da dare |
 | A3 | Risposta intera, non a pezzi | Il personaggio resta fermo per secondi prima di parlare |
 | A4 | Le risposte del motore sono pensate per lo scritto (riepiloghi, elenchi) | Troppo lunghe per essere dette |
 | A5 | Nessun personaggio né stati dell'interfaccia | Solo testo e un pulsante microfono |
@@ -87,23 +87,25 @@ Stati (macchina a stati unica, pilotata dal client):
 | **Azure Speech (STT)** | Italiano/inglese buoni, streaming con risultati parziali, regione UE (es. West Europe), contratto e DPA, SDK JavaScript, stesso fornitore del TTS (una sola chiave/token) | A pagamento, SDK nel client (caricato solo se attivo), serve rete |
 | Whisper (OpenAI/altri) o servizi simili | Ottima qualità, molte lingue | Per natura a blocchi (registra e invia): latenza maggiore e niente risultati parziali; con barge-in serve comunque un rilevatore di voce lato client; costo per minuto |
 
-**Raccomandazione**: provider astratto con due implementazioni: **Azure Speech** (default quando l'azienda ha il servizio abilitato) e **Web Speech** come ripiego gratuito dove disponibile (con avviso privacy). Whisper come terza implementazione eventuale, non nel MVP.
+**Raccomandazione (decisa il 30/11/2026)**: il MVP usa il provider **browser** (Web Speech, già implementato), a costo zero e senza contratti. Limiti dichiarati: funziona solo in Chrome/Edge (in Firefox si scrive e il personaggio risponde a voce); Chrome invia l'audio a Google e Edge a Microsoft (informativa all'utente, sezione 6.2). Le interfacce provider comuni (client) permettono di passare ad **Azure Speech** (fase successiva opzionale, solo se serve) cambiando la configurazione; Web Speech resta come ripiego. Whisper come altra implementazione eventuale.
 
 ### 3.3 Testo → parlato (TTS)
 
 | Opzione | Pro | Contro |
 |---|---|---|
 | **Azure Speech (voci neurali)** | Evento `VisemeReceived` (ID viseme con tempo): lip-sync preciso senza analisi dell'audio; confini di parola per i sottotitoli; molte voci it-IT e en-GB/en-US (es. `it-IT-ElsaNeural`, `it-IT-DiegoNeural`, `en-US-JennyNeural`: nomi e disponibilità da verificare nel catalogo); regione UE | A pagamento a caratteri; dipendenza da fornitore |
-| `speechSynthesis` del browser (già in uso) | Gratuito | Nessun visema (si può solo animare la bocca "a ritmo" con l'ampiezza), voci diverse per dispositivo |
+| `speechSynthesis` del browser (già in uso) | Gratuito | Nessun visema e audio non accessibile (bocca animata solo tra inizio e fine e sugli eventi `boundary`), voci diverse per dispositivo |
 | Altri cloud (Google Cloud TTS, Amazon Polly, ElevenLabs) | Voci buone; Polly ha speech marks con visemi; ElevenLabs voci molto naturali | Visemi assenti o diversi per fornitore; ElevenLabs costo alto e dati extra UE |
 
-**Raccomandazione**: **Azure Speech** per il lip-sync (visemi nativi). Ripiego senza visemi: bocca animata dall'ampiezza dell'audio (`AnalyserNode`). L'interfaccia astratta restituisce audio + eventi `{tempo, visema}` + confini di parola: ogni implementazione riempie quello che sa fare.
+**Raccomandazione (decisa il 30/11/2026)**: il MVP usa `speechSynthesis` del browser (costo zero). Qualità e disponibilità delle voci variano per PC e browser (alcune voci italiane possono mancare). **Lip-sync del MVP**: con `speechSynthesis` l'audio non è accessibile al Web Audio, quindi la bocca **non** si può animare dall'ampiezza del suono; si anima la bocca tra `onstart` e `onend` dell'enunciato, con impulsi sugli eventi `boundary` (inizio parola) e, per le voci che non emettono `boundary` (alcune voci online di Chrome), con un ciclo regolare. Il risultato è un lip-sync approssimato ma credibile. **Visemi veri** (forme di bocca sincronizzate) solo con **Azure Speech** (evento `VisemeReceived`), fase successiva. L'interfaccia astratta restituisce eventi `{tipo, tempo, visema?}`: ogni implementazione riempie quello che sa fare.
 
-### 3.4 Provider astratti, token dal server
+### 3.4 Provider astratti: browser ora, Azure poi
 
-Come l'LLM è scelto da `AI:UseLLM`, anche la voce si sceglie da configurazione:
+**MVP**: interfacce comuni lato client (STT e TTS, con eventi di stato, parola e fine) con implementazione `browser`; nessun endpoint server per la voce, nessun token, nessun contatore. La scelta del provider si legge da configurazione, come l'LLM si sceglie da `AI:UseLLM`, così che Azure sia una sostituzione per configurazione.
 
-- `AI:Voice:SttProvider` e `AI:Voice:TtsProvider` (`azure`, `browser`, `none`), più `AI:Voice:<provider>:Region`, voce per lingua, ecc.
+**Fase Azure (successiva, opzionale, attivata solo se serve)**: quanto segue in questa sezione vale solo per quella fase (token dal server, `VoiceController`, licenza e limite di minuti, contatori, CSP).
+
+- `AI:Voice:SttProvider` e `AI:Voice:TtsProvider` (`browser`, `azure`, `none`), più `AI:Voice:<provider>:Region`, voce per lingua, ecc.
 - Interfacce in Infrastructure (`ISpeechTokenProvider`, e se si sceglie la sintesi lato server `ITextToSpeechProvider`): il client chiede al server **un token a breve scadenza** (Azure: token di autorizzazione valido circa 10 minuti, rinnovato dal client) per parlare **direttamente** con Azure; **la chiave non è mai nel client**, resta in variabile d'ambiente (`NVXAPP_AI__Voice__azure__ApiKey`, stesso schema delle chiavi LLM, nessun file `.key`).
 - Il token si emette solo a utente autenticato, con licenza e abilitazioni valide (sezione 5), con limite di richieste per utente al minuto.
 - Alternativa: TTS lato server (il client riceve audio e visemi dal server): più controllo e conteggio dei consumi, più banda e carico sul server. Va deciso (D4); raccomandazione: **client diretto con token** per STT (audio in streaming senza passare dal server) e TTS lato server solo se serve misurare/limitare i caratteri in modo rigoroso.
@@ -170,6 +172,8 @@ Fuori da `ChatAiHandler`, `SpeechText` compare solo nel motore (`infrastructure/
 
 ### 5.1 Licenza: ambito e livelli
 
+*Vale per la fase Azure: con la voce del browser (MVP) non c'è consumo a pagamento e non servono licenza né limite di minuti.*
+
 - `ILicenseGuard` ragiona per `ApplicationType`: `Common=0` più i moduli (`ANALISI_INFRASTRUCTURE_LICENZE.md`). L'assistente è una funzione **comune**, quindi il suo ambito naturale sarebbe `Common`. Ma `Common` è un ambito di dati condivisi, **non attivabile** e **senza abbonamento né livelli propri**: `LevelAsync(idCompany, Common)` oggi non ha significato. Va deciso (D6) come legare l'assistente alla licenza:
   - (a) usare il **livello più alto** tra gli applicativi attivi dell'azienda (es. "almeno Standard in un qualunque applicativo");
   - (b) introdurre un **ambito dedicato** (es. "Assistente") con listino proprio (lavoro di licenze, più oneroso);
@@ -184,6 +188,8 @@ Fuori da `ChatAiHandler`, `SpeechText` compare solo nel motore (`infrastructure/
 - **Per utente**: preferenze personali (personaggio sì/no, voce sì/no, modalità di ascolto, volume, velocità, sottotitoli, animazioni ridotte), salvate lato server (non solo nel browser) e valide su più dispositivi. La scelta attuale delle risposte vocali, oggi nel browser, passa alla preferenza sul server.
 
 ### 5.3 Dati e accesso
+
+*MVP: le prime due entità (preferenze utente, abilitazione per azienda). `CompanyVoiceUsage` serve solo alla fase Azure.*
 
 | Dato | Schema | Entità proposta | Note |
 |---|---|---|---|
@@ -208,7 +214,7 @@ Fuori da `ChatAiHandler`, `SpeechText` compare solo nel motore (`infrastructure/
 
 - `[Authorize]` sulla classe `ChatAIController` (schema JWT predefinito, come `TicketController`); utente e azienda sono quelli del token (`ServiceBase.CurrentUserId`/`CurrentCompany`), il client non li passa. L'attributo era commentato dal 19/04/2025 (commit "Spostati files", spostamento dei file): nessun motivo funzionale, il client manda sempre il token con l'interceptor e la chat si usa solo dopo il login.
 - Hub `/chathub`: `[Authorize]` su `SignalRHub` e `RequireAuthorization()` sulla mappatura (il client si collega solo con token, `access_token` in query string gestito da `InstallAuthentication`). Il resto del rilievo sull'hub (broadcast, metodo di prova) resta in `ANALISI_INFRASTRUCTURE_SICUREZZA.md` (SIC-14).
-- Nessun progetto di test server esiste: la prova 401 automatica non c'è, resta una prova a mano (chiamata senza token = 401) e, per il `VoiceController` (AS5), il test va scritto con quello.
+- Nessun progetto di test server esiste: la prova 401 automatica non c'è, resta una prova a mano (chiamata senza token = 401) e, per il `VoiceController` (AS50), il test va scritto con quello.
 - Restano aperti, in SIC-07: rifiuto esplicito di `CurrentUserId` vuoto, tetto di caratteri, limiti per utente e azienda, pulizia sessioni.
 
 **Rilievo originario verificato il 30/11/2026 (prima della correzione):**
@@ -232,57 +238,64 @@ Nessuna chiave nel client; token a breve scadenza e legato all'utente; limiti di
 
 ## 7. Costi indicativi e rischi
 
-Ordini di grandezza, **da verificare sui listini aggiornati** dei fornitori prima di decidere (i prezzi cambiano e variano per regione e valuta).
+**MVP (voce del browser): 0 euro di voce** (riconoscimento e sintesi sono del browser, nessun contratto). Resta il costo del LLM già in uso e quello una tantum del disegno del personaggio.
+
+Fase Azure (successiva, opzionale): ordini di grandezza da fonti terze, **da verificare sul listino ufficiale (regione UE)** prima di decidere; i prezzi cambiano e variano per regione e valuta.
 
 | Voce | Ordine di grandezza | Note |
 |---|---|---|
-| Azure Speech STT in tempo reale | circa 1 USD per ora di audio elaborato | Si paga l'audio inviato: con "premi per parlare" meno che con ascolto continuo |
-| Azure Speech TTS neurale | circa 15–16 USD ogni milione di caratteri | Una risposta breve di ~150 caratteri: frazioni di centesimo |
+| Azure Speech TTS neurale | circa 15 USD per milione di caratteri | Una risposta di 200 caratteri costa circa 0,003 USD |
+| Azure Speech STT in tempo reale | circa 1 USD per ora di audio | Si paga l'audio inviato: con "premi per parlare" meno che con ascolto continuo |
+| Pacchetti prepagati Azure (commitment) | per esempio 960 USD per 80 milioni di caratteri | Sconto a impegno; solo per volumi alti |
+| Avatar realistico Azure | circa 0,50 USD al minuto di sessione aperta | **Scartato**: costo proporzionale al tempo di apertura |
+| Avatar video di altri fornitori (HeyGen, D-ID, Tavus) | da decine a centinaia di euro al mese più costo a minuto | Non raccomandato |
 | Whisper via API | circa 0,006 USD al minuto | Alternativa STT |
 | LLM (DeepSeek) | già in uso; le risposte brevi costano poco | Il costo per turno non cambia con la voce |
-| Avatar video (HeyGen, D-ID, Tavus) | da decine a centinaia di euro al mese più costo a minuto | Non raccomandato |
 | Rive | nessun costo di runtime per l'uso base | Costo una tantum del disegno e dell'animazione |
 
-Esempio di stima (da rifare con i dati reali): un utente che parla 10 minuti al giorno per 20 giorni usa circa 3,3 ore di STT e alcune decine di migliaia di caratteri di TTS al mese, cioè pochi dollari al mese. Il costo cresce con gli utenti attivi: da qui i limiti per azienda e il legame alla licenza.
+Esempio di stima per la fase Azure (da rifare con i dati reali): 20 interazioni al giorno, 5 secondi di parlato per interazione, risposte di 200 caratteri, 22 giorni al mese. STT: 20 x 5 s x 22 giorni, circa 36 minuti, cioè circa 0,6 USD; TTS: 20 x 200 x 22, circa 88.000 caratteri, cioè circa 1,3 USD. In totale **circa 2 USD per utente attivo al mese**. Il costo cresce con gli utenti attivi: da qui i limiti per azienda e il legame alla licenza della fase Azure.
 
 | Rischio | Mitigazione |
 |---|---|
 | Riconoscimento errato di nomi propri e numeri | Scritture sempre confermate; ricerca tollerante dei nomi (già L4); riepilogo detto e scritto |
 | Latenza (STT + LLM + TTS) percepita lunga | Streaming a frasi, stato "pensa" animato, frasi di cortesia, risultati parziali |
 | Barge-in ed eco (l'assistente sente se stesso) | Cancellazione d'eco del browser, scarto `isEcho`, cuffie consigliate, prove su più dispositivi |
-| Costi fuori controllo | Limiti per utente/azienda, token a scadenza, ascolto continuo disattivo di default |
-| Privacy (audio al cloud) | Sezione 6, regione UE, DPA, blocco per azienda |
-| Browser non supportati (Firefox, Safari) | Azure Speech via SDK funziona ovunque; ripiego solo testo |
+| Qualità delle voci del browser variabile (voci italiane assenti o robotiche, nessun `boundary`) | Scelta della voce migliore disponibile, ciclo regolare di ripiego per la bocca, avviso e voce alternativa; qualità superiore con Azure |
+| Costi fuori controllo (solo fase Azure) | Limiti per utente/azienda, token a scadenza, ascolto continuo disattivo di default; nel MVP nessun costo di voce |
+| Privacy (audio al cloud: Google con Chrome, Microsoft con Edge) | Informativa (sezione 6.2), blocco per azienda; con Azure regione UE e DPA |
+| Browser senza riconoscimento vocale (Firefox, Safari parziale) | MVP: si scrive e il personaggio risponde a voce; con Azure il parlato funziona ovunque |
 | Dipendenza da un fornitore | Interfacce astratte, seconda implementazione (browser/altro) |
 | Personaggio troppo infantile o fastidioso in un contesto di lavoro | Stile sobrio, riducibile a icona, facilmente disattivabile; prova con utenti |
 | Somiglianza involontaria con personaggi esistenti | Disegno originale, verifica prima della pubblicazione |
-| Prestazioni su PC datati | Rive 2D leggero, caricamento a richiesta di personaggio e SDK |
+| Prestazioni su PC datati | Rive 2D leggero, caricamento a richiesta di personaggio e (con Azure) SDK |
 
 ## 8. Fasi di realizzazione
 
-Tutto il lavoro comune sta in **Infrastructure_Dev**; i moduli non richiedono modifiche per il MVP.
+Tutto il lavoro comune sta in **Infrastructure_Dev**; i moduli non richiedono modifiche. Si parte dalla **voce del browser** (decisione del 30/11/2026); Azure è una fase successiva opzionale.
 
 | Fase | Contenuto | Risultato |
 |---|---|---|
-| **1 — MVP: voce + personaggio semplice** | Provider astratti e impostazioni; endpoint token Azure; STT e TTS Azure con ripiego browser; personaggio SVG/Rive con 4 stati (fermo, ascolta, pensa, parla) senza visemi (bocca a ritmo); sottotitoli; "premi per parlare"; abilitazioni azienda/utente; testi it/en; informativa; limiti d'uso | Conversazione a voce funzionante e misurabile |
-| **2 — Lip-sync** | Visemi Azure, mappatura sul personaggio, confini di parola nei sottotitoli, stati contento/confuso | Il personaggio "parla" davvero |
-| **3 — Interazione naturale** | Barge-in, ascolto continuo, risposte adattate al parlato, frasi di cortesia, gestione errori di rete | Dialogo fluido |
-| **4 — Streaming** | Risposta a frasi, TTS che parte dalla prima frase | Latenza ridotta |
-| **5 — Rifinitura** | Cambio lingua a metà conversazione, accessibilità completa, prove su browser/dispositivi, contatori e report d'uso | Pronto al rilascio |
+| **1 — MVP con voce del browser** | Interfacce provider comuni (client) con implementazione browser; STT e TTS del browser (Web Speech, già presenti) dietro le interfacce; personaggio (SVG/Rive) con stati fermo, ascolta, pensa, parla; lip-sync approssimato (onstart/onend, impulsi `boundary`, ciclo regolare di ripiego); sottotitoli; "premi per parlare"; abilitazione azienda e preferenze utente; testi it/en; informativa (Google/Microsoft) | Conversazione a voce funzionante a costo zero (Chrome/Edge; Firefox: si scrive) |
+| **2 — Interazione naturale** | Barge-in, ascolto continuo, risposte adattate al parlato, frasi di cortesia, stati contento/confuso, gestione errori | Dialogo fluido |
+| **3 — Streaming** | Risposta a frasi, sintesi che parte dalla prima frase | Latenza ridotta |
+| **4 — Rifinitura** | Cambio lingua a metà conversazione, accessibilità completa, prove su browser e dispositivi, documentazione | Pronto al rilascio |
+| **5 — Azure (opzionale, solo se serve)** | Contratto e regione UE; `VoiceController` con token dal server; STT e TTS Azure sostituiscono il provider browser per configurazione; visemi veri; licenza e limite di minuti; contatori; CSP | Voce più naturale, lip-sync preciso, parlato anche in Firefox |
 | 6 — Evoluzioni (non pianificate) | Parola di attivazione, 3D, voci per azienda, testi parlati migliori nei moduli | — |
 
 Ogni fase si verifica con prove nell'app (server di prova); le prove vocali richiedono Chrome/Edge e un microfono vero.
 
 ## 9. Decisioni aperte per l'utente
 
+D1 e D3 sono chiuse. D4, D5 e D6 riguardano solo la fase Azure e non servono per il MVP. Restano da prendere per il MVP: D2, D7, D8, D9, D10, D11, D12.
+
 | # | Decisione | Proposta |
 |---|---|---|
-| D1 | Tecnologia dell'avatar: Rive 2D, 3D o video? | Rive 2D (SVG semplice per il MVP) |
+| D1 | ✅ **Decisa il 30/11/2026**: avatar Rive 2D, personaggio originale (SVG semplice per cominciare) | — |
 | D2 | Chi disegna il personaggio (nome, aspetto, stile) e chi verifica l'originalità? | Nome e aspetto a cura dell'utente |
-| D3 | Fornitore voce: Azure Speech come default, regione UE? Esiste già un account/contratto Azure? | Azure, regione UE |
-| D4 | TTS dal client con token o lato server? Con il parlato→testo diretto il server non misura i minuti: conteggio stimato (limite dichiarato come stima) o audio che passa dal server? | Client diretto con token e conteggio stimato nel MVP; lato server solo se servono conteggi rigorosi |
-| D5 | Web Speech del browser come ripiego: sì (con avviso) o no (solo servizio con contratto)? | Sì, disattivabile dall'azienda |
-| D6 | Ambito e livello di licenza: `Common` non ha livelli. (a) livello più alto tra gli applicativi attivi, (b) ambito dedicato con listino, (c) nessun legame nel MVP? Valori del limite di minuti mensili | (c) per il MVP, poi (a); limite parametrico |
+| D3 | ✅ **Decisa il 30/11/2026**: il MVP usa la voce del browser (Web Speech); Azure in un secondo tempo, sostituendo il provider | — |
+| D4 *(solo fase Azure)* | TTS dal client con token o lato server? Con il parlato→testo diretto il server non misura i minuti: conteggio stimato (limite dichiarato come stima) o audio che passa dal server? | Client diretto con token e conteggio stimato nel MVP; lato server solo se servono conteggi rigorosi |
+| D5 *(solo fase Azure)* | Web Speech del browser come ripiego: sì (con avviso) o no (solo servizio con contratto)? | Sì, disattivabile dall'azienda |
+| D6 *(solo fase Azure)* | Ambito e livello di licenza: `Common` non ha livelli. (a) livello più alto tra gli applicativi attivi, (b) ambito dedicato con listino, (c) nessun legame nel MVP? Valori del limite di minuti mensili | (c) per il MVP, poi (a); limite parametrico |
 | D7 | Registrazione di audio/trascrizioni: mai, o su scelta esplicita (di chi, per quanto tempo)? | Mai di default; opzione esplicita rimandata |
 | D8 | Dati sensibili: letti ad alta voce o solo a schermo? Opzione per azienda? | Solo a schermo per i dati personali dei dipendenti, voce per esito e conferma |
 | D9 | Ascolto continuo: offerto agli utenti o solo "premi per parlare"? | Premi per parlare di default; continuo opzionale |
@@ -292,96 +305,126 @@ Ogni fase si verifica con prove nell'app (server di prova); le prove vocali rich
 
 ## 10. Tabella stato per area
 
+**MVP con voce del browser (AS1–AS46)**
+
 | Area | Punti | Stato |
 |---|---|---|
 | 0. Prerequisiti (sicurezza della chat, decisioni) | AS1–AS2 | ⏳ 1/2 |
-| A. Fondamenta (provider, token, impostazioni, CSP, conteggio) | AS3–AS7 | ⏳ 0/5 |
-| B. Licenze, dati, abilitazioni | AS8–AS14 | ⏳ 0/7 |
-| C. Motore e testi per il parlato | AS15–AS19 | ⏳ 0/5 |
-| D. Voce (STT, TTS, servizio unico, errori) | AS20–AS26 | ⏳ 0/7 |
-| E. Personaggio e interfaccia | AS27–AS35 | ⏳ 0/9 |
-| F. Interazione (barge-in, ascolto, streaming) | AS36–AS40 | ⏳ 0/5 |
-| G. Privacy, sicurezza, accessibilità | AS41–AS45 | ⏳ 0/5 |
-| H. Test e prove | AS46–AS52 | ⏳ 0/7 |
-| I. Documentazione, costi e merge | AS53–AS57 | ⏳ 0/5 |
+| A. Fondamenta (interfacce provider, configurazione) | AS3–AS4 | ⏳ 0/2 |
+| B. Dati e abilitazioni | AS5–AS9 | ⏳ 0/5 |
+| C. Motore e testi per il parlato | AS10–AS14 | ⏳ 0/5 |
+| D. Voce del browser | AS15–AS19 | ⏳ 0/5 |
+| E. Personaggio e interfaccia | AS20–AS28 | ⏳ 0/9 |
+| F. Interazione (barge-in, ascolto, streaming) | AS29–AS33 | ⏳ 0/5 |
+| G. Privacy, sicurezza, accessibilità | AS34–AS37 | ⏳ 0/4 |
+| H. Test e prove | AS38–AS42 | ⏳ 0/5 |
+| I. Documentazione e merge del MVP | AS43–AS46 | ⏳ 0/4 |
+
+**Fase Azure, successiva e opzionale (AS47–AS64)**
+
+| Area | Punti | Stato |
+|---|---|---|
+| Z1. Contratto, server e token | AS47–AS51 | ⏳ 0/5 |
+| Z2. Voce Azure e visemi | AS52–AS54 | ⏳ 0/3 |
+| Z3. Licenze, dati e conteggio | AS55–AS59 | ⏳ 0/5 |
+| Z4. Test, costi, documentazione e merge | AS60–AS64 | ⏳ 0/5 |
 
 ## 11. Checklist
 
-Ordine: prerequisiti → fondamenta → licenze e dati → motore → voce → personaggio → interazione → privacy → prove → documentazione. Ramo di competenza: tutti `Infrastructure_Dev` (poi merge verso gli altri rami nell'ordine di progetto, solo su conferma); nessun punto tocca i rami dei moduli.
+Ordine: prerequisiti → fondamenta → dati → motore → voce del browser → personaggio → interazione → privacy → prove → documentazione e merge del MVP; poi, solo se serve, la fase Azure. Ramo di competenza: tutti `Infrastructure_Dev` (poi merge verso gli altri rami nell'ordine di progetto, solo su conferma); nessun punto tocca i rami dei moduli.
+
+# MVP con voce del browser
 
 ### 0. Prerequisiti
 - [x] AS1 **Chiudere l'autorizzazione di `ChatAIController.SendMessage`** (`[Authorize]` commentato, nessuna policy globale; sezione 6.1) e verificare gli altri metodi senza controllo, coordinandosi con il piano sicurezza; prova 401 senza autenticazione. Prerequisito di AS5 e AS43 — Infrastructure_Dev
-- [ ] AS2 Decisioni D1–D12 della sezione 9 prese dall'utente — Infrastructure_Dev (documento)
+- [ ] AS2 Decisioni D2, D7–D12 della sezione 9 prese dall'utente (D1 e D3 già decise il 30/11/2026; D4–D6 solo per la fase Azure) — Infrastructure_Dev (documento)
 
 ### A. Fondamenta
-- [ ] AS3 Interfacce dei provider vocali (`ISpeechTokenProvider`, STT, TTS) e scelta da `AI:Voice:*`, sul modello della scelta del LLM — Infrastructure_Dev
-- [ ] AS4 Impostazioni `AI:Voice` in `appsettings.json` (provider, regione, voci per lingua, durata token, limiti per utente e azienda) e chiave in variabile d'ambiente — Infrastructure_Dev
-- [ ] AS5 `VoiceController` con `[Authorize]` esplicito: emissione token a breve scadenza, limite di richieste per utente **e per azienda**, rifiuto se funzione disabilitata o quota esaurita (dipende da AS1) — Infrastructure_Dev
-- [ ] AS6 CSP e rete: apertura ai soli domini del fornitore, HTTPS, WebSocket; controllo della licenza dell'SDK; caricamento a richiesta — Infrastructure_Dev
-- [ ] AS7 Conteggio dei minuti secondo D4 (stima dalle emissioni di token e dalle sessioni dichiarate, oppure audio dal server) e dei caratteri di sintesi — Infrastructure_Dev
+- [ ] AS3 Interfacce provider comuni lato client (riconoscimento e sintesi, con eventi di stato, parola `boundary`, fine) e implementazione `browser`; progettate perché Azure sia una sostituzione per configurazione — Infrastructure_Dev
+- [ ] AS4 Scelta del provider da configurazione (`AI:Voice:SttProvider` e `TtsProvider`, predefinito `browser`) letta dal client — Infrastructure_Dev
 
-### B. Licenze, dati, abilitazioni
-- [ ] AS8 Decisione sull'ambito della licenza (`Common` non ha livelli: D6) e controllo con `HasAtLeastAsync`, con comportamento neutro (come `Pro`) a licenze non attive — Infrastructure_Dev
-- [ ] AS9 **Lavoro di licenze**: nuovo metodo sui limiti per i minuti di conversazione al mese per azienda, campo sul piano di listino, valore bloccato sull'abbonamento, valori predefiniti in `AppSetting` (§8.1.2 della licenza) — Infrastructure_Dev
-- [ ] AS10 Entità `UserVoicePreference`, `CompanyVoiceSetting`, `CompanyVoiceUsage` (schema Public) con repository, AutoMapper, servizi e migration secondo `GENERAZIONE_TABELLE_GUIDA_COMPLETA.md`, verifica su PostgreSQL 14 — Infrastructure_Dev
-- [ ] AS11 Servizi di abilitazione per azienda e preferenze per utente (solo via repository), calcolo sull'insieme dei ruoli, mai `roles[0]` — Infrastructure_Dev
-- [ ] AS12 Migrazione della scelta locale delle risposte vocali (oggi nel browser) alle preferenze sul server — Infrastructure_Dev
-- [ ] AS13 Inclusione delle tre tabelle nella cancellazione fisica di azienda e utente — Infrastructure_Dev
-- [ ] AS14 Pagine di impostazioni: utente (voce, personaggio, velocità, animazioni ridotte, sottotitoli) e azienda (abilitazione, default), coerenti con le convenzioni del menu Personalizzazioni — Infrastructure_Dev
+### B. Dati e abilitazioni
+- [ ] AS5 Entità `UserVoicePreference` e `CompanyVoiceSetting` (schema Public) con repository, AutoMapper, servizi e migration secondo `GENERAZIONE_TABELLE_GUIDA_COMPLETA.md`, verifica su PostgreSQL 14 — Infrastructure_Dev
+- [ ] AS6 Servizi di abilitazione per azienda (CompanyPowerAdmin, blocco del cloud) e preferenze per utente, solo via repository; calcolo sull'insieme dei ruoli, mai `roles[0]` — Infrastructure_Dev
+- [ ] AS7 Migrazione della scelta locale delle risposte vocali (oggi nel browser) alle preferenze sul server — Infrastructure_Dev
+- [ ] AS8 Inclusione delle due tabelle nella cancellazione fisica di azienda e utente — Infrastructure_Dev
+- [ ] AS9 Pagine di impostazioni: utente (voce, personaggio, velocità, animazioni ridotte, sottotitoli) e azienda (abilitazione, default), coerenti con le convenzioni del menu Personalizzazioni — Infrastructure_Dev
 
 ### C. Motore e testi per il parlato
-- [ ] AS15 Campo "origine voce" nella richiesta di chat e istruzione di `SpeechText` breve nel prompt, in modo compatibile (valori predefiniti: i moduli non si toccano) — Infrastructure_Dev
-- [ ] AS16 Funzione di adattamento del testo al parlato (markdown, date, importi, lunghezza) — Infrastructure_Dev
-- [ ] AS17 Testi it/en (funzioni, informativa, messaggi del personaggio) — Infrastructure_Dev
-- [ ] AS18 Miglioramento del motore (dal documento precedente, sezione 10): "non disponibile per il tuo ruolo" al posto di "non ho capito" — Infrastructure_Dev
-- [ ] AS19 Verifica di compatibilità con personalizzazioni (`Filter4Customizations`), MCP e widget: esito "nessun impatto" annotato o correzioni — Infrastructure_Dev
+- [ ] AS10 Campo "origine voce" nella richiesta di chat e istruzione di `SpeechText` breve nel prompt, in modo compatibile (valori predefiniti: i moduli non si toccano) — Infrastructure_Dev
+- [ ] AS11 Funzione di adattamento del testo al parlato (markdown, date, importi, lunghezza) — Infrastructure_Dev
+- [ ] AS12 Testi it/en (funzioni, informativa, messaggi del personaggio) — Infrastructure_Dev
+- [ ] AS13 Miglioramento del motore (dal documento precedente, sezione 10): "non disponibile per il tuo ruolo" al posto di "non ho capito" — Infrastructure_Dev
+- [ ] AS14 Verifica di compatibilità con personalizzazioni (`Filter4Customizations`), MCP e widget: esito "nessun impatto" annotato o correzioni — Infrastructure_Dev
 
-### D. Voce
-- [ ] AS20 STT Azure Speech nel client (SDK a richiesta, risultati parziali, token rinnovato) — Infrastructure_Dev
-- [ ] AS21 STT di ripiego con Web Speech (esistente `speech.service.ts`) dietro la stessa interfaccia, con avviso privacy — Infrastructure_Dev
-- [ ] AS22 TTS Azure con audio, confini di parola e visemi — Infrastructure_Dev
-- [ ] AS23 TTS di ripiego `speechSynthesis` (esistente `speech-output.service.ts`) dietro la stessa interfaccia — Infrastructure_Dev
-- [ ] AS24 Servizio client unico "assistente vocale" (coordina STT, chat, TTS e stato) che sostituisce l'uso diretto dei due servizi nel FAB — Infrastructure_Dev
-- [ ] AS25 Voci per lingua (it/en, due voci) e velocità/volume regolabili — Infrastructure_Dev
-- [ ] AS26 Gestione errori (rete, permesso microfono negato, token scaduto, quota esaurita, rete chiusa) con ripiego sulla chat testuale — Infrastructure_Dev
+### D. Voce del browser
+- [ ] AS15 Riconoscimento: adattare `speech.service.ts` all'interfaccia (solo Chrome/Edge; in Firefox si scrive, il personaggio risponde a voce, con messaggio chiaro) — Infrastructure_Dev
+- [ ] AS16 Sintesi: adattare `speech-output.service.ts` all'interfaccia, esponendo `onstart`, `onend` e `boundary` — Infrastructure_Dev
+- [ ] AS17 Servizio client unico "assistente vocale" (coordina riconoscimento, chat, sintesi e stato) che sostituisce l'uso diretto dei due servizi nel FAB — Infrastructure_Dev
+- [ ] AS18 Scelta della voce migliore per lingua (it/en), velocità e volume regolabili; gestione delle voci mancanti — Infrastructure_Dev
+- [ ] AS19 Gestione errori (permesso microfono negato, browser senza riconoscimento, nessuna voce nella lingua, riconoscimento che si ferma) con ripiego sulla chat testuale — Infrastructure_Dev
 
 ### E. Personaggio e interfaccia
-- [ ] AS27 Disegno del personaggio originale (scheda, stati, bocca a 8–12 visemi) — Infrastructure_Dev (asset)
-- [ ] AS28 Componente personaggio (SVG semplice per il MVP, poi Rive) con input stato e visema — Infrastructure_Dev
-- [ ] AS29 Macchina a stati (fermo, ascolta, pensa, parla, contento, confuso) — Infrastructure_Dev
-- [ ] AS30 Mappatura visemi Azure → forme di bocca — Infrastructure_Dev
-- [ ] AS31 Pannello ancorato al FAB, riducibile a icona, caricamento a richiesta — Infrastructure_Dev
-- [ ] AS32 Sottotitoli con parola evidenziata — Infrastructure_Dev
-- [ ] AS33 "Premi per parlare" con tasto da tastiera e pulsante — Infrastructure_Dev
-- [ ] AS34 Interruttori utente per voce e personaggio nella finestra della chat (legati alle preferenze, AS11) — Infrastructure_Dev
-- [ ] AS35 Con funzione disabilitata dall'azienda o dall'utente, la chat resta quella di oggi — Infrastructure_Dev
+- [ ] AS20 Disegno del personaggio originale (scheda, stati, bocca a poche forme per il MVP, estendibile a 8–12 per i visemi Azure) — Infrastructure_Dev (asset)
+- [ ] AS21 Componente personaggio (SVG semplice, poi Rive) con input stato e impulso di bocca — Infrastructure_Dev
+- [ ] AS22 Macchina a stati (fermo, ascolta, pensa, parla, contento, confuso) — Infrastructure_Dev
+- [ ] AS23 Lip-sync del MVP: bocca animata tra `onstart` e `onend`, impulsi sugli eventi `boundary`, ciclo regolare di ripiego se la voce non emette `boundary` (l'ampiezza dell'audio non è accessibile con `speechSynthesis`) — Infrastructure_Dev
+- [ ] AS24 Pannello ancorato al FAB, riducibile a icona, caricamento a richiesta — Infrastructure_Dev
+- [ ] AS25 Sottotitoli (parola evidenziata quando arrivano i `boundary`) — Infrastructure_Dev
+- [ ] AS26 "Premi per parlare" con tasto da tastiera e pulsante — Infrastructure_Dev
+- [ ] AS27 Interruttori utente per voce e personaggio nella finestra della chat (legati alle preferenze, AS6) — Infrastructure_Dev
+- [ ] AS28 Con funzione disabilitata dall'azienda o dall'utente, la chat resta quella di oggi — Infrastructure_Dev
 
 ### F. Interazione
-- [ ] AS36 Barge-in: interruzione dell'audio e scarto della risposta in coda — Infrastructure_Dev
-- [ ] AS37 Cancellazione d'eco e prove con/senza cuffie — Infrastructure_Dev
-- [ ] AS38 Ascolto continuo opzionale, con costo e avviso — Infrastructure_Dev
-- [ ] AS39 Frasi di cortesia durante l'attesa — Infrastructure_Dev
-- [ ] AS40 Streaming a frasi della risposta (server + client) e TTS dalla prima frase — Infrastructure_Dev
+- [ ] AS29 Barge-in: interruzione dell'audio e scarto della risposta in coda — Infrastructure_Dev
+- [ ] AS30 Cancellazione d'eco e prove con/senza cuffie — Infrastructure_Dev
+- [ ] AS31 Ascolto continuo opzionale, con avviso (il riconoscimento resta aperto) — Infrastructure_Dev
+- [ ] AS32 Frasi di cortesia durante l'attesa — Infrastructure_Dev
+- [ ] AS33 Streaming a frasi della risposta (server + client) e sintesi dalla prima frase — Infrastructure_Dev
 
 ### G. Privacy, sicurezza, accessibilità
-- [ ] AS41 Informativa e consenso al primo uso (con data e versione memorizzate); testo pronto per il registro dei trattamenti del cliente — Infrastructure_Dev
-- [ ] AS42 Verifica contratto/DPA e regione UE del fornitore, esclusione dell'uso dei dati per addestramento — Infrastructure_Dev (documento)
-- [ ] AS43 Controlli di sicurezza: nessuna scrittura senza conferma, nessun log di audio o trascrizioni complete, limiti per utente e azienda (dopo AS1) — Infrastructure_Dev
-- [ ] AS44 Accessibilità: tastiera, `aria-live`, `prefers-reduced-motion`, contrasto — Infrastructure_Dev
-- [ ] AS45 Opzione per i dati sensibili solo a schermo (D8) — Infrastructure_Dev
+- [ ] AS34 Informativa e consenso al primo uso (l'audio va a Google con Chrome e a Microsoft con Edge; con data e versione memorizzate); testo pronto per il registro dei trattamenti del cliente; blocco per azienda — Infrastructure_Dev
+- [ ] AS35 Controlli di sicurezza: nessuna scrittura senza conferma, nessun log di audio o trascrizioni complete (restano in SIC-07 i limiti per utente e azienda sulla chat) — Infrastructure_Dev
+- [ ] AS36 Accessibilità: tastiera, `aria-live`, `prefers-reduced-motion`, contrasto — Infrastructure_Dev
+- [ ] AS37 Opzione per i dati sensibili solo a schermo (D8) — Infrastructure_Dev
 
 ### H. Test e prove
-- [ ] AS46 Test automatici lato server: emissione token (401 senza autenticazione, limiti per utente e azienda, funzione disabilitata), adattamento del testo al parlato, abilitazioni e licenza con comportamento neutro — Infrastructure_Dev
-- [ ] AS47 Test automatici lato client: macchina a stati, servizio unico (con provider finti), ripiego e gestione errori — Infrastructure_Dev
-- [ ] AS48 Prova con un utente **User + Admin** a livello Company (`Usable4Role`, abilitazioni e comandi sull'insieme dei ruoli, mai `roles[0]`) — Infrastructure_Dev
-- [ ] AS49 Prove nel browser (Chrome, Edge, Safari) e su dispositivi diversi; include la prova di voce ancora aperta in `ANALISI_INFRASTRUCTURE_CHAT_AI.md` — Infrastructure_Dev
-- [ ] AS50 Prova **Firefox senza voce** (nessun riconoscimento): ripiego sul testo senza errori e con messaggio chiaro — Infrastructure_Dev
-- [ ] AS51 Prova con rete aziendale restrittiva (CSP, proxy, WebSocket bloccati) — Infrastructure_Dev
-- [ ] AS52 Statistiche d'uso (minuti, caratteri per azienda): solo aggregati e, se esportate, solo tramite job pianificato — Infrastructure_Dev
+- [ ] AS38 Test automatici lato client: macchina a stati, servizio unico (con provider finti), lip-sync di ripiego, gestione errori — Infrastructure_Dev
+- [ ] AS39 Test automatici lato server: abilitazioni e preferenze (ruoli, aziende diverse) — Infrastructure_Dev
+- [ ] AS40 Prova con un utente **User + Admin** a livello Company (`Usable4Role`, abilitazioni e comandi sull'insieme dei ruoli, mai `roles[0]`) — Infrastructure_Dev
+- [ ] AS41 Prove nel browser (Chrome, Edge, Safari) e su dispositivi diversi, con più voci installate; include la prova di voce ancora aperta in `ANALISI_INFRASTRUCTURE_CHAT_AI.md` — Infrastructure_Dev
+- [ ] AS42 Prova **Firefox senza voce** (nessun riconoscimento): si scrive, il personaggio risponde a voce, nessun errore — Infrastructure_Dev
 
-### I. Documentazione, costi e merge
-- [ ] AS53 Verifica dei costi sui listini aggiornati e prova di consumo reale — Infrastructure_Dev (documento)
-- [ ] AS54 Aggiornare `ANALISI_INFRASTRUCTURE_CHAT_AI.md` (stato della voce V1–V4 e rimando) — Infrastructure_Dev (documento)
-- [ ] AS55 Aggiornare la guida utente `nvxapp.server.service/Manuals/infrastructure.it.md` (e la versione inglese) con l'assistente vocale — Infrastructure_Dev
-- [ ] AS56 Aggiornare `ANALISI_INFRASTRUCTURE_LICENZE.md` e `ANALISI_INFRASTRUCTURE_SICUREZZA.md` con i punti nati da questa analisi — Infrastructure_Dev (documento)
-- [ ] AS57 Merge verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente) — Infrastructure_Dev → moduli → AllFunction_Dev
+### I. Documentazione e merge del MVP
+- [ ] AS43 Aggiornare `ANALISI_INFRASTRUCTURE_CHAT_AI.md` (stato della voce V1–V4 e rimando) — Infrastructure_Dev (documento)
+- [ ] AS44 Aggiornare la guida utente `nvxapp.server.service/Manuals/infrastructure.it.md` (e la versione inglese) con l'assistente vocale — Infrastructure_Dev
+- [ ] AS45 Aggiornare `ANALISI_INFRASTRUCTURE_SICUREZZA.md` con i punti nati da questa analisi — Infrastructure_Dev (documento)
+- [ ] AS46 Merge del MVP verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente) — Infrastructure_Dev → moduli → AllFunction_Dev
+
+# Fase Azure (successiva, opzionale, solo se serve)
+
+### Z1. Contratto, server e token
+- [ ] AS47 Decisioni D4, D5, D6 (e account Azure, regione UE) prese dall'utente — Infrastructure_Dev (documento)
+- [ ] AS48 Verifica contratto/DPA e regione UE del fornitore, esclusione dell'uso dei dati per addestramento — Infrastructure_Dev (documento)
+- [ ] AS49 Interfacce lato server (`ISpeechTokenProvider`, ed eventuale `ITextToSpeechProvider`), impostazioni `AI:Voice:azure` e chiave in variabile d'ambiente `NVXAPP_AI__Voice__azure__ApiKey` — Infrastructure_Dev
+- [ ] AS50 `VoiceController` con `[Authorize]` esplicito: emissione token a breve scadenza, limite di richieste per utente **e per azienda**, rifiuto se funzione disabilitata o quota esaurita; test automatico del 401 — Infrastructure_Dev
+- [ ] AS51 CSP e rete: apertura ai soli domini del fornitore, HTTPS, WebSocket; controllo della licenza dell'SDK; caricamento a richiesta — Infrastructure_Dev
+
+### Z2. Voce Azure e visemi
+- [ ] AS52 Riconoscimento Azure Speech nel client (SDK a richiesta, risultati parziali, token rinnovato) dietro l'interfaccia AS3 — Infrastructure_Dev
+- [ ] AS53 Sintesi Azure con audio, confini di parola e visemi dietro l'interfaccia AS3 — Infrastructure_Dev
+- [ ] AS54 Mappatura visemi Azure → forme di bocca (8–12) del personaggio — Infrastructure_Dev
+
+### Z3. Licenze, dati e conteggio
+- [ ] AS55 Decisione sull'ambito della licenza (`Common` non ha livelli: D6) e controllo con `HasAtLeastAsync`, con comportamento neutro (come `Pro`) a licenze non attive — Infrastructure_Dev
+- [ ] AS56 **Lavoro di licenze**: nuovo metodo sui limiti per i minuti di conversazione al mese per azienda, campo sul piano di listino, valore bloccato sull'abbonamento, valori predefiniti in `AppSetting` (§8.1.2 della licenza) — Infrastructure_Dev
+- [ ] AS57 Entità `CompanyVoiceUsage` (schema Public) con repository, AutoMapper, migration e inclusione nella cancellazione fisica — Infrastructure_Dev
+- [ ] AS58 Conteggio dei minuti secondo D4 (stima dalle emissioni di token e dalle sessioni dichiarate, oppure audio dal server) e dei caratteri di sintesi — Infrastructure_Dev
+- [ ] AS59 Statistiche d'uso (minuti, caratteri per azienda): solo aggregati e, se esportate, solo tramite job pianificato — Infrastructure_Dev
+
+### Z4. Test, costi, documentazione e merge
+- [ ] AS60 Test automatici lato server: emissione token (401, limiti per utente e azienda, funzione disabilitata), licenza con comportamento neutro — Infrastructure_Dev
+- [ ] AS61 Prova con rete aziendale restrittiva (CSP, proxy, WebSocket bloccati) e prova del parlato in Firefox con Azure — Infrastructure_Dev
+- [ ] AS62 Verifica dei costi sul listino ufficiale (regione UE) e prova di consumo reale — Infrastructure_Dev (documento)
+- [ ] AS63 Aggiornare `ANALISI_INFRASTRUCTURE_LICENZE.md` e la guida utente con la voce Azure — Infrastructure_Dev (documento)
+- [ ] AS64 Merge della fase Azure verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente) — Infrastructure_Dev → moduli → AllFunction_Dev
