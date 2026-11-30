@@ -13,11 +13,11 @@
             <ion-title>{{ (modalType === 'vocal' ? 'components.fabMenu.titleVocal' : 'components.fabMenu.title') | transloco }}</ion-title>
             <ion-buttons slot="end">
               <!-- invio dei comandi vocali: manuale (bozza) / automatico (ogni frase parte da sola) -->
-              @if (modalType === 'vocal') {
+              @if (modalType === 'vocal' && !chatPreference.showAssistantToggle) {
                 <ion-button (click)="toggleSendMode()"
-                  [attr.aria-label]="(speechService.manualSend ? 'components.fabMenu.sendManual' : 'components.fabMenu.sendAuto') | transloco"
-                  [title]="(speechService.manualSend ? 'components.fabMenu.sendManual' : 'components.fabMenu.sendAuto') | transloco">
-                  <ion-icon slot="icon-only" [name]="speechService.manualSend ? 'hand-left-outline' : 'flash-outline'"></ion-icon>
+                  [attr.aria-label]="(manualSendEffective ? 'components.fabMenu.sendManual' : 'components.fabMenu.sendAuto') | transloco"
+                  [title]="(manualSendEffective ? 'components.fabMenu.sendManual' : 'components.fabMenu.sendAuto') | transloco">
+                  <ion-icon slot="icon-only" [name]="manualSendEffective ? 'hand-left-outline' : 'flash-outline'"></ion-icon>
                 </ion-button>
               }
               <!-- la voce dell'assistente sta parlando: si puo' interrompere -->
@@ -54,7 +54,7 @@
                 <h2>{{ 'components.fabMenu.emptyTitle' | transloco }}</h2>
                 <p>
                   @if (modalType === 'vocal') {
-                    {{ (speechService.manualSend ? 'components.fabMenu.emptyVocalManual' : 'components.fabMenu.emptyVocal') | transloco }}
+                    {{ (manualSendEffective ? 'components.fabMenu.emptyVocalManual' : 'components.fabMenu.emptyVocal') | transloco }}
                   } @else {
                     {{ 'components.fabMenu.emptyText' | transloco }}
                   }
@@ -147,7 +147,7 @@
                       @if (speechService.isPushToTalk) {
                         {{ 'components.fabMenu.listening' | transloco }}
                       } @else if (speechService.VoiceCommandActive) {
-                        {{ (speechService.manualSend ? 'components.fabMenu.voiceActiveManual' : 'components.fabMenu.voiceActive') | transloco }}
+                        {{ (manualSendEffective ? 'components.fabMenu.voiceActiveManual' : 'components.fabMenu.voiceActive') | transloco }}
                       } @else {
                         {{ 'components.fabMenu.pushToTalkHint' | transloco }}
                       }
@@ -182,7 +182,7 @@
                   <ion-icon [name]="speechService.VoiceCommandActive ? 'mic' : 'mic-off'" slot="icon-only"></ion-icon>
                 </ion-button>
                 <!-- invio della bozza: lo decide l'utente -->
-                @if (speechService.manualSend || voiceDraft) {
+                @if (manualSendEffective || voiceDraft) {
                   <ion-button class="nvx-send nvx-vocal-send" shape="round"
                     (click)="sendVoiceDraft()"
                     [disabled]="isChatLoading || !voiceDraft.trim()"
@@ -200,6 +200,9 @@
     </ion-modal>
   </div>
 
+
+  <!-- personaggio dell'assistente (solo in modalita' Assistente): spostabile, un clic = tasto on/off del FAB -->
+  <app-assistant-widget [thinking]="isChatLoading" (positionChange)="onAssistantPosition($event)"></app-assistant-widget>
 
   <!-- FAB -->
   <ion-fab #fab slot="fixed" vertical="bottom" horizontal="end" class="nvx-fab">
@@ -246,8 +249,12 @@
   </ion-fab>
 
   <!-- bozza vocale con la modale chiusa (ascolto continuo): resta finche' l'utente non la invia o la svuota -->
-  @if (!isModalOpen && (voiceDraft || (speechService.manualSend && voiceInterim))) {
-    <div class="nvx-voice-notice nvx-voice-draft" [class.nvx-below]="voiceOffNotice" role="status" aria-live="polite">
+  @if (!isModalOpen && (voiceDraft || (manualSendEffective && voiceInterim))) {
+    <!-- in modalita' Assistente il riquadro si apre vicino al personaggio, verso l'interno dello schermo -->
+    <div class="nvx-voice-notice nvx-voice-draft" [class.nvx-below]="voiceOffNotice && !noticeNearAssistant"
+         [class.nvx-near-assistant]="noticeNearAssistant"
+         [style.left.px]="noticeStyle?.left" [style.top.px]="noticeStyle?.top" [style.bottom.px]="noticeStyle?.bottom" [style.width.px]="noticeStyle?.width"
+         role="status" aria-live="polite">
       <div class="nvx-voice-notice-icon">
         <ion-icon name="mic-outline"></ion-icon>
       </div>

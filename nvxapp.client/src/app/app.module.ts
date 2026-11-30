@@ -13,6 +13,7 @@ import { NvxHttpInterceptor } from '../nvx/http/http-interceptor';
 import { HttpBackgroundWorkingComponentComponent } from '../nvx/shared/components/infrastructure/http-background-working-component/http-background-working-component.component';
 import { BackgroundWorkingComponent } from '../nvx/shared/components/infrastructure/background-working/background-working.component';
 import { FabMenuComponent } from '../nvx/shared/components/infrastructure/fab-menu/fab-menu.component';
+import { AssistantWidgetComponent } from '../nvx/shared/components/infrastructure/assistant-avatar/assistant-widget.component';
 import { FormsModule } from '@angular/forms';
 import { HttpBackgroundErrorDialogComponent } from '../nvx/shared/components/infrastructure/http-background-error-dialog/http-background-error-dialog.component';
 import { ParameterLoaderComponent } from '../nvx/shared/components/infrastructure/parameter-loader/parameter-loader.component';
@@ -37,7 +38,8 @@ import { environment } from '../environments/environment';
             IonAccordion, IonAccordionGroup, IonApp, IonBadge, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonChip, IonContent, IonFab, IonFabButton, IonFabList, IonFooter, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonMenu, IonMenuToggle, IonModal, IonNote, IonProgressBar, IonRouterLink, IonRouterOutlet, IonSpinner, IonSplitPane, IonTextarea, IonTitle, IonToolbar,
             AppRoutingModule,
             FormsModule,
-            TranslocoPipe
+            TranslocoPipe,
+            AssistantWidgetComponent
   ],
   providers: [
               provideIonicAngular({ mode: 'md' }), // stesso aspetto su desktop, Android e iOS
