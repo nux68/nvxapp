@@ -19,7 +19,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatPreferen
      Preferenze "Chat e voce" dell'utente corrente (ANALISI_INFRASTRUCTURE_CHAT_AI_ASSISTENTE.md, piano passo passo, passo 1).
      Una sola variabile, la modalita' (nessuna / chat / chat e vocale / assistente), che decide cosa compare nel FAB.
      L'utente e' sempre quello del token (mai un id dal client). Senza riga salvata vale ChatVocale.
-     Mentre si lavora come un altro utente ("lavora come") la scrittura e' rifiutata: le preferenze dell'altro non si toccano.
+     Mentre si lavora come un altro utente ("lavora come") si leggono e si scrivono le preferenze dell'utente impersonato.
     */
     public class ChatPreferenceService : ServiceBase, IChatPreferenceService
     {
@@ -49,9 +49,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatPreferen
                 var io = this.CurrentUserId;
                 if (string.IsNullOrEmpty(io))
                     throw new UserMessageException(InfrastructureMessages.Get("ChatPreferenceNoUser"));
-                // chi ha fatto il login e lavora come un altro utente non scrive le preferenze dell'altro
-                if (!string.IsNullOrEmpty(this.UserIdFirstConnection) && this.UserIdFirstConnection != io)
-                    throw new UserMessageException(InfrastructureMessages.Get("ChatPreferenceImpersonating"));
+                // "lavora come": si scrivono le preferenze dell'utente impersonato (quello del token), come per le notifiche
+                // (decisione dell'utente del 30/11/2026)
 
                 var modalita = model.Data?.ChatPreference?.Modalita ?? ModalitaChatVoce.ChatVocale;
                 if (!Enum.IsDefined(modalita))
