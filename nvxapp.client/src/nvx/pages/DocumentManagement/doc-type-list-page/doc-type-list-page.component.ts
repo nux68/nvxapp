@@ -42,7 +42,7 @@ export class DocTypeListPageComponent {
       { key: 'documenti', title: t('documents.fields.documents'), align: 'end' },
     ];
     const btnEdit = userInterfaceService.Btn_Modifica;
-    btnEdit.event = (x: DocTipoModel) => this.navCtrl.navigateForward('/doctypeedit', { state: { item: { ...x }, setup: this.setup } });
+    btnEdit.event = (x: DocTipoModel) => this.navCtrl.navigateForward('/doctypeedit', { state: { id: x.id, item: { ...x }, setup: this.setup } });
     const btnDelete = userInterfaceService.Btn_Cancella;
     btnDelete.event = (x: DocTipoModel) => this.elimina(x);
     this.actions = [{ button: btnDelete, visible: (x: DocTipoModel) => x.active, inMenu: true }, { button: btnEdit, iconOnly: true }];
