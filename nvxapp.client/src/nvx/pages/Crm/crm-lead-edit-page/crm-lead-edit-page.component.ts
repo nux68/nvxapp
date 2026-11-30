@@ -12,6 +12,7 @@ import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { CrmLeadConvertDialogComponent } from '../../../shared/components/Crm/crm-lead-convert-dialog/crm-lead-convert-dialog.component';
 
 @Component({
@@ -23,6 +24,9 @@ import { CrmLeadConvertDialogComponent } from '../../../shared/components/Crm/cr
 })
 // Lead: dati, attivita' e note; "Converti" lo trasforma in cliente (+ contatto, + opportunita')
 export class CrmLeadEditPageComponent extends BasePageConfirmCancelComponent<M.CrmLeadModel> {
+
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
 
   public sezione = 'dati';
   public scheda: M.CrmLeadGetOutModel | null = null;
@@ -41,6 +45,21 @@ export class CrmLeadEditPageComponent extends BasePageConfirmCancelComponent<M.C
               private collectionDialogService: CollectionDialogService,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'crm.pages.navTitoli.lead',
+      loadItems: () => {
+        const r = new GenericRequest<M.CrmLeadListInModel>(M.CrmLeadListInModel);
+        r.data.ancheChiusi = true;
+        // stesso ordine della pagina elenco (quello del server)
+        return this.service.LeadList(r).pipe(map(res => (res.success && res.data ? res.data.lead : []).map(x => ({
+          id: x.id, descrizione: [x.cognome, x.nome].filter(v => !!v).join(' ') || (x.azienda ?? ''), dettaglio: x.azienda || undefined }))));
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      resetOnNavigate: () => { this.id = 0; },
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
     const t = (k: string) => this.transloco.translate(k);
     this.colAttivita = [
       { key: 'inizio', title: t('crm.fields.quando'), mobile: 'note', value: x => crmDataOra(x.inizio), sortValue: x => x.inizio },
@@ -53,6 +72,11 @@ export class CrmLeadEditPageComponent extends BasePageConfirmCancelComponent<M.C
     this.btnConverti.text = t('crm.pages.leadEdit.convert');
     this.btnConverti.image = 'swap-horizontal-outline';
     this.btnConverti.event = () => this.converti();
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string { return this.transloco.translate('crm.pages.leadEdit.title'); }
@@ -77,7 +101,7 @@ export class CrmLeadEditPageComponent extends BasePageConfirmCancelComponent<M.C
         return of(nuovo);
       }
       return this.carica();
-    }));
+    }), this.nav.afterLoad());
   };
 
   private carica(): Observable<M.CrmLeadModel | null> {
@@ -107,6 +131,8 @@ export class CrmLeadEditPageComponent extends BasePageConfirmCancelComponent<M.C
   };
 
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (saved)
       this.navCtrl.back();
   }

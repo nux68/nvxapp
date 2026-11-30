@@ -12,6 +12,7 @@ import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { CrmContactDialogComponent } from '../../../shared/components/Crm/crm-contact-dialog/crm-contact-dialog.component';
 import { ApplicationType } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { DataChangedNotifierService } from '../../../Utility/infrastructure/data-changed-notifier.service';
@@ -28,6 +29,9 @@ import { DataChangedNotifierService } from '../../../Utility/infrastructure/data
  salvato, contatti, opportunita', attivita', offerte (preventivi), richieste di assistenza, note e allegati (ognuno si salva da se').
 */
 export class CrmCustomerEditPageComponent extends BasePageConfirmCancelComponent<M.CrmClienteModel> {
+
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
 
   public sezione = 'dati';
   public scheda: M.CrmClienteGetOutModel | null = null;
@@ -67,6 +71,17 @@ export class CrmCustomerEditPageComponent extends BasePageConfirmCancelComponent
               private transloco: TranslocoService,
               private dataChangedNotifierService: DataChangedNotifierService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'crm.pages.navTitoli.cliente',
+      loadItems: () => this.service.ClienteList(new GenericRequest<M.CrmClienteListInModel>(M.CrmClienteListInModel)).pipe(
+        map(res => [...(res.success && res.data ? res.data.clienti : [])].sort((a, b) => a.descrizione.localeCompare(b.descrizione))
+          .map(x => ({ id: x.id, descrizione: x.descrizione, dettaglio: x.citta || undefined })))),
+      form: () => this._editForm, model: () => this._editModel,
+      resetOnNavigate: () => { this.id = 0; },
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
     const t = (k: string) => this.transloco.translate(k);
     const valuta = () => this.setupService.setup?.cfg.valuta ?? 'EUR';
     this.colContatti = [
@@ -144,7 +159,7 @@ export class CrmCustomerEditPageComponent extends BasePageConfirmCancelComponent
         return of(nuovo);
       }
       return this.carica();
-    }));
+    }), this.nav.afterLoad());
   };
 
   private carica(): Observable<M.CrmClienteModel | null> {
@@ -156,6 +171,7 @@ export class CrmCustomerEditPageComponent extends BasePageConfirmCancelComponent
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     this.attiva = true;
     this.aggiornaFab();
     super.ionViewWillEnter();
@@ -216,6 +232,8 @@ export class CrmCustomerEditPageComponent extends BasePageConfirmCancelComponent
 
   // un cliente nuovo resta aperto (per aggiungere contatti, opportunita'...), uno esistente torna all'elenco
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (!saved)
       return;
     if (this.nuovo)
