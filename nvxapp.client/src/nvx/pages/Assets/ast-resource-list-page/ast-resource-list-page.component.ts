@@ -69,7 +69,7 @@ export class AstResourceListPageComponent {
   }
 
   private apri(x: P.AstRisorsaModel | null) {
-    this.navCtrl.navigateForward('/astresourceedit', { state: { item: x ? { ...x } : null, sedi: this.dati?.sede ?? [], veicoli: this.dati?.veicoloPool ?? [] } });
+    this.navCtrl.navigateForward('/astresourceedit', { state: { item: x ? { ...x } : null, id: x?.id || undefined, sedi: this.dati?.sede ?? [], veicoli: this.dati?.veicoloPool ?? [] } });
   }
 
   private async elimina(x: P.AstRisorsaModel) {

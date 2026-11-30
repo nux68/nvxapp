@@ -91,7 +91,7 @@ export class AstGoodsListPageComponent {
     this.actRestituire = [{ button: bApri }];
 
     const bEditCat = userInterfaceService.Btn_Modifica;
-    bEditCat.event = (x: B.AstCategoriaModel) => this.navCtrl.navigateForward('/astgooditemedit', { state: { kind: 'categoria', item: { ...x } } });
+    bEditCat.event = (x: B.AstCategoriaModel) => this.navCtrl.navigateForward('/astgooditemedit', { state: { kind: 'categoria', item: { ...x }, id: x.id || undefined } });
     const bDelCat = userInterfaceService.Btn_Cancella;
     bDelCat.event = (x: B.AstCategoriaModel) => this.eliminaCategoria(x);
     this.actCategoria = [{ button: bDelCat, visible: x => x.numeroBeni === 0, inMenu: true }, { button: bEditCat, iconOnly: true }];

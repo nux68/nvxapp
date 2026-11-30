@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ActionSheetController, NavController } from '@ionic/angular';
+import { ActionSheetController, ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
@@ -9,6 +9,7 @@ import * as F from '../../../ClientServer-Service/Assets/Models/ast-flotta-model
 import { AstFormatService, astNumero, astOggi, astPerInputData } from '../../../Utility/Assets/ast-format.service';
 import { NvxListAction, NvxListColumn } from '../../../shared/components/infrastructure/nvx-list/nvx-list.component';
 import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab-menu.service';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
@@ -35,6 +36,9 @@ export class AstVehicleEditPageComponent extends BasePageConfirmCancelComponent<
   public readonly alimentazioni = [0, 1, 2, 3, 4, 5, 6];
   public readonly possessi = [0, 1, 2];
 
+  /** navigazione tra i veicoli (stesso ordine e stessi criteri della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   public readonly colAssegnazione: NvxListColumn<F.AstVeicoloAssegnazioneModel>[];
   public readonly colScadenza: NvxListColumn<F.AstVeicoloScadenzaModel>[];
   public readonly colCosto: NvxListColumn<F.AstVeicoloCostoModel>[];
@@ -54,9 +58,28 @@ export class AstVehicleEditPageComponent extends BasePageConfirmCancelComponent<
               private collectionDialogService: CollectionDialogService,
               private service: AstService,
               public fmt: AstFormatService,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              modalCtrl: ModalController) {
     super(navCtrl, userInterfaceService, fb);
     const t = (k: string) => this.transloco.translate(k);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'ast.nav.veicolo',
+      // come l'elenco: per targa, senza i dismessi (tranne quello aperto)
+      loadItems: () => {
+        const request = new GenericRequest<F.AstVeicoloListInModel>(F.AstVeicoloListInModel);
+        request.data.dismessi = true;
+        return this.service.VeicoloList(request).pipe(map(res => (res.success && res.data ? res.data.veicolo : [])
+          .filter(v => v.stato !== F.AstStatoVeicolo.Dismesso || String(v.id) === String(this.nav.currentId))
+          .sort((a, b) => a.targa.localeCompare(b.targa))
+          .map(v => ({ id: v.id, descrizione: v.targa, dettaglio: v.descrizione ?? undefined }))));
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      // il veicolo e le sue liste si rileggono con il nuovo id
+      resetOnNavigate: () => { this.id = history.state?.id ?? 0; this.dati = null; }
+    });
 
     this.colAssegnazione = [
       { key: 'dipendente', title: t('ast.fields.dipendente'), mobile: 'title' },
@@ -129,6 +152,7 @@ export class AstVehicleEditPageComponent extends BasePageConfirmCancelComponent<
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     if (!this.id) this.id = history.state?.id ?? 0;
     super.ionViewWillEnter();
   }
@@ -145,7 +169,7 @@ export class AstVehicleEditPageComponent extends BasePageConfirmCancelComponent<
       this.aggiornaFab();
       const v = this.dati?.veicolo ?? new F.AstVeicoloModel();
       return { ...v, dataImmatricolazione: astPerInputData(v.dataImmatricolazione), scadenzaContratto: astPerInputData(v.scadenzaContratto) };
-    }), catchError(() => of(new F.AstVeicoloModel())));
+    }), catchError(() => of(new F.AstVeicoloModel())), this.nav.afterLoad());
   };
 
   SaveData = (editModel: F.AstVeicoloModel): Observable<boolean> => {
@@ -169,6 +193,7 @@ export class AstVehicleEditPageComponent extends BasePageConfirmCancelComponent<
   private nuovoSalvato = false;
 
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved)) return;
     if (!saved) return;
     if (this.nuovoSalvato) {
       this.nuovoSalvato = false;

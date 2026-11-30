@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
@@ -10,6 +10,7 @@ import * as B from '../../../ClientServer-Service/Assets/Models/ast-beni-model';
 import { AstFormatService, astNumero, astPerInputData } from '../../../Utility/Assets/ast-format.service';
 import { NvxListAction, NvxListColumn } from '../../../shared/components/infrastructure/nvx-list/nvx-list.component';
 import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab-menu.service';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
@@ -35,6 +36,9 @@ export class AstGoodEditPageComponent extends BasePageConfirmCancelComponent<B.A
   public readonly chiusa = (x: B.AstBeneAssegnazioneModel) => !!x.dataRestituzione;
   private nuovoSalvato = false;
 
+  /** navigazione tra i beni (stesso ordine e stessi criteri della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
@@ -42,9 +46,27 @@ export class AstGoodEditPageComponent extends BasePageConfirmCancelComponent<B.A
               private collectionDialogService: CollectionDialogService,
               private service: AstService,
               private fmt: AstFormatService,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              modalCtrl: ModalController) {
     super(navCtrl, userInterfaceService, fb);
     const t = (k: string) => this.transloco.translate(k);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'ast.nav.bene',
+      // come l'elenco (ordine del server): restano fuori i dismessi, tranne il bene aperto
+      loadItems: () => {
+        const request = new GenericRequest<B.AstBeneListInModel>(B.AstBeneListInModel);
+        request.data.dismessi = true;
+        return this.service.BeneList(request).pipe(map(res => (res.success && res.data ? res.data.bene : [])
+          .filter(b => b.stato !== B.AstStatoBene.Dismesso || String(b.id) === String(this.nav.currentId))
+          .map(b => ({ id: b.id, descrizione: b.descrizione, dettaglio: b.codiceInventario }))));
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      // il bene e le sue consegne si rileggono con il nuovo id
+      resetOnNavigate: () => { this.id = history.state?.id ?? 0; this.dati = null; }
+    });
     this.colAssegnazione = [
       { key: 'dipendente', title: t('ast.fields.dipendente'), mobile: 'title' },
       { key: 'dataConsegna', title: t('ast.fields.dataConsegna'), value: x => this.fmt.data(x.dataConsegna), sortValue: x => x.dataConsegna },
@@ -82,6 +104,7 @@ export class AstGoodEditPageComponent extends BasePageConfirmCancelComponent<B.A
   get assegnato(): boolean { return this.dati?.bene.stato === B.AstStatoBene.Assegnato; }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     if (!this.id) this.id = history.state?.id ?? 0;
     super.ionViewWillEnter();
   }
@@ -99,7 +122,7 @@ export class AstGoodEditPageComponent extends BasePageConfirmCancelComponent<B.A
       const b = this.dati?.bene ?? new B.AstBeneModel();
       if (!b.id && this.dati?.categoria.length) b.idAst_Categoria = this.dati.categoria.find(c => c.attivo)?.id ?? 0;
       return { ...b, idAst_Categoria: b.idAst_Categoria || null as any, dataAcquisto: astPerInputData(b.dataAcquisto), scadenzaGaranzia: astPerInputData(b.scadenzaGaranzia) };
-    }), catchError(() => of(new B.AstBeneModel())));
+    }), catchError(() => of(new B.AstBeneModel())), this.nav.afterLoad());
   };
 
   SaveData = (m: B.AstBeneModel): Observable<boolean> => {
@@ -116,6 +139,7 @@ export class AstGoodEditPageComponent extends BasePageConfirmCancelComponent<B.A
   };
 
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved)) return;
     if (!saved) return;
     if (this.nuovoSalvato) {
       this.nuovoSalvato = false;
