@@ -17,7 +17,7 @@ export class MenuPageModel {
 
 // Azione eseguita dal client senza navigare (es. cambio tema o lingua)
 export class ClientActionPayload {
-  public action: string = '';  // "theme" | "language" | "impersonate"
+  public action: string = '';  // "theme" | "language" | "impersonate" | "returnToAdmin"
   public value:  string = '';  // theme: "dark" | "light" | "toggle"; language: "it" | "en"; impersonate: id dell'utente
 }
 
