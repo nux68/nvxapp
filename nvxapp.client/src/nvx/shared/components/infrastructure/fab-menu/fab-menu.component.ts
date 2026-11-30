@@ -13,6 +13,8 @@ import { IonFab } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { MainMenuService } from '../../../../Utility/infrastructure/main-menu.service';
 import { ChatPreferenceStateService } from '../../../../Utility/infrastructure/chat-preference-state.service';
+import { noticePlacement, NoticePlacement } from '../../../../Utility/infrastructure/assistant-drag';
+import { connectAssistantToVoice, isManualSend } from '../../../../Utility/infrastructure/assistant-voice-sync';
 
 @Component({
   selector: 'app-fab-menu',
@@ -139,11 +141,9 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     // preferenza "Chat e voce" cambiata (o utente/azienda diversi): il FAB si aggiorna subito;
     // se il microfono sparisce mentre e' acceso, si spegne
-    this.chatPreference.mode$.subscribe(() => {
-      if (!this.chatPreference.showMicrophone && this.speechService.VoiceCommandActive)
-        this.speechService.stop();
-      this.cdRef.markForCheck();
-    });
+    // assistente acceso = comandi vocali accesi (stessi oggetti: SpeechService, bozza con Invia, protezione dall'eco)
+    connectAssistantToVoice(this.chatPreference, this.speechService);
+    this.chatPreference.mode$.subscribe(() => this.cdRef.markForCheck());
     this.chatPreference.assistantActive$.subscribe(() => this.cdRef.markForCheck());
 
     this.speechService.Phrase$.subscribe(phrase => {
@@ -469,6 +469,12 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
   }
 
   // invio manuale (bozza) / automatico (ogni frase parte da sola); scelta salvata nel browser
+  // invio manuale (testo nel riquadro con il pulsante Invia): in modalita' Assistente sempre, altrimenti secondo la scelta
+  // dell'utente (salvata nel browser, che l'assistente non modifica)
+  get manualSendEffective(): boolean {
+    return isManualSend(this.chatPreference, this.speechService);
+  }
+
   toggleSendMode() {
     this.speechService.manualSend = !this.speechService.manualSend;
   }
@@ -479,7 +485,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
 
   // frase riconosciuta: in automatico si invia; in manuale si accoda alla bozza o la invia/svuota
   private onVoicePhrase(phrase: string) {
-    if (!this.speechService.manualSend) {
+    if (!this.manualSendEffective) {
       this.sendVoiceMessage(phrase);
       return;
     }
@@ -594,6 +600,24 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
   }
 
   // Chiamato dal FAB mic: se voice attivo lo ferma, altrimenti apre la chat vocale (mic da avviare manualmente)
+  // posizione del personaggio (null = non visibile): il riquadro del testo dettato si apre vicino a lui
+  public assistantPos: { x: number; y: number; size: number } | null = null;
+
+  onAssistantPosition(pos: { x: number; y: number; size: number } | null) {
+    this.assistantPos = pos;
+    this.cdRef.markForCheck();
+  }
+
+  get noticeNearAssistant(): boolean {
+    return this.chatPreference.showAssistantToggle && this.assistantPos != null;
+  }
+
+  get noticeStyle(): NoticePlacement | null {
+    return this.noticeNearAssistant && this.assistantPos
+      ? noticePlacement(this.assistantPos, window.innerWidth, window.innerHeight)
+      : null;
+  }
+
   toggleVocalFromFab() {
     if (this.speechService.VoiceCommandActive) {
       this.speechService.stop();
