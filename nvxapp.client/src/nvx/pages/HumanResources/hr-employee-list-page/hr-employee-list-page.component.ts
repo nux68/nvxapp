@@ -44,7 +44,7 @@ export class HrEmployeeListPageComponent {
         value: x => x.account.presente ? (x.account.userName ?? '') + (x.account.disabilitato ? ' (' + t('hr.pages.employeeEdit.accountDisabled') + ')' : '') : t('hr.pages.employeeEdit.noAccount') },
     ];
     const bEdit = userInterfaceService.Btn_Modifica;
-    bEdit.event = (x: M.HrDipendenteModel) => this.navCtrl.navigateForward('/hremployeeedit', { state: { id: x.id } });
+    bEdit.event = (x: M.HrDipendenteModel) => this.navCtrl.navigateForward('/hremployeeedit', { state: { id: x.id, showDisabled: this.showDisabled } });
     this.actions = [{ button: bEdit, iconOnly: true }];
   }
 

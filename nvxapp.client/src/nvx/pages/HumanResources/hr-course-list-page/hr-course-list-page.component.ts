@@ -44,7 +44,7 @@ export class HrCourseListPageComponent {
       { key: 'numeroEdizioni', title: t('hr.fields.edizioni'), align: 'end', mobile: 'note', value: x => `${x.numeroEdizioni}` },
     ];
     const bEdit = userInterfaceService.Btn_Modifica;
-    bEdit.event = (x: M.HrCorsoModel) => this.navCtrl.navigateForward('/hrcourseedit', { state: { id: x.id } });
+    bEdit.event = (x: M.HrCorsoModel) => this.navCtrl.navigateForward('/hrcourseedit', { state: { id: x.id, showDisabled: this.showDisabled } });
     const bDel = userInterfaceService.Btn_Cancella;
     bDel.event = (x: M.HrCorsoModel) => this.elimina(x);
     this.actions = [{ button: bDel, visible: x => x.numeroEdizioni === 0, inMenu: true }, { button: bEdit, iconOnly: true }];
