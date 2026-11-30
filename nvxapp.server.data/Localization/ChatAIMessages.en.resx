@@ -369,4 +369,31 @@
   <data name="ChatRequestsTitleMine" xml:space="preserve">
     <value>Your pending requests: {0}</value>
   </data>
+  <data name="ImpersonateDisplayName" xml:space="preserve">
+    <value>Impersonate an employee</value>
+  </data>
+  <data name="ImpersonateDescription" xml:space="preserve">
+    <value>work as an employee of the company (administrators only): search by surname and name.</value>
+  </data>
+  <data name="ImpersonateEmployeeQuestion" xml:space="preserve">
+    <value>Which employee do you want to impersonate?</value>
+  </data>
+  <data name="ImpersonateEmployeeLabel" xml:space="preserve">
+    <value>Employee</value>
+  </data>
+  <data name="ImpersonateNotAllowed" xml:space="preserve">
+    <value>Only an administrator can impersonate an employee.</value>
+  </data>
+  <data name="ImpersonateNotFound" xml:space="preserve">
+    <value>No employee you can impersonate matches "{0}".</value>
+    <comment>{0} = search text</comment>
+  </data>
+  <data name="ImpersonateAmbiguous" xml:space="preserve">
+    <value>{0} employees match "{1}": {2}. Tell me which one.</value>
+    <comment>{0} = how many, {1} = search text, {2} = list</comment>
+  </data>
+  <data name="ImpersonateStarting" xml:space="preserve">
+    <value>You are now working as {0}.</value>
+    <comment>{0} = surname and name</comment>
+  </data>
 </root>
