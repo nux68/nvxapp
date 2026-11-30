@@ -113,6 +113,8 @@ export class RouteInfrastructureService {
       { path: 'deadlines', loadChildren: () => import('../../pages/infrastructure/deadline-list-page/deadline-list-page.module').then(m => m.DeadlineListPageModule), canActivate: [RoleGuard4CompanyUser] },
       { path: 'deadlineedit', loadChildren: () => import('../../pages/infrastructure/deadline-edit-page/deadline-edit-page.module').then(m => m.DeadlineEditPageModule), canActivate: [RoleGuard4CompanyAdmin] },
       { path: 'notifications', loadChildren: () => import('../../pages/infrastructure/notification-list-page/notification-list-page.module').then(m => m.NotificationListPageModule), canActivate: [authenticatedGuard] },
+      // preferenze "Chat e voce" dell'utente (aperta dal pulsante nel FAB)
+      { path: 'chatpreference', loadChildren: () => import('../../pages/infrastructure/chat-preference-page/chat-preference-page.module').then(m => m.ChatPreferencePageModule), canActivate: [authenticatedGuard] },
       { path: 'notificationpreference', loadChildren: () => import('../../pages/infrastructure/notification-preference-page/notification-preference-page.module').then(m => m.NotificationPreferencePageModule), canActivate: [authenticatedGuard] },
       // richieste da approvare comuni a tutti gli applicativi (ANALISI_INFRASTRUCTURE_RICHIESTE.md): stessa pagina, l'url sceglie la vista
       { path: 'requests', loadChildren: () => import('../../pages/infrastructure/request-list-page/request-list-page.module').then(m => m.RequestListPageModule), canActivate: [RoleGuard4CompanyUser] },

@@ -1688,4 +1688,16 @@ In allegato il rendiconto.</value>
     <value>Registrazione del dispositivo gia' in corso: riprova tra un momento</value>
     <comment>lavoro senza rete (offline)</comment>
   </data>
+  <data name="ChatPreferenceNoUser" xml:space="preserve">
+    <value>Utente non riconosciuto</value>
+    <comment>preferenze chat e voce</comment>
+  </data>
+  <data name="ChatPreferenceImpersonating" xml:space="preserve">
+    <value>Mentre lavori come un altro utente non puoi modificare le sue preferenze Chat e voce</value>
+    <comment>preferenze chat e voce</comment>
+  </data>
+  <data name="ChatPreferenceModeInvalid" xml:space="preserve">
+    <value>Modalita' Chat e voce non valida</value>
+    <comment>preferenze chat e voce</comment>
+  </data>
 </root>
