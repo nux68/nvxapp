@@ -1,0 +1,184 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Output, EventEmitter, Input, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Subscription, merge } from 'rxjs';
+import { AssistantAvatarComponent, AssistantAvatarState } from './assistant-avatar.component';
+import { ChatPreferenceStateService } from '../../../../Utility/infrastructure/chat-preference-state.service';
+import { SpeechOutputService } from '../../../../Utility/infrastructure/speech-output.service';
+import { UserNavigationService } from '../../../../Utility/infrastructure/user-navigation.service';
+import {
+  AvatarSizePx, DragGesture, Point, clampPosition, defaultPosition, fromRatio, loadStoredRatio, moveByKey, positionUserKey, saveStoredRatio, toRatio
+} from '../../../../Utility/infrastructure/assistant-drag';
+
+/*
+ Personaggio dell'assistente (passo 2 del percorso "Chat e voce"), visibile solo in modalita' "Assistente".
+ - Un clic (o Invio/Spazio) fa la stessa cosa del tasto dell'assistente nel FAB: ChatPreferenceStateService.toggleAssistant().
+   Lo stato acceso/spento e la sincronia con i comandi vocali stanno in FabMenuComponent, che usa gli stessi oggetti
+   dei comandi vocali (SpeechService, bozza con il pulsante Invia, protezione dall'eco).
+ - Spostabile: trascinamento con mouse e touch (soglia di 5 px tra clic e trascinamento), Alt + frecce da tastiera;
+   sempre dentro la finestra; posizione ricordata per utente nel browser; all'inizio sopra il FAB, senza coprirlo.
+ - position (output): posizione e lato del tondo, perche' il riquadro del testo dettato si apra vicino al personaggio.
+*/
+@Component({
+  selector: 'app-assistant-widget',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AssistantAvatarComponent, TranslocoPipe],
+  template: `
+    @if (chatPreference.showAssistantToggle && pos) {
+      <button type="button" class="nvx-assistant"
+              [class.nvx-assistant-on]="chatPreference.assistantActive" [class.nvx-assistant-dragging]="dragging"
+              [style.left.px]="pos.x" [style.top.px]="pos.y" [style.width.px]="size" [style.height.px]="size"
+              [attr.aria-pressed]="chatPreference.assistantActive"
+              [attr.aria-label]="(chatPreference.assistantActive ? 'components.fabMenu.assistantOn' : 'components.fabMenu.assistantOff') | transloco"
+              [title]="((chatPreference.assistantActive ? 'components.fabMenu.assistantOn' : 'components.fabMenu.assistantOff') | transloco) + ' - ' + ('components.fabMenu.assistantMoveHint' | transloco)"
+              aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown"
+              (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+              (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)"
+              (click)="onClick($event)" (keydown)="onKeyDown($event)">
+        <app-assistant-avatar [state]="avatarState" />
+      </button>
+    }
+  `,
+  styles: [`
+    .nvx-assistant {
+      position: fixed;
+      z-index: 20000;               /* sopra il contenuto, sotto la modale della chat e il riquadro del testo dettato (30000) */
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--nvx-surface, var(--ion-background-color));
+      box-shadow: var(--nvx-shadow-soft, 0 2px 10px rgba(0, 0, 0, .25));
+      cursor: grab;
+      touch-action: none;           /* il trascinamento col dito non fa scorrere la pagina */
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow .2s ease;
+    }
+    .nvx-assistant:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 3px; }
+    .nvx-assistant.nvx-assistant-on { box-shadow: 0 0 0 3px var(--ion-color-success), var(--nvx-shadow-soft, 0 2px 10px rgba(0, 0, 0, .25)); }
+    .nvx-assistant.nvx-assistant-dragging { cursor: grabbing; }
+    @media (prefers-reduced-motion: reduce) { .nvx-assistant { transition: none; } }
+  `]
+})
+export class AssistantWidgetComponent implements OnInit, OnDestroy {
+  public readonly chatPreference = inject(ChatPreferenceStateService);
+  private readonly speechOutput = inject(SpeechOutputService);
+  private readonly userNavigation = inject(UserNavigationService);
+  private readonly cdRef = inject(ChangeDetectorRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
+
+  /** l'assistente sta aspettando la risposta del motore (chat in corso): il personaggio "pensa" */
+  @Input() thinking = false;
+
+  /** posizione e lato del tondo (null = non visibile) */
+  @Output() positionChange = new EventEmitter<{ x: number; y: number; size: number } | null>();
+
+  public readonly size = AvatarSizePx;
+  public pos: Point | null = null;
+  public dragging = false;
+
+  private readonly gesture = new DragGesture();
+  private suppressClick = false;
+  private subs = new Subscription();
+
+  get avatarState(): AssistantAvatarState {
+    if (!this.chatPreference.assistantActive) return 'off';
+    if (this.speechOutput.isSpeaking) return 'speaking';
+    if (this.thinking) return 'thinking';
+    return 'listening';
+  }
+
+  ngOnInit(): void {
+    this.pos = this.initialPosition();
+    this.emit();
+    // la posizione ricordata e' dell'utente del login: quando la cronologia utenti si aggiorna si rilegge
+    this.subs.add(this.userNavigation.userCronology$.subscribe(() => {
+      this.pos = this.initialPosition();
+      this.emit();
+      this.cdRef.markForCheck();
+    }));
+    this.subs.add(merge(this.chatPreference.mode$, this.chatPreference.assistantActive$, this.speechOutput.Speaking$).subscribe(() => {
+      this.emit();
+      this.cdRef.markForCheck();
+    }));
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+  }
+
+  // ---- posizione -------------------------------------------------------------------------------
+
+  private viewport(): { w: number; h: number } {
+    return { w: window.innerWidth, h: window.innerHeight };
+  }
+
+  private userKey(): string {
+    return positionUserKey(this.userNavigation as any);
+  }
+
+  private initialPosition(): Point {
+    const { w, h } = this.viewport();
+    const stored = loadStoredRatio(this.userKey());
+    return stored ? fromRatio(stored, w, h) : defaultPosition(w, h);
+  }
+
+  private emit(): void {
+    this.positionChange.emit(this.chatPreference.showAssistantToggle && this.pos ? { x: this.pos.x, y: this.pos.y, size: this.size } : null);
+  }
+
+  private moveTo(p: Point, save: boolean): void {
+    const { w, h } = this.viewport();
+    this.pos = clampPosition(p, w, h);
+    if (save) saveStoredRatio(this.userKey(), toRatio(this.pos, w, h));
+    this.emit();
+    this.cdRef.markForCheck();
+  }
+
+  // la finestra cambia (ridimensionamento, rotazione): il tondo resta dentro
+  @HostListener('window:resize')
+  onResize(): void {
+    if (this.pos) this.moveTo(this.pos, false);
+  }
+
+  // ---- gesti -----------------------------------------------------------------------------------
+
+  onPointerDown(e: PointerEvent): void {
+    if (!this.pos || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    this.gesture.down({ x: e.clientX, y: e.clientY }, this.pos);
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { }
+  }
+
+  onPointerMove(e: PointerEvent): void {
+    const p = this.gesture.move({ x: e.clientX, y: e.clientY });
+    if (!p) return;
+    if (!this.dragging) { this.dragging = true; }
+    this.moveTo(p, false);
+  }
+
+  onPointerUp(e: PointerEvent): void {
+    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { }
+    const wasDrag = this.gesture.up();
+    this.dragging = false;
+    if (wasDrag) {
+      this.suppressClick = true;            // il clic che segue il rilascio non deve accendere/spegnere
+      setTimeout(() => this.suppressClick = false, 0);
+      if (this.pos) this.moveTo(this.pos, true);
+    }
+    this.cdRef.markForCheck();
+  }
+
+  onClick(e: Event): void {
+    if (this.suppressClick) { e.preventDefault(); return; }
+    this.chatPreference.toggleAssistant();
+  }
+
+  onKeyDown(e: KeyboardEvent): void {
+    if (!e.altKey || !this.pos) return;
+    const { w, h } = this.viewport();
+    const p = moveByKey(this.pos, e.key, e.shiftKey, w, h);
+    if (!p) return;
+    e.preventDefault();
+    this.moveTo(p, true);
+  }
+}
