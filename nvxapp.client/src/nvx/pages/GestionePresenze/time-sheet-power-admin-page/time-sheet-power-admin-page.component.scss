@@ -341,14 +341,14 @@ app-time-sheet-power-admin-page .nvx-dip-fisso {
     }
   }
 
-  // mese a scelta e anno, a destra
+  // mese a scelta, a destra, largo solo quanto il testo
   .nvx-dip-fisso-mese {
     margin-inline-start: auto;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
     min-height: 32px;
-    max-width: 180px;
-  }
-
-  .nvx-dip-fisso-anno {
-    color: var(--ion-color-medium);
+    --padding-start: 4px;
+    --padding-end: 0;
   }
 }
