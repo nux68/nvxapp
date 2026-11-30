@@ -21,6 +21,8 @@ const MAX_MOBILE = 2;
 export class PageButtonbarComponent {
 
   @Input() buttonbar: ButtonItem[]=[];
+  /** su mobile quanti pulsanti restano visibili (gli altri nel menu a tre puntini); i dialog li mostrano tutti */
+  @Input() maxMobile: number = MAX_MOBILE;
 
   constructor(public ui: UserInterfaceService) { }
 
@@ -53,13 +55,13 @@ export class PageButtonbarComponent {
       return;
 
     this.chiave = tutti.map(b => b.color + '|' + b.fill).join(',');
-    if (tutti.length <= MAX_MOBILE) {
+    if (tutti.length <= this.maxMobile) {
       this.visibili = [...tutti];
       this.altri = [];
       return;
     }
     // sort stabile: a parita' di peso resta l'ordine della pagina
-    const scelti = [...tutti].sort((a, b) => this.peso(a) - this.peso(b)).slice(0, MAX_MOBILE);
+    const scelti = [...tutti].sort((a, b) => this.peso(a) - this.peso(b)).slice(0, this.maxMobile);
     this.visibili = tutti.filter(b => scelti.includes(b));
     this.altri = tutti.filter(b => !scelti.includes(b));
   }
