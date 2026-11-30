@@ -1,14 +1,15 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
-import { DeadlineDeleteInModel, DeadlineGetInModel, DeadlineModel, DeadlinePutInModel, DeadlineUserModel } from '../../../ClientServer-Service/Infrastructure/Deadline/Models/deadline-model';
+import { DeadlineDeleteInModel, DeadlineGetInModel, DeadlineModel, DeadlinePutInModel, DeadlineUserModel, DeadlineListInModel } from '../../../ClientServer-Service/Infrastructure/Deadline/Models/deadline-model';
 import { DeadlineService } from '../../../ClientServer-Service/Infrastructure/Deadline/deadline.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 /*
  Scadenza inserita a mano (ANALISI_INFRASTRUCTURE_NUOVI_MODULI.md, INF-SVC.3), per gli amministratori dell'azienda:
@@ -24,6 +25,9 @@ import { CollectionDialogService } from '../../../shared/components/infrastructu
 })
 export class DeadlineEditPageComponent extends BasePageConfirmCancelComponent<DeadlineModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   /** utenti dell'azienda selezionabili come responsabili */
   public utenti: DeadlineUserModel[] = [];
 
@@ -34,11 +38,35 @@ export class DeadlineEditPageComponent extends BasePageConfirmCancelComponent<De
               protected override fb: FormBuilder,
               private deadlineService: DeadlineService,
               private collectionDialogService: CollectionDialogService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.scadenza',
+      loadItems: () => {
+        // stessi filtri della pagina elenco da cui si arriva (passati nello stato); senza: tutte le scadenze
+        const filtro = history.state?.filtro;
+        const request = new GenericRequest<DeadlineListInModel>(DeadlineListInModel);
+        request.data.stato = filtro ? filtro.stato : null;
+        request.data.entroGiorni = filtro?.entroGiorni ?? null;
+        request.data.soloMie = !!filtro?.soloMie;
+        return this.deadlineService.DeadlineList(request).pipe(
+          map(res => [...(res.success && res.data ? res.data.deadline : [])]
+            .sort((a, b) => (a.dataScadenza ?? '').localeCompare(b.dataScadenza ?? ''))
+            .map(x => ({ id: x.id, descrizione: x.descrizione ?? '', dettaglio: (x.dataScadenza ?? '').substring(0, 10) })))); },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
 
     this.btnDelete = userInterfaceService.Btn_Cancella;
     this.btnDelete.event = () => this.cancella();
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string { return this.transloco.translate('pages.deadlineEdit.title'); }
@@ -75,7 +103,8 @@ export class DeadlineEditPageComponent extends BasePageConfirmCancelComponent<De
       catchError((error) => {
         console.error('Errore durante la chiamata API:', error);
         return of(null);
-      })
+      }),
+      this.nav.afterLoad()
     );
   };
 
@@ -99,6 +128,8 @@ export class DeadlineEditPageComponent extends BasePageConfirmCancelComponent<De
 
   // in caso di errore si resta sulla pagina
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (saved)
       this.navCtrl.back();
   }
