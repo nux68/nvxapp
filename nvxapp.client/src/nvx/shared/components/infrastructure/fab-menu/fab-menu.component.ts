@@ -470,7 +470,22 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => this.languageService.setLanguage(action.value as Language), 1500);
     } else if (action.action === 'impersonate' && action.value) {
       this.impersona(action.value);
+    } else if (action.action === 'returnToAdmin') {
+      this.tornaAdAdmin();
     }
+  }
+
+  // "torna ad admin": come la barra "torna indietro" in alto, torna all'utente del login (il primo della cronologia)
+  // e alla pagina da cui si era partiti
+  private tornaAdAdmin() {
+    const login = this.userNavigationService.userCronology?.[0]?.userData?.id;
+    if (!login || !this.userNavigationService.UserCanGoBack)
+      return;
+    const vai = () => this.userNavigationService.UserGoTo(login);
+    if (this.isModalOpen)
+      this.chatModal.dismiss(null, 'navigate').then(vai);
+    else
+      vai();
   }
 
   // "impersona <dipendente>": come il pulsante "Impersona" delle liste utenti. Il server (UserLoad) controlla di nuovo
