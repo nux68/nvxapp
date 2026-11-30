@@ -16,6 +16,7 @@ import { Par_CausaliModel, TipoValore } from '../../../ClientServer-Service/Gest
 import { SharedParameterGestionePresenzeService, ParTable } from '../../../shared/shared-parameter-gestione-presenze.service';
 import { TranslocoService } from '@jsverse/transloco';
 import { Az_SubCommessaAttivita_4FullListModel } from '../../../ClientServer-Service/GestionePresenze/Az_SubCommessaAttivita/Models/az-subcommessa-attivita-model';
+import { ParametroNavigazione, perDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 
 
 
@@ -43,6 +44,9 @@ export class OrariEditPageComponent extends BasePageConfirmCancelComponent<Par_O
   public pausaBreveAttiva: boolean = false;
   public pausaBreve: Par_OrarioPausaModel = OrariEditPageComponent.NuovaPausa(PausaTipo.Breve);
 
+  /** navigazione tra gli orari (stesso ordine della lista: per descrizione) */
+  public readonly nav: ParametroNavigazione;
+
   constructor(
     protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
@@ -59,6 +63,37 @@ export class OrariEditPageComponent extends BasePageConfirmCancelComponent<Par_O
     this.btnEdit = this.userInterfaceService.Btn_Modifica;
     this.btnEdit.event = this.handleButtonEditClick;
 
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.orario',
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Par_Orario ?? [])].sort(perDescrizione)
+        .map(o => ({ id: o.id, descrizione: o.descrizione, dettaglio: o.codice }))),
+      form: () => this._editForm, model: () => this._editModel,
+      // intervalli e pause si modificano fuori dal form; gli intervalli sono ordinati come li mostra la pagina
+      extraState: () => [
+        [...(this.par_OrarioIntervalloHH ?? [])].sort((a, b) => a.numCoppia - b.numCoppia),
+        this.pausaPranzoModalita, this.pausaPranzo, this.pausaBreveAttiva, this.pausaBreve
+      ],
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      // si resta nella scheda in cui si e' (se il nuovo orario non ha quella scheda si torna alla prima)
+      onLoaded: () => {
+        const visibile = this.currSection === 'sez1'
+          || (this.currSection === 'sez3' ? this.isSez3Visible : this.isSez2Visible);
+        if (!visibile)
+          this.currSection = 'sez1';
+      }
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   get Title(): string {
@@ -100,7 +135,8 @@ export class OrariEditPageComponent extends BasePageConfirmCancelComponent<Par_O
           catchError((error) => {
             console.error('Errore durante il caricamento dei dati:', error);
             return of(null);
-          })
+          }),
+          this.nav.afterLoad()
         );
     }
     else {

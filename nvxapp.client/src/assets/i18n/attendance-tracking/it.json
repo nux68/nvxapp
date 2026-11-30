@@ -1454,6 +1454,20 @@
         "cerca": "Cerca per codice o descrizione",
         "nessuno": "Nessun modello di export trovato."
       },
+      "parametroSelectorModal": {
+        "cerca": "Cerca per descrizione o codice",
+        "nessuno": "Nessun elemento trovato.",
+        "titoli": {
+          "giustificativo": "Scegli il giustificativo",
+          "causale": "Scegli la causale",
+          "orario": "Scegli l'orario",
+          "festivita": "Scegli la festività",
+          "turno": "Scegli il turno",
+          "tipoSpesa": "Scegli il tipo di spesa",
+          "formula": "Scegli la formula",
+          "profiloFormule": "Scegli il profilo formule"
+        }
+      },
       "seletionParProfiloOrarioDialog": {
         "title": "Scegli il profilo orario",
         "cerca": "Cerca per codice o descrizione",

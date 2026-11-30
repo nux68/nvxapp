@@ -24,6 +24,8 @@ import { TimeSheet_Export_Anteprima_InModel, TimeSheet_Export_Anteprima_OutModel
 import { Dip_AnagraficaModel } from '../../../ClientServer-Service/GestionePresenze/Dip_Anagrafica/Models/dip-anagrafica-model';
 import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
 import { TranslocoService } from '@jsverse/transloco';
+import { ParametroNavigazione, perDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
+import { SeletionParExportCauDialogComponent, SeletionParExportCauDialogResult } from '../../../shared/components/GestionePresenze/seletion-par-export-cau-dialog/seletion-par-export-cau-dialog.component';
 
 @Component({
   selector: 'app-export-cau-edit-page',
@@ -66,6 +68,9 @@ export class ExportCauEditPageComponent extends BasePageConfirmCancelComponent<P
   public duplicaDa: number | null = null;
   public documentiDaCopiare = 0;
 
+  /** navigazione tra i modelli di export (stesso ordine della lista: per descrizione) */
+  public readonly nav: ParametroNavigazione;
+
   constructor(
     protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
@@ -92,9 +97,35 @@ export class ExportCauEditPageComponent extends BasePageConfirmCancelComponent<P
 
     this.btnDelete = userInterfaceService.Btn_Cancella;
     this.btnDelete.event = this.handleButtonDeleteClick;
+
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Par_ExportCau ?? [])].sort(perDescrizione)
+        .map(m => ({ id: m.id, descrizione: m.descrizione, dettaglio: m.codice }))),
+      form: () => this._editForm, model: () => this._editModel,
+      // le causali del modello si modificano fuori dal form (dialog, cancellazione)
+      extraState: () => this.par_ExportCau_Causali,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      // anteprima e testo aperto appartengono al modello aperto; la scheda resta quella in cui si e'
+      resetOnNavigate: () => { this.anteprima = null; this.erroreAnteprima = null; this.testoAperto = null; this.erroreDoc = null; },
+      // dialog gia' esistente per i modelli di export
+      pick: async () => {
+        const modal = await this.modalCtrl.create({ component: SeletionParExportCauDialogComponent });
+        await modal.present();
+        const { data, role } = await modal.onWillDismiss<SeletionParExportCauDialogResult>();
+        return role === 'confirm' && data?.id ? data.id : null;
+      }
+    });
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     super.ionViewWillEnter();
     this.setfabMenuService();
   }
@@ -154,7 +185,8 @@ export class ExportCauEditPageComponent extends BasePageConfirmCancelComponent<P
         catchError((error) => {
           console.error('Errore durante il caricamento dei dati:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {

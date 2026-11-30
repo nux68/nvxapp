@@ -14,9 +14,10 @@ import { EditParProfiloFormuleDettDialogComponent } from '../../../shared/compon
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { ParFormuleService } from '../../../ClientServer-Service/GestionePresenze/Par_Formule/par-formule.service';
 import { ParProfiloFormuleService } from '../../../ClientServer-Service/GestionePresenze/Par_ProfiloFormule/par-profilo-formule.service';
+import { ParametroNavigazione, perCodice } from '../../../Utility/GestionePresenze/parametro-navigazione';
 import { FORMULA_FASE_TESTO, FormulaFase, Par_FormuleInModel, Par_FormuleModel } from '../../../ClientServer-Service/GestionePresenze/Par_Formule/Models/par-formule-model';
 import {
-  Par_ProfiloFormule_DuplicaInModel, Par_ProfiloFormuleDettModel, Par_ProfiloFormuleGetInModel, Par_ProfiloFormuleModel, Par_ProfiloFormulePutInModel
+  Par_ProfiloFormule_DuplicaInModel, Par_ProfiloFormuleDettModel, Par_ProfiloFormuleGetInModel, Par_ProfiloFormuleInModel, Par_ProfiloFormuleModel, Par_ProfiloFormulePutInModel
 } from '../../../ClientServer-Service/GestionePresenze/Par_ProfiloFormule/Models/par-profilo-formule-model';
 
 // modifica di un profilo formule: testata + righe (formula, ordine, fase, Dal/Al, sospesa). Le righe si salvano con la testata.
@@ -31,6 +32,8 @@ export class ProfiloFormuleEditPageComponent extends BasePageConfirmCancelCompon
   public righe: Par_ProfiloFormuleDettModel[] = [];
   public formule: Par_FormuleModel[] = [];
   public duplicaCodice = '';
+  /** navigazione tra i profili formule (stesso ordine della lista: per codice) */
+  public readonly nav: ParametroNavigazione;
 
   public readonly columns: NvxListColumn<Par_ProfiloFormuleDettModel>[];
   public actions: NvxListAction<Par_ProfiloFormuleDettModel>[] = [];
@@ -66,6 +69,20 @@ export class ProfiloFormuleEditPageComponent extends BasePageConfirmCancelCompon
     this.btnDelete = userInterfaceService.Btn_Cancella;
     this.btnDelete.event = this.cancellaRiga;
     this.actions = [{ button: this.btnDelete, inMenu: true }, { button: this.btnEdit, iconOnly: true }];
+
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.profiloFormule',
+      loadItems: () => this.parProfiloFormuleService.GetAll(new GenericRequest<Par_ProfiloFormuleInModel>(Par_ProfiloFormuleInModel)).pipe(
+        map(res => [...(res.data?.par_ProfiloFormule ?? [])].sort(perCodice)
+          .map(p => ({ id: p.id, descrizione: p.descrizione, dettaglio: p.codice })))),
+      form: () => this._editForm, model: () => this._editModel,
+      // le righe si modificano fuori dal form (dialog, cancellazione)
+      extraState: () => this.righe,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      resetOnNavigate: () => { this.duplicaCodice = ''; }
+    });
   }
 
   get Title(): string { return this.transloco.translate('attendance.pages.profiloFormuleEdit.title'); }
@@ -78,6 +95,7 @@ export class ProfiloFormuleEditPageComponent extends BasePageConfirmCancelCompon
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     super.ionViewWillEnter();
     const request = new GenericRequest<Par_FormuleInModel>(Par_FormuleInModel);
     this.parFormuleService.GetAll(request).subscribe(res => this.formule = res.data?.par_Formule ?? []);
@@ -98,7 +116,8 @@ export class ProfiloFormuleEditPageComponent extends BasePageConfirmCancelCompon
         this.righe = res.data?.par_ProfiloFormuleDett ?? [];
         return res.data?.par_ProfiloFormule ?? null;
       }),
-      catchError(error => { console.error('Errore durante la chiamata API:', error); return of(null); })
+      catchError(error => { console.error('Errore durante la chiamata API:', error); return of(null); }),
+      this.nav.afterLoad()
     );
   };
 
@@ -113,6 +132,7 @@ export class ProfiloFormuleEditPageComponent extends BasePageConfirmCancelCompon
   };
 
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved)) return;
     if (saved) this.navCtrl.back();
   }
 
