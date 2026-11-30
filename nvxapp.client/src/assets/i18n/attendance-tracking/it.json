@@ -380,7 +380,7 @@
           "formulaProfilesNote": "Profilo formule del rapporto per periodo: al calcolo della giornata si eseguono le formule del profilo valido quel giorno.",
           "noFormulaProfile": "Nessun profilo formule: il calcolo non esegue formule.",
           "confirmDeleteFormulaProfile": "Confermi la cancellazione del profilo formule?",
-        "title": "User Department Edit",
+        "title": "Modifca utente",
         "segPersonalData": "Anagrafica",
         "segShort": {
           "segPersonalData": "Anag",
