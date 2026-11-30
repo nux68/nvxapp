@@ -1,0 +1,11 @@
+
+// giustificativo a ore: accanto al "dalle" l'ora di fine calcolata (dalle + ore)
+.nvx-dalle-riga {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nvx-alle {
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+}
