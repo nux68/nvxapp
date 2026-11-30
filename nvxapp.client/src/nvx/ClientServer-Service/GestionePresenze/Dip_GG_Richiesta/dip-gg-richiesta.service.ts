@@ -19,7 +19,9 @@ import {
   Dip_GG_Richiesta_Get_4Calculation_InModel,
   Dip_GG_Richiesta_Get_4Calculation_OutModel,
   Dip_GG_Richiesta_NotaSpesaUpdate_InModel,
-  Dip_GG_Richiesta_NotaSpesaUpdate_OutModel
+  Dip_GG_Richiesta_NotaSpesaUpdate_OutModel,
+  Dip_GG_Richiesta_AnnullaApprovata_InModel,
+  Dip_GG_Richiesta_AnnullaApprovata_OutModel
 } from './Models/dip-gg-richiesta-model';
 
 @Injectable({
@@ -86,6 +88,11 @@ export class DipGGRichiestaService {
         })
       );
 
+  }
+
+  /** annulla una richiesta approvata dal calendario HR (revoca auto-approvata, con nota e notifica al dipendente) */
+  AnnullaApprovata(model: GenericRequest<Dip_GG_Richiesta_AnnullaApprovata_InModel>): Observable<GenericResult<Dip_GG_Richiesta_AnnullaApprovata_OutModel>> {
+    return this.http.post<GenericResult<Dip_GG_Richiesta_AnnullaApprovata_OutModel>>(environment.remoteData.apiUri + 'Dip_GG_Richiesta/AnnullaApprovata', model);
   }
 
   Dip_GG_Richiesta_Get_4Calculation(model: GenericRequest<Dip_GG_Richiesta_Get_4Calculation_InModel>): Observable<GenericResult<Dip_GG_Richiesta_Get_4Calculation_OutModel>> {

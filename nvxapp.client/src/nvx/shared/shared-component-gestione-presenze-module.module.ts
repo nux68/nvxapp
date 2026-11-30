@@ -17,7 +17,7 @@ import { ParCompetenzaToLongTextPipe } from './pipe/GestionePresenze/par-compete
 import { AzCommessaToLongTextPipe } from './pipe/GestionePresenze/az-commessa-to-long-text.pipe';
 import { AzClienteToLongTextPipe } from './pipe/GestionePresenze/az-cliente-to-long-text.pipe';
 import { SediRepartoUserNavigationComponent } from './components/GestionePresenze/sedi-reparto-user-navigation/sedi-reparto-user-navigation.component';
-import { IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCheckbox, IonChip, IonCol, IonContent, IonDatetime, IonDatetimeButton, IonGrid, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote, IonRadio, IonRadioGroup, IonRange, IonRow, IonSearchbar, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonText, IonTitle, IonToggle, IonToolbar } from '@ionic/angular';
+import { IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCheckbox, IonChip, IonCol, IonContent, IonDatetime, IonDatetimeButton, IonGrid, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote, IonRadio, IonRadioGroup, IonRange, IonRow, IonSearchbar, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonText, IonTextarea, IonTitle, IonToggle, IonToolbar } from '@ionic/angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AzSediRepartoToLongTextPipe } from './pipe/GestionePresenze/az-sedireparto-to-long-text.pipe';
 import { SeletionSediRepartoDialogComponent } from './components/GestionePresenze/seletion-sedi-reparto-dialog/seletion-sedi-reparto-dialog.component';
@@ -49,6 +49,7 @@ import { TipoContatoreToLongTextPipe } from './pipe/GestionePresenze/tipo-contat
 import { CartellinoQuadraturaComponent } from './components/GestionePresenze/cartellino-quadratura/cartellino-quadratura.component';
 import { EditDipRapportoAutovettureDialogComponent } from './components/GestionePresenze/edit-dip-rapporto-autovetture-dialog/edit-dip-rapporto-autovetture-dialog.component';
 import { RimborsoKmDialogComponent } from './components/GestionePresenze/rimborso-km-dialog/rimborso-km-dialog.component';
+import { AnnullaRichiestaDialogComponent } from './components/GestionePresenze/annulla-richiesta-dialog/annulla-richiesta-dialog.component';
 import { ParametroSelectorModalComponent } from './components/GestionePresenze/parametro-selector-modal/parametro-selector-modal.component';
 
 @NgModule({
@@ -66,13 +67,13 @@ import { ParametroSelectorModalComponent } from './components/GestionePresenze/p
     EditDipGGCausaliDialogComponent, EditDipGGTimbraturaDialogComponent,
     EditDipGGGiustificativiDialogComponent, EditParExportCauCausaliComponentComponent,
     CartellinoQuadraturaComponent,
-    EditDipRapportoAutovettureDialogComponent, RimborsoKmDialogComponent,
+    EditDipRapportoAutovettureDialogComponent, RimborsoKmDialogComponent, AnnullaRichiestaDialogComponent,
   ],
   imports: [
     SharedComponentInfrastructureModule,
     CommonModule,
     ParametroSelectorModalComponent,
-    IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCheckbox, IonChip, IonCol, IonContent, IonDatetime, IonDatetimeButton, IonGrid, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote, IonRadio, IonRadioGroup, IonRange, IonRow, IonSearchbar, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonText, IonTitle, IonToggle, IonToolbar,
+    IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCheckbox, IonChip, IonCol, IonContent, IonDatetime, IonDatetimeButton, IonGrid, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote, IonRadio, IonRadioGroup, IonRange, IonRow, IonSearchbar, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonText, IonTextarea, IonTitle, IonToggle, IonToolbar,
     FormsModule,
     ReactiveFormsModule,
     TipoTimbraturaToLongTextPipe, TipoTimbraturaToShortTextPipe, ParGiustificativiToLongTextPipe, ParGiustificativiToShortTextPipe, ParCausaliToShortTextPipe, ParCausaliToLongTextPipe,
@@ -96,7 +97,7 @@ import { ParametroSelectorModalComponent } from './components/GestionePresenze/p
     EditParOrarioDettaglioOrarioIntervalloHHDialogComponent, TimeSheetEngineCallerComponent, EditParExportCauCausaliComponentComponent,
     EditDipGGCausaliDialogComponent, EditDipGGTimbraturaDialogComponent,
     EditDipGGGiustificativiDialogComponent, CartellinoQuadraturaComponent,
-    EditDipRapportoAutovettureDialogComponent, RimborsoKmDialogComponent,
+    EditDipRapportoAutovettureDialogComponent, RimborsoKmDialogComponent, AnnullaRichiestaDialogComponent,
     ParametroSelectorModalComponent,
     ParOrarioToCodicePipe, ParOrarioToLongTextPipe, ImportoEuroPipe,
     TipoContatoreToLongTextPipe
