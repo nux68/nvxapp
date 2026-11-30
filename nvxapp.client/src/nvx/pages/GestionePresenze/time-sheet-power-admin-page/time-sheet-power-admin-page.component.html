@@ -14,7 +14,7 @@
         {{ nomeDipendente }}
         <ion-icon slot="end" name="chevron-down-outline"></ion-icon>
       </ion-button>
-      <!-- mese: stessa scelta del mese in alto (cambia il periodo come quella) -->
+      <!-- mese: stessa scelta del mese in alto (cambia il periodo come quella); larga solo quanto serve -->
       @if (navDipendenti) {
         <ion-select class="nvx-dip-fisso-mese" interface="popover" [value]="navDipendenti.selectedMonth"
           (ionChange)="cambiaMese($event.detail.value)" [attr.aria-label]="'attendance.components.sediRepartoUserNavigation.mese' | transloco">
@@ -22,7 +22,6 @@
             <ion-select-option [value]="mese.value">{{ mese.name }}</ion-select-option>
           }
         </ion-select>
-        <span class="nvx-dip-fisso-anno">{{ navDipendenti.selectedYear }}</span>
       }
     </div>
   }
