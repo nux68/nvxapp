@@ -152,6 +152,13 @@
       "messagePlaceholder": "Empty = default text"
     },
     "pages": {
+      "navTitoli": {
+        "cliente": "Choose the customer",
+        "lead": "Choose the lead",
+        "offerta": "Choose the offer",
+        "richiesta": "Choose the request",
+        "valore": "Choose the value"
+      },
       "customerList": {
         "title": "Customers",
         "new": "New customer",

@@ -152,6 +152,13 @@
       "messagePlaceholder": "Vuoto = testo predefinito"
     },
     "pages": {
+      "navTitoli": {
+        "cliente": "Scegli il cliente",
+        "lead": "Scegli il lead",
+        "offerta": "Scegli l'offerta",
+        "richiesta": "Scegli la richiesta",
+        "valore": "Scegli il valore"
+      },
       "customerList": {
         "title": "Clienti",
         "new": "Nuovo cliente",
