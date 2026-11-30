@@ -50,6 +50,8 @@ export interface ParametroNavigazioneConfig {
   /** form e modello della pagina (per riconoscere le modifiche non salvate) */
   form: () => FormGroup | null | undefined;
   model: () => unknown;
+  /** valore del form da fotografare, se diverso da getRawValue() (es. per escludere i controlli di sola selezione) */
+  formValue?: () => unknown;
   /** stato fuori dal form (liste interne, interruttori, ...) da includere nella fotografia */
   extraState?: () => unknown;
   /** avvia il salvataggio della pagina (ButtonConfirmClickEv), che poi chiama AfterSave */
@@ -69,6 +71,9 @@ export const perDescrizione = <T extends { descrizione?: string | null }>(a: T, 
   (a.descrizione ?? '').localeCompare(b.descrizione ?? '');
 export const perCodice = <T extends { codice?: string | null }>(a: T, b: T): number =>
   (a.codice ?? '').localeCompare(b.codice ?? '');
+/** prima le voci di default, poi per descrizione (competenze, attivita', sedi, reparti) */
+export const perDefaultEDescrizione = <T extends { default?: boolean | null; descrizione?: string | null }>(a: T, b: T): number =>
+  a.default === b.default ? (a.descrizione ?? '').localeCompare(b.descrizione ?? '') : (a.default ? -1 : 1);
 
 export class ParametroNavigazione {
 
@@ -125,7 +130,7 @@ export class ParametroNavigazione {
   private state(): string | null {
     const model = this.cfg.model();
     const form = this.cfg.form();
-    return model && form ? JSON.stringify({ form: form.getRawValue(), model, extra: this.cfg.extraState?.() }) : null;
+    return model && form ? JSON.stringify({ form: this.cfg.formValue ? this.cfg.formValue() : form.getRawValue(), model, extra: this.cfg.extraState?.() }) : null;
   }
 
   /** ci sono modifiche non salvate (form, modello o liste interne cambiati dopo il caricamento) */

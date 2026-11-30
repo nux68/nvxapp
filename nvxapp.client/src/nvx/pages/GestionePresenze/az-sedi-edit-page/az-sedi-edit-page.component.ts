@@ -1,13 +1,14 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { Observable } from 'rxjs/internal/Observable';
 import { map, catchError, of } from 'rxjs';
 import { StringHelperService } from '../../../Utility/infrastructure/string-helper.service';
 import { SharedParameterGestionePresenzeService, ParTable } from '../../../shared/shared-parameter-gestione-presenze.service';
+import { ParametroNavigazione, perDefaultEDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 import { RefresherService } from '../../../Utility/GestionePresenze/refresher.service';
 import { AzSediService } from '../../../ClientServer-Service/GestionePresenze/Az_Sedi/az-sedi.service';
 import { Az_SediModel, Az_SediGetInModel, Az_SediPutInModel, Az_SediGetOutModel } from '../../../ClientServer-Service/GestionePresenze/Az_Sedi/Models/az-sedi-model';
@@ -28,6 +29,9 @@ export class AzSediEditPageComponent extends BasePageConfirmCancelComponent<Az_S
   public currSection: string = "sez1";
   public _par_Attivita: Par_AttivitaModel[] = [];
 
+  /** navigazione tra le sedi (stesso ordine della lista: prima le predefinite, poi per descrizione) */
+  public readonly nav: ParametroNavigazione;
+
   constructor(protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
     protected override fb: FormBuilder,
@@ -35,12 +39,29 @@ export class AzSediEditPageComponent extends BasePageConfirmCancelComponent<Az_S
     private stringHelperService: StringHelperService,
     private azSediService: AzSediService,
     private refresherService: RefresherService,
-    private transloco: TranslocoService) {
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.sede',
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Az_Sedi ?? [])].sort(perDefaultEDescrizione)
+        .map(s => ({ id: s.id, descrizione: s.descrizione }))),
+      // le attivita' collegate (spunte) stanno nel modello, che e' nella fotografia
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   override ionViewWillEnter() {
 
+    this.nav.enter();
     super.ionViewWillEnter();
     this._par_Attivita = this.sharedParameterGestionePresenzeService.Par_Attivita;
   }
@@ -67,7 +88,8 @@ export class AzSediEditPageComponent extends BasePageConfirmCancelComponent<Az_S
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     } else {
       return new Observable<Az_SediGetOutModel | null>((subscriber) => {
