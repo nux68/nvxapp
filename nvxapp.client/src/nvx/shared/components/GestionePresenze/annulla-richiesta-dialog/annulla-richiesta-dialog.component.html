@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{Title}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <form [formGroup]="_editForm">
+
+    <ion-card>
+      <ion-card-content>
+
+        @if (descrizione) {
+          <p class="ar-richiesta"><strong>{{ descrizione }}</strong></p>
+        }
+        <p class="ar-avviso">{{ 'attendance.components.annullaRichiestaDialog.info' | transloco }}</p>
+
+        <ion-item>
+          <ion-textarea formControlName="nota" [label]="'attendance.components.annullaRichiestaDialog.nota' | transloco" labelPlacement="floating"
+                        [placeholder]="'attendance.components.annullaRichiestaDialog.notaPlaceholder' | transloco"
+                        [autoGrow]="true" [rows]="4" [counter]="true" [maxlength]="notaMax"></ion-textarea>
+        </ion-item>
+
+      </ion-card-content>
+    </ion-card>
+
+  </form>
+
+</ion-content>
+
+<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>

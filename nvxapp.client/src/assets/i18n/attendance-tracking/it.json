@@ -345,6 +345,7 @@
         "pendingReconciliation": "in attesa di quadratura",
         "approveRequest": "Approva richiesta",
         "rejectRequest": "Rifiuta richiesta",
+        "cancelApprovedRequest": "Annulla richiesta approvata",
         "editReasonCode": "Modifica causale",
         "deleteReasonCode": "Cancella causale",
         "addReasonCode": "Aggiungi causale",
@@ -1633,6 +1634,12 @@
         "targaMaxLength": "Targa non può superare i 15 caratteri.",
         "rimborsoKM": "Rimborso per km (€)",
         "rimborsoKMNonValido": "Indica un rimborso per km valido (zero o maggiore)."
+      },
+      "annullaRichiestaDialog": {
+        "title": "Annulla richiesta approvata",
+        "info": "La richiesta verrà annullata subito e il dipendente riceverà una notifica con la nota. L'operazione toglie i movimenti generati dalla richiesta e ricalcola il giorno.",
+        "nota": "Nota (facoltativa)",
+        "notaPlaceholder": "Motivo dell'annullamento, visibile al dipendente"
       },
       "rimborsoKmDialog": {
         "title": "Rimborso chilometrico",

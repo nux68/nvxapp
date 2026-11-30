@@ -221,6 +221,15 @@ export class Dip_GG_Richiesta_SetState_OutModel extends ModelResult {
 
 }
 
+// annullamento di una richiesta approvata da parte dell'HR (calendario HR): revoca auto-approvata, con nota facoltativa
+export class Dip_GG_Richiesta_AnnullaApprovata_InModel {
+  public idDip_GG_Richiesta: number = 0;
+  public nota: string | null = null;
+}
+export class Dip_GG_Richiesta_AnnullaApprovata_OutModel extends ModelResult {
+  public dip_GG_Richiesta: Dip_GG_RichiestaModel | null = null;
+}
+
 
 export class Dip_GG_Richiesta_Get_4Calculation_InModel {
   public usersId: string[] = [];
