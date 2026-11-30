@@ -439,6 +439,39 @@ ion-fab.nvx-fab {
   }
 }
 
+// invio automatico (assistente acceso): barra che si svuota nel tempo dell'attesa, sul bordo basso del riquadro
+.nvx-voice-notice .nvx-voice-countdown {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  border-radius: 0 0 var(--nvx-radius-lg) var(--nvx-radius-lg);
+  background: var(--ion-color-primary);
+  transform-origin: left center;
+  animation-name: nvx-voice-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes nvx-voice-countdown {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+.nvx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nvx-voice-notice .nvx-voice-countdown { animation: none; transform: none; display: none; } // resta il numero nel pulsante
+}
+
 // vicino al personaggio dell'assistente: posizione data dal componente (left, top o bottom, width), niente centratura
 .nvx-voice-notice.nvx-near-assistant {
   top: auto;
