@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using nvxapp.server.data.Infrastructure.Tenancy;
@@ -15,6 +16,8 @@ using System.Text;
 
 namespace nvxapp.server.service.HubAI
 {
+    // Solo connessioni con il token di login (nel browser arriva da access_token in query string, vedi InstallAuthentication)
+    [Authorize]
     public class SignalRHub : Hub
     {
         /*
