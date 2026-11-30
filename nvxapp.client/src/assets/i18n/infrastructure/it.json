@@ -1609,7 +1609,8 @@
       "voiceSendWords": "invia|esegui|vai",
       "voiceCancelWords": "annulla|cancella",
       "assistantOn": "Assistente acceso: tocca per spegnerlo",
-      "assistantOff": "Assistente spento: tocca per accenderlo"
+      "assistantOff": "Assistente spento: tocca per accenderlo",
+      "assistantMoveHint": "trascinalo per spostarlo, oppure Alt + frecce"
     },
     "httpBackgroundErrorDialog": {
       "title": "Si è verificato un errore",
