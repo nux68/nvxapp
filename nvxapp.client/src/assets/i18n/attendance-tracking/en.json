@@ -761,7 +761,7 @@
         "fatto": "Done",
         "dalle": "From",
         "dalleObbligatorio": "Enter the time the absence justification starts (from).",
-        "intervallo": "Interval"
+        "alle": "to"
       },
       "notaSpeseAdmin": {
         "title": "Expense review",
@@ -1363,7 +1363,7 @@
         "valore": "Value",
         "dalle": "From",
         "dalleObbligatorio": "Enter the start time (from) of the hour-based absence justification.",
-        "intervallo": "Interval"
+        "alle": "to"
       },
       "editDipGgTimbraturaDialog": {
         "title": "Clocking",
