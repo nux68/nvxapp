@@ -401,7 +401,8 @@
       "changePassword": "Cambia password",
       "needNetwork": "Serve la rete per il primo accesso: questo dispositivo non è ancora stato usato con un account.",
       "offlineAvailable": "Senza rete puoi continuare a lavorare come {{name}}.",
-      "workOffline": "Lavora senza rete"
+      "workOffline": "Lavora senza rete",
+      "serverUnreachable": "Il server non risponde: controlla di essere sulla rete giusta. Puoi comunque provare ad accedere."
     },
     "logout": {
       "title": "Logout",
@@ -1408,7 +1409,7 @@
       "sendNow": "Invia ora",
       "willSend": "Verranno inviati appena la rete torna.",
       "sendResult": "Inviati: {{sent}}. Da ritentare: {{failed}}.",
-      "sendNotPossible": "Invio non possibile ora: riprova quando la rete è stabile."
+      "sendNotPossible": "Invio non riuscito: il server non risponde. Controlla di essere sulla rete giusta e riprova; i dati restano sul dispositivo."
     },
     "offlinePin": {
       "chooseTitle": "Scegli il PIN",

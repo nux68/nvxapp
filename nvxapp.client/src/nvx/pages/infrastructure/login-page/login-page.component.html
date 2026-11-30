@@ -17,6 +17,9 @@
         @if (serveRete) {
           <ion-note color="warning" class="nvx-login-offline">{{ 'pages.login.needNetwork' | transloco }}</ion-note>
         }
+        @if (serverNonRisponde) {
+          <ion-note color="warning" class="nvx-login-offline">{{ 'pages.login.serverUnreachable' | transloco }}</ion-note>
+        }
         @if (puoLavorareSenzaRete) {
           <ion-note class="nvx-login-offline">{{ 'pages.login.offlineAvailable' | transloco: { name: nomeUtenteOffline } }}</ion-note>
           <ion-button expand="block" fill="outline" (click)="lavoraSenzaRete()">{{ 'pages.login.workOffline' | transloco }}</ion-button>
