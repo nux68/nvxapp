@@ -396,4 +396,16 @@
     <value>You are now working as {0}.</value>
     <comment>{0} = surname and name</comment>
   </data>
+  <data name="ReturnToAdminDisplayName" xml:space="preserve">
+    <value>Back to admin</value>
+  </data>
+  <data name="ReturnToAdminDescription" xml:space="preserve">
+    <value>stop impersonating and go back to the administrator who logged in.</value>
+  </data>
+  <data name="ReturnToAdminNotImpersonating" xml:space="preserve">
+    <value>You are not impersonating anyone: you are already your own user.</value>
+  </data>
+  <data name="ReturnToAdminDone" xml:space="preserve">
+    <value>Back to the administrator.</value>
+  </data>
 </root>
