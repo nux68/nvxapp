@@ -14,21 +14,13 @@
       }
 
       @if (opzioni.length > 1) {
-        <!-- reparto - attivita' della sede compatibili con il dipendente (AT-TIMB.7) -->
-        <ion-radio-group class="nvx-opzioni" [(ngModel)]="sceltaIndice">
-          <ion-item class="nvx-item-4-title" lines="none"><ion-label>{{ 'attendance.pages.timbraturaQr.choose' | transloco }}</ion-label></ion-item>
+        <!-- reparto - attivita' della sede compatibili con il dipendente (AT-TIMB.7): una combo, come la sede -->
+        <ion-select class="nvx-opzioni" interface="popover" [(ngModel)]="sceltaIndice"
+          [label]="'attendance.pages.timbraturaQr.choose' | transloco" labelPlacement="stacked">
           @for (o of opzioni; track $index) {
-            <ion-item>
-              <ion-radio [value]="$index" justify="start" labelPlacement="end">
-                <div class="nvx-opzione">
-                  <strong>{{ o.reparto || ('attendance.pages.timbraturaKiosk.noDepartment' | transloco) }}</strong>
-                  <span>{{ o.attivita }}</span>
-                  @if (o.commessa) { <small>{{ o.commessa }}</small> }
-                </div>
-              </ion-radio>
-            </ion-item>
+            <ion-select-option [value]="$index">{{ o.reparto || ('attendance.pages.timbraturaKiosk.noDepartment' | transloco) }} · {{ o.attivita }}@if (o.commessa) { · {{ o.commessa }}}</ion-select-option>
           }
-        </ion-radio-group>
+        </ion-select>
       }
 
       <ion-button expand="block" size="large" class="nvx-timbra" [disabled]="inCorso" (click)="timbra()">
