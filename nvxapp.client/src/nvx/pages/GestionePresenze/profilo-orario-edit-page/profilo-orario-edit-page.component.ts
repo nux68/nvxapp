@@ -19,6 +19,8 @@ import { ParProfiloOrarioGGService } from '../../../ClientServer-Service/Gestion
 import { Par_CausaliModel, TipoValore } from '../../../ClientServer-Service/GestionePresenze/Par_Causali/Models/par-causali-model';
 import { Par_GiustificativiModel } from '../../../ClientServer-Service/GestionePresenze/Par_Giustificativi/Models/par-giustificativi-model';
 import { TranslocoService } from '@jsverse/transloco';
+import { ParametroNavigazione, perDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
+import { SeletionParProfiloOrarioDialogComponent, SeletionParProfiloOrarioDialogResult } from '../../../shared/components/GestionePresenze/seletion-par-profilo-orario-dialog/seletion-par-profilo-orario-dialog.component';
 
 @Component({
   selector: 'app-profilo-orario-edit-page',
@@ -55,8 +57,9 @@ export class ProfiloOrarioEditPageComponent extends BasePageConfirmCancelCompone
     { campo: 'idCausale_BancaOre',             etichetta: 'attendance.pages.profiloOrarioEdit.causaleBancaOre',             obbligatoria: false },
   ];
   public orarioTimbratureTipoEnum = OrarioTimbratureTipo;
-  
-  
+
+  /** navigazione tra i profili orario (stesso ordine della lista: per descrizione) */
+  public readonly nav: ParametroNavigazione;
 
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
@@ -78,6 +81,34 @@ export class ProfiloOrarioEditPageComponent extends BasePageConfirmCancelCompone
 
     this.btnAdd = userInterfaceService.Btn_Aggiungi;
     this.btnAdd.event = this.handleButtonAddClick;
+
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Par_ProfiloOrario ?? [])].sort(perDescrizione)
+        .map(p => ({ id: p.id, descrizione: p.descrizione, dettaglio: p.codice }))),
+      form: () => this._editForm, model: () => this._editModel,
+      // i giorni del ciclo si modificano fuori dal form (dialog e aggiunta/rimozione giorni)
+      extraState: () => this.par_ProfiloOrarioGG,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      // dialog gia' esistente per i profili orario
+      pick: async () => {
+        const modal = await this.modalCtrl.create({ component: SeletionParProfiloOrarioDialogComponent });
+        await modal.present();
+        const { data, role } = await modal.onWillDismiss<SeletionParProfiloOrarioDialogResult>();
+        return role === 'confirm' && data?.id ? data.id : null;
+      }
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   get Title(): string {     return this.transloco.translate('attendance.pages.profiloOrarioEdit.title'); }
@@ -145,7 +176,8 @@ export class ProfiloOrarioEditPageComponent extends BasePageConfirmCancelCompone
           catchError((error) => {
             console.error('Errore durante il caricamento dei dati:', error);
             return of(null);
-          })
+          }),
+          this.nav.afterLoad()
         );
     }
     else {

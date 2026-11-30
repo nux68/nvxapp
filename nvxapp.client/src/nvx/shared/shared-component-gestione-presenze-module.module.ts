@@ -49,6 +49,7 @@ import { TipoContatoreToLongTextPipe } from './pipe/GestionePresenze/tipo-contat
 import { CartellinoQuadraturaComponent } from './components/GestionePresenze/cartellino-quadratura/cartellino-quadratura.component';
 import { EditDipRapportoAutovettureDialogComponent } from './components/GestionePresenze/edit-dip-rapporto-autovetture-dialog/edit-dip-rapporto-autovetture-dialog.component';
 import { RimborsoKmDialogComponent } from './components/GestionePresenze/rimborso-km-dialog/rimborso-km-dialog.component';
+import { ParametroSelectorModalComponent } from './components/GestionePresenze/parametro-selector-modal/parametro-selector-modal.component';
 
 @NgModule({
   declarations: [
@@ -70,6 +71,7 @@ import { RimborsoKmDialogComponent } from './components/GestionePresenze/rimbors
   imports: [
     SharedComponentInfrastructureModule,
     CommonModule,
+    ParametroSelectorModalComponent,
     IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCheckbox, IonChip, IonCol, IonContent, IonDatetime, IonDatetimeButton, IonGrid, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote, IonRadio, IonRadioGroup, IonRange, IonRow, IonSearchbar, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonText, IonTitle, IonToggle, IonToolbar,
     FormsModule,
     ReactiveFormsModule,
@@ -95,6 +97,7 @@ import { RimborsoKmDialogComponent } from './components/GestionePresenze/rimbors
     EditDipGGCausaliDialogComponent, EditDipGGTimbraturaDialogComponent,
     EditDipGGGiustificativiDialogComponent, CartellinoQuadraturaComponent,
     EditDipRapportoAutovettureDialogComponent, RimborsoKmDialogComponent,
+    ParametroSelectorModalComponent,
     ParOrarioToCodicePipe, ParOrarioToLongTextPipe, ImportoEuroPipe,
     TipoContatoreToLongTextPipe
   ]

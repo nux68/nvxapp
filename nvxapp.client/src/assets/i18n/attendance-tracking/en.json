@@ -1454,6 +1454,20 @@
         "cerca": "Search by code or description",
         "nessuno": "No export model found."
       },
+      "parametroSelectorModal": {
+        "cerca": "Search by description or code",
+        "nessuno": "No item found.",
+        "titoli": {
+          "giustificativo": "Choose the justification",
+          "causale": "Choose the pay code",
+          "orario": "Choose the work schedule",
+          "festivita": "Choose the holiday",
+          "turno": "Choose the shift",
+          "tipoSpesa": "Choose the expense type",
+          "formula": "Choose the formula",
+          "profiloFormule": "Choose the formula profile"
+        }
+      },
       "seletionParProfiloOrarioDialog": {
         "title": "Choose the work schedule profile",
         "cerca": "Search by code or description",

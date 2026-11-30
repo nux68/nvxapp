@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { TranslocoService } from '@jsverse/transloco';
@@ -8,7 +8,8 @@ import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-ca
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { TurniService } from '../../../ClientServer-Service/GestionePresenze/Turni/turni.service';
-import { Par_TurnoModel, Par_Turno_GetInModel, Par_Turno_PutInModel } from '../../../ClientServer-Service/GestionePresenze/Turni/Models/turni-model';
+import { Par_TurnoModel, Par_Turno_GetAllInModel, Par_Turno_GetInModel, Par_Turno_PutInModel } from '../../../ClientServer-Service/GestionePresenze/Turni/Models/turni-model';
+import { ParametroNavigazione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 import { ParOrarioService } from '../../../ClientServer-Service/GestionePresenze/Par_Orario/par-orario.service';
 import { Par_OrarioModel, Par_Orario_GetAllInModel } from '../../../ClientServer-Service/GestionePresenze/Par_Orario/Models/par-orario-model';
 
@@ -23,6 +24,8 @@ import { Par_OrarioModel, Par_Orario_GetAllInModel } from '../../../ClientServer
 export class TurnoEditPageComponent extends BasePageConfirmCancelComponent<Par_TurnoModel> {
 
   public orari: Par_OrarioModel[] = [];
+  /** navigazione tra i turni (stesso ordine della lista, che non ordina: quello restituito dal server) */
+  public readonly nav: ParametroNavigazione;
 
   constructor(
     protected override navCtrl: NavController,
@@ -30,9 +33,24 @@ export class TurnoEditPageComponent extends BasePageConfirmCancelComponent<Par_T
     protected override fb: FormBuilder,
     private turniService: TurniService,
     private parOrarioService: ParOrarioService,
-    private transloco: TranslocoService
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController
   ) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.turno',
+      loadItems: () => this.turniService.GetAll(new GenericRequest<Par_Turno_GetAllInModel>(Par_Turno_GetAllInModel)).pipe(
+        map(res => (res.data?.par_Turno ?? []).map(t => ({ id: t.id, descrizione: t.descrizione, dettaglio: t.codice })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string { return this.transloco.translate('attendance.pages.turnoEdit.title'); }
@@ -57,7 +75,8 @@ export class TurnoEditPageComponent extends BasePageConfirmCancelComponent<Par_T
         this.orari = orari.data?.par_Orario ?? [];
         return turno.data?.par_Turno ?? null;
       }),
-      catchError(() => of(null))
+      catchError(() => of(null)),
+      this.nav.afterLoad()
     );
   };
 
@@ -72,6 +91,8 @@ export class TurnoEditPageComponent extends BasePageConfirmCancelComponent<Par_T
 
   // con un errore (es. codice duplicato) si resta sulla pagina
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (saved)
       this.navCtrl.back();
   }
