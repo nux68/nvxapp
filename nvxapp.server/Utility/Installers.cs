@@ -93,7 +93,7 @@ namespace nvxapp.server.Utility
         }
         public static void InstallSignalRHub(this WebApplication app)
         {
-            app.MapHub<SignalRHub>("/chathub");
+            app.MapHub<SignalRHub>("/chathub").RequireAuthorization();
         }
         public static IServiceCollection InstallConfiguration(this WebApplicationBuilder builder)
         {
