@@ -37,6 +37,36 @@ export class SpeechService {
   }
 
   
+  /*
+   Sospensione mentre l'assistente parla (EchoGuard): il microfono sentirebbe la sua voce e la tratterebbe come un
+   comando. Si ferma con abort() (non stop(): niente risultati in coda), l'intenzione dell'utente (ascolto continuo
+   acceso) resta e i risultati che arrivassero comunque si scartano. resume() riapre l'ascolto solo se era continuo.
+  */
+  private _suspended = false;
+  public get suspended(): boolean {
+    return this._suspended;
+  }
+
+  public suspend(): void {
+    if (this._suspended) return;
+    this._suspended = true;
+    if (this.pendingTimer) { clearTimeout(this.pendingTimer); this.pendingTimer = null; }
+    this.pendingFull = '';
+    this.setInterim('');
+    if (this.recognition && this.isVoiceCommandActive && !this.pushToTalk) {
+      try { this.recognition.abort(); } catch { }
+    }
+  }
+
+  public resume(): void {
+    if (!this._suspended) return;
+    this._suspended = false;
+    if (this.recognition && this.isVoiceCommandActive && !this.pushToTalk) {
+      this.silentRestarts = 0;
+      try { this.recognition.start(); } catch { }
+    }
+  }
+
   private isVoiceCommandActive = false;
   private _VoiceCommandActive$: BehaviorSubject<boolean > = new BehaviorSubject<boolean>(false);
   public get VoiceCommandActive$(): Observable<boolean > {
@@ -106,6 +136,7 @@ export class SpeechService {
       this.recognition.stop();
       return;
     }
+    this._suspended = false;   // pressione voluta dell'utente (interruzione): vale piu' della sospensione
     this.pushToTalk = true;
     this.pushToTalkAt = Date.now();
     this._PushToTalk$.next(true);
@@ -205,6 +236,7 @@ export class SpeechService {
 
   // ascolto continuo chiuso dal browser mentre l'utente lo vuole acceso: si riavvia
   private restartContinuous(): boolean {
+    if (this._suspended) return true;   // sospeso: l'intenzione dell'utente resta, si riapre con resume()
     if (this.pushToTalk || !this.isVoiceCommandActive || this.fatalError) return false;
     if (++this.silentRestarts > SpeechService.MaxSilentRestarts) return false;
     try {
@@ -237,6 +269,8 @@ export class SpeechService {
       };
 
       this.recognition.onresult = (event: any) => {
+        // mentre l'assistente parla quello che si sente e' la sua voce
+        if (this._suspended) return;
         // risultati definitivi di questo evento; quelli non definitivi solo per l'anteprima
         let resultText = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -264,7 +298,7 @@ export class SpeechService {
 
       this.recognition.onend = () => {
         console.log("⏹️ Riconoscimento terminato.");
-        this.flush();
+        if (this._suspended) { this.pendingFull = ''; } else this.flush();
         this.setInterim('');
         if (this.restartContinuous()) return;
         this.onRecognitionClosed();
