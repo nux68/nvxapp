@@ -378,4 +378,31 @@
   <data name="ChatRequestsTitleMine" xml:space="preserve">
     <value>Tue richieste in attesa: {0}</value>
   </data>
+  <data name="ImpersonateDisplayName" xml:space="preserve">
+    <value>Impersona un dipendente</value>
+  </data>
+  <data name="ImpersonateDescription" xml:space="preserve">
+    <value>lavora come un dipendente dell'azienda (solo amministratori): si cerca per cognome e nome.</value>
+  </data>
+  <data name="ImpersonateEmployeeQuestion" xml:space="preserve">
+    <value>Quale dipendente vuoi impersonare?</value>
+  </data>
+  <data name="ImpersonateEmployeeLabel" xml:space="preserve">
+    <value>Dipendente</value>
+  </data>
+  <data name="ImpersonateNotAllowed" xml:space="preserve">
+    <value>Solo un amministratore può impersonare un dipendente.</value>
+  </data>
+  <data name="ImpersonateNotFound" xml:space="preserve">
+    <value>Nessun dipendente che puoi impersonare corrisponde a "{0}".</value>
+    <comment>{0} = testo cercato</comment>
+  </data>
+  <data name="ImpersonateAmbiguous" xml:space="preserve">
+    <value>Ci sono {0} dipendenti che corrispondono a "{1}": {2}. Dimmi quale.</value>
+    <comment>{0} = quanti, {1} = testo cercato, {2} = elenco</comment>
+  </data>
+  <data name="ImpersonateStarting" xml:space="preserve">
+    <value>Ora lavori come {0}.</value>
+    <comment>{0} = cognome e nome</comment>
+  </data>
 </root>
