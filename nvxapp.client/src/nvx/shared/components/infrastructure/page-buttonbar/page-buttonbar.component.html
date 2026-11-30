@@ -21,11 +21,16 @@
         }
       }
       @else {
+        <!-- desktop: come su mobile, rotondi con la sola icona e il testo nel popup (senza icona resta il testo) -->
         @for (item of buttonbar; track item) {
-          <ion-button size="default" shape="round" (click)="item.event({})" color="{{item.color}}" [disabled]="item.disabled"
-            [fill]="item.fill ?? (item.color === 'primary' ? 'solid' : 'clear')">
-            <ion-icon slot="start" name="{{item.image}}"></ion-icon>
-            {{item.text}}
+          <ion-button [class.rotondo]="item.image" shape="round" (click)="item.event({})" color="{{item.color}}" [disabled]="item.disabled"
+            [fill]="mobileFill(item)" [attr.aria-label]="item.text"
+            [appHoverPopup]="{ content: item.text ?? '' }" [appHoverPopupEnabled]="!!item.text">
+            @if (item.image) {
+              <ion-icon slot="icon-only" name="{{item.image}}"></ion-icon>
+            } @else {
+              {{item.text}}
+            }
           </ion-button>
         }
       }
