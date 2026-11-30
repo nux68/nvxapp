@@ -4,7 +4,7 @@
 >
 > **Obiettivo**: conversazione naturale a voce con un personaggio animato (stile app per imparare le lingue), sopra la chat AI e i comandi vocali già esistenti. Il personaggio è **originale**: niente personaggi o mascotte di terzi.
 
-**Percorso "passo passo" dal 30/11/2026 (sezione 12): passo 1 (preferenza "Chat e voce" e visibilità nel FAB) svolto nel worktree `wt_chatpref`, 11 punti su 13, da provare nell'app e da mergiare. Il piano a 64 punti qui sotto resta come riferimento storico.** **Stato al 30/11/2026: 1 punto su 64 (AS1: autorizzazione della chat chiusa nel worktree, non ancora mergiata, da provare nell'app avviata). Il MVP usa la voce del browser (46 punti, costo zero); la fase Azure è successiva e opzionale (18 punti). Decise dall'utente il 30/11/2026: D1 (Rive 2D, personaggio originale) e D3 (MVP con voce del browser, Azure poi).**
+**Percorso "passo passo" dal 30/11/2026 (sezione 12): passo 1 (preferenza "Chat e voce" e visibilità nel FAB) provato nell'app e mergiato il 30/11/2026; passo 2 (personaggio spostabile che accende i comandi vocali) svolto nel worktree `wt_assist_ui`, da provare nell'app e da mergiare. Il piano a 64 punti qui sotto resta come riferimento storico.**
 
 Legenda: ✅ svolto · ⏳ da fare · 🔍 da valutare. Lo stato si aggiorna nella checklist (sezione 11); la tabella della sezione 10 riassume per area.
 
@@ -456,7 +456,7 @@ Scelte tecniche:
 - **"Lavora come"**: le preferenze delle notifiche non hanno alcun controllo (scrivono per l'utente del token, cioè l'impersonato); la scrittura delle preferenze Chat e voce, invece, viene **rifiutata** quando l'utente del login (`UserIdFirstConnection`) è diverso da quello del token, come fa il lavoro senza rete. La lettura restituisce la preferenza dell'utente del token.
 - Client: `ChatPreferenceStateService` rilegge la preferenza quando cambiano utente o azienda del token (il primo token dopo il login non ha ancora l'azienda), vale solo l'ultima risposta; senza risposta valida resta il valore predefinito.
 
-Passi successivi: **ancora da decidere con l'utente**.
+Passo successivo: vedi il passo 2.
 
 Checklist del passo 1:
 
@@ -471,6 +471,34 @@ Checklist del passo 1:
 - [x] P1.9 Voce "Chat e voce" nel menu a destra della barra in alto (tema e lingua), solo con login
 - [x] P1.10 Test unitari del servizio di stato (visibilità per modalità, assistente spento all'inizio, reset a cambio modalità/utente/azienda/logout, ultima risposta)
 - [x] P1.11 Build server, `ng build` di sviluppo, manuali it/en (`/chatpreference`)
-- [ ] P1.12 Prova nell'app avviata (le 4 modalità, salvataggio e reazione immediata del FAB, tasto assistente, "lavora come") — non fatta
-- [ ] P1.13 Merge verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente)
-- [ ] P2 Passi successivi dell'assistente: da decidere con l'utente
+- [x] P1.12 Prova nell'app avviata (le 4 modalità, salvataggio e reazione immediata del FAB, tasto assistente, "lavora come"): provato il 30/11/2026
+- [x] P1.13 Merge verso gli altri rami nell'ordine di progetto: mergiato e pubblicato il 30/11/2026
+
+### Passo 2: personaggio dell'assistente, spostabile, che usa i comandi vocali
+
+Richiesta dell'utente (30/11/2026): "implementa la UI dell'assistente: deve essere spostabile e, quando attivo, deve funzionare come i comandi vocali: attiva il microfono e apre il pop-up con il testo ricevuto e il bottone per inviarlo. Usa gli stessi oggetti che usano già i comandi vocali."
+
+Decisioni e scelte:
+
+- **Nessun motore nuovo**: accendere l'assistente = accendere i comandi vocali del FAB (`SpeechService.VoiceCommandActive`). Si riusano gli stessi oggetti: riconoscimento vocale, bozza con il pulsante **Invia**, invio al motore della chat, risposte vocali, protezione dall'eco (`echo-guard.ts`, non toccata) e modalità di spegnimento già esistenti (inattività, errore, avviso con **Riattiva**).
+- **Sincronia nei due sensi** (`assistant-voice-sync.ts`, agganciata da `FabMenuComponent`): assistente acceso/spento (tasto del FAB o clic sul personaggio) → microfono acceso/spento; microfono spento dai comandi vocali (o riacceso con Riattiva) → `assistantActive$` segue, solo in modalità Assistente; fuori da Assistente, senza microfono nel FAB, i comandi vocali si spengono. Lo stato on/off resta quello del passo 1: parte spento a inizio sessione, mai salvato.
+- **Personaggio** (`AssistantWidgetComponent` + `AssistantAvatarComponent`, solo disegno): tondo di 68 px visibile solo in modalità Assistente, recuperato dal disegno SVG ritirato e semplificato a quattro stati: a riposo (grigio, occhi chiusi, "zz"), in ascolto (acceso), pensa (chat in corso) e parla (risposta vocale in corso). Nessun pannello, pagina o servizio dell'implementazione ritirata.
+- **Clic o trascinamento**: sotto 5 px è un clic (accende/spegne), oltre è un trascinamento (mouse e touch); il personaggio resta sempre dentro la finestra; posizione ricordata per utente del login nel browser (`localStorage`, con try/catch, come proporzione della finestra); posizione iniziale sopra il FAB senza coprirlo; da tastiera **Alt + frecce** (con Maiusc il triplo); Invio o Spazio accendono/spengono.
+- **Pop-up del testo dettato**: è lo stesso riquadro dei comandi vocali (bozza con testo e pulsante Invia), con la sola posizione cambiata: in modalità Assistente si apre vicino al personaggio, sopra se questo sta nella metà bassa dello schermo e sotto se sta in quella alta, centrato su di lui e dentro la finestra. Fuori dalla modalità Assistente resta dov'era (in alto al centro).
+- **Accessibilità**: il personaggio è un pulsante con `aria-pressed`, `aria-label` e suggerimento di spostamento in it/en, `aria-keyshortcuts` per Alt + frecce, anello di fuoco visibile; `prefers-reduced-motion` ferma tutte le animazioni.
+- **Invio sempre manuale con l'assistente attivo** (richiesta esplicita dell'utente): in modalità Assistente il testo dettato resta in bozza nel riquadro con il pulsante **Invia**, indipendentemente dall'impostazione di invio dei comandi vocali salvata nel browser; quella impostazione **non viene modificata** (fuori dalla modalità Assistente i comandi vocali restano come l'utente li ha configurati). In modalità Assistente il pulsante di cambio modalità di invio non compare nella finestra vocale.
+
+Checklist del passo 2:
+
+- [x] P2.1 Studio dei comandi vocali di oggi (`SpeechService`, bozza e riquadro con Invia, invio al motore, spegnimento, protezione dall'eco) e scelta di riusarli senza duplicare servizi
+- [x] P2.2 Personaggio SVG semplificato (riposo, ascolto, pensa, parla) con `prefers-reduced-motion`
+- [x] P2.3 Trascinamento: soglia clic/trascinamento, limiti nella finestra, posizione ricordata per utente, posizione iniziale sopra il FAB, Alt + frecce
+- [x] P2.4 Visibile solo in modalità Assistente; un clic = tasto del FAB; aria-label e testi it/en
+- [x] P2.5 Sincronia assistente acceso/spento e comandi vocali nei due sensi (stato di sessione, parte spento)
+- [x] P2.6 Riquadro del testo dettato vicino al personaggio, verso l'interno dello schermo
+- [x] P2.7 Test unitari: trascinamento (clic o trascinamento, limiti, posizione ricordata, tastiera, posizione del riquadro), sincronia con i comandi vocali, visibilità solo in modalità Assistente
+- [x] P2.8 `ng build` di sviluppo
+- [x] P2.11 Invio sempre manuale in modalità Assistente (`isManualSend`), senza toccare l'impostazione salvata; test dedicato
+- [ ] P2.9 Prova nell'app avviata (microfono, riquadro con Invia, trascinamento con mouse e touch, riposo/ascolto, riquadro in alto e in basso)
+- [ ] P2.10 Merge verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente)
+- [ ] P3 Passi successivi dell'assistente: da decidere con l'utente
