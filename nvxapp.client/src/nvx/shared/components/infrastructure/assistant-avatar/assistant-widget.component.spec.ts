@@ -130,4 +130,18 @@ describe('AssistantWidgetComponent', () => {
     button()!.click();
     expect(state.assistantActive).toBeFalse();
   });
+  it('anello di avanzamento attorno al personaggio solo mentre il conto alla rovescia e attivo', () => {
+    state.setMode(ModalitaChatVoce.Assistente);
+    refresh();
+    expect(fixture.nativeElement.querySelector('.nvx-assistant-ring')).toBeNull();
+    fixture.componentRef.setInput('countdown', 0.25);
+    refresh();
+    const bar = fixture.nativeElement.querySelector('.nvx-assistant-ring-bar') as SVGCircleElement;
+    expect(bar).not.toBeNull();
+    const c = fixture.componentInstance.ringCircumference;
+    expect(Number(bar.getAttribute('stroke-dashoffset'))).toBeCloseTo(c * 0.75, 3);   // resta un quarto: l anello e pieno al 25%
+    fixture.componentRef.setInput('countdown', null);
+    refresh();
+    expect(fixture.nativeElement.querySelector('.nvx-assistant-ring')).toBeNull();
+  });
 });
