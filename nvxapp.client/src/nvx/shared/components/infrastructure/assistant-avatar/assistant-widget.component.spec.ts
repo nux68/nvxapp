@@ -7,6 +7,7 @@ import { AuthService } from '../../../../Utility/infrastructure/auth.service';
 import { ChatPreferenceService } from '../../../../ClientServer-Service/Infrastructure/ChatPreference/chat-preference.service';
 import { ChatPreferenceStateService } from '../../../../Utility/infrastructure/chat-preference-state.service';
 import { ModalitaChatVoce } from '../../../../ClientServer-Service/Infrastructure/ChatPreference/Models/chat-preference-model';
+import { SpeechOutputService } from '../../../../Utility/infrastructure/speech-output.service';
 import { DragThresholdPx } from '../../../../Utility/infrastructure/assistant-drag';
 
 @Pipe({ name: 'transloco', standalone: true })
@@ -114,5 +115,19 @@ describe('AssistantWidgetComponent', () => {
     expect(fixture.componentInstance.avatarState).toBe('listening');
     fixture.componentInstance.thinking = true;
     expect(fixture.componentInstance.avatarState).toBe('thinking');
+  });
+  it('mentre l assistente parla un clic interrompe la voce senza spegnerlo; poi il clic lo spegne', () => {
+    state.setMode(ModalitaChatVoce.Assistente);
+    state.setAssistantActive(true);
+    refresh();
+    const out = TestBed.inject(SpeechOutputService);
+    const parla = spyOnProperty(out, 'isSpeaking').and.returnValue(true);
+    const cancel = spyOn(out, 'cancel');
+    button()!.click();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(state.assistantActive).toBeTrue();
+    parla.and.returnValue(false);
+    button()!.click();
+    expect(state.assistantActive).toBeFalse();
   });
 });
