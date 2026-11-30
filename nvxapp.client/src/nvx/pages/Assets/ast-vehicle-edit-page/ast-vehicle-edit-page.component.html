@@ -93,4 +93,9 @@
     </ion-card>
   }
 </ion-content>
-<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>
+<app-page-buttonbar [buttonbar]="buttonbar">
+  @if (nav.visible) {
+    <app-record-navigator [ids]="nav.ids" [currentId]="nav.currentId" [pick]="nav.pick" [isDirty]="nav.isDirty"
+      [save]="nav.saveAndStay" [disabled]="nav.loading" (navigate)="nav.onNavigate($event)"></app-record-navigator>
+  }
+</app-page-buttonbar>
