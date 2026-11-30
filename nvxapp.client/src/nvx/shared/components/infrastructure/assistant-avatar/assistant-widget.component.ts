@@ -12,6 +12,7 @@ import {
 /*
  Personaggio dell'assistente (passo 2 del percorso "Chat e voce"), visibile solo in modalita' "Assistente".
  - Un clic (o Invio/Spazio) fa la stessa cosa del tasto dell'assistente nel FAB: ChatPreferenceStateService.toggleAssistant().
+   Mentre l'assistente parla un clic ne interrompe la voce (invece di spegnerlo).
    Lo stato acceso/spento e la sincronia con i comandi vocali stanno in FabMenuComponent, che usa gli stessi oggetti
    dei comandi vocali (SpeechService, bozza con il pulsante Invia, protezione dall'eco).
  - Spostabile: trascinamento con mouse e touch (soglia di 5 px tra clic e trascinamento), Alt + frecce da tastiera;
@@ -46,16 +47,17 @@ import {
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: var(--nvx-surface, var(--ion-background-color));
-      box-shadow: var(--nvx-shadow-soft, 0 2px 10px rgba(0, 0, 0, .25));
+      background: transparent;      /* sfondo trasparente: si vede solo il personaggio (richiesta dell'utente) */
+      box-shadow: none;
       cursor: grab;
       touch-action: none;           /* il trascinamento col dito non fa scorrere la pagina */
       user-select: none;
       -webkit-user-select: none;
-      transition: box-shadow .2s ease;
+      transition: filter .2s ease;
     }
     .nvx-assistant:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 3px; }
-    .nvx-assistant.nvx-assistant-on { box-shadow: 0 0 0 3px var(--ion-color-success), var(--nvx-shadow-soft, 0 2px 10px rgba(0, 0, 0, .25)); }
+    /* acceso: alone verde attorno alla sagoma del personaggio (non un disco) */
+    .nvx-assistant.nvx-assistant-on { filter: drop-shadow(0 0 4px var(--ion-color-success)) drop-shadow(0 0 2px var(--ion-color-success)); }
     .nvx-assistant.nvx-assistant-dragging { cursor: grabbing; }
     @media (prefers-reduced-motion: reduce) { .nvx-assistant { transition: none; } }
   `]
@@ -170,6 +172,11 @@ export class AssistantWidgetComponent implements OnInit, OnDestroy {
 
   onClick(e: Event): void {
     if (this.suppressClick) { e.preventDefault(); return; }
+    // l'assistente sta parlando: il clic interrompe la voce (a voce non si distingue dall'eco); il microfono riapre dopo il margine
+    if (this.chatPreference.assistantActive && this.speechOutput.isSpeaking) {
+      this.speechOutput.cancel();
+      return;
+    }
     this.chatPreference.toggleAssistant();
   }
 
