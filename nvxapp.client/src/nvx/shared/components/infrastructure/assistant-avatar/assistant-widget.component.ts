@@ -37,6 +37,14 @@ import {
               (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)"
               (click)="onClick($event)" (keydown)="onKeyDown($event)">
         <app-assistant-avatar [state]="avatarState" />
+        <!-- anello di avanzamento dell'invio automatico: si svuota mentre scorre l'attesa -->
+        @if (countdown !== null) {
+          <svg class="nvx-assistant-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <circle class="nvx-assistant-ring-track" cx="50" cy="50" [attr.r]="ringRadius" />
+            <circle class="nvx-assistant-ring-bar" cx="50" cy="50" [attr.r]="ringRadius" transform="rotate(-90 50 50)"
+                    [attr.stroke-dasharray]="ringCircumference" [attr.stroke-dashoffset]="ringCircumference * (1 - countdown)" />
+          </svg>
+        }
       </button>
     }
   `,
@@ -55,6 +63,10 @@ import {
       -webkit-user-select: none;
       transition: filter .2s ease;
     }
+    .nvx-assistant-ring { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); pointer-events: none; overflow: visible; }
+    .nvx-assistant-ring circle { fill: none; stroke-width: 5; }
+    .nvx-assistant-ring-track { stroke: rgba(var(--ion-color-primary-rgb), 0.22); }
+    .nvx-assistant-ring-bar { stroke: var(--ion-color-primary); stroke-linecap: round; }
     .nvx-assistant:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 3px; }
     /* acceso: alone verde attorno alla sagoma del personaggio (non un disco) */
     .nvx-assistant.nvx-assistant-on { filter: drop-shadow(0 0 4px var(--ion-color-success)) drop-shadow(0 0 2px var(--ion-color-success)); }
@@ -71,6 +83,12 @@ export class AssistantWidgetComponent implements OnInit, OnDestroy {
 
   /** l'assistente sta aspettando la risposta del motore (chat in corso): il personaggio "pensa" */
   @Input() thinking = false;
+
+  /** quota di attesa rimasta dell'invio automatico (1 -> 0): l'anello attorno al personaggio; null = nessun conto alla rovescia */
+  @Input() countdown: number | null = null;
+
+  public readonly ringRadius = 46;
+  public readonly ringCircumference = 2 * Math.PI * 46;
 
   /** posizione e lato del tondo (null = non visibile) */
   @Output() positionChange = new EventEmitter<{ x: number; y: number; size: number } | null>();
