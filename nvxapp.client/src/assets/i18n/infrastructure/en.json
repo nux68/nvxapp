@@ -401,7 +401,8 @@
       "changePassword": "Change password",
       "needNetwork": "A network connection is needed for the first sign-in: this device has not been used with an account yet.",
       "offlineAvailable": "Without a network you can keep working as {{name}}.",
-      "workOffline": "Work offline"
+      "workOffline": "Work offline",
+      "serverUnreachable": "The server is not responding: check that you are on the right network. You can still try to sign in."
     },
     "logout": {
       "title": "Logout",
@@ -1408,7 +1409,7 @@
       "sendNow": "Send now",
       "willSend": "They will be sent as soon as the network is back.",
       "sendResult": "Sent: {{sent}}. To retry: {{failed}}.",
-      "sendNotPossible": "Sending is not possible now: try again when the network is stable."
+      "sendNotPossible": "Sending failed: the server is not responding. Check that you are on the right network and try again; the data stays on the device."
     },
     "offlinePin": {
       "chooseTitle": "Choose your PIN",

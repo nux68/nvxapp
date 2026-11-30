@@ -64,6 +64,19 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
   }
   public get nomeUtenteOffline(): string { return this.offlineStore.Identity?.displayName ?? ''; }
 
+  /** l'utente sta gia' compilando il login: campi modificati o cursore in un campo della pagina */
+  private get loginInUso(): boolean {
+    if (this._editForm?.dirty)
+      return true;
+    const attivo = typeof document !== 'undefined' ? document.activeElement : null;
+    return !!attivo && !!attivo.closest('app-login-page') && (attivo.tagName === 'INPUT' || !!attivo.closest('ion-input'));
+  }
+
+  /** c'e' la rete ma il server non risponde (rete senza internet, rete diversa da quella del server, certificato non accettato) */
+  public get serverNonRisponde(): boolean {
+    return this.offlineService.IsOnline && this.serverNonRaggiungibile;
+  }
+
   public lavoraSenzaRete(): void {
     this.navCtrl.navigateRoot(OFFLINE_WORK_URL);
   }
@@ -82,7 +95,9 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
     }
     void this.offlineService.IsServerReachable().then(raggiungibile => {
       this.serverNonRaggiungibile = !raggiungibile;
-      if (!raggiungibile && this.offlineStore.HasValidIdentity && this.authService.Token == null && !this.offlinePin.Declined)
+      // il rimando automatico solo se l'utente non ha ancora iniziato a usare il login (campi modificati o con il cursore dentro):
+      // altrimenti resta sul login con l'avviso "il server non risponde" e il pulsante "Lavora senza rete"
+      if (!raggiungibile && this.offlineStore.HasValidIdentity && this.authService.Token == null && !this.offlinePin.Declined && !this.loginInUso)
         this.lavoraSenzaRete();
     });
   }
