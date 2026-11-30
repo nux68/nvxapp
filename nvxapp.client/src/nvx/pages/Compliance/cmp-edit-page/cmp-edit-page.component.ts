@@ -1,14 +1,17 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { CmpService } from '../../../ClientServer-Service/Compliance/cmp.service';
 import * as M from '../../../ClientServer-Service/Compliance/Models/cmp-model';
-import { CMP_SEZIONI, CmpCampo, CmpSezione } from '../../../Utility/Compliance/cmp-sezioni';
+import { CMP_SEZIONI, CmpCampo, CmpSezione, cmpValore } from '../../../Utility/Compliance/cmp-sezioni';
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
+import { RecordSelectorItem } from '../../../shared/components/infrastructure/record-selector-modal/record-selector-modal.component';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
+import { LanguageService } from '../../../Utility/infrastructure/language.service';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 
 /*
@@ -31,12 +34,61 @@ export class CmpEditPageComponent extends BasePageConfirmCancelComponent<any> {
   public lookup: M.CmpLookupOutModel | null = null;
   private idCompany: number | null = null;
 
+  /** navigazione tra gli elementi della sezione (stesso ordine e stessi criteri della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+  /** elementi della sezione letti per la navigazione, per id (il record si ricarica da qui o dal server) */
+  private righe = new Map<string, M.CmpRiga>();
+  /** dopo un cambio di elemento il record si rilegge dal server, non dallo stato della cronologia */
+  private rileggi = false;
+
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
               private service: CmpService,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              modalCtrl: ModalController,
+              private languageService: LanguageService) {
     super(navCtrl, userInterfaceService, fb);
+    const pagina = this;
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      // la sezione si conosce solo a pagina aperta: il titolo si legge quando serve
+      get titolo() { return 'cmp.sections.' + pagina.sezione.key; },
+      loadItems: () => this.leggiRighe().pipe(map(righe => this.perNavigazione(righe))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      resetOnNavigate: () => { this.rileggi = true; }
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  /** elementi della sezione, come li legge la pagina elenco (stessa area/azienda, stesso ordine del server) */
+  private leggiRighe(): Observable<M.CmpRiga[]> {
+    const request = new GenericRequest<M.CmpListInModel>(M.CmpListInModel);
+    request.data.idCompany = this.idCompany;
+    return this.service.List(this.sezione.api, this.sezione.server, request).pipe(
+      map(res => res.success && res.data ? res.data.items : []));
+  }
+
+  /** come nell'elenco con "mostra disattivate" spento: restano fuori rinnovati, non attivi e chiusi (tranne quello aperto) */
+  private perNavigazione(righe: M.CmpRiga[]): RecordSelectorItem[] {
+    this.righe = new Map(righe.map(r => [String(r.id), r]));
+    const corrente = this.nav.currentId;
+    const locale = this.languageService.locale;
+    const titolo = this.sezione.colonne.find(c => c.mobile === 'title') ?? this.sezione.colonne[0];
+    const dettaglio = this.sezione.colonne.find(c => c.mobile === 'subtitle');
+    return righe
+      .filter(r => (!r.rinnovata && r['attivo'] !== false && !r['chiusa']) || (corrente !== null && String(r.id) === String(corrente)))
+      .map(r => ({
+        id: r.id,
+        descrizione: titolo ? cmpValore(titolo, r, this.transloco, locale) : String(r.id),
+        dettaglio: dettaglio ? cmpValore(dettaglio, r, this.transloco, locale) : undefined
+      }));
   }
 
   get Title(): string {
@@ -62,7 +114,22 @@ export class CmpEditPageComponent extends BasePageConfirmCancelComponent<any> {
 
   LoadData = (): Observable<any> => {
     const state = history.state ?? {};
-    const item = { ...(state.item ?? this.sezione.nuovo?.() ?? { id: 0 }) };
+    // dopo un cambio di elemento (navigatore) il record si rilegge dal server
+    if (this.rileggi && state.id) {
+      this.rileggi = false;
+      return this.leggiRighe().pipe(
+        map(righe => {
+          this.righe = new Map(righe.map(r => [String(r.id), r]));
+          return this.righe.get(String(state.id)) ?? null;
+        }),
+        catchError(() => of(this.righe.get(String(state.id)) ?? null)),
+        switchMap(riga => this.caricaElemento({ ...(riga ?? state.item) })),
+        this.nav.afterLoad());
+    }
+    return this.caricaElemento({ ...(state.item ?? this.sezione.nuovo?.() ?? { id: 0 }) }).pipe(this.nav.afterLoad());
+  };
+
+  private caricaElemento(item: any): Observable<any> {
     // nei campi data solo il giorno (yyyy-MM-dd), nei campi data e ora fino ai minuti
     for (const c of this.campi) {
       if (c.tipo === 'date' && item[c.key]) item[c.key] = String(item[c.key]).substring(0, 10);
@@ -83,7 +150,7 @@ export class CmpEditPageComponent extends BasePageConfirmCancelComponent<any> {
         return item;
       }),
       catchError(() => of(item)));
-  };
+  }
 
   /** voci di una select da tabella: le non attive solo se gia' scelte */
   voci(c: CmpCampo): M.CmpVoceModel[] {
@@ -113,6 +180,7 @@ export class CmpEditPageComponent extends BasePageConfirmCancelComponent<any> {
 
   // in caso di errore si resta sulla pagina
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved)) return;
     if (saved) this.navCtrl.back();
   }
 
