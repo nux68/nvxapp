@@ -90,11 +90,17 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline
                 if (name.Length > 100)
                     name = name[..100];
 
-                // sostituisce la credenziale attiva dello stesso dispositivo (anche di un altro utente)
-                await _offlineDeviceRepository.RevocaDiDispositivoAsync(deviceId, now);
+                // una sola riga per utente/dispositivo: se c'e' gia' (anche revocata o scaduta) si aggiorna a ogni login
+                var esistente = await _offlineDeviceRepository.FindAll(x => x.IdAspNetUsers == userId && x.DeviceId == deviceId)
+                                                              .OrderByDescending(x => x.RevokedAt == null).ThenByDescending(x => x.Id)
+                                                              .FirstOrDefaultAsync();
 
-                // limite per utente: le piu' vecchie in eccesso si revocano
-                var attive = await _offlineDeviceRepository.FindAll(x => x.IdAspNetUsers == userId && x.RevokedAt == null && x.ExpiresAt > now)
+                // sostituisce la credenziale attiva dello stesso dispositivo di un altro utente
+                await _offlineDeviceRepository.RevocaDiDispositivoAsync(deviceId, now, esistente?.Id);
+
+                // limite per utente: le piu' vecchie in eccesso si revocano (la riga di questo dispositivo non conta)
+                var attive = await _offlineDeviceRepository.FindAll(x => x.IdAspNetUsers == userId && x.RevokedAt == null && x.ExpiresAt > now
+                                                                         && (esistente == null || x.Id != esistente.Id))
                                                            .OrderByDescending(x => x.CreatedAt).ToListAsync();
                 foreach (var vecchia in attive.Skip(MaxActiveDevicesPerUser - 1))
                 {
@@ -107,6 +113,22 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline
                 OfflineDevice entity;
                 try
                 {
+                if (esistente != null)
+                {
+                    // nuovo token e nuova scadenza sulla stessa riga; la data di creazione resta quella della prima registrazione
+                    esistente.IdCompany = idCompany.Value;
+                    esistente.IdDealer = Id(this.CurrentDealer);
+                    esistente.IdFinancialAdvisor = Id(this.CurrentFinancialAdvisor);
+                    esistente.Tenant = string.IsNullOrEmpty(this.CurrentTenat) ? null : this.CurrentTenat;
+                    esistente.Name = name;
+                    esistente.TokenHash = OfflineTokenValue.Hash(token);
+                    esistente.TokenPrefix = OfflineTokenValue.DisplayPrefix(token);
+                    esistente.StampHash = OfflineTokenValue.Hash(utente.SecurityStamp);
+                    esistente.ExpiresAt = now.AddDays(days);
+                    esistente.RevokedAt = null;
+                    entity = await _offlineDeviceRepository.UpdateAsync(esistente);
+                }
+                else
                 entity = await _offlineDeviceRepository.CreateAsync(new OfflineDevice
                 {
                     IdAspNetUsers = userId,
@@ -129,6 +151,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Offline
                     // Risposta pulita invece di un errore tecnico; il client ritenta al prossimo login
                     throw new UserMessageException(InfrastructureMessages.Get("OfflineDeviceConflict"));
                 }
+
+                // righe doppie dello stesso utente/dispositivo lasciate dai login precedenti
+                await _offlineDeviceRepository.EliminaDoppioniAsync(userId, deviceId, entity.Id);
 
                 retVal.Enabled = true;
                 retVal.PinRequired = await _offlineCompanySettingRepository.IsPinRequiredAsync(idCompany.Value);
