@@ -453,7 +453,7 @@ Scelte tecniche:
 
 - **Riuso**: l'unico meccanismo di preferenze utente esistente è `NotificaPreferenza` (una riga per categoria di avviso, con chiave la categoria): non è adatto a una variabile generale, quindi **tabella nuova** nello schema `public`, `ChatVocePreferenza` (una riga per utente, indice univoco su `IdAspNetUsers`, chiave esterna in cascata verso `AspNetUsers`), migration `AddChatVocePreferenza`.
 - Repository `ChatVocePreferenzaRepository`, AutoMapper `ChatPreferenceMapper`, servizio `ChatPreferenceService`, controller `ChatPreferenceController` (`[Authorize]`, utente solo dal token). Nessun riferimento ai moduli.
-- **"Lavora come"**: le preferenze delle notifiche non hanno alcun controllo (scrivono per l'utente del token, cioè l'impersonato); la scrittura delle preferenze Chat e voce, invece, viene **rifiutata** quando l'utente del login (`UserIdFirstConnection`) è diverso da quello del token, come fa il lavoro senza rete. La lettura restituisce la preferenza dell'utente del token.
+- **"Lavora come"**: le preferenze delle notifiche non hanno alcun controllo (scrivono per l'utente del token, cioè l'impersonato); dal 30/11/2026, su decisione dell'utente, anche le preferenze Chat e voce si scrivono per l'utente impersonato (prima la scrittura era rifiutata). La lettura restituisce la preferenza dell'utente del token.
 - Client: `ChatPreferenceStateService` rilegge la preferenza quando cambiano utente o azienda del token (il primo token dopo il login non ha ancora l'azienda), vale solo l'ultima risposta; senza risposta valida resta il valore predefinito.
 
 Passo successivo: vedi il passo 2.
@@ -463,7 +463,7 @@ Checklist del passo 1:
 - [x] P1.1 Ricerca di un meccanismo di preferenze utente da riusare: esiste solo `NotificaPreferenza` (per categoria), non adatto; decisione: tabella nuova in `public`
 - [x] P1.2 Entità `ChatVocePreferenza` e enum `ModalitaChatVoce`, `DbSet` e mappatura (indice univoco, FK in cascata), repository
 - [x] P1.3 Migration `AddChatVocePreferenza`; `has-pending-model-changes` pulito
-- [x] P1.4 Modelli, AutoMapper, servizio e controller `[Authorize]` (utente dal token), predefinito Chat + vocale, rifiuto della scrittura in "lavora come", messaggi it/en
+- [x] P1.4 Modelli, AutoMapper, servizio e controller `[Authorize]` (utente dal token), predefinito Chat + vocale, in "lavora come" si scrivono le preferenze dell'utente impersonato, messaggi it/en
 - [x] P1.5 Client: modelli, servizio HTTP, `ChatPreferenceStateService` (modalità, ricarica a cambio utente/azienda, ultima risposta, stato on/off dell'assistente di sessione)
 - [x] P1.6 Pagina "Chat e voce" (`BasePageConfirmCancelComponent`, Conferma/Annulla predefiniti), rotta `/chatpreference`, testi it/en
 - [x] P1.7 FAB: chat e microfono visibili secondo la modalità, reazione immediata, microfono acceso spento se sparisce
