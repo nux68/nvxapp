@@ -24,6 +24,8 @@
       "confirmWithdrawCancellation": "Withdraw the cancellation request? The request stays approved and cancellation cannot be requested again."
     },
     "buttons": {
+      "save": "Save",
+      "discard": "Don't save",
       "confirm": "Confirm",
       "cancel": "Cancel",
       "edit": "Edit",
@@ -73,7 +75,9 @@
     },
     "dialog": {
       "confirmTitle": "Confirm Operation",
-      "confirmMessage": "Are you sure you want to proceed?"
+      "confirmMessage": "Are you sure you want to proceed?",
+      "unsavedTitle": "Unsaved changes",
+      "unsavedMessage": "There are unsaved changes. Save them before continuing?"
     },
     "language": {
       "switchTo": "Switch to: {{language}}"
