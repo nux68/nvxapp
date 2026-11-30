@@ -48,6 +48,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Common
         /// della richiesta (es. UserLoad di un utente impersonato da uno studio o da un rivenditore).
         /// </summary>
         Task<(string? Cognome, string? Nome)?> CognomeNomeAsync(int idCompany, string idAspNetUsers);
+
+        /// <summary>
+        /// Cognome e Nome delle anagrafiche collegate a un utente nell'azienda, in sola lettura (non crea nulla).
+        /// Come CognomeNomeAsync legge nello schema Common dell'azienda indicata.
+        /// </summary>
+        Task<List<(string IdAspNetUsers, string? Cognome, string? Nome)>> DipendentiConUtenteAsync(int idCompany);
     }
 
     public class CommonDipendenteUtility : ICommonDipendenteUtility
@@ -91,6 +97,30 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Common
                 return null;
 
             return (ana.Cognome?.Trim(), ana.Nome?.Trim());
+        }
+
+        public async Task<List<(string IdAspNetUsers, string? Cognome, string? Nome)>> DipendentiConUtenteAsync(int idCompany)
+        {
+            var risultato = new List<(string IdAspNetUsers, string? Cognome, string? Nome)>();
+            if (idCompany <= 0)
+                return risultato;
+
+            // scope nuovo con lo schema dell'azienda (vedi CognomeNomeAsync)
+            using var tenantScope = TenantScope.Use(idCompany);
+            using var scope = _serviceScopeFactory.CreateScope();
+            var commonCompanyUtility = scope.ServiceProvider.GetRequiredService<ICommonCompanyUtility>();
+            var dip_AnagraficaRepository = scope.ServiceProvider.GetRequiredService<IDip_AnagraficaCommonRepository>();
+
+            var az_Anagrafica = await commonCompanyUtility.GetAz_AnagraficaAsync(idCompany, false);
+            if (az_Anagrafica == null)
+                return risultato;
+
+            var righe = await dip_AnagraficaRepository.FindAll(x => x.IdAz_Anagrafica == az_Anagrafica.Id && x.IdAspNetUsers != null && x.IdAspNetUsers != "")
+                                                      .Select(x => new { x.IdAspNetUsers, x.Cognome, x.Nome })
+                                                      .ToListAsync();
+            foreach (var r in righe)
+                risultato.Add((r.IdAspNetUsers!, r.Cognome?.Trim(), r.Nome?.Trim()));
+            return risultato;
         }
 
         public async Task<Dip_Anagrafica> GetOrCreateDip_AnagraficaAsync(int idCompany, string idAspNetUsers)
