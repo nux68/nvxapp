@@ -439,24 +439,23 @@ ion-fab.nvx-fab {
   }
 }
 
-// invio automatico (assistente acceso): barra che si svuota nel tempo dell'attesa, sul bordo basso del riquadro
+// invio automatico (assistente acceso): barra di avanzamento sul bordo basso del riquadro; la larghezza la guida il codice
+// (aggiornata ogni ~100 ms, a scatti di un secondo con movimento ridotto), quindi si vede sempre; nessuna transizione
 .nvx-voice-notice .nvx-voice-countdown {
   position: absolute;
   left: 0;
+  right: 0;
   bottom: 0;
-  height: 3px;
-  width: 100%;
+  height: 6px;
+  overflow: hidden;
   border-radius: 0 0 var(--nvx-radius-lg) var(--nvx-radius-lg);
-  background: var(--ion-color-primary);
-  transform-origin: left center;
-  animation-name: nvx-voice-countdown;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
+  background: rgba(var(--ion-color-primary-rgb), 0.18);   // binario: si vede quanto manca anche a barra quasi vuota
 }
 
-@keyframes nvx-voice-countdown {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0); }
+.nvx-voice-notice .nvx-voice-countdown-bar {
+  height: 100%;
+  background: var(--ion-color-primary);
+  box-shadow: 0 0 0 1px rgba(var(--ion-color-primary-contrast-rgb), 0.35) inset;   // stacco dal binario in tema chiaro e scuro
 }
 
 .nvx-sr-only {
@@ -466,10 +465,6 @@ ion-fab.nvx-fab {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nvx-voice-notice .nvx-voice-countdown { animation: none; transform: none; display: none; } // resta il numero nel pulsante
 }
 
 // vicino al personaggio dell'assistente: posizione data dal componente (left, top o bottom, width), niente centratura
