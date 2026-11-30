@@ -1521,6 +1521,22 @@
     }
   },
   "components": {
+    "recordSelectorModal": {
+      "cerca": "Search...",
+      "nessuno": "No items found",
+      "titoli": {
+        "azienda": "Select company",
+        "rivenditore": "Select dealer",
+        "consulente": "Select firm",
+        "utente": "Select user",
+        "cliente": "Select customer",
+        "tipoRichiesta": "Select request type",
+        "documento": "Select document",
+        "listino": "Select price list",
+        "scadenza": "Select deadline",
+        "spazio": "Select company"
+      }
+    },
     "dipSelectorModal": {
       "selezionaDipendente": "Select employee",
       "selezionaDipendenti": "Select employees",
