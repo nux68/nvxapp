@@ -52,7 +52,7 @@ export class CrmRequestListPageComponent {
       { key: 'oreRisoluzione', title: t('crm.fields.oreRisoluzione'), align: 'end', mobile: 'hidden', value: x => ore(x.oreRisoluzione), sortValue: x => x.oreRisoluzione ?? -1 },
     ];
     const bEdit = userInterfaceService.Btn_Modifica;
-    bEdit.event = (x: M.CrmRichiestaListModel) => this.navCtrl.navigateForward('/crmrequestedit', { state: { id: x.id } });
+    bEdit.event = (x: M.CrmRichiestaListModel) => this.navCtrl.navigateForward('/crmrequestedit', { state: { id: x.id, sezione: this.sezione } });
     this.actions = [{ button: bEdit, iconOnly: true }];
   }
 
