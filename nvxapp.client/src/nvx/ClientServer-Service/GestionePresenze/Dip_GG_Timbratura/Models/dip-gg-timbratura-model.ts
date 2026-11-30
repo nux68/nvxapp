@@ -52,6 +52,8 @@ export class Dip_GG_Timbratura_Stamp_InModel {
   public dateStamp!: string;
   public excludeRicalc: boolean;
   public idAz_SubCommessaAttivita: number;
+  // lavoro senza rete: id univoco del dispositivo, lo stesso della copia in coda (anti-doppione sul server)
+  public idDispositivo?: string;
 }
 export class Dip_GG_Timbratura_Stamp_OutModel extends ModelResult {
 }

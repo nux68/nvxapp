@@ -10,6 +10,7 @@ import {
 } from '../../../ClientServer-Service/GestionePresenze/TimbraturaEvoluta/Models/timbratura-evoluta-model';
 import { TimbraturaOfflineService } from '../../../Utility/GestionePresenze/timbratura-offline.service';
 import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
+import { AttesaOfflineService } from '../../../Utility/GestionePresenze/attesa-offline.service';
 
 /*
  Timbratura in sede (AT-TIMB.1/2/4): con il QR della postazione (aperto dalla fotocamera: /timbraturaqr?c=<codice>, oppure
@@ -52,6 +53,7 @@ export class TimbraturaQrPageComponent {
               private timbraturaEvolutaService: TimbraturaEvolutaService,
               private timbraturaOfflineService: TimbraturaOfflineService,
               private datiOffline: PresenzeOfflineDatiService,
+              private attesa: AttesaOfflineService,
               private transloco: TranslocoService) {
     this.title = this.transloco.translate('attendance.pages.timbraturaQr.title');
   }
@@ -138,8 +140,23 @@ export class TimbraturaQrPageComponent {
       return;
     this.inCorso = true;
     this.messaggio = null;
+    // riscontro subito al tocco: la posizione puo' richiedere alcuni secondi
+    this.attesa.mostra(navigator.geolocation ? 'posizione' : 'registrazione');
+    try {
+      await this.eseguiTimbratura();
+    }
+    finally {
+      this.inCorso = false;
+      await this.attesa.nascondi();
+    }
+  }
+
+  private async eseguiTimbratura() {
     const pos = await this.posizione();
     const request = new GenericRequest<TimbraturaEvoluta_StampInModel>(TimbraturaEvoluta_StampInModel);
+    // id univoco del dispositivo: lo stesso va al server nel tentativo diretto e nella coda (se il tentativo va in timeout ma il server
+    // aveva gia' registrato, l'invio dalla coda e' riconosciuto come doppione)
+    request.data.idDispositivo = TimbraturaOfflineService.nuovoId();
     request.data.ticket = this.ticket;
     request.data.codice = this.ticket ? null : this.codice;
     request.data.idAz_Sedi = this.codice || this.ticket ? null : this.idAz_Sedi;
@@ -152,12 +169,20 @@ export class TimbraturaQrPageComponent {
     request.data.precisioneMetri = pos?.coords.accuracy ?? null;
 
     if (this.datiOffline.UsaCopiaLocale) {
+      this.attesa.mostra('senzaRete');
       this.accodaTimbratura(request.data);
-      this.inCorso = false;
       return;
     }
+    this.attesa.mostra('registrazione');
     try {
-      const res = await firstValueFrom(this.timbraturaEvolutaService.Stamp(request));
+      const esito = await this.attesa.conLimite(firstValueFrom(this.timbraturaEvolutaService.Stamp(request)));
+      if (esito.scaduto) {
+        // il server non risponde in tempo: in coda con lo stesso id (il tentativo resta vivo, il server riconosce il doppione)
+        this.attesa.messaggio('serverNonRisponde');
+        this.accodaTimbratura(request.data);
+        return;
+      }
+      const res = esito.valore;
       if (res.success) {
         this.ultima = res.data?.info ?? null;
         this.messaggio = res.messages?.map(m => m.text).join(' ') || this.transloco.translate('attendance.pages.timbraturaQr.done');
@@ -170,9 +195,9 @@ export class TimbraturaQrPageComponent {
     }
     catch {
       // rete assente o server non raggiungibile: in coda con l'ora del dispositivo
+      this.attesa.messaggio('serverNonRisponde');
       this.accodaTimbratura(request.data);
     }
-    this.inCorso = false;
   }
 
   /**

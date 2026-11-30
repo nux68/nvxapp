@@ -81,6 +81,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Tim
         public Boolean ExcludeRicalc { get; set; }
         public string DateStamp { get; set; } = string.Empty;
         public int IdAz_SubCommessaAttivita { get; set; }
+        /// <summary>facoltativo (lavoro senza rete): id univoco generato dal dispositivo, lo stesso della copia in coda; anti-doppione, una sola timbratura per id e rapporto di lavoro</summary>
+        public string? IdDispositivo { get; set; }
     }
     public class Dip_GG_Timbratura_Stamp_OutModel : ModelResult
     {

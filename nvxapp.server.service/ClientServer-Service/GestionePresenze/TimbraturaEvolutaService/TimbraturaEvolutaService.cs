@@ -906,6 +906,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
             return await ExecuteAction(model, async () =>
             {
                 var (sede, anagrafica, rapporto) = await KioskDipendenteAsync(model.Data);
+                // anti-doppione (solo con l'id del dispositivo): id gia' ricevuto = timbratura gia' registrata, non se ne crea un'altra
+                var idDispositivo = IdDispositivoValido(model.Data.IdDispositivo);
+                if (idDispositivo != null && GiaRicevuta(rapporto.Id, idDispositivo) is { } giaRicevuta)
+                {
+                    var gia = new TimbraturaEvoluta_KioskStampOutModel { Nominativo = TurniUtility.Nominativo(anagrafica), Ora = giaRicevuta.Info!.Timbratura, Info = giaRicevuta.Info };
+                    gia.Messages.Add(new Message(Msg("TimbOfflineGiaRicevuta"), MessageType.Information));
+                    return gia;
+                }
                 var (opzioni, indiceDefault) = await OpzioniAsync(anagrafica, rapporto.Id, sede.Id);
                 var scelta = Scelta(opzioni, indiceDefault, model.Data.IdAz_SubCommessaAttivita, model.Data.IdAz_SediReparto);
 
@@ -914,14 +922,22 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
                 {
                     Ora = new DateTime(adesso.Year, adesso.Month, adesso.Day, adesso.Hour, adesso.Minute, 0),
                     IdAz_Sedi = sede.Id,
-                    IdAz_SediReparto = scelta.IdAz_SediReparto
+                    IdAz_SediReparto = scelta.IdAz_SediReparto,
+                    IdDispositivo = idDispositivo
                 };
-                return new TimbraturaEvoluta_KioskStampOutModel
+                var retVal = new TimbraturaEvoluta_KioskStampOutModel
                 {
                     Nominativo = TurniUtility.Nominativo(anagrafica),
                     Ora = esito.Ora,
                     Info = await Registra(rapporto, scelta.IdAz_SubCommessaAttivita, esito, OrigineTimbratura.Kiosk, CurrentUserId)
                 };
+                // stesso id usato in contemporanea: Registra ha tolto la timbratura appena creata e restituito quella esistente
+                if (esito.Duplicato)
+                {
+                    retVal.Ora = retVal.Info.Timbratura;
+                    retVal.Messages.Add(new Message(Msg("TimbOfflineGiaRicevuta"), MessageType.Information));
+                }
+                return retVal;
             }, isSubProcess);
         }
 
