@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ title }}</ion-title>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-searchbar
+      [(ngModel)]="searchText"
+      (ionInput)="onSearchChange()"
+      placeholder="{{ 'attendance.components.parametroSelectorModal.cerca' | transloco }}"
+      [debounce]="200"
+      animated>
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list lines="full">
+    @for (item of filtered; track item.id) {
+      <ion-item
+        [class.nvx-item-selected]="isSelected(item.id)"
+        (click)="select(item.id)"
+        button
+        detail="false">
+        <div slot="start" class="nvx-avatar">
+          {{ item.initials }}
+        </div>
+        <ion-label>
+          <h2>{{ item.label }}</h2>
+          @if (item.dettaglio) {
+            <p>{{ item.dettaglio }}</p>
+          }
+        </ion-label>
+        @if (isSelected(item.id)) {
+          <ion-icon
+            name="checkmark-outline"
+            slot="end"
+            color="primary">
+          </ion-icon>
+        }
+      </ion-item>
+    }
+
+    @if (filtered.length === 0) {
+      <ion-item>
+        <ion-label class="ion-text-center" color="medium">{{ 'attendance.components.parametroSelectorModal.nessuno' | transloco }}</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+</ion-content>
+
+<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>

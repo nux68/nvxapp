@@ -1,7 +1,7 @@
 import { TranslocoService } from '@jsverse/transloco';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
@@ -11,7 +11,8 @@ import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic
 import { ParCausaliService } from '../../../ClientServer-Service/GestionePresenze/Par_Causali/par-causali.service';
 import { RefresherService } from '../../../Utility/GestionePresenze/refresher.service';
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
-import { ParTable } from '../../../shared/shared-parameter-gestione-presenze.service';
+import { ParTable, SharedParameterGestionePresenzeService } from '../../../shared/shared-parameter-gestione-presenze.service';
+import { ParametroNavigazione, perDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 
 @Component({
   selector: 'app-causali-edit-page',
@@ -23,6 +24,8 @@ import { ParTable } from '../../../shared/shared-parameter-gestione-presenze.ser
 export class CausaliEditPageComponent extends BasePageConfirmCancelComponent<Par_CausaliModel> {
 
   public readonly TipoValore = TipoValore;
+  /** navigazione tra le causali (stesso ordine della lista: per descrizione) */
+  public readonly nav: ParametroNavigazione;
 
   constructor(
     protected override navCtrl: NavController,
@@ -31,9 +34,30 @@ export class CausaliEditPageComponent extends BasePageConfirmCancelComponent<Par
     private parCausaliService: ParCausaliService,
     private refresherService: RefresherService,
     private userNavigationService: UserNavigationService,
-    private transloco: TranslocoService
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController,
+    private sharedParameterGestionePresenzeService: SharedParameterGestionePresenzeService
   ) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.causale',
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Par_Causali ?? [])].sort(perDescrizione)
+        .map(c => ({ id: c.id, descrizione: c.descrizione, dettaglio: c.codice }))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   get Title(): string { return this.transloco.translate('attendance.pages.causaliEdit.title'); }
@@ -59,7 +83,8 @@ export class CausaliEditPageComponent extends BasePageConfirmCancelComponent<Par
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     } else {
       return new Observable<Par_CausaliModel | null>((subscriber) => {

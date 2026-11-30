@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { Observable } from 'rxjs/internal/Observable';
@@ -16,6 +16,7 @@ import { RefresherService } from '../../../Utility/GestionePresenze/refresher.se
 import { Title } from '@angular/platform-browser';
 import { Par_CausaliModel, TipoValore } from '../../../ClientServer-Service/GestionePresenze/Par_Causali/Models/par-causali-model';
 import { TranslocoService } from '@jsverse/transloco';
+import { ParametroNavigazione, perDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 
 @Component({
   selector: 'app-justification-edit-page',
@@ -30,6 +31,8 @@ export class JustificationEditPageComponent extends BasePageConfirmCancelCompone
   public tipoContatore   = TipoContatore;
   public par_CausaliModelList: Par_CausaliModel[] = [];
   public readonly TipoValore = TipoValore;
+  /** navigazione tra i giustificativi (stesso ordine della lista: per descrizione) */
+  public readonly nav: ParametroNavigazione;
 
   constructor(protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
@@ -39,9 +42,29 @@ export class JustificationEditPageComponent extends BasePageConfirmCancelCompone
     private stringHelperService: StringHelperService,
     private parGiustificativiService: ParGiustificativiService,
     private refresherService: RefresherService,
-    private transloco: TranslocoService)
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController)
   {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.giustificativo',
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Par_Giustificativi ?? [])].sort(perDescrizione)
+        .map(g => ({ id: g.id, descrizione: g.descrizione, dettaglio: g.codice }))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
 
@@ -112,7 +135,8 @@ export class JustificationEditPageComponent extends BasePageConfirmCancelCompone
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {
