@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { NavController, ToastController } from '@ionic/angular';
+import { ModalController, NavController, ToastController } from '@ionic/angular';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -11,6 +11,7 @@ import { AzSediRepartoService } from '../../../ClientServer-Service/GestionePres
 import { Az_SediRepartoGetInModel, Az_SediRepartoGetOutModel, Az_SediRepartoModel, Az_SediRepartoPutInModel, CheckObjOn_Id_Text_4ApprovalZorder } from '../../../ClientServer-Service/GestionePresenze/Az_SediReparto/Models/az-sedi-reparto-model';
 import { Dip_AnagraficaModel } from '../../../ClientServer-Service/GestionePresenze/Dip_Anagrafica/Models/dip-anagrafica-model';
 import { ParTable, SharedParameterGestionePresenzeService } from '../../../shared/shared-parameter-gestione-presenze.service';
+import { ParametroNavigazione, perDefaultEDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 import { RefresherService } from '../../../Utility/GestionePresenze/refresher.service';
 import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
 import { ItemReorderEventDetail } from '@ionic/angular';
@@ -45,6 +46,9 @@ export class DepartmentEditPageComponent extends BasePageConfirmCancelComponent<
   // vale solo l'ultima richiesta: una risposta arrivata in ritardo si scarta
   private _compatibiliRichiesta: number = 0;
 
+  /** navigazione tra i reparti della stessa sede (stesso ordine della lista: prima i predefiniti, poi per descrizione) */
+  public readonly nav: ParametroNavigazione;
+
 
 
 
@@ -57,14 +61,35 @@ export class DepartmentEditPageComponent extends BasePageConfirmCancelComponent<
     private azSubCommessaService: AzSubCommessaService,
     private toastCtrl: ToastController,
     private refresherService: RefresherService,
-    private transloco: TranslocoService) {
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController) {
 
     super(navCtrl, userInterfaceService, fb);
 
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.reparto',
+      // come la lista: solo i reparti della sede da cui si e' arrivati (history.state.idAz_Sedi)
+      loadItems: () => of((this.sharedParameterGestionePresenzeService.Az_SediReparto ?? [])
+        .filter(r => r.idAz_Sedi === history.state?.idAz_Sedi).sort(perDefaultEDescrizione)
+        .map(r => ({ id: r.id, descrizione: r.descrizione }))),
+      // amministratori, utenti e attivita' collegati (spunte, ordine di approvazione) stanno nel modello
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      resetOnNavigate: () => { this.idAspNetUsers_Compatibili = null; this.modifiedDescription = null; }
+    });
+
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   override ionViewWillEnter() {
 
+    this.nav.enter();
     super.ionViewWillEnter();
     this.reorderEnabled = (this.sharedParameterGestionePresenzeService.Az_Cfg.approvazioneTipo == TipoApprovazione.AllAdminHierarchy);
     this.dip_Anagrafica = this.sharedParameterGestionePresenzeService.Dip_Anagrafica;
@@ -104,7 +129,8 @@ export class DepartmentEditPageComponent extends BasePageConfirmCancelComponent<
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
   };
 

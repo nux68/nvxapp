@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { Observable } from 'rxjs/internal/Observable';
@@ -14,6 +14,7 @@ import { ParAttivitaService } from '../../../ClientServer-Service/GestionePresen
 import { RefresherService } from '../../../Utility/GestionePresenze/refresher.service';
 import { Par_CompetenzaModel } from '../../../ClientServer-Service/GestionePresenze/Par_Competenza/Models/par-competenza-model';
 import { SharedParameterGestionePresenzeService, ParTable } from '../../../shared/shared-parameter-gestione-presenze.service';
+import { ParametroNavigazione, perDefaultEDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 import { CheckObjOn_Id_Number } from '../../../ClientServer-Service/ModelsBase/check-obj';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -25,6 +26,10 @@ import { TranslocoService } from '@jsverse/transloco';
   standalone: false
 })
 export class ActivityEditPageComponent extends BasePageConfirmCancelComponent<Par_AttivitaGetOutModel> {
+
+  /** navigazione tra le attivita' (stesso ordine della lista: prima le predefinite, poi per descrizione) */
+  public readonly nav: ParametroNavigazione;
+
   constructor(protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
     protected override fb: FormBuilder,
@@ -33,12 +38,29 @@ export class ActivityEditPageComponent extends BasePageConfirmCancelComponent<Pa
     private stringHelperService: StringHelperService,
     private azAttivitaService: ParAttivitaService,
     private refresherService: RefresherService,
-    private transloco: TranslocoService) {
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.attivita',
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Par_Attivita ?? [])].sort(perDefaultEDescrizione)
+        .map(a => ({ id: a.id, descrizione: a.descrizione }))),
+      // le competenze collegate (spunte) stanno nel modello, che e' nella fotografia
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   override ionViewWillEnter() {
 
+    this.nav.enter();
     super.ionViewWillEnter();
     this._par_Competenza = this.sharedParameterGestionePresenzeService.Par_Competenza;
   }
@@ -72,7 +94,8 @@ export class ActivityEditPageComponent extends BasePageConfirmCancelComponent<Pa
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     } else {
       return new Observable<Par_AttivitaGetOutModel | null>((subscriber) => {
