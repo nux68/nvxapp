@@ -394,6 +394,68 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
         }
 
         // centro, studio e azienda dell'utente: la stessa regola con cui UserLoad compila il token dell'applicazione
+        /// <summary>
+        /// Comando della chat "impersona <dipendente>": utenti dell'azienda corrente che l'utente del login puo' impersonare
+        /// (regola di PuoLavorareCome), cercati per cognome e nome dell'anagrafica o per nome utente.
+        /// Prima i nominativi uguali al testo, altrimenti quelli che contengono tutte le parole del testo.
+        /// </summary>
+        public virtual async Task<List<DipendenteImpersonabile>> DipendentiImpersonabili(string? testo, int max)
+        {
+            var risultato = new List<DipendenteImpersonabile>();
+            string cerca = NormalizzaNominativo(testo);
+            if (cerca.Length == 0 || !int.TryParse(this.CurrentCompany, out var idCompany) || idCompany <= 0)
+                return risultato;
+
+            string login = string.IsNullOrEmpty(this.UserIdFirstConnection) ? this.CurrentUserId : this.UserIdFirstConnection;
+            var collegati = await _userCompanyRepository.FindAll(x => x.IdCompany == idCompany && !x.Disabled && x.IdAspNetUsers != login)
+                                                        .Select(x => x.IdAspNetUsers).Distinct().ToListAsync();
+            if (collegati.Count == 0)
+                return risultato;
+
+            var nomi = (await _commonDipendenteUtility.DipendentiConUtenteAsync(idCompany))
+                           .GroupBy(x => x.IdAspNetUsers).ToDictionary(g => g.Key, g => g.First());
+            var utenti = await _aspNetUsersRepository.FindAll(x => collegati.Contains(x.Id)).Select(x => new { x.Id, x.UserName }).ToListAsync();
+
+            var candidati = utenti.Select(u =>
+            {
+                nomi.TryGetValue(u.Id, out var n);
+                string nominativo = $"{n.Cognome} {n.Nome}".Trim();
+                if (nominativo.Length == 0)
+                    nominativo = u.UserName ?? string.Empty;
+                var varianti = new[] { $"{n.Cognome} {n.Nome}", $"{n.Nome} {n.Cognome}", u.UserName ?? string.Empty }
+                                   .Select(NormalizzaNominativo).Where(x => x.Length > 0).ToList();
+                return (u.Id, u.UserName, Nominativo: nominativo, Varianti: varianti);
+            }).ToList();
+
+            var trovati = candidati.Where(c => c.Varianti.Contains(cerca)).ToList();
+            if (trovati.Count == 0)
+            {
+                var parole = cerca.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                trovati = candidati.Where(c => parole.All(p => c.Varianti.Any(v => v.Contains(p)))).ToList();
+            }
+
+            foreach (var c in trovati.OrderBy(x => x.Nominativo, StringComparer.OrdinalIgnoreCase))
+            {
+                if (risultato.Count >= max)
+                    break;
+                if (!await PuoLavorareCome(c.Id))
+                    continue;
+                risultato.Add(new DipendenteImpersonabile { Id = c.Id, UserName = c.UserName ?? string.Empty, Nominativo = c.Nominativo });
+            }
+            return risultato;
+        }
+
+        // minuscolo, senza accenti e con spazi singoli: "De' Paperoni  Paperon" -> "de' paperoni paperon"
+        private static string NormalizzaNominativo(string? testo)
+        {
+            var s = (testo ?? string.Empty).Trim().ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+            var sb = new System.Text.StringBuilder();
+            foreach (var ch in s)
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                    sb.Append(ch);
+            return string.Join(' ', sb.ToString().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries));
+        }
+
         private async Task<ImpersonationTarget> IdentitaDi(ApplicationUser utente, IList<string> ruoli)
         {
             var identita = new ImpersonationTarget
@@ -1965,6 +2027,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
         }
     }
 
+    /// <summary>dipendente dell'azienda che si puo' impersonare con il comando della chat</summary>
+    public class DipendenteImpersonabile
+    {
+        public string Id { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        /// <summary>cognome e nome dell'anagrafica (o il nome utente se mancano)</summary>
+        public string Nominativo { get; set; } = string.Empty;
+    }
+
     /// <summary>utente che si puo' impersonare tramite gli strumenti MCP, con centro, studio e azienda della sua identita' di lavoro</summary>
     public class ImpersonationTarget
     {
@@ -1983,6 +2054,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
         // impersonificazione tramite strumenti MCP (fase 6 dell'analisi MCP)
         public Task<bool> PuoImpersonareQualcuno();
         public Task<List<ImpersonationTarget>> UtentiImpersonabili(string? search, int max);
+        // comando della chat "impersona <dipendente>"
+        public Task<List<DipendenteImpersonabile>> DipendentiImpersonabili(string? testo, int max);
         public Task<ImpersonationTarget?> IdentitaPerLavorareCome(string idONomeUtente);
 
         public Task<GenericResult<LoginOutModel>> Login(GenericRequest<LoginInModel> model, Boolean isSubProcess);
