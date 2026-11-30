@@ -213,7 +213,7 @@ export class CmpListPageComponent {
   }
 
   private apri(sezione: string, item: any) {
-    this.navCtrl.navigateForward(this.area === 'studio' ? '/cmpstudioedit' : '/cmpedit', { state: { sezione, item, idCompany: this.idCompany } });
+    this.navCtrl.navigateForward(this.area === 'studio' ? '/cmpstudioedit' : '/cmpedit', { state: { sezione, item, id: item?.id || undefined, idCompany: this.idCompany } });
   }
 
   private async elimina(x: M.CmpRiga) {
