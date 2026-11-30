@@ -5,12 +5,22 @@
 
 <ion-content [fullscreen]="true" class="nvx-wide">
 
+  <!-- scorrendo in basso, quando la scelta del dipendente non si vede piu', il dipendente e il mese restano fissi sotto la barra -->
+  @if (navNascosta && currUserId) {
+    <div slot="fixed" class="nvx-dip-fisso">
+      <ion-icon name="person-circle-outline"></ion-icon>
+      <span class="nvx-dip-fisso-nome">{{ nomeDipendente }}</span>
+      <span class="nvx-dip-fisso-periodo">{{ periodoTesto }}</span>
+    </div>
+  }
+
   <ion-card>
     <ion-card-content>
 
 
 
       <div class="time-sheet-container">
+        <div #navAnchor>
         <app-sedi-reparto-user-navigation [showPeriodSelect]="true"
           [showSediSelect]="false"
           [showRepartoSelect]="true"
@@ -24,6 +34,7 @@
           (allUsersIdChange)="onAllUsersInSelectionChanged($event)"
           (currUserIdChange)="onCurrentUserChanged($event)">
         </app-sedi-reparto-user-navigation>
+        </div>
 
         @if (!currentDays || currentDays.length === 0) {
           <div class="no-data-message">
