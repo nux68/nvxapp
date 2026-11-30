@@ -405,4 +405,16 @@
     <value>Ora lavori come {0}.</value>
     <comment>{0} = cognome e nome</comment>
   </data>
+  <data name="ReturnToAdminDisplayName" xml:space="preserve">
+    <value>Torna ad admin</value>
+  </data>
+  <data name="ReturnToAdminDescription" xml:space="preserve">
+    <value>smette di impersonare e torna all'amministratore del login.</value>
+  </data>
+  <data name="ReturnToAdminNotImpersonating" xml:space="preserve">
+    <value>Non stai impersonando nessuno: sei già il tuo utente.</value>
+  </data>
+  <data name="ReturnToAdminDone" xml:space="preserve">
+    <value>Torni all'amministratore.</value>
+  </data>
 </root>
