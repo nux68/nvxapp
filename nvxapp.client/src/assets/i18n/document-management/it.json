@@ -114,6 +114,7 @@
       },
       "edit": {
         "title": "Documento",
+        "navTitle": "Documenti",
         "new": "Nuovo documento",
         "info": "Dati del documento",
         "chooseFile": "Scegli il file",
@@ -151,6 +152,7 @@
       },
       "typeEdit": {
         "title": "Tipologia di documento",
+        "navTitle": "Tipologie di documento",
         "info": "Tipologia",
         "categoryNote": "Personale: visibile al dipendente e a chi è abilitato ai documenti del personale. Azienda e Cliente: agli amministratori.",
         "multiSendNote": "Se attivo, quando si carica un documento si possono scegliere più dipendenti insieme: viene creato un documento per ciascuno con lo stesso file. Se spento si sceglie un solo dipendente.",
@@ -164,6 +166,7 @@
       },
       "folderEdit": {
         "title": "Cartella",
+        "navTitle": "Cartelle",
         "info": "Cartella",
         "visibleNote": "I documenti aziendali della cartella sono visibili, in sola lettura, anche ai dipendenti."
       },
@@ -177,6 +180,7 @@
       },
       "employeeEdit": {
         "title": "Dipendente",
+        "navTitle": "Dipendenti",
         "info": "Dati del dipendente",
         "emailNote": "Usata per gli avvisi quando il dipendente non ha un account."
       },

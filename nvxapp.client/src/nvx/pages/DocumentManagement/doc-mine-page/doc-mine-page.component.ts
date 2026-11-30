@@ -57,7 +57,7 @@ export class DocMinePageComponent {
     btnFirma.text = this.transloco.translate('documents.buttons.sign');
     btnFirma.event = (d: DocDocumentoListModel) => this.firma(d);
     const btnApri = userInterfaceService.Btn_Apri;
-    btnApri.event = (d: DocDocumentoListModel) => this.navCtrl.navigateForward('/docedit', { state: { id: d.id } });
+    btnApri.event = (d: DocDocumentoListModel) => this.navCtrl.navigateForward('/docedit', { state: { id: d.id, filtro: { miei: true } } });
     this.actions = [
       { button: btnFirma, visible: d => d.firmaRichiesta && !d.dataFirma },
       { button: btnPresa, visible: d => d.presaVisioneRichiesta && !d.dataPresaVisione && !(d.firmaRichiesta && !d.dataFirma) },

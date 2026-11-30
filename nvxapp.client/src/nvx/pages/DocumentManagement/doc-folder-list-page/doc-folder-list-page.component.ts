@@ -39,7 +39,7 @@ export class DocFolderListPageComponent {
       { key: 'documenti', title: t('documents.fields.documents'), align: 'end', mobile: 'note' },
     ];
     const btnEdit = userInterfaceService.Btn_Modifica;
-    btnEdit.event = (x: DocCartellaModel) => this.navCtrl.navigateForward('/docfolderedit', { state: { item: { ...x }, setup: this.setup } });
+    btnEdit.event = (x: DocCartellaModel) => this.navCtrl.navigateForward('/docfolderedit', { state: { id: x.id, item: { ...x }, setup: this.setup } });
     const btnDelete = userInterfaceService.Btn_Cancella;
     btnDelete.event = (x: DocCartellaModel) => this.elimina(x);
     this.actions = [{ button: btnDelete, visible: (x: DocCartellaModel) => !x.diSistema && x.documenti === 0, inMenu: true }, { button: btnEdit, iconOnly: true }];

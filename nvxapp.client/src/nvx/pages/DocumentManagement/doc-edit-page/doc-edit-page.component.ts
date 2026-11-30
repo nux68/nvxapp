@@ -8,7 +8,8 @@ import { UserInterfaceService } from '../../../Utility/infrastructure/user-inter
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { DocumentManagementService } from '../../../ClientServer-Service/DocumentManagement/document-management.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
-import { DocCartellaModel, DocCategoria, DocClienteModel, DocDettaglioModel, DocDipendenteModel, DocDocumentoEditModel, DocDocumentoPutInModel, DocDocumentoUploadMultiploModel, DocEmptyInModel, DocFirmaInModel, DocIdInModel, DocPermessiModel, DocTipoInvio, DocTipoModel, docDateInput, docSize } from '../../../ClientServer-Service/DocumentManagement/Models/doc-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
+import { DocDocumentoListInModel, DocCartellaModel, DocCategoria, DocClienteModel, DocDettaglioModel, DocDipendenteModel, DocDocumentoEditModel, DocDocumentoPutInModel, DocDocumentoUploadMultiploModel, DocEmptyInModel, DocFirmaInModel, DocIdInModel, DocPermessiModel, DocTipoInvio, DocTipoModel, docDateInput, docSize } from '../../../ClientServer-Service/DocumentManagement/Models/doc-model';
 import { DipSelectorItem, DipSelectorModalComponent, DipSelectorResult } from '../../../shared/components/infrastructure/dip-selector-modal/dip-selector-modal.component';
 
 /*
@@ -25,6 +26,9 @@ import { DipSelectorItem, DipSelectorModalComponent, DipSelectorResult } from '.
   standalone: false
 })
 export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocumentoEditModel> {
+
+  /** navigazione tra i documenti dell'elenco di provenienza (stessi filtri e stesso ordine) */
+  public readonly nav: RecordNavigazione;
 
   public permessi = new DocPermessiModel();
   public tipi: DocTipoModel[] = [];
@@ -50,6 +54,27 @@ export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocu
               private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'documents.pages.edit.navTitle',
+      // l'elenco di provenienza (filtri della pagina Documenti o "I miei documenti") e' nello stato della pagina
+      loadItems: () => {
+        const request = new GenericRequest<DocDocumentoListInModel>(DocDocumentoListInModel);
+        request.data = { ...new DocDocumentoListInModel(), ...(history.state?.filtro ?? {}) };
+        const miei = !!request.data.miei;
+        return this.service.List(request).pipe(
+          map(res => (res.success && res.data ? [...res.data.documenti] : [])
+            // stesso ordine delle pagine elenco: per data del documento (I miei documenti: per data di caricamento), dalla piu' recente
+            .sort((a, b) => miei
+              ? (b.dataCaricamento ?? '').localeCompare(a.dataCaricamento ?? '')
+              : (b.dataDocumento ?? b.dataCaricamento ?? '').localeCompare(a.dataDocumento ?? a.dataCaricamento ?? ''))
+            .map(d => ({ id: d.id, descrizione: d.titolo, dettaglio: d.tipo }))));
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      resetOnNavigate: () => { this.file = null; }
+    });
   }
 
   get Title(): string { return this.transloco.translate('documents.pages.edit.title'); }
@@ -90,6 +115,7 @@ export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocu
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     this.service.SetupGet(new GenericRequest<DocEmptyInModel>(DocEmptyInModel)).subscribe(res => {
       if (res.success && res.data) {
         this.permessi = res.data.permessi;
@@ -113,7 +139,8 @@ export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocu
           this.mostra(res.data.dettaglio);
           return this._editModel;
         }),
-        catchError(() => of(null))
+        catchError(() => of(null)),
+        this.nav.afterLoad()
       );
     }
     const nuovo = new DocDocumentoEditModel();
@@ -184,6 +211,8 @@ export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocu
   };
 
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (!saved || !this.Nuovo)
       return;
     // invio multiplo con errori: resto sulla pagina e mostro quanti documenti sono stati creati e cosa non e' riuscito
