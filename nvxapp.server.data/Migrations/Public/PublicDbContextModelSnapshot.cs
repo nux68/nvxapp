@@ -406,6 +406,40 @@ namespace nvxapp.server.data.Migrations.Public
                     b.ToTable("CalendarioFeed", "public");
                 });
 
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.ChatVocePreferenza", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("Modalita")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAspNetUsers")
+                        .IsUnique();
+
+                    b.ToTable("ChatVocePreferenza", "public");
+                });
+
             modelBuilder.Entity("nvxapp.server.data.Entities.Public.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -2837,6 +2871,15 @@ namespace nvxapp.server.data.Migrations.Public
                     b.HasOne("nvxapp.server.data.Entities.Public.Company", null)
                         .WithMany()
                         .HasForeignKey("IdCompany")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.ChatVocePreferenza", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Public.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("IdAspNetUsers")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
