@@ -40,6 +40,9 @@ Your data: user name, email and language. Here you also change your **password**
 2. To change the password enter the current one and the new one, then confirm.
 > If you forgot your password use **Forgot password** on the login page: you will receive an email with a link to set a new one.
 
+@@ /chatpreference
+Choose what to show in the button at the bottom right: **None** (no chat or microphone), **Chat**, **Chat + voice** (default) or **Assistant** (the button to turn the assistant on and off appears). The page opens from the menu at the top right (theme and language), item **Chat and voice**; the choice applies only to you, on every device.
+
 @@ /aiaccess
 From here you connect an **AI assistant** (Claude Code or Claude Desktop) to nvxapp: the assistant reads your data and answers your questions ("who is present today?", "how much leave do I have left?") with your own permissions. It sees no more than you do.
 1. Press **New token**, give the connection a name (for example "Claude Desktop office") and choose the duration.
