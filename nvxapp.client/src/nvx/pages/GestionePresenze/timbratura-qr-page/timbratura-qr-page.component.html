@@ -14,11 +14,11 @@
       }
 
       @if (opzioni.length > 1) {
-        <!-- reparto - attivita' della sede compatibili con il dipendente (AT-TIMB.7): una combo, come la sede -->
+        <!-- commessa - reparto - attivita' della sede compatibili con il dipendente (AT-TIMB.7): una combo, come la sede -->
         <ion-select class="nvx-opzioni" interface="popover" [(ngModel)]="sceltaIndice"
           [label]="'attendance.pages.timbraturaQr.choose' | transloco" labelPlacement="stacked">
           @for (o of opzioni; track $index) {
-            <ion-select-option [value]="$index">{{ o.reparto || ('attendance.pages.timbraturaKiosk.noDepartment' | transloco) }} · {{ o.attivita }}@if (o.commessa) { · {{ o.commessa }}}</ion-select-option>
+            <ion-select-option [value]="$index">{{ etichettaOpzione(o) }}</ion-select-option>
           }
         </ion-select>
       }
