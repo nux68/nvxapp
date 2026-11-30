@@ -1,6 +1,8 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
-import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
+import { NavController, ModalController } from '@ionic/angular';
+import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
+import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
+import { DealerEditModel, DealerGetInModel, DealerListInModel, DealerPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/dealer-model';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Observable, map, catchError, of } from 'rxjs';
@@ -8,9 +10,7 @@ import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-ca
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { StringHelperService } from '../../../Utility/infrastructure/string-helper.service';
 import { TranslocoService } from '@jsverse/transloco';
-
-import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
-import { DealerEditModel, DealerGetInModel, DealerPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/dealer-model';
+import { RecordNavigazione, perDescrizione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-dealer-edit-page',
@@ -21,6 +21,9 @@ import { DealerEditModel, DealerGetInModel, DealerPutInModel } from '../../../Cl
 }) 
 export class DealerEditPageComponent extends BasePageConfirmCancelComponent<DealerEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   modifiedDescription: string | null = null;
 
   constructor(protected override navCtrl: NavController,
@@ -28,12 +31,33 @@ export class DealerEditPageComponent extends BasePageConfirmCancelComponent<Deal
               protected override fb: FormBuilder,
               private stringHelperService: StringHelperService,
               private accountService: AccountService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
 
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.rivenditore',
+      loadItems: () => this.accountService.DealerList(new GenericRequest<DealerListInModel>(DealerListInModel)).pipe(
+        map(res => [...(res.data?.dealerList ?? [])].sort(perDescrizione)
+          .map(x => ({ id: x.idDealer, descrizione: x.descrizione ?? '' })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
 
   }
     
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   get Title(): string { return this.transloco.translate('pages.dealerEdit.title'); }
   get EditForm(): FormGroup {
@@ -60,7 +84,8 @@ export class DealerEditPageComponent extends BasePageConfirmCancelComponent<Deal
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {
