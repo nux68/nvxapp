@@ -1,16 +1,17 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { map, catchError, of, Observable } from 'rxjs';
-import { CompanyEditModel, CompanyGetInModel, CompanyPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/company-model';
+import { CompanyEditModel, CompanyGetInModel, CompanyPutInModel, CompanyListInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/company-model';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { StringHelperService } from '../../../Utility/infrastructure/string-helper.service';
 import { AuthService } from '../../../Utility/infrastructure/auth.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { RecordNavigazione, perDescrizione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-company-edit-page',
@@ -21,6 +22,9 @@ import { TranslocoService } from '@jsverse/transloco';
 })  
 export class CompanyEditPageComponent extends BasePageConfirmCancelComponent<CompanyEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   modifiedDescription: string | null = null;
 
   constructor(protected override navCtrl: NavController,
@@ -29,12 +33,33 @@ export class CompanyEditPageComponent extends BasePageConfirmCancelComponent<Com
     private stringHelperService: StringHelperService,
     private authService: AuthService,
     private accountService: AccountService,
+    private modalCtrl: ModalController,
     private transloco: TranslocoService) {
 
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.azienda',
+      loadItems: () => this.accountService.CompanyList(new GenericRequest<CompanyListInModel>(CompanyListInModel)).pipe(
+        map(res => [...(res.data?.companyList ?? [])].sort(perDescrizione)
+          .map(x => ({ id: x.idCompany, descrizione: x.descrizione ?? '' })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
 
   }
 
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   get Title(): string { return this.transloco.translate('pages.companyEdit.title'); }
   get EditForm(): FormGroup {
@@ -58,7 +83,8 @@ export class CompanyEditPageComponent extends BasePageConfirmCancelComponent<Com
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {

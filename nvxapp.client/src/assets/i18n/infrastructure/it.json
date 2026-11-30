@@ -1521,6 +1521,22 @@
     }
   },
   "components": {
+    "recordSelectorModal": {
+      "cerca": "Cerca...",
+      "nessuno": "Nessun elemento trovato",
+      "titoli": {
+        "azienda": "Seleziona azienda",
+        "rivenditore": "Seleziona rivenditore",
+        "consulente": "Seleziona studio",
+        "utente": "Seleziona utente",
+        "cliente": "Seleziona cliente",
+        "tipoRichiesta": "Seleziona tipo di richiesta",
+        "documento": "Seleziona documento",
+        "listino": "Seleziona listino",
+        "scadenza": "Seleziona scadenza",
+        "spazio": "Seleziona azienda"
+      }
+    },
     "dipSelectorModal": {
       "selezionaDipendente": "Seleziona dipendente",
       "selezionaDipendenti": "Seleziona dipendenti",
