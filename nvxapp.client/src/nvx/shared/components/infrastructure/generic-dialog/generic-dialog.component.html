@@ -15,7 +15,8 @@
       @if (isTemplateRef(message)) {
         <ng-container *ngTemplateOutlet="message"></ng-container>
       } @else {
-        <div [innerHTML]="message"></div>
+        <!-- testo del dialog centrato (i template restano come li impagina chi li passa) -->
+        <div class="nvx-dialog-message" [innerHTML]="message"></div>
       }
 
     </ion-card-content>
@@ -23,6 +24,7 @@
 
 </ion-content>
 
-<app-page-buttonbar [buttonbar]="local_buttons"></app-page-buttonbar>
+<!-- nei dialog i pulsanti sono pochi e sono le risposte: tutti visibili anche su mobile, niente menu a tre puntini -->
+<app-page-buttonbar [buttonbar]="local_buttons" [maxMobile]="99"></app-page-buttonbar>
 
 
