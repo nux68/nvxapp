@@ -86,6 +86,15 @@ namespace nvxapp.server.Controllers
 
         [Authorize]
         [HttpPost]
+        [Route("AnnullaApprovata")]
+        public async Task<GenericResult<Dip_GG_Richiesta_AnnullaApprovata_OutModel>> AnnullaApprovata(GenericRequest<Dip_GG_Richiesta_AnnullaApprovata_InModel> inModel)
+        {
+            // annullamento di una richiesta approvata dal calendario HR (revoca auto-approvata, con nota e notifica al dipendente)
+            return await _dip_GG_RichiestaService.AnnullaApprovata(inModel, false);
+        }
+
+        [Authorize]
+        [HttpPost]
         [Route("Dip_GG_Richiesta_Get_4Calculation")]
         public async Task<GenericResult<Dip_GG_Richiesta_Get_4Calculation_OutModel>> Dip_GG_Richiesta_Get_4Calculation(GenericRequest<Dip_GG_Richiesta_Get_4Calculation_InModel> inModel)
         {

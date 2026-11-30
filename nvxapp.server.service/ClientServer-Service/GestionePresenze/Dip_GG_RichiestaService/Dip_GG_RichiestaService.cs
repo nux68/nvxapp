@@ -25,6 +25,7 @@ using nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_Engi
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_EngineService.Models;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Account;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Account.Models;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.Notification;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
 using nvxapp.server.service.ServerModels;
@@ -88,6 +89,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
         private readonly IRichiestaNotifier _richiestaNotifier;
         private readonly IDip_TurnoScambioHandler _turnoScambioHandler;
         private readonly ILavoroAgileUtility _lavoroAgileUtility;
+        private readonly INotificationSender _notificationSender;
 
         public Dip_GG_RichiestaService(IMapper mapper,
                                   UserManager<ApplicationUser> userManager,
@@ -116,7 +118,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
                                   IGestionePresenzeOreTeoriche gestionePresenzeOreTeoriche,
                                   IRichiestaNotifier richiestaNotifier,
                                   IDip_TurnoScambioHandler turnoScambioHandler,
-                                  ILavoroAgileUtility lavoroAgileUtility) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                  ILavoroAgileUtility lavoroAgileUtility,
+                                  INotificationSender notificationSender) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _accountService = accountService;
             _az_CfgService = az_CfgService;
@@ -139,6 +142,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
             _richiestaNotifier = richiestaNotifier;
             _turnoScambioHandler = turnoScambioHandler;
             _lavoroAgileUtility = lavoroAgileUtility;
+            _notificationSender = notificationSender;
 
         }
 
@@ -1049,6 +1053,119 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
             }, isSubProcess);
         }
 
+        /*
+         Annullamento HR di una richiesta approvata (calendario HR). Chi gestisce il cartellino (CompanyPowerAdmin, come per la
+         cancellazione dei movimenti) annulla una richiesta gia' approvata senza passare dalla richiesta del dipendente:
+         la revoca nasce gia' approvata (cronologia con l'utente HR e la nota) e produce gli stessi effetti di una revoca
+         approvata dal normale ciclo: dettagli tolti (giustificativi, timbrature), spese annullate, scambio turni ripristinato,
+         giorni ricalcolati. Il dipendente riceve una notifica con la nota.
+         Valida: richiesta di un dipendente dell'azienda, mese non approvato (cartellino chiuso), tipo gestito, richiesta
+         approvata o diretta e senza revoca (l'annullamento si chiede una volta sola; una revoca in attesa si decide con SetState).
+        */
+        private static readonly TipoRichiesta[] TipiAnnullabiliDaHR =
+        {
+            TipoRichiesta.Timbratura, TipoRichiesta.Giustificativo, TipoRichiesta.NotaSpesa, TipoRichiesta.ScambioTurno
+        };
+        private const int NotaAnnullamentoMax = 500;
+
+        public virtual async Task<GenericResult<Dip_GG_Richiesta_AnnullaApprovata_OutModel>> AnnullaApprovata(GenericRequest<Dip_GG_Richiesta_AnnullaApprovata_InModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                var retVal = new Dip_GG_Richiesta_AnnullaApprovata_OutModel();
+
+                var richiesta = _dip_GG_RichiestaRepository.FindAll(x => x.Id == model.Data.IdDip_GG_Richiesta).FirstOrDefault();
+                if (richiesta == null || richiesta.IdDip_RapportoLavoro == null)
+                    throw new UserMessageException(InfrastructureMessages.Get("RequestNotFound"));
+
+                var al = richiesta.DataA < richiesta.Data ? richiesta.Data : richiesta.DataA;
+
+                // permessi (power admin), dipendente dell'azienda e cartellino non chiuso: come la cancellazione dei movimenti
+                var nonConsentita = await _gestionePresenzeUserUtility.VerificaCancellazione(this.CurrentUserId, richiesta.IdDip_RapportoLavoro.Value, richiesta.Data, al);
+                if (nonConsentita != null)
+                    throw new UserMessageException(nonConsentita);
+
+                if (!TipiAnnullabiliDaHR.Contains(richiesta.RichiestaTipo))
+                    throw new UserMessageException(AttendanceTrackingMessages.Get("RequestHrCancelType"));
+                if (richiesta.RevocaStato != null || (richiesta.RichiestaStato != StatoRichiesta.Approvata && richiesta.RichiestaStato != StatoRichiesta.Diretta))
+                    throw new UserMessageException(AttendanceTrackingMessages.Get("RequestHrCancelState"));
+
+                var nota = (model.Data.Nota ?? string.Empty).Trim();
+                if (nota.Length > NotaAnnullamentoMax)
+                    nota = nota[..NotaAnnullamentoMax];
+
+                // revoca auto-approvata: l'unico approvatore e' l'utente HR, con la nota come motivo
+                var utente = await _userManager.FindByIdAsync(this.CurrentUserId);
+                var cronologia = new List<Dip_GG_Richiesta_Stato_Cronology>
+                {
+                    new Dip_GG_Richiesta_Stato_Cronology
+                    {
+                        IdAspNetUsers = this.CurrentUserId,
+                        RichiestaStato = StatoRichiesta.Approvata,
+                        Data = DateTime.Now,
+                        Motivo = string.IsNullOrEmpty(nota) ? null : nota,
+                        UsrName_DEB = utente?.UserName
+                    }
+                };
+                richiesta.RevocaApprovazioneData = JsonConvert.SerializeObject(cronologia, Formatting.Indented);
+                richiesta.RevocaStato = StatoRichiesta.Approvata;
+                var aggiornata = await _dip_GG_RichiestaRepository.UpdateAsync(richiesta);
+
+                // effetti della revoca approvata: tolti i movimenti generati dalla richiesta
+                await Dip_GG_Richiesta_Canc_Dettaglio(richiesta);
+
+                retVal.Dip_GG_Richiesta = _mapper.Map<Dip_GG_RichiestaModel>(aggiornata);
+
+                // ricalcolo dei giorni della richiesta: la revoca e' gia' salvata, un errore del calcolo non la annulla
+                try
+                {
+                    await CalculateGiorni(richiesta.IdDip_RapportoLavoro.Value, richiesta.Data, al);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "Richiesta {Id}: annullata ma ricalcolo dei giorni non riuscito", richiesta.Id);
+                    retVal.Messages.Add(new Message(AttendanceTrackingMessages.Get("RequestHrCancelRecalc"), MessageType.Warning));
+                }
+
+                await NotificaAnnullamentoHR(richiesta, nota);
+                await NotifyRichieste(new List<int> { richiesta.Id });
+
+                return retVal;
+            }, isSubProcess);
+        }
+
+        // notifica al dipendente (conservata, con avviso a comparsa ed email secondo le sue preferenze): la nota dell'HR e' nel testo
+        private async Task NotificaAnnullamentoHR(Dip_GG_Richiesta richiesta, string nota)
+        {
+            try
+            {
+                var destinatario = Richiedente(richiesta);
+                if (string.IsNullOrEmpty(destinatario) || destinatario == this.CurrentUserId)
+                    return;
+
+                var tipo = AttendanceTrackingMessages.Get("RequestType_" + richiesta.RichiestaTipo);
+                var testo = richiesta.DataA.Date > richiesta.Data.Date
+                    ? AttendanceTrackingMessages.Get("RequestHrCancelNotifyTextPeriod", tipo, richiesta.Data, richiesta.DataA)
+                    : AttendanceTrackingMessages.Get("RequestHrCancelNotifyText", tipo, richiesta.Data);
+                if (!string.IsNullOrEmpty(nota))
+                    testo += "\n" + AttendanceTrackingMessages.Get("RequestHrCancelNotifyNote", nota);
+
+                await _notificationSender.SendAsync(new NotificationMessage
+                {
+                    UserIds = new[] { destinatario },
+                    IdCompany = int.TryParse(CurrentCompany, out var idCompany) ? idCompany : null,
+                    Categoria = NotificationCategory.Richieste.Code,
+                    Titolo = AttendanceTrackingMessages.Get("RequestHrCancelNotifyTitle"),
+                    Messaggio = testo,
+                    Url = "/attendancerequests"
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Richiesta {Id}: notifica dell'annullamento non inviata", richiesta.Id);
+            }
+        }
+
         /// <summary>
         /// RICH-AT.6 (ANALISI_INFRASTRUCTURE_RICHIESTE.md): la richiesta sta nella tabella comune Dip_GG_Richiesta e si scrive
         /// solo con il repository comune. Prima di salvarla si completano dal rapporto di lavoro l'azienda, il dipendente e
@@ -1777,7 +1894,20 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
 
         // ─────────────────────────────────────────────────────────────────────
 
-        private async Task CalculateGiorno(int IdDip_RapportoLavoro, DateTime GiornoCompetenza)
+        // ricalcolo dei giorni dal al, un mese alla volta (il motore lavora per mese)
+        private async Task CalculateGiorni(int IdDip_RapportoLavoro, DateTime dal, DateTime al)
+        {
+            for (var inizio = dal.Date; inizio <= al.Date;)
+            {
+                var fine = new DateTime(inizio.Year, inizio.Month, DateTime.DaysInMonth(inizio.Year, inizio.Month));
+                if (fine > al.Date)
+                    fine = al.Date;
+                await CalculateGiorno(IdDip_RapportoLavoro, inizio, fine);
+                inizio = fine.AddDays(1);
+            }
+        }
+
+        private async Task CalculateGiorno(int IdDip_RapportoLavoro, DateTime GiornoCompetenza, DateTime? GiornoFine = null)
         {
             User_DATA_COMB_DipAna_DipRapp user_DATA_COMB_DipAna_DipRapp = await _gestionePresenzeUserUtility.Get_DipRapp_DipAna(IdDip_RapportoLavoro);
 
@@ -1790,7 +1920,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
                     {
                         SelectedUserId = new List<string>() { user_DATA_COMB_DipAna_DipRapp.dip_Anagrafica.IdAspNetUsers },
                         Dal = GiornoCompetenza,
-                        Al = GiornoCompetenza,
+                        Al = GiornoFine ?? GiornoCompetenza,
                         Month = GiornoCompetenza.Month,
                         Year = GiornoCompetenza.Year,
                     }
@@ -1810,6 +1940,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
         public Task<GenericResult<Dip_GG_Richiesta_Count_OutModel>> RichiestaCount(GenericRequest<Dip_GG_Richiesta_Count_InModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_Richiesta_Send_OutModel>> Send(GenericRequest<Dip_GG_Richiesta_Send_InModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_Richiesta_SetState_OutModel>> SetState(GenericRequest<Dip_GG_Richiesta_SetState_InModel> model, Boolean isSubProcess);
+        public Task<GenericResult<Dip_GG_Richiesta_AnnullaApprovata_OutModel>> AnnullaApprovata(GenericRequest<Dip_GG_Richiesta_AnnullaApprovata_InModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_Richiesta_NotaSpesaUpdate_OutModel>> NotaSpesaUpdate(GenericRequest<Dip_GG_Richiesta_NotaSpesaUpdate_InModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_Richiesta_Get_4Calculation_OutModel>> Dip_GG_Richiesta_Get_4Calculation(GenericRequest<Dip_GG_Richiesta_Get_4Calculation_InModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_Richiesta_DeleteOutModel>> Dip_GG_RichiestaDelete(GenericRequest<Dip_GG_Richiesta_DeleteInModel> model, bool isSubProcess);

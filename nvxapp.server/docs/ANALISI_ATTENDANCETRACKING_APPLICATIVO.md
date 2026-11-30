@@ -354,6 +354,7 @@ Solo regole lette nel codice. `R*` sono etichette per rimandare dal resto del do
 | R43 | Permessi di `SetState` (solo azioni del client, non il sottoprocesso del motore): revoca e cancellazione = richiedente o admin; approvare/rifiutare = approvatore della fase corrente, con `SigleAdmin` anche un admin dell'azienda; `FromHR` solo admin | `Dip_GG_RichiestaService.cs:VerificaPermesso` |
 | R44 | La **revoca** (annullamento di una richiesta approvata) ha una cronologia propria; si chiede una volta sola; ritirabile finché in attesa; revoca approvata → dettagli cancellati e, per gli scambi di turno, turni ripristinati | `SetState`, `RichiestaRegole.PuoChiedereAnnullamento` |
 | R45 | Il ricalcolo "approva richieste" non tocca le autorizzazioni alle ore in più; approva giorno per giorno solo richieste di un giorno solo (`Data == DataA`) | `TimeSheet_EngineService.cs:ApprovaRichiesta` |
+| R47 | **Annullamento HR di una richiesta approvata** (`AnnullaApprovata`, calendario HR): il `CompanyPowerAdmin` annulla una richiesta `Approvata`/`Diretta` di timbratura, giustificativo, nota spese o scambio turno senza passare dalla richiesta del dipendente. Crea la revoca già `Approvata` (cronologia con l'utente HR e la nota in `Motivo`), poi come una revoca approvata: `Dip_GG_Richiesta_Canc_Dettaglio` e ricalcolo di tutti i giorni della richiesta (un mese alla volta). Valida con `VerificaCancellazione` (power admin, dipendente dell'azienda, **tutti i giorni in mesi non approvati**), tipo gestito, nessuna revoca già presente (una revoca in attesa si decide con `SetState`). Avvisa il dipendente con `INotificationSender` (categoria `richieste`, url `/attendancerequests`, testo con la nota) e gli utenti delle richieste via SignalR; un errore di notifica o di ricalcolo non annulla la revoca | `Dip_GG_RichiestaService.cs:AnnullaApprovata`, client `time-sheet-power-admin-page` + `annulla-richiesta-dialog` |
 | R46 | `ApprovazioneInCorso` è lo stato intermedio; `ParzialmenteApprovata` esiste ma **non viene mai assegnato** (§11 V5) | `SetState` |
 
 ### 6.8 Timbratura evoluta
@@ -640,6 +641,8 @@ I codici `ATT-*` sono nuovi (i codici `AT-*` dei documenti di dettaglio restano 
 - ⏳ `ATT-RIC.2` `Get_Dip_GG_Richiesta` carica tutte le richieste dei rapporti: filtro per periodo o paginazione (V19)
 - ⏳ `ATT-RIC.3` `Send`: messaggio quando mancano rapporto o reparti del richiedente (V16); valutare se l'inserimento diretto dell'HR deve richiedere comunque un approvatore configurato (R40)
 - ⏳ `ATT-RIC.4` Togliere gli stati e i tipi mai assegnati (`ParzialmenteApprovata`, `ApprovazioneStraordinario`) o dare loro un uso (V5)
+
+- 🔄 `ATT-RIC.5` Annullamento HR di una richiesta approvata dal calendario HR (R47): fatto il 30/11/2026 (nel ramo `AttendanceTracking_Dev_annulla_approvata`, build server e client ok, **da provare a mano**): endpoint `Dip_GG_Richiesta/AnnullaApprovata`, dialog con nota facoltativa (`annulla-richiesta-dialog`), notifica al dipendente, testi it/en, manuale. Non offerta nella pagina delle richieste (sezione Tutte): servirebbe un'estensione di `IRichiestaTipoHandler` in Infrastructure
 
 #### `ATT-EXP` – Export e chiusura
 - 🔍 `ATT-EXP.1` Export con mesi non approvati, giorni in errore o provvisori: avviso o blocco (ATT-D4, V21). Si appoggia alle regole di `GestionePresenzeAnomalie` (giornate da sistemare)
