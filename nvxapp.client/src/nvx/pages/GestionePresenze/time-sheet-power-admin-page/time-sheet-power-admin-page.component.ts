@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectionStrategy, HostListener, ElementRef, ViewChild, NgZone, inject, AfterViewInit } from '@angular/core';
+import { SediRepartoUserNavigationComponent } from '../../../shared/components/GestionePresenze/sedi-reparto-user-navigation/sedi-reparto-user-navigation.component';
 import { ImportoEuroPipe } from '../../../shared/pipe/GestionePresenze/importo-euro.pipe';
 import { LanguageService } from '../../../Utility/infrastructure/language.service';
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
@@ -66,6 +67,7 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
 
   // ── dipendente fisso sotto la barra quando la scelta del dipendente esce dalla vista ──
   @ViewChild('navAnchor') private navAnchor?: ElementRef<HTMLElement>;
+  @ViewChild('navDipendenti') private navDipendenti?: SediRepartoUserNavigationComponent;
   public navNascosta = false;
   private navObserver?: IntersectionObserver;
   private readonly zone = inject(NgZone);
@@ -79,6 +81,11 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
         this.zone.run(() => this.navNascosta = nascosta);
     });
     this.navObserver.observe(this.navAnchor.nativeElement);
+  }
+
+  /** vai a: apre il dialog standard dei dipendenti del componente di navigazione, che cambia il dipendente come la scelta in alto */
+  public vaiADipendente(): void {
+    void this.navDipendenti?.openDipSelectorModal();
   }
 
   /** cognome e nome del dipendente mostrato */
