@@ -568,15 +568,18 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly autoSendMs = ASSISTANT_AUTO_SEND_MS;
   /** secondi rimasti (null = nessun conto alla rovescia in corso) */
   public autoSendLeft: number | null = null;
-  /** ogni ripartenza ridisegna la barra */
-  public autoSendRun = 0;
+  /** quota di attesa rimasta (1 -> 0) per la barra del riquadro e l'anello del personaggio; null = nessun conto alla rovescia */
+  public autoSendProgress: number | null = null;
   /** l'utente ha toccato/modificato il testo: l'invio automatico si ferma e resta manuale finche' la bozza non si svuota */
   private autoSendHold = false;
 
   private readonly autoSend = new AutoSendController(
     () => { this.sendVoiceDraft(); },
-    left => { this.autoSendLeft = left; if (left === this.autoSendSecondsMax) this.autoSendRun++; this.cdRef.markForCheck(); },
-    ASSISTANT_AUTO_SEND_MS);
+    left => { this.autoSendLeft = left; this.cdRef.markForCheck(); },
+    ASSISTANT_AUTO_SEND_MS, 1000,
+    remaining => { this.autoSendProgress = remaining; this.cdRef.markForCheck(); },
+    // movimento ridotto: la progressione avanza a scatti di un secondo, senza transizioni
+    !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
 
   private get autoSendSecondsMax(): number { return Math.ceil(ASSISTANT_AUTO_SEND_MS / 1000); }
   get autoSendSeconds(): number { return this.autoSendSecondsMax; }
