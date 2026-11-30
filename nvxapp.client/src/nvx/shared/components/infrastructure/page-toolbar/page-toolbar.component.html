@@ -115,6 +115,15 @@
                 <button type="button" [class.attivo]="languageService.current === l" (click)="sceltaLingua(l)">{{ languageService.label(l) }}</button>
               }
             </div>
+            <!-- preferenze "Chat e voce" dell'utente: solo con un login attivo -->
+            @if (isLoggedIn) {
+              <div class="nvx-mi-titolo">{{ 'components.pageToolbar.chatVoice' | transloco }}</div>
+              <div class="nvx-mi-scelte">
+                <button type="button" class="nvx-mi-chatvoice" (click)="apriChatPreference()">
+                  <ion-icon name="options-outline" aria-hidden="true"></ion-icon>{{ 'components.pageToolbar.chatVoiceOpen' | transloco }}
+                </button>
+              </div>
+            }
           </div>
         </ng-template>
       </ion-popover>

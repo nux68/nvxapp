@@ -1238,6 +1238,23 @@
       "empty": "Nessuna notifica.",
       "confirmDeleteRead": "Cancellare tutte le notifiche già lette?"
     },
+    "chatPreference": {
+      "title": "Chat e voce",
+      "note": "Scegli cosa vuoi vedere nel pulsante in basso a destra. La scelta vale solo per te, su ogni dispositivo.",
+      "mode": "Modalità",
+      "modeName": {
+        "0": "Nessuna",
+        "1": "Chat",
+        "2": "Chat + vocale",
+        "3": "Assistente"
+      },
+      "modeNote": {
+        "0": "Nel pulsante in basso a destra non compaiono né la chat né il microfono.",
+        "1": "Compare solo la chat a finestra, senza microfono.",
+        "2": "Compaiono la chat e il microfono (impostazione predefinita).",
+        "3": "Compare il pulsante per accendere e spegnere l'assistente; chat e microfono non compaiono."
+      }
+    },
     "notificationPreference": {
       "title": "Preferenze notifiche",
       "note": "Scegli per ogni tipo di notifica se riceverla nell'app e per email.",
@@ -1590,7 +1607,9 @@
       "sendManual": "Invio manuale: dì «invia» o premi il pulsante di invio",
       "sendAuto": "Invio automatico dopo ogni frase",
       "voiceSendWords": "invia|esegui|vai",
-      "voiceCancelWords": "annulla|cancella"
+      "voiceCancelWords": "annulla|cancella",
+      "assistantOn": "Assistente acceso: tocca per spegnerlo",
+      "assistantOff": "Assistente spento: tocca per accenderlo"
     },
     "httpBackgroundErrorDialog": {
       "title": "Si è verificato un errore",
@@ -1632,6 +1651,8 @@
       "themeDark": "Scuro",
       "themeSystem": "Sistema",
       "language": "Lingua",
+      "chatVoice": "Chat e voce",
+      "chatVoiceOpen": "Configura",
       "jobRunning": "Elaborazione in corso",
       "jobDone": "Completato",
       "jobFileReady": "File pronto",
