@@ -11,6 +11,8 @@ import {
 import { TerminaleService } from '../../../Utility/GestionePresenze/terminale.service';
 import { KioskOfflineService } from '../../../Utility/GestionePresenze/kiosk-offline.service';
 import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
+import { TimbraturaOfflineService } from '../../../Utility/GestionePresenze/timbratura-offline.service';
+import { AttesaOfflineService } from '../../../Utility/GestionePresenze/attesa-offline.service';
 
 /*
  Kiosk (AT-TIMB.3): dispositivo condiviso in sede, collegato con un amministratore dell'azienda e registrato sulla sede
@@ -67,7 +69,8 @@ export class TimbraturaKioskPageComponent {
               private transloco: TranslocoService,
               public terminale: TerminaleService,
               public kioskOffline: KioskOfflineService,
-              private datiOffline: PresenzeOfflineDatiService) {
+              private datiOffline: PresenzeOfflineDatiService,
+              private attesa: AttesaOfflineService) {
     this.title = this.transloco.translate('attendance.pages.timbraturaKiosk.title');
   }
 
@@ -193,7 +196,7 @@ export class TimbraturaKioskPageComponent {
     this.badge = '';
     // senza rete: PIN e badge non si possono verificare, si accettano e si accodano
     if (!navigator.onLine) {
-      this.accodaOffline(pin, badge);
+      await this.accodaOffline(pin, badge);
       return;
     }
     const request = new GenericRequest<TimbraturaEvoluta_KioskIdentificaInModel>(TimbraturaEvoluta_KioskIdentificaInModel);
@@ -201,8 +204,16 @@ export class TimbraturaKioskPageComponent {
     request.data.kioskToken = this.token;
     request.data.pin = pin;
     request.data.badge = badge;
+    // riscontro subito al tocco; il riconoscimento non scrive nulla: se il server non risponde in tempo si accoda come senza rete
+    this.attesa.mostra('verificaDipendente');
     try {
-      const res = await firstValueFrom(this.timbraturaEvolutaService.KioskIdentifica(request, true));
+      const esito = await this.attesa.conLimite(firstValueFrom(this.timbraturaEvolutaService.KioskIdentifica(request, true)));
+      if (esito.scaduto) {
+        this.attesa.messaggio('serverNonRisponde');
+        await this.accodaOffline(pin, badge, 'serverNonRisponde');
+        return;
+      }
+      const res = esito.valore;
       if (!res.success || !res.data) {
         this.mostraEsito({ ok: false, testo: res.messages?.map(m => m.text).join(' ') ?? '' });
         this.verificaRegistrazione();
@@ -214,6 +225,7 @@ export class TimbraturaKioskPageComponent {
         return;
       }
       this.esito = null;
+      await this.attesa.nascondi();
       this.scelta = { nominativo: res.data.nominativo ?? '', opzioni: res.data.opzioni, indiceDefault: res.data.indiceDefault, pin, badge };
       this.secondi = TimbraturaKioskPageComponent.SecondiScelta;
       this.timerScelta = setInterval(() => {
@@ -223,17 +235,23 @@ export class TimbraturaKioskPageComponent {
     }
     catch {
       // server non raggiungibile (nessuna timbratura ancora fatta): come senza rete
-      this.accodaOffline(pin, badge);
+      this.attesa.messaggio('serverNonRisponde');
+      await this.accodaOffline(pin, badge, 'serverNonRisponde');
+    }
+    finally {
+      await this.attesa.nascondi();
     }
   }
 
   /** Senza rete: con un elenco della sede salvato si sceglie reparto - attivita', altrimenti si accoda con l'attivita' di default del dipendente. */
-  private accodaOffline(pin: string | null, badge: string | null) {
+  private async accodaOffline(pin: string | null, badge: string | null, messaggio = 'senzaRete') {
     const opzioni = this.kioskOffline.Opzioni();
     if (!opzioni) {
-      void this.metti(pin, badge, null);
+      await this.metti(pin, badge, null, messaggio);
       return;
     }
+    // la scelta di reparto - attivita' e' a vista: l'indicatore di attesa non serve
+    void this.attesa.nascondi();
     this.esito = null;
     this.scelta = { nominativo: '', opzioni, indiceDefault: -1, pin, badge, offline: true };
     this.secondi = TimbraturaKioskPageComponent.SecondiScelta;
@@ -244,11 +262,27 @@ export class TimbraturaKioskPageComponent {
   }
 
   // mette in coda e dice al dipendente che la timbratura e' registrata ma ancora da verificare
-  private async metti(pin: string | null, badge: string | null, opzione: TimbraturaOpzioneModel | null) {
-    const item = await this.kioskOffline.accoda(pin, badge, opzione);
-    this.mostraEsito(item
-      ? { ok: true, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.queued', { time: item.dataDispositivo.substring(11, 16) }) }
-      : { ok: false, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.queuedNotSaved') });
+  // `tardiva` = tentativo diretto ancora in corso: se il server lo registra, la copia in coda non serve piu'
+  private async metti(pin: string | null, badge: string | null, opzione: TimbraturaOpzioneModel | null, messaggio = 'salvataggio',
+                      tardiva?: Promise<{ success?: boolean, data?: { nominativo?: string | null, ora?: string } | null }>, idDispositivo?: string) {
+    this.attesa.mostra(messaggio);
+    try {
+      const item = await this.kioskOffline.accoda(pin, badge, opzione, new Date(), idDispositivo);
+      this.mostraEsito(item
+        ? { ok: true, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.queued', { time: item.dataDispositivo.substring(11, 16) }) }
+        : { ok: false, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.queuedNotSaved') });
+      if (item && tardiva) {
+        tardiva.then(res => {
+          if (res?.success) {
+            this.kioskOffline.togliSeInCoda(item.id);
+            this.mostraEsito({ ok: true, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.done', { name: res.data?.nominativo ?? '', time: (res.data?.ora ?? '').substring(11, 16) }) });
+          }
+        }).catch((): void => undefined);
+      }
+    }
+    finally {
+      await this.attesa.nascondi();
+    }
   }
 
   /** Riga toccata (null: tempo scaduto, si timbra l'opzione di default). */
@@ -259,7 +293,7 @@ export class TimbraturaKioskPageComponent {
     this.annullaScelta();
     // senza rete: nessuna riga di default (dipende dal dipendente, ancora sconosciuto); senza scelta vale quella del dipendente
     if (scelta.offline) {
-      void this.metti(scelta.pin, scelta.badge, opzione);
+      await this.metti(scelta.pin, scelta.badge, opzione);
       return;
     }
     await this.timbra(scelta.pin, scelta.badge, opzione ?? scelta.opzioni[scelta.indiceDefault] ?? null);
@@ -278,8 +312,29 @@ export class TimbraturaKioskPageComponent {
     request.data.badge = badge;
     request.data.idAz_SubCommessaAttivita = opzione?.idAz_SubCommessaAttivita ?? 0;
     request.data.idAz_SediReparto = opzione?.idAz_SediReparto ?? null;
+    // id univoco del dispositivo: lo stesso va al server nel tentativo diretto e nella coda (KioskOfflineStamp lo riconosce prima del PIN)
+    request.data.idDispositivo = TimbraturaOfflineService.nuovoId();
+    this.attesa.mostra('registrazione');
     try {
-      const res = await firstValueFrom(this.timbraturaEvolutaService.KioskStamp(request, true));
+      await this.timbraConAttesa(request, pin, badge, opzione);
+    }
+    finally {
+      await this.attesa.nascondi();
+    }
+  }
+
+  private async timbraConAttesa(request: GenericRequest<TimbraturaEvoluta_KioskStampInModel>, pin: string | null, badge: string | null, opzione: TimbraturaOpzioneModel | null) {
+    try {
+      const chiamata = firstValueFrom(this.timbraturaEvolutaService.KioskStamp(request, true));
+      const esito = await this.attesa.conLimite(chiamata);
+      if (esito.scaduto) {
+        // il server non risponde in tempo: si accoda (il server verifica all'invio). La chiamata resta viva: se il server la registra in
+        // ritardo la copia in coda si toglie (e comunque, con lo stesso id, il server riconosce il doppione)
+        this.attesa.messaggio('serverNonRisponde');
+        await this.metti(pin, badge, opzione, 'serverNonRisponde', esito.tardiva, request.data.idDispositivo);
+        return;
+      }
+      const res = esito.valore;
       this.esito = res.success
         ? { ok: true, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.done', { name: res.data?.nominativo ?? '', time: (res.data?.ora ?? '').substring(11, 16) }) }
         : { ok: false, testo: res.messages?.map(m => m.text).join(' ') ?? '' };
@@ -288,7 +343,7 @@ export class TimbraturaKioskPageComponent {
       // rete caduta tra il riconoscimento e la timbratura (nessuna risposta del server): si accoda, il server verifica all'invio;
       // con altri errori (server in difficolta') non si accoda, per non rischiare una timbratura doppia
       if (!navigator.onLine || (e instanceof HttpErrorResponse && e.status === 0)) {
-        void this.metti(pin, badge, opzione);
+        await this.metti(pin, badge, opzione, 'serverNonRisponde', undefined, request.data.idDispositivo);
         return;
       }
       this.esito = { ok: false, testo: this.transloco.translate('attendance.pages.timbraturaKiosk.offline') };

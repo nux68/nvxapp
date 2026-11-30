@@ -52,6 +52,8 @@ export class Dip_GG_Richiesta_Body_NotaSpesa {
   descrizione: string = '';
   totale?: number;
   numeroSpese?: number;
+  // id univoco del dispositivo: lo stesso della copia in coda (il server lo salva nel riepilogo e riconosce il doppione)
+  idDispositivo?: string;
   spese?: Dip_GG_Richiesta_Body_NotaSpesa_Spesa[];
 }
 export class Dip_GG_Richiesta_Body_NotaSpesa_Spesa {

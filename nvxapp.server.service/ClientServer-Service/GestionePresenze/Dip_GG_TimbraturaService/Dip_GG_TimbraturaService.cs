@@ -3,10 +3,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using nvxapp.server.Base;
 using nvxapp.server.data.Entities.Public;
 using nvxapp.server.data.Entities.Tenant;
+using nvxapp.server.data.Entities.Tenant.GestionePresenze;
+using nvxapp.server.data.Localization;
 using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.data.Repositories.Tenant.GestionePresenze;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze._utility;
@@ -162,6 +165,23 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Tim
 
                 if (user_DATA_COMB_DipAna_DipRapp != null && user_DATA_COMB_DipAna_DipRapp.dip_RapportoLavoro != null)
                 {
+                    // anti-doppione (solo con l'id del dispositivo, lavoro senza rete): id gia' ricevuto = timbratura gia' registrata, non se ne crea un'altra
+                    var idDispositivo = (model.Data.IdDispositivo ?? string.Empty).Trim();
+                    if (idDispositivo.Length > 0)
+                    {
+                        if (idDispositivo.Length > 64 || !idDispositivo.All(c => char.IsAsciiLetterOrDigit(c) || c == '-' || c == '_'))
+                        {
+                            retVal.Messages.Add(new Message(AttendanceTrackingMessages.Get("TimbIdDispositivoNonValido"), MessageType.Exception));
+                            return retVal;
+                        }
+                        var idRapportoDisp = user_DATA_COMB_DipAna_DipRapp.dip_RapportoLavoro.Id;
+                        if (_dip_GG_TimbraturaInfoRepository.FindAll(i => i.IdDip_RapportoLavoro == idRapportoDisp && i.IdDispositivo == idDispositivo).Any())
+                        {
+                            retVal.Messages.Add(new Message(AttendanceTrackingMessages.Get("TimbOfflineGiaRicevuta"), MessageType.Information));
+                            return retVal;
+                        }
+                    }
+
                     // dal client non si movimentano i giorni fuori dal rapporto di lavoro (le chiamate interne del motore sono gia' nel rapporto)
                     if (!isSubProcess)
                     {
@@ -198,6 +218,29 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Tim
                         IdAz_SubCommessaAttivita = idAz_SubCommessaAttivita //nvx 27/04/2026
                     };
                     dip_GG_Timbratura = await _dip_GG_TimbraturaRepository.UpsertAsync(dip_GG_Timbratura);
+
+                    // con l'id del dispositivo si salva la riga di informazioni (indice univoco per rapporto di lavoro): anti-doppione anche in contemporanea
+                    if (idDispositivo.Length > 0)
+                    {
+                        try
+                        {
+                            await _dip_GG_TimbraturaInfoRepository.CreateAsync(new Dip_GG_TimbraturaInfo
+                            {
+                                IdDip_GG_Timbratura = dip_GG_Timbratura.Id,
+                                IdDip_RapportoLavoro = dip_GG_Timbratura.IdDip_RapportoLavoro,
+                                Origine = OrigineTimbratura.App,
+                                DataRicezione = DateTime.Now,
+                                IdDispositivo = idDispositivo
+                            });
+                        }
+                        catch (DbUpdateException)
+                        {
+                            // stesso id usato in contemporanea da un'altra chiamata: la timbratura appena creata si toglie
+                            await _dip_GG_TimbraturaRepository.DeleteAsync(dip_GG_Timbratura);
+                            retVal.Messages.Add(new Message(AttendanceTrackingMessages.Get("TimbOfflineGiaRicevuta"), MessageType.Information));
+                            return retVal;
+                        }
+                    }
                     
                     //aggiono l'attivita del dip rapporto
                     user_DATA_COMB_DipAna_DipRapp.dip_RapportoLavoro.IdAz_SubCommessaAttivita = idAz_SubCommessaAttivita;

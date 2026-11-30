@@ -2,6 +2,15 @@
   "attendance": {
     "formule": {"faseGiorno": "Giorno (prima della qualifica straordinari)", "faseFinale": "Finale (prima della scrittura delle causali)"},
     "offline": {
+      "attesa": {
+        "registrazione": "Registrazione in corso…",
+        "posizione": "Rilevo la posizione…",
+        "lento": "Il server tarda a rispondere…",
+        "serverNonRisponde": "Il server non risponde: salvo sul dispositivo…",
+        "senzaRete": "Senza rete: salvo sul dispositivo…",
+        "salvataggio": "Salvo sul dispositivo…",
+        "verificaDipendente": "Verifico il dipendente…"
+      },
       "timbraturaInSede": "Timbratura in sede",
       "timbraturaInSedeDesc": "Con il QR della postazione o scegliendo la sede; reparto e attività come con la rete.",
       "timbratura": "Timbratura",
