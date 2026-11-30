@@ -224,6 +224,12 @@ export class TimbraturaQrPageComponent {
     }
   }
 
+  /** voce della combo: commessa · reparto · attivita' (la commessa solo se c'e') */
+  etichettaOpzione(o: TimbraturaOpzioneModel): string {
+    const reparto = o.reparto || this.transloco.translate('attendance.pages.timbraturaKiosk.noDepartment');
+    return [o.commessa, reparto, o.attivita].filter(x => !!x).join(' · ');
+  }
+
   esitoTesto(e: EsitoGeofence): string {
     return this.transloco.translate('attendance.pages.timbraturaQr.geo' + e);
   }
