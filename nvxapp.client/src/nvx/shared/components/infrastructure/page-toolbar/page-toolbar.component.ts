@@ -57,6 +57,12 @@ export class PageToolbarComponent {
     this.themeService.setMode(mode);
   }
 
+  // pagina delle preferenze "Chat e voce"
+  apriChatPreference(): void {
+    this.menuImpostazioniAperto = false;
+    this.navCtrl.navigateForward('/chatpreference');
+  }
+
   // il cambio di lingua ricarica la pagina
   sceltaLingua(lingua: Language): void {
     this.menuImpostazioniAperto = false;

@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { IonFab } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { MainMenuService } from '../../../../Utility/infrastructure/main-menu.service';
+import { ChatPreferenceStateService } from '../../../../Utility/infrastructure/chat-preference-state.service';
 
 @Component({
   selector: 'app-fab-menu',
@@ -121,7 +122,8 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
     private router:        Router,
     private transloco:     TranslocoService,
     private mainMenuService: MainMenuService,
-    private zone:          NgZone
+    private zone:          NgZone,
+    public  chatPreference: ChatPreferenceStateService
   ) {
     this.fabMenuService.fabMenuItem$.subscribe(() => {
       if (this.fab) this.fab.close();
@@ -135,6 +137,15 @@ export class FabMenuComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit() {
+    // preferenza "Chat e voce" cambiata (o utente/azienda diversi): il FAB si aggiorna subito;
+    // se il microfono sparisce mentre e' acceso, si spegne
+    this.chatPreference.mode$.subscribe(() => {
+      if (!this.chatPreference.showMicrophone && this.speechService.VoiceCommandActive)
+        this.speechService.stop();
+      this.cdRef.markForCheck();
+    });
+    this.chatPreference.assistantActive$.subscribe(() => this.cdRef.markForCheck());
+
     this.speechService.Phrase$.subscribe(phrase => {
       // la voce dell'assistente captata dal microfono non e' un messaggio dell'utente
       if (this.speechOutput.isEcho(phrase)) return;
