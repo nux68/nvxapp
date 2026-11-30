@@ -1238,6 +1238,23 @@
       "empty": "No notifications.",
       "confirmDeleteRead": "Delete all notifications already read?"
     },
+    "chatPreference": {
+      "title": "Chat and voice",
+      "note": "Choose what you want to see in the button at the bottom right. The choice applies only to you, on every device.",
+      "mode": "Mode",
+      "modeName": {
+        "0": "None",
+        "1": "Chat",
+        "2": "Chat + voice",
+        "3": "Assistant"
+      },
+      "modeNote": {
+        "0": "Neither the chat nor the microphone appear in the button at the bottom right.",
+        "1": "Only the chat window appears, without the microphone.",
+        "2": "The chat and the microphone appear (default setting).",
+        "3": "The button to turn the assistant on and off appears; the chat and the microphone do not."
+      }
+    },
     "notificationPreference": {
       "title": "Notification preferences",
       "note": "Choose for each type of notification whether to receive it in the app and by email.",
@@ -1590,7 +1607,9 @@
       "sendManual": "Manual send: say “send” or press the send button",
       "sendAuto": "Automatic send after each sentence",
       "voiceSendWords": "send|go|run",
-      "voiceCancelWords": "cancel|clear"
+      "voiceCancelWords": "cancel|clear",
+      "assistantOn": "Assistant on: tap to turn it off",
+      "assistantOff": "Assistant off: tap to turn it on"
     },
     "httpBackgroundErrorDialog": {
       "title": "An error occurred",
@@ -1632,6 +1651,8 @@
       "themeDark": "Dark",
       "themeSystem": "System",
       "language": "Language",
+      "chatVoice": "Chat and voice",
+      "chatVoiceOpen": "Configure",
       "jobRunning": "Processing",
       "jobDone": "Completed",
       "jobFileReady": "File ready",
