@@ -6,11 +6,12 @@ import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic
 import { NavController, ToastController } from '@ionic/angular';
 import { TimbraturaOfflineService } from '../../../Utility/GestionePresenze/timbratura-offline.service';
 import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
+import { AttesaOfflineService } from '../../../Utility/GestionePresenze/attesa-offline.service';
 import { TimbraturaEvoluta_StampInModel } from '../../../ClientServer-Service/GestionePresenze/TimbraturaEvoluta/Models/timbratura-evoluta-model';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { catchError, map, Observable, of, forkJoin } from 'rxjs';
+import { catchError, map, Observable, of, forkJoin, from, firstValueFrom } from 'rxjs';
 import { Par_AttivitaModel } from '../../../ClientServer-Service/GestionePresenze/Par_Attivita/Models/par-attivita-model';
 import { Az_SubCommessaAttivita_4FullListModel, Az_SubCommessaAttivita_GetAll_4FullList_4User_InModel } from '../../../ClientServer-Service/GestionePresenze/Az_SubCommessaAttivita/Models/az-subcommessa-attivita-model';
 import { AzSubCommessaAttivitaService } from '../../../ClientServer-Service/GestionePresenze/Az_SubCommessaAttivita/az-subcommessa-attivita.service';
@@ -52,6 +53,7 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
     private transloco: TranslocoService,
     private timbraturaOfflineService: TimbraturaOfflineService,
     private datiOffline: PresenzeOfflineDatiService,
+    private attesa: AttesaOfflineService,
     private toastCtrl: ToastController
   ) {
     super(navCtrl, userInterfaceService, fb);
@@ -136,28 +138,62 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
     request.data.excludeRicalc = false;
     request.data.idAz_SubCommessaAttivita = this._editForm.get('idPar_Attivita')?.value;
 
-    // senza rete (o senza login): in coda sul dispositivo, legata all'utente, con l'ora scelta/del dispositivo
-    if (this.datiOffline.UsaCopiaLocale)
-      return of(this.accodaTimbratura(stampDate, request.data.idAz_SubCommessaAttivita));
-
-    return this.dipGGTimbraturaService.Stamp(request).pipe(
-      map(() => {
-        this.lastAction = `${this.formatTime(stampDate)} (${this.formatDate(stampDate)})`;
-        return true;
-      }),
-      catchError(error => {
-        console.error('Errore durante Stamp:', error);
-        // server non raggiungibile (errore di rete, nessuna risposta): la timbratura non si perde, resta in coda
-        if (error?.status === 0)
-          return of(this.accodaTimbratura(stampDate, request.data.idAz_SubCommessaAttivita));
-        return of(false);
-      })
-    );
+    return from(this.salvaConAttesa(stampDate, request));
   };
 
-  /** timbratura normale in coda sul dispositivo; l'invio la manda a TimbraturaEvoluta/Stamp (o OfflineStamp) come "normale" e "offline" */
-  private accodaTimbratura(stampDate: Date, idAttivita: number | null): boolean {
+  /**
+   * Riscontro subito al tocco (indicatore con messaggio, pulsante disabilitato) e attesa del server al massimo 8 secondi:
+   * senza rete subito, con il server che non risponde scaduto il tempo, la timbratura va in coda sul dispositivo.
+   */
+  private async salvaConAttesa(stampDate: Date, request: GenericRequest<Dip_GG_Timbratura_Stamp_InModel>): Promise<boolean> {
+    const idAttivita = request.data.idAz_SubCommessaAttivita;
+    // id univoco del dispositivo: lo stesso va al server nel tentativo diretto e nella coda (se il tentativo va in timeout ma il server
+    // aveva gia' registrato, l'invio dalla coda e' riconosciuto come doppione)
+    const idDispositivo = TimbraturaOfflineService.nuovoId();
+    request.data.idDispositivo = idDispositivo;
+    this.btnConfirm.disabled = true;
+    this.attesa.mostra('registrazione');
+    try {
+      // senza rete (o senza login): in coda sul dispositivo, legata all'utente, con l'ora scelta/del dispositivo
+      if (this.datiOffline.UsaCopiaLocale) {
+        this.attesa.messaggio('senzaRete');
+        return this.accodaTimbratura(stampDate, idAttivita);
+      }
+      try {
+        const esito = await this.attesa.conLimite(firstValueFrom(this.dipGGTimbraturaService.Stamp(request)));
+        if (esito.scaduto) {
+          // il server non risponde in tempo: la timbratura non si perde. La chiamata resta viva: se il server la registra in ritardo
+          // la copia in coda si toglie (e comunque, con lo stesso id, il server riconosce il doppione)
+          this.attesa.messaggio('serverNonRisponde');
+          return this.accodaTimbratura(stampDate, idAttivita, esito.tardiva, idDispositivo);
+        }
+        this.lastAction = `${this.formatTime(stampDate)} (${this.formatDate(stampDate)})`;
+        return true;
+      }
+      catch (error: any) {
+        console.error('Errore durante Stamp:', error);
+        // server non raggiungibile (errore di rete, nessuna risposta): la timbratura non si perde, resta in coda
+        if (error?.status === 0) {
+          this.attesa.messaggio('serverNonRisponde');
+          return this.accodaTimbratura(stampDate, idAttivita, undefined, idDispositivo);
+        }
+        return false;
+      }
+    }
+    finally {
+      this.btnConfirm.disabled = !this._editForm.valid;
+      await this.attesa.nascondi();
+    }
+  }
+
+  /**
+   * timbratura normale in coda sul dispositivo; l'invio la manda a TimbraturaEvoluta/Stamp (o OfflineStamp) come "normale" e "offline".
+   * `tardiva` = tentativo diretto ancora in corso: se il server lo registra, la copia in coda non serve piu'.
+   */
+  private accodaTimbratura(stampDate: Date, idAttivita: number | null, tardiva?: Promise<{ success?: boolean }>, idDispositivo?: string): boolean {
     const dati = new TimbraturaEvoluta_StampInModel();
+    // lo stesso id del tentativo diretto (se c'e'): il server riconosce il doppione
+    dati.idDispositivo = idDispositivo ?? null;
     dati.idAz_SubCommessaAttivita = idAttivita ?? 0;
     // senza copia valida o senza attivita' scelta il server usa quella di default e segnala l'anomalia "da completare"
     dati.attivitaDaCompletare = !idAttivita || this.datiOffline.CopiaValida() == null;
@@ -169,6 +205,12 @@ export class TimeClockUserPageComponent extends BasePageConfirmCancelComponent<D
     this.codaOffline = true;
     this.lastAction = `${this.formatTime(stampDate)} (${this.formatDate(stampDate)})`;
     void this.avviso(this.transloco.translate('attendance.pages.timbraturaQr.queued'));
+    tardiva?.then(res => {
+      if (res?.success !== false) {
+        this.timbraturaOfflineService.togliSeInCoda(item.id);
+        void this.avviso(this.transloco.translate('attendance.pages.timbraturaQr.done'));
+      }
+    }).catch((): void => undefined);
     return true;
   }
 

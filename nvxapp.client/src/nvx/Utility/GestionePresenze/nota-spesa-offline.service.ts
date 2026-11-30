@@ -126,7 +126,7 @@ export class NotaSpesaOfflineService {
    * Salva la nota nell'archivio locale. Lancia se il salvataggio non riesce (archivio non disponibile o pieno): la nota NON e' salvata
    * e il chiamante deve dirlo all'utente senza svuotare il modulo.
    */
-  public async accoda(corpo: Dip_GG_Richiesta_Body_NotaSpesa, byteAllegati: number): Promise<NotaSpesaInCoda> {
+  public async accoda(corpo: Dip_GG_Richiesta_Body_NotaSpesa, byteAllegati: number, id?: string): Promise<NotaSpesaInCoda> {
     const idUtente = this.IdUtente;
     if (!idUtente)
       throw new Error('Utente non noto: la nota non si puo\' salvare');
@@ -143,9 +143,9 @@ export class NotaSpesaOfflineService {
     if (libero != null && libero < byteAllegati * 1.4 + 1024 * 1024)
       throw new NotaSpesaCodaLimiteError('spazio');
     const spese = corpo.spese ?? [];
-    const casuale = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(16) + Math.random().toString(16).slice(2);
     const item: NotaSpesaInCoda = {
-      id: casuale.replace(/[^A-Za-z0-9-]/g, '').slice(0, 64),
+      // `id` = lo stesso id del tentativo diretto al server (il server riconosce il doppione)
+      id: id || TimbraturaOfflineService.nuovoId(),
       idUtente,
       stato: 'inCoda',
       dataDispositivo: TimbraturaOfflineService.oraLocale(new Date()),
@@ -158,6 +158,12 @@ export class NotaSpesaOfflineService {
     await PresenzeOfflineDb.salva('noteSpese', item);
     this.coda$.next([...this.coda$.value, item]);
     return item;
+  }
+
+  /** toglie la nota solo se e' ancora in coda (il tentativo diretto ha risposto in ritardo: la nota e' gia' sul server) */
+  public async togliSeInCoda(id: string): Promise<void> {
+    if ((await this.carica()).some(x => x.id === id && x.stato === 'inCoda'))
+      await this.togli(id);
   }
 
   public async togli(id: string): Promise<void> {

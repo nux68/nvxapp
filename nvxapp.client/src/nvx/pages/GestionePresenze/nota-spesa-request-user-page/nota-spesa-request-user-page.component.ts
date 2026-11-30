@@ -1,9 +1,11 @@
 ﻿import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ModalController, NavController } from '@ionic/angular';
-import { Observable, catchError, from, map, of, throwError, timeout } from 'rxjs';
+import { Observable, catchError, firstValueFrom, from, map, of, throwError, timeout } from 'rxjs';
 import { NotaSpesaCodaLimiteError, NotaSpesaOfflineService } from '../../../Utility/GestionePresenze/nota-spesa-offline.service';
 import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
+import { AttesaOfflineService } from '../../../Utility/GestionePresenze/attesa-offline.service';
+import { TimbraturaOfflineService } from '../../../Utility/GestionePresenze/timbratura-offline.service';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { DipGGRichiestaService } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Richiesta/dip-gg-richiesta.service';
@@ -73,6 +75,7 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
               private dipRapportoAutovettureService: DipRapportoAutovettureService,
               private noteSpeseOffline: NotaSpesaOfflineService,
               private datiOffline: PresenzeOfflineDatiService,
+              private attesa: AttesaOfflineService,
               private cdr: ChangeDetectorRef) {
 
     super(navCtrl, userInterfaceService, fb);
@@ -252,9 +255,13 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
       return this.dipGGRichiestaService.NotaSpesaUpdate(update).pipe(map(res => fine(res.success)));
     }
 
+    // id univoco del dispositivo: lo stesso va al server nel tentativo diretto (nel riepilogo della nota) e nella coda; se il tentativo va in
+    // timeout ma il server aveva gia' registrato la nota, l'invio dalla coda (Dip_GG_NotaSpesaOffline) la riconosce come doppione
+    const idDispositivo = TimbraturaOfflineService.nuovoId();
+
     // senza rete (o senza login): la nota resta sul dispositivo; non salvata = il modulo resta com'e'
     if (this.datiOffline.UsaCopiaLocale)
-      return from(this.accodaNota(body)).pipe(map(ok => fine(ok, true)));
+      return from(this.conAttesa('senzaRete', () => this.accodaNota(body, idDispositivo))).pipe(map(ok => fine(ok, true)));
 
     const date = righe.map(s => s.data).sort();
     const request = new GenericRequest<Dip_GG_Richiesta_Send_InModel>(Dip_GG_Richiesta_Send_InModel);
@@ -265,18 +272,60 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     // il server ricalcola il periodo dalle spese
     request.data.dip_GG_Richiesta.data = this.ddmmyyyy(date[0]);
     request.data.dip_GG_Richiesta.dataA = this.ddmmyyyy(date[date.length - 1]);
-    request.data.dip_GG_Richiesta.dati = JSON.stringify(body);
-    return this.dipGGRichiestaService.Send(request).pipe(
-      map(res => fine(res.success)),
-      // server non raggiungibile (errore di rete, nessuna risposta): la nota non si perde, resta in coda sul dispositivo
-      catchError(error => error?.status === 0 ? from(this.accodaNota(body)).pipe(map(ok => fine(ok, true))) : throwError(() => error)));
+    request.data.dip_GG_Richiesta.dati = JSON.stringify({ ...body, idDispositivo });
+    return from(this.inviaConAttesa(request, body, idDispositivo)).pipe(
+      map(esito => fine(esito.success, esito.inCoda)),
+      catchError(error => { fine(false); return throwError(() => error); }));
   };
 
-  /** salva la nota (spese e allegati) nell'archivio del dispositivo; se non riesce lo dice all'utente e il modulo resta com'e' */
-  private async accodaNota(body: Dip_GG_Richiesta_Body_NotaSpesa): Promise<boolean> {
+  /** esegue l'azione con l'indicatore di attesa (messaggio della fase) sopra la pagina; lo toglie sempre alla fine */
+  private async conAttesa<T>(fase: string, azione: () => Promise<T>): Promise<T> {
+    this.attesa.mostra(fase);
     try {
-      await this.noteSpeseOffline.accoda(body, this.byteAllegati);
+      return await azione();
+    }
+    finally {
+      await this.attesa.nascondi();
+    }
+  }
+
+  /**
+   * Invio della nuova nota con riscontro subito al tocco e attesa del server al massimo 8 secondi: scaduto il tempo, o con il server non
+   * raggiungibile (nessuna risposta), la nota non si perde e resta in coda sul dispositivo con lo stesso id (il tentativo diretto
+   * resta vivo: se il server risponde in ritardo la copia in coda si toglie). Un errore di regola del server (risposta) non va in coda.
+   */
+  private inviaConAttesa(request: GenericRequest<Dip_GG_Richiesta_Send_InModel>, body: Dip_GG_Richiesta_Body_NotaSpesa, idDispositivo: string): Promise<{ success: boolean, inCoda: boolean }> {
+    return this.conAttesa('registrazione', async () => {
+      try {
+        const esito = await this.attesa.conLimite(firstValueFrom(this.dipGGRichiestaService.Send(request)));
+        if (esito.scaduto) {
+          this.attesa.messaggio('serverNonRisponde');
+          return { success: await this.accodaNota(body, idDispositivo, esito.tardiva), inCoda: true };
+        }
+        return { success: esito.valore.success, inCoda: false };
+      }
+      catch (error: any) {
+        // server non raggiungibile (errore di rete, nessuna risposta): la nota non si perde, resta in coda sul dispositivo
+        if (error?.status !== 0)
+          throw error;
+        this.attesa.messaggio('serverNonRisponde');
+        return { success: await this.accodaNota(body, idDispositivo), inCoda: true };
+      }
+    });
+  }
+
+  /**
+   * salva la nota (spese e allegati) nell'archivio del dispositivo; se non riesce lo dice all'utente e il modulo resta com'e'.
+   * `tardiva` = tentativo diretto ancora in corso: se il server registra la nota, la copia in coda non serve piu'.
+   */
+  private async accodaNota(body: Dip_GG_Richiesta_Body_NotaSpesa, idDispositivo: string, tardiva?: Promise<{ success?: boolean }>): Promise<boolean> {
+    try {
+      await this.noteSpeseOffline.accoda(body, this.byteAllegati, idDispositivo);
       this.accodata = true;
+      tardiva?.then(res => {
+        if (res?.success)
+          void this.noteSpeseOffline.togliSeInCoda(idDispositivo);
+      }).catch((): void => undefined);
       return true;
     } catch (e) {
       // coda al limite: si dice quale (numero di note, peso degli allegati, spazio); altrimenti archivio non disponibile
@@ -284,6 +333,8 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
         ? (e.motivo === 'numero' ? 'notaCodaPiena' : e.motivo === 'byte' ? 'notaCodaPesante' : 'notaSpazio')
         : 'notaNonSalvata';
       const totale = e instanceof NotaSpesaCodaLimiteError ? e.totaleMb : 0;
+      // il dialog dell'avviso non deve restare sotto l'indicatore di attesa
+      await this.attesa.nascondi();
       await this.avviso(this.transloco.translate('attendance.offline.' + chiave, { max: chiave === 'notaCodaPiena' ? NotaSpesaOfflineService.MaxNote : NotaSpesaOfflineService.MaxMb, totale }));
       return false;
     }

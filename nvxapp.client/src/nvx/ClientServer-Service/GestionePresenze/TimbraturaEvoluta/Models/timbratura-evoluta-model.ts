@@ -149,6 +149,8 @@ export class TimbraturaEvoluta_KioskStampInModel extends TimbraturaEvoluta_Kiosk
   // reparto-attivita' scelti (0 = l'opzione di default)
   public idAz_SubCommessaAttivita: number = 0;
   public idAz_SediReparto: number | null = null;
+  // lavoro senza rete: id univoco del dispositivo, lo stesso della copia in coda (anti-doppione sul server)
+  public idDispositivo: string | null = null;
 }
 export class TimbraturaEvoluta_KioskStampOutModel extends ModelResult {
   public nominativo: string | null = null;

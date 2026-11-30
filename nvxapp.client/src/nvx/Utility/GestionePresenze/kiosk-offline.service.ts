@@ -111,7 +111,7 @@ export class KioskOfflineService {
   }
 
   /** mette in coda la timbratura (PIN o badge NON verificati); null se il dispositivo non e' un kiosk registrato */
-  public async accoda(pin: string | null, badge: string | null, opzione: TimbraturaOpzioneModel | null, quando: Date = new Date()): Promise<KioskInCoda | null> {
+  public async accoda(pin: string | null, badge: string | null, opzione: TimbraturaOpzioneModel | null, quando: Date = new Date(), id?: string): Promise<KioskInCoda | null> {
     const reg = this.Registrazione();
     if (!reg || (!pin && !badge))
       return null;
@@ -121,7 +121,8 @@ export class KioskOfflineService {
     try { segreto = await PresenzeOfflineDb.cifra(JSON.stringify({ pin: badge ? null : pin, badge: badge || null })); }
     catch { return null; }
     const item: KioskInCoda = {
-      id: KioskOfflineService.nuovoId(),
+      // `id` = lo stesso id del tentativo diretto al server (il server riconosce il doppione)
+      id: id || KioskOfflineService.nuovoId(),
       idAz_Sedi: reg.idAz_Sedi,
       segreto,
       idAz_SubCommessaAttivita: opzione?.idAz_SubCommessaAttivita ?? 0,
@@ -136,6 +137,11 @@ export class KioskOfflineService {
   /** toglie dalla lista un elemento (inviato o scartato) */
   public togli(id: string) {
     this.scrivi(this.leggi().filter(x => x.id !== id));
+  }
+
+  /** toglie l'elemento solo se e' ancora in coda (il tentativo diretto ha risposto in ritardo: la timbratura e' gia' sul server) */
+  public togliSeInCoda(id: string) {
+    this.scrivi(this.leggi().filter(x => !(x.id === id && x.stato === 'inCoda')));
   }
 
   /** toglie tutti gli elementi gia' inviati o scartati */
