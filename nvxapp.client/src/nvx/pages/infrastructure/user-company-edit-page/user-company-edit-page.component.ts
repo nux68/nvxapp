@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
@@ -12,11 +12,12 @@ import { StringHelperService } from '../../../Utility/infrastructure/string-help
 import { ParameterService } from '../../../ClientServer-Service/Infrastructure/Parameter/parameter.service';
 import { RolesModel } from '../../../ClientServer-Service/Infrastructure/Parameter/Models/roles-model';
 
-import { UserCompanyEditModel, UserCompanyGetInModel, UserCompanyPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-company-model';
+import { UserCompanyEditModel, UserCompanyGetInModel, UserCompanyPutInModel, UserCompanyListInModel, UserCompanyListModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-company-model';
 import { OfflineDeviceModel, OfflineDeviceUserListInModel, OfflineDeviceUserRevokeInModel } from '../../../ClientServer-Service/Infrastructure/Offline/Models/offline-access-model';
 import { OfflineAccessService } from '../../../ClientServer-Service/Infrastructure/Offline/offline-access.service';
 import { AuthService } from '../../../Utility/infrastructure/auth.service';
 import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-user-company-edit-page',
@@ -27,6 +28,30 @@ import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/M
 })
 export class UserCompanyEditPageComponent extends BasePageConfirmCancelComponent<UserCompanyEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
+  /** stesso ordine della pagina elenco: prima gli amministratori (guarda tutti i ruoli dell'utente), poi cognome e nome (o user name) */
+  private readonly perAmministratoreENome = (a: UserCompanyListModel, b: UserCompanyListModel): number => {
+    const adminA = this.isAdmin(a), adminB = this.isAdmin(b);
+    if (adminA !== adminB)
+      return adminA ? -1 : 1;
+    const nomeA = this.cognomeNome(a) || a.descrizione || '';
+    const nomeB = this.cognomeNome(b) || b.descrizione || '';
+    return nomeA.localeCompare(nomeB, undefined, { sensitivity: 'base' }) || (a.descrizione ?? '').localeCompare(b.descrizione ?? '');
+  };
+
+  private cognomeNome(x: UserCompanyListModel): string {
+    return [x.cognome, x.nome].filter(v => v).join(' ');
+  }
+
+  private isAdmin(item: UserCompanyListModel): boolean {
+    const adminRoles = this.parameterService.Roles
+      .filter(role => role.code == RoleCode.CompanyAdmin || role.code == RoleCode.CompanyPowerAdmin)
+      .map(x => x.name);
+    return (item.roles ?? []).some(role => adminRoles.includes(role));
+  }
+
   modifiedDescription: string | null = null;
 
   constructor(protected override navCtrl: NavController,
@@ -35,11 +60,23 @@ export class UserCompanyEditPageComponent extends BasePageConfirmCancelComponent
     private parameterService: ParameterService,
     private stringHelperService: StringHelperService,
     private accountService: AccountService,
+    private modalCtrl: ModalController,
     private transloco: TranslocoService,
     private offlineAccessService: OfflineAccessService,
     private authService: AuthService) {
 
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.utente',
+      loadItems: () => this.accountService.UserCompanyList(new GenericRequest<UserCompanyListInModel>(UserCompanyListInModel)).pipe(
+        map(res => [...(res.data?.userCompanyList ?? [])].sort(this.perAmministratoreENome)
+          .map(x => ({ id: x.idUserCompany, descrizione: this.cognomeNome(x) || x.descrizione || '',
+                       dettaglio: this.cognomeNome(x) ? x.descrizione : null })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
 
   }
 
@@ -74,6 +111,16 @@ export class UserCompanyEditPageComponent extends BasePageConfirmCancelComponent
     });
   }
 
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   get Title(): string { return this.transloco.translate('pages.userCompanyEdit.title'); }
   get EditForm(): FormGroup {
@@ -112,7 +159,8 @@ export class UserCompanyEditPageComponent extends BasePageConfirmCancelComponent
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {
