@@ -2275,4 +2275,26 @@
   <data name="NotaSpesaOfflineNonRegistrata" xml:space="preserve">
     <value>Expense report not recorded.</value>
   </data>
+  <data name="RequestHrCancelType" xml:space="preserve">
+    <value>This type of request cannot be cancelled from the HR calendar.</value>
+    <comment>annullamento HR di una richiesta approvata (calendario HR)</comment>
+  </data>
+  <data name="RequestHrCancelState" xml:space="preserve">
+    <value>Only an approved request that has not been cancelled yet can be cancelled: an existing cancellation request is decided from the requests page.</value>
+  </data>
+  <data name="RequestHrCancelRecalc" xml:space="preserve">
+    <value>Request cancelled, but the days could not be recalculated: recalculate the time sheet.</value>
+  </data>
+  <data name="RequestHrCancelNotifyTitle" xml:space="preserve">
+    <value>Approved request cancelled</value>
+  </data>
+  <data name="RequestHrCancelNotifyText" xml:space="preserve">
+    <value>{0} of {1:d}: the approved request has been cancelled by HR.</value>
+  </data>
+  <data name="RequestHrCancelNotifyTextPeriod" xml:space="preserve">
+    <value>{0} from {1:d} to {2:d}: the approved request has been cancelled by HR.</value>
+  </data>
+  <data name="RequestHrCancelNotifyNote" xml:space="preserve">
+    <value>Note: {0}</value>
+  </data>
 </root>

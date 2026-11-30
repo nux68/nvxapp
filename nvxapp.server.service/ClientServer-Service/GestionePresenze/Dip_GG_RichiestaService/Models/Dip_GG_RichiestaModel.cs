@@ -185,6 +185,18 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Ric
 
     }
 
+    // annullamento di una richiesta approvata da parte dell'HR (calendario HR): revoca auto-approvata, con nota facoltativa
+    public class Dip_GG_Richiesta_AnnullaApprovata_InModel
+    {
+        public int IdDip_GG_Richiesta { get; set; }
+        // motivo dell'annullamento: finisce nella cronologia della revoca e nella notifica al dipendente
+        public string? Nota { get; set; }
+    }
+    public class Dip_GG_Richiesta_AnnullaApprovata_OutModel : ModelResult
+    {
+        public Dip_GG_RichiestaModel? Dip_GG_Richiesta { get; set; }
+    }
+
     public class Dip_GG_Richiesta_Get_4Calculation_InModel
     {
         public List<string> UsersId { get; set; } = new List<string>();
