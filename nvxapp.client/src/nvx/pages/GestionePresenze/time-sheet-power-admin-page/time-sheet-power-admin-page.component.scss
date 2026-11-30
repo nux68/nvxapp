@@ -340,4 +340,20 @@ app-time-sheet-power-admin-page .nvx-dip-fisso {
     color: var(--ion-color-medium);
     text-transform: capitalize;
   }
+
+  // stesso aspetto dei pulsanti del navigatore (rotondo, sola icona), un po' piu' piccolo per stare nella fascia
+  .nvx-dip-fisso-vaia {
+    --padding-start: 0;
+    --padding-end: 0;
+    --border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    margin: 0;
+
+    ion-icon {
+      font-size: 20px;
+      color: inherit;
+    }
+  }
 }
