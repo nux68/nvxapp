@@ -11,6 +11,12 @@
       "bookings": "Prenotazioni",
       "resources": "Risorse prenotabili"
     },
+    "nav": {
+      "risorsa": "Risorsa",
+      "veicolo": "Veicolo",
+      "bene": "Bene",
+      "categoria": "Categoria"
+    },
     "pages": {
       "settings": {
         "title": "Impostazioni Risorse aziendali",
