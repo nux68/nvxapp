@@ -2,7 +2,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { Observable } from 'rxjs/internal/Observable';
@@ -13,7 +13,8 @@ import { ParameterService } from '../../../ClientServer-Service/Infrastructure/P
 import { Par_CompetenzaModel, Par_CompetenzaGetInModel, Par_CompetenzaPutInModel } from '../../../ClientServer-Service/GestionePresenze/Par_Competenza/Models/par-competenza-model';
 import { ParCompetenzaService } from '../../../ClientServer-Service/GestionePresenze/Par_Competenza/par-competenza.service';
 import { RefresherService } from '../../../Utility/GestionePresenze/refresher.service';
-import { ParTable } from '../../../shared/shared-parameter-gestione-presenze.service';
+import { ParTable, SharedParameterGestionePresenzeService } from '../../../shared/shared-parameter-gestione-presenze.service';
+import { ParametroNavigazione, perDefaultEDescrizione } from '../../../Utility/GestionePresenze/parametro-navigazione';
 
 @Component({
   selector: 'app-competence-edit-page',
@@ -23,6 +24,10 @@ import { ParTable } from '../../../shared/shared-parameter-gestione-presenze.ser
   standalone: false
 })
 export class CompetenceEditPageComponent extends BasePageConfirmCancelComponent<Par_CompetenzaModel> {
+
+  /** navigazione tra le competenze (stesso ordine della lista: prima le predefinite, poi per descrizione) */
+  public readonly nav: ParametroNavigazione;
+
   constructor(protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
     protected override fb: FormBuilder,
@@ -30,8 +35,29 @@ export class CompetenceEditPageComponent extends BasePageConfirmCancelComponent<
     private stringHelperService: StringHelperService,
     private azCompetenzaService: ParCompetenzaService,
     private refresherService: RefresherService,
-    private transloco: TranslocoService) {
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController,
+    private sharedParameterGestionePresenzeService: SharedParameterGestionePresenzeService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.competenza',
+      loadItems: () => of([...(this.sharedParameterGestionePresenzeService.Par_Competenza ?? [])].sort(perDefaultEDescrizione)
+        .map(c => ({ id: c.id, descrizione: c.descrizione }))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   get Title(): string { return this.transloco.translate('attendance.pages.competenceEdit.title'); }
@@ -54,7 +80,8 @@ export class CompetenceEditPageComponent extends BasePageConfirmCancelComponent<
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     } else {
       return new Observable<Par_CompetenzaModel | null>((subscriber) => {

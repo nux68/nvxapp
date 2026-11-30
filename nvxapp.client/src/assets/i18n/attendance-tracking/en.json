@@ -1465,7 +1465,12 @@
           "turno": "Choose the shift",
           "tipoSpesa": "Choose the expense type",
           "formula": "Choose the formula",
-          "profiloFormule": "Choose the formula profile"
+          "profiloFormule": "Choose the formula profile",
+          "commessa": "Choose the job",
+          "reparto": "Choose the department",
+          "sede": "Choose the site",
+          "attivita": "Choose the activity",
+          "competenza": "Choose the skill"
         }
       },
       "seletionParProfiloOrarioDialog": {

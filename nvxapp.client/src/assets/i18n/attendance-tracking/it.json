@@ -1465,7 +1465,12 @@
           "turno": "Scegli il turno",
           "tipoSpesa": "Scegli il tipo di spesa",
           "formula": "Scegli la formula",
-          "profiloFormule": "Scegli il profilo formule"
+          "profiloFormule": "Scegli il profilo formule",
+          "commessa": "Scegli la commessa",
+          "reparto": "Scegli il reparto",
+          "sede": "Scegli la sede",
+          "attivita": "Scegli l'attività",
+          "competenza": "Scegli la competenza"
         }
       },
       "seletionParProfiloOrarioDialog": {
