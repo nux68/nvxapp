@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
@@ -11,8 +11,9 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { StringHelperService } from '../../../Utility/infrastructure/string-helper.service';
 import { ParameterService } from '../../../ClientServer-Service/Infrastructure/Parameter/parameter.service';
 import { RolesModel } from '../../../ClientServer-Service/Infrastructure/Parameter/Models/roles-model';
-import { UserFinancialAdvisorEditModel, UserFinancialAdvisorGetInModel, UserFinancialAdvisorPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-financial-advisor-model';
+import { UserFinancialAdvisorEditModel, UserFinancialAdvisorGetInModel, UserFinancialAdvisorPutInModel, UserFinancialAdvisorListInModel, UserFinancialAdvisorListModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-financial-advisor-model';
 import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 
 
@@ -25,6 +26,16 @@ import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/M
 })
 export class UserFinancialAdvisorEditPageComponent extends BasePageConfirmCancelComponent<UserFinancialAdvisorEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
+  /** stesso ordine della pagina elenco: ruolo decrescente, poi descrizione */
+  private readonly perRuolo = (a: UserFinancialAdvisorListModel, b: UserFinancialAdvisorListModel): number => {
+    const roleA = this.parameterService.Roles.find(role => role.id === a.roleId)?.code || 0;
+    const roleB = this.parameterService.Roles.find(role => role.id === b.roleId)?.code || 0;
+    return roleB !== roleA ? roleB - roleA : (a.descrizione ?? '').localeCompare(b.descrizione ?? '');
+  };
+
   modifiedDescription: string | null = null;
 
   constructor(protected override navCtrl: NavController,
@@ -33,12 +44,33 @@ export class UserFinancialAdvisorEditPageComponent extends BasePageConfirmCancel
     private parameterService: ParameterService,
     private stringHelperService: StringHelperService,
     private accountService: AccountService,
+    private modalCtrl: ModalController,
     private transloco: TranslocoService) {
 
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.utente',
+      loadItems: () => this.accountService.UserFinancialAdvisorList(new GenericRequest<UserFinancialAdvisorListInModel>(UserFinancialAdvisorListInModel)).pipe(
+        map(res => [...(res.data?.userFinancialAdvisorList ?? [])].sort(this.perRuolo)
+          .map(x => ({ id: x.idUserFinancialAdvisor, descrizione: x.descrizione ?? '', dettaglio: this.parameterService.Roles.find(r => r.id === x.roleId)?.name ?? null })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
 
   }
 
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   get Title(): string { return this.transloco.translate('pages.userFinancialAdvisorEdit.title'); }
   get EditForm(): FormGroup {
@@ -64,7 +96,8 @@ export class UserFinancialAdvisorEditPageComponent extends BasePageConfirmCancel
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {

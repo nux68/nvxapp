@@ -8,7 +8,7 @@ import { Observable } from 'rxjs/internal/Observable';
 import { map, catchError, of } from 'rxjs';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { StringHelperService } from '../../../Utility/infrastructure/string-helper.service';
-import { Az_ClienteGetInModel, Az_ClienteModel, Az_ClientePutInModel, TipoCliente } from '../../../ClientServer-Service/Infrastructure/Az_Cliente/Models/az-cliente-model';
+import { Az_ClienteGetInModel, Az_ClienteModel, Az_ClientePutInModel, TipoCliente, Az_Cliente_GetAll_InModel } from '../../../ClientServer-Service/Infrastructure/Az_Cliente/Models/az-cliente-model';
 import { AzClienteService } from '../../../ClientServer-Service/Infrastructure/Az_Cliente/az-cliente.service';
 import { Az_ClienteContatto_GetAll_InModel, Az_ClienteContattoDeleteInModel, Az_ClienteContattoModel } from '../../../ClientServer-Service/Infrastructure/Az_ClienteContatto/Models/az-cliente-contatto-model';
 import { AzClienteContattoService } from '../../../ClientServer-Service/Infrastructure/Az_ClienteContatto/az-cliente-contatto.service';
@@ -18,6 +18,7 @@ import { CollectionDialogService } from '../../../shared/components/infrastructu
 import { CustomerContactDialogComponent } from './customer-contact-dialog/customer-contact-dialog.component';
 import { ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { RecordNavigazione, perDescrizione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-customer-edit-page',
@@ -27,6 +28,9 @@ import { TranslocoService } from '@jsverse/transloco';
   standalone: false
 })
 export class CustomerEditPageComponent extends BasePageConfirmCancelComponent<Az_ClienteModel> {
+
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
 
   constructor(protected override navCtrl: NavController,
     protected override userInterfaceService: UserInterfaceService,
@@ -39,6 +43,17 @@ export class CustomerEditPageComponent extends BasePageConfirmCancelComponent<Az
     private modalCtrl: ModalController,
     private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.cliente',
+      loadItems: () => this.azClienteService.GetAll(new GenericRequest<Az_Cliente_GetAll_InModel>(Az_Cliente_GetAll_InModel)).pipe(
+        map(res => [...(res.success && res.data ? res.data.az_Cliente : [])].sort(perDescrizione)
+          .map(x => ({ id: x.id, descrizione: x.descrizione ?? '', dettaglio: x.codiceFiscale })))),
+      resetOnNavigate: () => { this.contatti = null; },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
     const t = (k: string) => this.transloco.translate(k);
     this.colonneContatti = [
       { key: 'nominativo', title: t('components.customerContact.nominativo'), mobile: 'title',
@@ -59,6 +74,16 @@ export class CustomerEditPageComponent extends BasePageConfirmCancelComponent<Az
   public readonly colonneContatti: NvxListColumn<Az_ClienteContattoModel>[];
   public readonly azioniContatti: NvxListAction<Az_ClienteContattoModel>[];
   public readonly principale = (x: Az_ClienteContattoModel) => x.principale;
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   get Title(): string { return this.transloco.translate('pages.customerEdit.title'); }
   get EditForm(): FormGroup {
@@ -98,7 +123,8 @@ export class CustomerEditPageComponent extends BasePageConfirmCancelComponent<Az
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     } else {
       return new Observable<Az_ClienteModel | null>((subscriber) => {
