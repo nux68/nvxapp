@@ -326,34 +326,29 @@ app-time-sheet-power-admin-page .nvx-dip-fisso {
   border-bottom: 1px solid var(--nvx-border);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 
-  ion-icon {
-    font-size: 22px;
-    color: var(--ion-color-primary);
-  }
-
+  // nominativo come pulsante (apre il dialog dei dipendenti)
   .nvx-dip-fisso-nome {
-    font-weight: 600;
-  }
-
-  .nvx-dip-fisso-periodo {
-    margin-inline-start: auto;
-    color: var(--ion-color-medium);
-    text-transform: capitalize;
-  }
-
-  // stesso aspetto dei pulsanti del navigatore (rotondo, sola icona), un po' piu' piccolo per stare nella fascia
-  .nvx-dip-fisso-vaia {
-    --padding-start: 0;
-    --padding-end: 0;
-    --border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
+    --padding-start: 4px;
+    --padding-end: 4px;
     margin: 0;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
 
     ion-icon {
-      font-size: 20px;
-      color: inherit;
+      font-size: 16px;
+      color: var(--ion-color-medium);
     }
+  }
+
+  // mese a scelta e anno, a destra
+  .nvx-dip-fisso-mese {
+    margin-inline-start: auto;
+    min-height: 32px;
+    max-width: 180px;
+  }
+
+  .nvx-dip-fisso-anno {
+    color: var(--ion-color-medium);
   }
 }

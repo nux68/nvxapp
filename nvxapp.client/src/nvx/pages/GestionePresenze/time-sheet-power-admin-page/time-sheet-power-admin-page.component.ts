@@ -67,7 +67,7 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
 
   // ── dipendente fisso sotto la barra quando la scelta del dipendente esce dalla vista ──
   @ViewChild('navAnchor') private navAnchor?: ElementRef<HTMLElement>;
-  @ViewChild('navDipendenti') private navDipendenti?: SediRepartoUserNavigationComponent;
+  @ViewChild('navDipendenti') public navDipendenti?: SediRepartoUserNavigationComponent;
   public navNascosta = false;
   private navObserver?: IntersectionObserver;
   private readonly zone = inject(NgZone);
@@ -86,6 +86,15 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
   /** vai a: apre il dialog standard dei dipendenti del componente di navigazione, che cambia il dipendente come la scelta in alto */
   public vaiADipendente(): void {
     void this.navDipendenti?.openDipSelectorModal();
+  }
+
+  /** mese scelto nella fascia fissa: cambia il periodo come la scelta del mese in alto */
+  public cambiaMese(mese: number): void {
+    const nav = this.navDipendenti;
+    if (!nav || mese == null || nav.selectedMonth === mese)
+      return;
+    nav.selectedMonth = mese;
+    nav.onYearOrMonthChange();
   }
 
   /** cognome e nome del dipendente mostrato */

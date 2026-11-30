@@ -8,15 +8,22 @@
   <!-- scorrendo in basso, quando la scelta del dipendente non si vede piu', il dipendente e il mese restano fissi sotto la barra -->
   @if (navNascosta && currUserId) {
     <div slot="fixed" class="nvx-dip-fisso">
-      <ion-icon name="person-circle-outline"></ion-icon>
-      <span class="nvx-dip-fisso-nome">{{ nomeDipendente }}</span>
-      <span class="nvx-dip-fisso-periodo">{{ periodoTesto }}</span>
-      <!-- vai a: dialog standard di selezione dei dipendenti (lo stesso della scelta del dipendente in alto) -->
-      <ion-button class="nvx-dip-fisso-vaia" shape="round" fill="outline" color="medium" (click)="vaiADipendente()"
-        [attr.aria-label]="'components.recordNavigator.goTo' | transloco"
+      <!-- il nominativo e' un pulsante: apre il dialog standard di selezione dei dipendenti (vai a) -->
+      <ion-button class="nvx-dip-fisso-nome" fill="clear" color="dark" (click)="vaiADipendente()"
         [appHoverPopup]="{ content: ('components.recordNavigator.goTo' | transloco) }">
-        <ion-icon slot="icon-only" name="people-outline"></ion-icon>
+        {{ nomeDipendente }}
+        <ion-icon slot="end" name="chevron-down-outline"></ion-icon>
       </ion-button>
+      <!-- mese: stessa scelta del mese in alto (cambia il periodo come quella) -->
+      @if (navDipendenti) {
+        <ion-select class="nvx-dip-fisso-mese" interface="popover" [value]="navDipendenti.selectedMonth"
+          (ionChange)="cambiaMese($event.detail.value)" [attr.aria-label]="'attendance.components.sediRepartoUserNavigation.mese' | transloco">
+          @for (mese of navDipendenti.monthList; track mese.value) {
+            <ion-select-option [value]="mese.value">{{ mese.name }}</ion-select-option>
+          }
+        </ion-select>
+        <span class="nvx-dip-fisso-anno">{{ navDipendenti.selectedYear }}</span>
+      }
     </div>
   }
 
