@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, computed, inject, input, output, signal } from '@angular/core';
-import { AlertController, IonButton, IonIcon } from '@ionic/angular';
+import { CollectionDialogService, UnsavedChangesChoice } from '../generic-dialog/collection-dialog.service';
+import { IonButton, IonIcon } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonItem, UserInterfaceService } from '../../../../Utility/infrastructure/user-interface.service';
 import { HoverPopupDirective } from '../hover-popup/hover-popup.directive';
@@ -70,7 +71,7 @@ export class RecordNavigatorComponent {
 
   readonly ui = inject(UserInterfaceService);
   private readonly transloco = inject(TranslocoService);
-  private readonly alertCtrl = inject(AlertController);
+  private readonly collectionDialogService = inject(CollectionDialogService);
 
   private readonly busy = signal(false);
 
@@ -151,15 +152,9 @@ export class RecordNavigatorComponent {
     return false;
   }
 
-  private async askUnsaved(): Promise<'save' | 'discard' | 'cancel'> {
-    const t = (k: string) => this.transloco.translate('components.recordNavigator.unsaved.' + k);
-    const buttons: { text: string, role: string }[] = [];
-    if (this.save())
-      buttons.push({ text: t('save'), role: 'save' });
-    buttons.push({ text: t('discard'), role: 'discard' }, { text: t('cancel'), role: 'cancel' });
-    const alert = await this.alertCtrl.create({ header: t('title'), message: t('message'), buttons, backdropDismiss: false });
-    await alert.present();
-    const { role } = await alert.onDidDismiss();
-    return role === 'save' || role === 'discard' ? role : 'cancel';
+  // dialog standard della solution (CollectionDialogService.UnsavedChangesDialog), con il testo del navigatore
+  private askUnsaved(): Promise<UnsavedChangesChoice> {
+    return this.collectionDialogService.UnsavedChangesDialog(!!this.save(),
+      this.transloco.translate('components.recordNavigator.unsaved.message'));
   }
 }
