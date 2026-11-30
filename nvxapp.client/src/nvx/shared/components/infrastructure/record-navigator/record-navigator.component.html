@@ -11,7 +11,7 @@
     </ion-button>
     <ion-button shape="round" fill="outline" color="medium" [disabled]="!canGoTo()" (click)="goTo()"
       [attr.aria-label]="textGoTo" [appHoverPopup]="{ content: textGoTo }">
-      <ion-icon slot="icon-only" name="people-outline"></ion-icon>
+      <ion-icon slot="icon-only" [name]="goToIcon()"></ion-icon>
     </ion-button>
     <ion-button shape="round" fill="outline" color="medium" [disabled]="!canNext()" (click)="goNext()"
       [attr.aria-label]="textNext" [appHoverPopup]="{ content: textNext }">
