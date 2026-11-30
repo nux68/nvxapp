@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
@@ -11,6 +11,7 @@ import { CrmSetupService, crmAdesso, crmDataOra, crmPerInputDataOra } from '../.
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-crm-request-edit-page',
@@ -25,6 +26,9 @@ import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-ca
  Una richiesta nuova resta aperta dopo il salvataggio (per aggiungere le note); il commerciale si assegna solo a se'.
 */
 export class CrmRequestEditPageComponent extends BasePageConfirmCancelComponent<M.CrmRichiestaModel> {
+
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
 
   private id = 0;
   private nuova = false;
@@ -46,8 +50,30 @@ export class CrmRequestEditPageComponent extends BasePageConfirmCancelComponent<
               public setupService: CrmSetupService,
               private collectionDialogService: CollectionDialogService,
               private transloco: TranslocoService,
-              private route: ActivatedRoute) {
+              private route: ActivatedRoute,
+              private modalCtrl: ModalController) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'crm.pages.navTitoli.richiesta',
+      loadItems: () => {
+        // stessa sezione (aperte / tutte / mie) della pagina elenco da cui si arriva; da altrove (scheda cliente, notifica) tutte quelle visibili
+        const sezione = history.state?.sezione ?? 'tutte';
+        const r = new GenericRequest<M.CrmRichiestaListInModel>(M.CrmRichiestaListInModel);
+        r.data = { idAz_Cliente: null, soloAperte: sezione === 'aperte', soloMie: sezione === 'mie' };
+        return this.service.RichiestaList(r).pipe(map(res => (res.success && res.data ? res.data.richieste : []).map(x => ({
+          id: x.id, descrizione: x.numeroCompleto, dettaglio: [x.cliente, x.oggetto].filter(v => !!v).join(' - ') || undefined }))));
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      resetOnNavigate: () => { this.id = 0; this.nota = ''; },
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string {
@@ -77,7 +103,7 @@ export class CrmRequestEditPageComponent extends BasePageConfirmCancelComponent<
         return of(Object.assign(new M.CrmRichiestaModel(), { dataApertura: crmAdesso() }, preset));
       }
       return this.carica();
-    }));
+    }), this.nav.afterLoad());
   };
 
   private carica(): Observable<M.CrmRichiestaModel | null> {
@@ -137,6 +163,8 @@ export class CrmRequestEditPageComponent extends BasePageConfirmCancelComponent<
 
   // una richiesta nuova resta aperta (note interne), una esistente torna all'elenco
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (!saved)
       return;
     if (this.nuova)

@@ -49,7 +49,7 @@ export class DocEmployeeListPageComponent {
         value: x => x.haUtente ? (x.userName ?? '') : t('documents.pages.employeeList.noAccount'), sortValue: x => (x.haUtente ? '0' : '1') + x.nominativo },
     ];
     const btnEdit = userInterfaceService.Btn_Modifica;
-    btnEdit.event = (x: DocDipendenteModel) => this.navCtrl.navigateForward('/docemployeeedit', { state: { item: { ...x }, setup: this.setup } });
+    btnEdit.event = (x: DocDipendenteModel) => this.navCtrl.navigateForward('/docemployeeedit', { state: { id: x.id, item: { ...x }, setup: this.setup, showDisabled: this.showDisabled } });
     this.actions = [{ button: btnEdit, iconOnly: true }];
   }
 

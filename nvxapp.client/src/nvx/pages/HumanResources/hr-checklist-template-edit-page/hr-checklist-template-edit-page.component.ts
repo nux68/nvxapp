@@ -1,11 +1,12 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { HrService } from '../../../ClientServer-Service/HumanResources/hr.service';
 import * as M from '../../../ClientServer-Service/HumanResources/Models/hr-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab-menu.service';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
@@ -28,13 +29,29 @@ export class HrChecklistTemplateEditPageComponent extends BasePageConfirmCancelC
   public readonly azioni = [0, 1, 2];
   private id = 0;
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
               private service: HrService,
               public fabMenuService: FabMenuService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'hr.pages.templateEdit.navTitle',
+      loadItems: () => this.service.ModelloList(new GenericRequest<M.HrEmptyInModel>(M.HrEmptyInModel)).pipe(
+        map(res => (res.success && res.data ? res.data.modelli : [])
+          .filter(x => x.attivo || history.state?.showDisabled || String(x.id) === String(history.state?.id))
+          .map(x => ({ id: x.id, descrizione: x.descrizione, dettaglio: this.transloco.translate('hr.enums.tipoChecklist.' + x.tipo) })))),
+      form: () => this._editForm, model: () => this._editModel,
+      extraState: () => this.voci,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
   }
 
   get Title(): string { return this.transloco.translate('hr.pages.templateEdit.title'); }
@@ -49,6 +66,7 @@ export class HrChecklistTemplateEditPageComponent extends BasePageConfirmCancelC
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     this.fabMenuService.fabMenuItem = [
       new FabMenuItem(this.transloco.translate('hr.pages.templateEdit.addItem'), 'add-circle-outline', () => this.aggiungi()),
     ];
@@ -60,7 +78,7 @@ export class HrChecklistTemplateEditPageComponent extends BasePageConfirmCancelC
   }
 
   LoadData = (): Observable<M.HrModelloModel | null> => {
-    this.id = this.id || history.state?.id || 0;
+    this.id = this.nav.currentId !== null ? Number(this.nav.currentId) : (this.id || history.state?.id || 0);
     const request = new GenericRequest<M.HrIdInModel>(M.HrIdInModel);
     request.data.id = this.id;
     return this.service.ModelloGet(request).pipe(map(res => {
@@ -68,7 +86,7 @@ export class HrChecklistTemplateEditPageComponent extends BasePageConfirmCancelC
       this.utenti = res.data.utenti;
       this.voci = res.data.modello.voci.map(v => ({ ...v }));
       return res.data.modello;
-    }), catchError(() => of(null)));
+    }), catchError(() => of(null)), this.nav.afterLoad());
   };
 
   aggiungi() {
@@ -88,6 +106,11 @@ export class HrChecklistTemplateEditPageComponent extends BasePageConfirmCancelC
   }
 
   get vociValide(): boolean { return this.voci.every(v => !!v.descrizione?.trim()); }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   SaveData = (editModel: M.HrModelloModel): Observable<boolean> => {
     if (!this.vociValide)

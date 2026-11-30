@@ -43,7 +43,7 @@ export class CrmParListPageComponent {
               private transloco: TranslocoService) {
     this.title = this.transloco.translate('crm.pages.parList.title');
     const bEdit = userInterfaceService.Btn_Modifica;
-    bEdit.event = (x: M.CrmParModel) => this.navCtrl.navigateForward('/crmparedit', { state: { item: { ...x } } });
+    bEdit.event = (x: M.CrmParModel) => this.navCtrl.navigateForward('/crmparedit', { state: { id: x.id, item: { ...x } } });
     const bDel = userInterfaceService.Btn_Cancella;
     bDel.event = (x: M.CrmParModel) => this.elimina(x);
     this.actions = [{ button: bDel, inMenu: true }, { button: bEdit, iconOnly: true }];

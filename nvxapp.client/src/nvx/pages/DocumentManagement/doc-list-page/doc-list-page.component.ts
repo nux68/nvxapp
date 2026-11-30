@@ -62,7 +62,7 @@ export class DocListPageComponent {
       { key: 'dimensione', title: this.transloco.translate('documents.fields.size'), align: 'end', mobile: 'hidden', value: d => docSize(d.dimensione), sortValue: d => d.dimensione },
     ];
     this.btnApri = userInterfaceService.Btn_Apri;
-    this.btnApri.event = (d: DocDocumentoListModel) => this.navCtrl.navigateForward('/docedit', { state: { id: d.id } });
+    this.btnApri.event = (d: DocDocumentoListModel) => this.navCtrl.navigateForward('/docedit', { state: { id: d.id, filtro: { ...this.filtro, testo: this.filtro.testo?.trim() || null, anno: this.filtro.anno ? Number(this.filtro.anno) : null } } });
     this.btnScarica = userInterfaceService.Btn_Scarica;
     this.btnScarica.event = (d: DocDocumentoListModel) => this.service.Download(d.id);
     this.btnRipristina = userInterfaceService.Btn_Ripristina;

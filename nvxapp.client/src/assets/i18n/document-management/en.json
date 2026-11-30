@@ -114,6 +114,7 @@
       },
       "edit": {
         "title": "Document",
+        "navTitle": "Documents",
         "new": "New document",
         "info": "Document data",
         "chooseFile": "Choose the file",
@@ -151,6 +152,7 @@
       },
       "typeEdit": {
         "title": "Document type",
+        "navTitle": "Document types",
         "info": "Type",
         "categoryNote": "Personnel: visible to the employee and to those enabled for personnel documents. Company and Customer: to administrators.",
         "multiSendNote": "If on, when uploading a document you can choose several employees at once: one document is created for each, with the same file. If off, you choose a single employee.",
@@ -164,6 +166,7 @@
       },
       "folderEdit": {
         "title": "Folder",
+        "navTitle": "Folders",
         "info": "Folder",
         "visibleNote": "Company documents in the folder are also visible, read-only, to employees."
       },
@@ -177,6 +180,7 @@
       },
       "employeeEdit": {
         "title": "Employee",
+        "navTitle": "Employees",
         "info": "Employee data",
         "emailNote": "Used for notifications when the employee has no account."
       },
