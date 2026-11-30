@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
@@ -8,8 +8,9 @@ import { UserInterfaceService } from '../../../Utility/infrastructure/user-inter
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { ApplicationType } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { TicketLevel } from '../../../ClientServer-Service/Infrastructure/SupportTicket/Models/ticket-model';
-import { TicketTypeEditModel, TicketTypeGetInModel, TicketTypePutInModel } from '../../../ClientServer-Service/Infrastructure/SupportTicket/Models/ticket-type-model';
+import { TicketTypeEditModel, TicketTypeGetInModel, TicketTypePutInModel, TicketTypeListInModel } from '../../../ClientServer-Service/Infrastructure/SupportTicket/Models/ticket-type-model';
 import { TicketTypeService } from '../../../ClientServer-Service/Infrastructure/SupportTicket/ticket-type.service';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 /*
  Tipo di richiesta dei ticket (SuperUser): applicativo, descrizione (una sola, come gli altri dati), livelli abilitati
@@ -25,6 +26,9 @@ import { TicketTypeService } from '../../../ClientServer-Service/Infrastructure/
 })
 export class TicketTypeEditPageComponent extends BasePageConfirmCancelComponent<TicketTypeEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   public readonly levels = [TicketLevel.SuperUser, TicketLevel.Dev, TicketLevel.Dealer, TicketLevel.FinancialAdvisor, TicketLevel.Company, TicketLevel.User];
   public readonly applications = Object.values(ApplicationType).filter((v): v is ApplicationType => typeof v === 'number' && v !== ApplicationType.Common);
 
@@ -32,8 +36,25 @@ export class TicketTypeEditPageComponent extends BasePageConfirmCancelComponent<
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
               private ticketTypeService: TicketTypeService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.tipoRichiesta',
+      loadItems: () => this.ticketTypeService.TicketTypeList(new GenericRequest<TicketTypeListInModel>(TicketTypeListInModel)).pipe(
+        map(res => [...(res.success && res.data ? res.data.ticketType : [])]
+          .sort((a, b) => a.ordine - b.ordine || a.codice.localeCompare(b.codice))
+          .map(x => ({ id: x.id, descrizione: x.descrizione ?? '', dettaglio: x.codice })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string { return this.transloco.translate('pages.ticketTypeEdit.title'); }
@@ -65,7 +86,8 @@ export class TicketTypeEditPageComponent extends BasePageConfirmCancelComponent<
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
 
@@ -87,6 +109,8 @@ export class TicketTypeEditPageComponent extends BasePageConfirmCancelComponent<
 
   // in caso di errore (es. codice gia' usato) si resta sulla pagina
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (saved)
       this.navCtrl.back();
   }
