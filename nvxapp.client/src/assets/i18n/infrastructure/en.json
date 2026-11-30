@@ -1610,7 +1610,8 @@
       "voiceCancelWords": "cancel|clear",
       "assistantOn": "Assistant on: tap to turn it off",
       "assistantOff": "Assistant off: tap to turn it on",
-      "assistantMoveHint": "drag it to move it, or use Alt + arrow keys"
+      "assistantMoveHint": "drag it to move it, or use Alt + arrow keys",
+      "autoSendHint": "It will be sent in {{ s }} seconds, or press Cancel"
     },
     "httpBackgroundErrorDialog": {
       "title": "An error occurred",

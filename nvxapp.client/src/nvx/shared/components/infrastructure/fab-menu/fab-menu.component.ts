@@ -15,7 +15,7 @@ import { MainMenuService } from '../../../../Utility/infrastructure/main-menu.se
 import { EchoGuard } from '../../../../Utility/infrastructure/echo-guard';
 import { ChatPreferenceStateService } from '../../../../Utility/infrastructure/chat-preference-state.service';
 import { noticePlacement, NoticePlacement } from '../../../../Utility/infrastructure/assistant-drag';
-import { connectAssistantToVoice, isManualSend } from '../../../../Utility/infrastructure/assistant-voice-sync';
+import { ASSISTANT_AUTO_SEND_MS, AutoSendController, autoSendEnabled, connectAssistantToVoice, isManualSend } from '../../../../Utility/infrastructure/assistant-voice-sync';
 
 @Component({
   selector: 'app-fab-menu',
@@ -151,7 +151,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     // assistente acceso = comandi vocali accesi (stessi oggetti: SpeechService, bozza con Invia, protezione dall'eco)
     connectAssistantToVoice(this.chatPreference, this.speechService);
     this.chatPreference.mode$.subscribe(() => this.cdRef.markForCheck());
-    this.chatPreference.assistantActive$.subscribe(() => this.cdRef.markForCheck());
+    this.chatPreference.assistantActive$.subscribe(() => { this.updateAutoSend(); this.cdRef.markForCheck(); });
 
     this.speechService.Phrase$.subscribe(phrase => {
       // la voce dell'assistente captata dal microfono non e' un messaggio dell'utente
@@ -167,6 +167,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       const interim = this.speechOutput.isSpeaking ? '' : text;
       if (interim === this.voiceInterim) return;
       this.voiceInterim = interim;
+      this.updateAutoSend();   // l'utente sta parlando: l'attesa si ferma, riparte con la frase definitiva
       this.cdRef.detectChanges();
     });
 
@@ -177,7 +178,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.speechService.PushToTalk$.subscribe(() => this.cdRef.detectChanges());
-    this.speechOutput.Speaking$.subscribe(() => this.cdRef.detectChanges());
+    this.speechOutput.Speaking$.subscribe(() => { this.updateAutoSend(); this.cdRef.detectChanges(); });
 
     // il browser ha chiuso il riconoscimento vocale (inattivita'/errore): avviso con suono
     this.speechService.AutoDeactivated$.subscribe(() => {
@@ -191,6 +192,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.autoSend.stop(false);
     this.echoGuard?.dispose();
   }
 
@@ -269,6 +271,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     this.chatAIService.SendMessage(request).subscribe({
       next: (res) => {
         this.isChatLoading = false;
+        this.updateAutoSend();
 
         // Salva il sessionId restituito dal server per i turni successivi.
         // La sessione continua anche dopo un risultato: il server ricorda le ultime azioni
@@ -365,6 +368,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: () => {
         this.isChatLoading = false;
+        this.updateAutoSend();
         this.pushMessage('Assistant', this.transloco.translate('components.fabMenu.serverError'), 'error');
         this.currentSessionId = null;
         this.pendingQuestion  = false;
@@ -424,6 +428,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   openModal(type: string) {
     this.modalType   = type;
     this.isModalOpen = true;
+    this.updateAutoSend();
     this.scrollToBottom();
   }
 
@@ -433,6 +438,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onWillDismissChat(event: any) {
     this.isModalOpen      = false;
+    this.updateAutoSend();
     this.modalType        = null;
     this.currentSessionId = null;   // reset sessione alla chiusura del modale
     this.suggestions      = [];
@@ -550,12 +556,50 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   private setDraft(text: string) {
     this.voiceDraft = text;
     if (this.draftInputEl) this.draftInputEl.value = text;
+    if (!text.trim()) this.autoSendHold = false;   // bozza vuota: si riparte da capo
+    this.updateAutoSend(true);                     // nuovo testo: l'attesa riparte da capo
+  }
+
+  // -------------------------------------------------------------------------
+  // Invio automatico a tempo (solo con l'assistente acceso)
+  // -------------------------------------------------------------------------
+
+  /** attesa (ms) prima dell'invio automatico: costante unica ASSISTANT_AUTO_SEND_MS (assistant-voice-sync.ts) */
+  public readonly autoSendMs = ASSISTANT_AUTO_SEND_MS;
+  /** secondi rimasti (null = nessun conto alla rovescia in corso) */
+  public autoSendLeft: number | null = null;
+  /** ogni ripartenza ridisegna la barra */
+  public autoSendRun = 0;
+  /** l'utente ha toccato/modificato il testo: l'invio automatico si ferma e resta manuale finche' la bozza non si svuota */
+  private autoSendHold = false;
+
+  private readonly autoSend = new AutoSendController(
+    () => { this.sendVoiceDraft(); },
+    left => { this.autoSendLeft = left; if (left === this.autoSendSecondsMax) this.autoSendRun++; this.cdRef.markForCheck(); },
+    ASSISTANT_AUTO_SEND_MS);
+
+  private get autoSendSecondsMax(): number { return Math.ceil(ASSISTANT_AUTO_SEND_MS / 1000); }
+  get autoSendSeconds(): number { return this.autoSendSecondsMax; }
+
+  /** riquadro in modalita' assistente: Annulla e Invia con conto alla rovescia */
+  get autoSendMode(): boolean { return autoSendEnabled(this.chatPreference); }
+
+  // il conto alla rovescia gira solo se: assistente acceso, c'e' testo, il riquadro e' quello a modale chiusa, nessuno sta parlando
+  // (ne' l'assistente, ne' l'utente), nessuna risposta in attesa, e l'utente non ha toccato il testo
+  private updateAutoSend(restart: boolean = false): void {
+    this.autoSend.update({
+      enabled: this.autoSendMode, hasText: !!this.voiceDraft.trim(), modalOpen: this.isModalOpen,
+      assistantSpeaking: this.speechOutput.isSpeaking, waitingReply: this.isChatLoading,
+      userSpeaking: !!this.voiceInterim, hold: this.autoSendHold
+    }, restart);
   }
 
   // bozza modificata a mano (fuori da Angular): si aggiorna solo quando passa da vuota a piena o viceversa
   private onDraftInput(value: string) {
     const eraVuota = !this.voiceDraft.trim();
     this.voiceDraft = value;
+    this.autoSendHold = true;   // il testo e' stato modificato a mano: niente invio automatico
+    this.updateAutoSend();
     if (eraVuota !== !value.trim()) this.cdRef.detectChanges();
   }
 
