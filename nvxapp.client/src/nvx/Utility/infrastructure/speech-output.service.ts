@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { LanguageService } from './language.service';
 
 /*
@@ -7,7 +7,7 @@ import { LanguageService } from './language.service';
  femminile se il dispositivo ne ha una (voice()).
  - Il testo si pronuncia a frasi: Chrome interrompe le frasi molto lunghe.
  - Mentre parla il microfono resta acceso: quello che riconosce e' la sua stessa voce (eco) oppure
-   l'utente che lo interrompe. isEcho() distingue i due casi confrontando le parole.
+   l'utente che lo interrompe. la protezione dall'eco e' EchoGuard (echo-guard.ts), che usa Events$ e spokenText.
  - La scelta di attivare/disattivare le risposte vocali e' salvata nel browser (localStorage).
 */
 @Injectable({
@@ -16,8 +16,6 @@ import { LanguageService } from './language.service';
 export class SpeechOutputService {
 
   private static readonly StorageKey = 'nvx-voice-reply';
-  // dopo la fine della voce il riconoscimento puo' consegnare ancora la sua eco
-  private static readonly EchoTailMs = 1500;
   // nomi (minuscolo) delle voci femminili piu' diffuse, in ordine di preferenza: Windows/Edge (anche "Natural"),
   // Chrome (Google), macOS/iOS. Italiano e inglese (lingue dell'interfaccia)
   private static readonly FemaleVoices = [
@@ -35,8 +33,18 @@ export class SpeechOutputService {
   }
 
   private _enabled: boolean;
-  private spokenWords: string[] = [];        // parole del testo in pronuncia, in ordine (riconoscimento dell'eco)
-  private endedAt = 0;
+
+  // inizio e fine della voce (anche per errore o interruzione), sempre in coppia: li usa EchoGuard
+  private _Events$ = new Subject<{ type: 'start' | 'end' | 'error' }>();
+  public get Events$(): Observable<{ type: 'start' | 'end' | 'error' }> {
+    return this._Events$.asObservable();
+  }
+  private _spokenText = '';
+  /** testo in pronuncia (pulito) */
+  public get spokenText(): string {
+    return this._spokenText;
+  }
+  private startEmitted = false;
   private queue: string[] = [];
   // ogni speak() apre una generazione: gli eventi in ritardo di una voce interrotta (onerror dopo
   // cancel()) non devono chiudere quella nuova
@@ -80,7 +88,8 @@ export class SpeechOutputService {
     if (!clean) return;
 
     const generation = ++this.generation;
-    this.spokenWords = this.words(clean);
+    this._spokenText = clean;
+    this.startEmitted = false;
     this.queue = this.sentences(clean);
     this._Speaking$.next(true);
     // durata massima stimata (circa 15 caratteri al secondo, piu' margine)
@@ -93,26 +102,6 @@ export class SpeechOutputService {
     this.queue = [];
     if (this.supported) window.speechSynthesis.cancel();
     if (this.isSpeaking) this.finished(this.generation);
-  }
-
-  /**
-   Vero se il testo riconosciuto e' l'eco della voce dell'assistente: arriva mentre parla (o subito
-   dopo) ed e' una sequenza continua di parole del testo pronunciato. Un comando dell'utente che usa
-   solo alcune delle stesse parole ("timbra Rossi alle 9" dopo "timbratura di Rossi Mario alle 09:00")
-   non e' eco.
-  */
-  public isEcho(heard: string): boolean {
-    const recent = this.isSpeaking || Date.now() - this.endedAt < SpeechOutputService.EchoTailMs;
-    if (!recent || this.spokenWords.length === 0) return false;
-    const words = this.words(heard);
-    if (words.length === 0) return true;
-    // una risposta breve ("sì", "no", "alle 9") e' sempre dell'utente
-    if (words.length <= 2) return false;
-
-    const spoken = ` ${this.spokenWords.join(' ')} `;
-    const echo = spoken.includes(` ${words.join(' ')} `);
-    if (echo) console.log('🔇 Testo scartato come eco della voce dell\'assistente:', heard);
-    return echo;
   }
 
   // -------------------------------------------------------------------------
@@ -128,6 +117,12 @@ export class SpeechOutputService {
     utterance.lang = this.languageService.speechLanguage;
     const voice = this.voice(utterance.lang);
     if (voice) utterance.voice = voice;
+    utterance.onstart = () => {
+      if (generation === this.generation && !this.startEmitted) {
+        this.startEmitted = true;
+        this._Events$.next({ type: 'start' });
+      }
+    };
     utterance.onend = () => this.next(generation);
     utterance.onerror = () => this.finished(generation);
     this.current = utterance;
@@ -140,8 +135,13 @@ export class SpeechOutputService {
     if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; }
     this.current = null;
     this.queue = [];
-    this.endedAt = Date.now();
-    if (this.isSpeaking) this._Speaking$.next(false);
+    if (this.isSpeaking) {
+      // eventi in coppia: chi ascolta vede sempre "start" prima di "end"
+      if (!this.startEmitted) this._Events$.next({ type: 'start' });
+      this.startEmitted = false;
+      this._Speaking$.next(false);
+      this._Events$.next({ type: 'end' });
+    }
   }
 
   /*
@@ -196,10 +196,5 @@ export class SpeechOutputService {
     }
     if (current) out.push(current);
     return out;
-  }
-
-  private words(text: string): string[] {
-    return (text ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-      .split(/[^a-z0-9]+/).filter(w => w.length > 1);
   }
 }
