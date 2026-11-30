@@ -2,6 +2,15 @@
   "attendance": {
     "formule": {"faseGiorno": "Day (before overtime qualification)", "faseFinale": "Final (before writing the reasons)"},
     "offline": {
+      "attesa": {
+        "registrazione": "Recording…",
+        "posizione": "Getting your position…",
+        "lento": "The server is slow to respond…",
+        "serverNonRisponde": "The server is not responding: saving on the device…",
+        "senzaRete": "No network: saving on the device…",
+        "salvataggio": "Saving on the device…",
+        "verificaDipendente": "Checking the employee…"
+      },
       "timbraturaInSede": "Clock in at site",
       "timbraturaInSedeDesc": "With the workstation QR code or by choosing the site; department and activity as online.",
       "timbratura": "Clocking",
