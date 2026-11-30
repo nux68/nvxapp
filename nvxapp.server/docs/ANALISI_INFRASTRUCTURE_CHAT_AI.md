@@ -254,7 +254,7 @@ Sospese inizialmente il 28/10/2026: con Groq gratuito (`gpt-oss-120b`, 8.000 tok
 - [x] Stampa dalla chat: PDF generato in background (`Report_PianoFerie_2026-11_...pdf`), avanzamento fino a "Export completato, clicca per scaricare" via SignalR
 - [x] Ruoli: User e CompanyAdmin consultano solo i propri dati ("Puoi consultare solo i tuoi dati"), non hanno i comandi HR; HR su tutti. Da migliorare: per un comando non consentito al ruolo la chat risponde "non ho capito" invece di "non disponibile per il tuo ruolo"
 - [x] Help contestuale e chip: su `/presentstaff`, `/requestlistadmin` e `/vacationplan` prima i comandi della pagina
-- [ ] Voce in Chrome/Edge: risposte parlate, domande e conferme a voce a chat chiusa, interruzione parlando ed eco, "tieni premuto per parlare", durata dell'avviso (10 s)
+- [ ] Voce in Chrome/Edge: risposte parlate, domande e conferme a voce a chat chiusa, interruzione parlando ed eco, "tieni premuto per parlare", durata dell'avviso (10 s) Evoluzione (assistente con personaggio animato, voce da servizio cloud): vedi `ANALISI_INFRASTRUCTURE_CHAT_AI_ASSISTENTE.md`.
 - [x] Log "ChatAI frase non capita" presente nei log con frase, pagina, ruoli e lingua. Da usare periodicamente per arricchire esempi e parole chiave
 - [x] Sessioni lunghe: con 50 turni di cronologia DeepSeek (modalità JSON) rispondeva vuoto in 10 turni su 12 e la chat non capiva più. Ora `AI:MaxHistoryTurns` = 6 (0 risposte vuote su 14) e, se capita, si ripete la chiamata senza cronologia
 
