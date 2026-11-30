@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController, NavController } from '@ionic/angular';
+import { AlertController, ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
@@ -10,6 +10,7 @@ import { UserInterfaceService } from '../../../Utility/infrastructure/user-inter
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { hrChiediAccount } from '../hr-ui';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-hr-employee-edit-page',
@@ -27,14 +28,35 @@ export class HrEmployeeEditPageComponent extends BasePageConfirmCancelComponent<
   public id = 0;
   public account = new M.HrAccountModel();
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
               private service: HrService,
               private alertCtrl: AlertController,
               private collectionDialogService: CollectionDialogService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'hr.pages.employeeEdit.navTitle',
+      loadItems: () => this.service.DipendenteList(new GenericRequest<M.HrDipendenteListInModel>(M.HrDipendenteListInModel)).pipe(
+        map(res => (res.success && res.data ? [...res.data.dipendenti] : [])
+          .filter(x => x.attivo || history.state?.showDisabled || String(x.id) === String(history.state?.id))
+          .sort((a, b) => ((a.cognome ?? '') + (a.nome ?? '')).localeCompare((b.cognome ?? '') + (b.nome ?? '')))
+          .map(x => ({ id: x.id, descrizione: `${x.cognome ?? ''} ${x.nome ?? ''}`.trim(), dettaglio: x.codiceFiscale ?? undefined })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string { return this.transloco.translate('hr.pages.employeeEdit.title'); }
@@ -53,7 +75,7 @@ export class HrEmployeeEditPageComponent extends BasePageConfirmCancelComponent<
   }
 
   LoadData = (): Observable<M.HrDipendenteModel | null> => {
-    this.id = this.id || history.state?.id || 0;
+    this.id = this.nav.currentId !== null ? Number(this.nav.currentId) : (this.id || history.state?.id || 0);
     const request = new GenericRequest<M.HrIdInModel>(M.HrIdInModel);
     request.data.id = this.id;
     return this.service.DipendenteGet(request).pipe(map(res => {
@@ -64,8 +86,13 @@ export class HrEmployeeEditPageComponent extends BasePageConfirmCancelComponent<
         d.dataCessazione = hrPerInput(d.dataCessazione);
       }
       return d;
-    }), catchError(() => of(null)));
+    }), catchError(() => of(null)), this.nav.afterLoad());
   };
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   SaveData = (editModel: M.HrDipendenteModel): Observable<boolean> => {
     const request = new GenericRequest<M.HrDipendentePutInModel>(M.HrDipendentePutInModel);

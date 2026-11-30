@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { AlertController, NavController } from '@ionic/angular';
+import { AlertController, ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, Subscription, catchError, map, of } from 'rxjs';
@@ -7,6 +7,7 @@ import { ApplicationType } from '../../../ClientServer-Service/Infrastructure/Ac
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { HrService, hrData } from '../../../ClientServer-Service/HumanResources/hr.service';
 import * as M from '../../../ClientServer-Service/HumanResources/Models/hr-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { DataChangedNotifierService } from '../../../Utility/infrastructure/data-changed-notifier.service';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
@@ -35,6 +36,9 @@ export class HrChecklistEditPageComponent extends BasePageConfirmCancelComponent
   // voci completate da un comando eseguito fuori dalla pagina (assistente AI via MCP): ANALISI_INFRASTRUCTURE_MCP.md, MCP-43
   private dataChangedSub: Subscription | null = null;
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
@@ -42,13 +46,32 @@ export class HrChecklistEditPageComponent extends BasePageConfirmCancelComponent
               private alertCtrl: AlertController,
               private collectionDialogService: CollectionDialogService,
               private dataChangedNotifierService: DataChangedNotifierService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'hr.pages.checklistEdit.navTitle',
+      loadItems: () => {
+        // stesso elenco della pagina Checklist (filtro "solo aperte" compreso)
+        const request = new GenericRequest<M.HrChecklistListInModel>(M.HrChecklistListInModel);
+        request.data.soloAperte = history.state?.soloAperte ?? true;
+        return this.service.ChecklistList(request).pipe(
+          map(res => (res.success && res.data ? res.data.checklist : []).map(x => ({
+            id: x.id,
+            descrizione: x.dipendente,
+            dettaglio: this.transloco.translate('hr.enums.tipoChecklist.' + x.tipo) + ' ' + hrData(x.dataRiferimento) }))));
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
   }
 
   // all'avviso si rileggono solo testata e voci (ricarica): il form (note, annullata) non viene toccato,
   // cosi' non si perde quello che l'utente sta scrivendo
   override ionViewWillEnter() {
+    this.nav.enter();
     super.ionViewWillEnter();
     this.dataChangedSub?.unsubscribe();
     this.dataChangedSub = this.dataChangedNotifierService.of(ApplicationType.HumanResources).subscribe(() => this.ricarica());
@@ -70,12 +93,15 @@ export class HrChecklistEditPageComponent extends BasePageConfirmCancelComponent
 
   get annullata(): boolean { return this.dati?.checklist.stato === M.HrStatoChecklist.Annullata; }
 
-  LoadData = (): Observable<HrChecklistForm | null> => {
+  // il fotogramma dello stato "pulito" si prende solo al caricamento della pagina, non alla ricarica delle voci
+  LoadData = (): Observable<HrChecklistForm | null> => this.leggi().pipe(this.nav.afterLoad());
+
+  private leggi(): Observable<HrChecklistForm | null> {
     this.id = history.state?.id || this.id;
     const request = new GenericRequest<M.HrIdInModel>(M.HrIdInModel);
     request.data.id = this.id;
     return this.service.ChecklistGet(request).pipe(map(res => this.mostra(res.success ? res.data : null)), catchError(() => of(null)));
-  };
+  }
 
   private mostra(d: M.HrChecklistGetOutModel | null): HrChecklistForm | null {
     this.dati = d;
@@ -83,7 +109,7 @@ export class HrChecklistEditPageComponent extends BasePageConfirmCancelComponent
   }
 
   private ricarica() {
-    this.LoadData().subscribe();
+    this.leggi().subscribe();
   }
 
   private aggiornaVoce(v: M.HrChecklistVoceModel) {
@@ -130,6 +156,11 @@ export class HrChecklistEditPageComponent extends BasePageConfirmCancelComponent
     const request = new GenericRequest<M.HrAccountDisattivaInModel>(M.HrAccountDisattivaInModel);
     request.data = { idDip_Anagrafica: this.dati.checklist.idDip_Anagrafica, idHr_ChecklistVoce: v.id };
     this.service.AccountDisattiva(request).subscribe(res => { if (res.success) this.ricarica(); });
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
   }
 
   SaveData = (editModel: HrChecklistForm): Observable<boolean> => {

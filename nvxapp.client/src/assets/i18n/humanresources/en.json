@@ -201,6 +201,7 @@
       },
       "employeeEdit": {
         "title": "Employee",
+        "navTitle": "Employees",
         "personal": "Personal data",
         "employment": "Employment",
         "codesNote": "Tax code and employee number are unique among the company's employees.",
@@ -257,6 +258,7 @@
       },
       "courseEdit": {
         "title": "Course",
+        "navTitle": "Courses",
         "newEdition": "New edition",
         "validityNote": "Empty = the certificate does not expire.",
         "skillNote": "Shared skill the employee acquires by passing the course.",
@@ -264,6 +266,7 @@
       },
       "courseEdition": {
         "title": "Course edition",
+        "navTitle": "Course editions",
         "addParticipants": "Add participants",
         "noParticipants": "No participants: add them with the + button.",
         "noteValidity": "With the \"passed\" outcome the expiry is the obtained date plus {{mesi}} months. Certificates can be uploaded after saving.",
@@ -277,6 +280,7 @@
       },
       "planEdit": {
         "title": "Training plan",
+        "navTitle": "Training plans",
         "rows": "Courses to attend",
         "addRows": "Add employees",
         "noRows": "No rows: add employees with the + button.",
@@ -291,6 +295,7 @@
       },
       "templateEdit": {
         "title": "Checklist template",
+        "navTitle": "Checklist templates",
         "addItem": "Add item",
         "defaultNote": "Only one per type: it generates the checklists from the employees' dates (from 30 days ago onwards).",
         "itemsNote": "Days from the hire or end date (negative = before). The document is handed over with the employee's acknowledgement.",
@@ -308,6 +313,7 @@
       },
       "checklistEdit": {
         "title": "Employee checklist",
+        "navTitle": "Checklists",
         "cancelled": "Cancelled",
         "completedOn": "completed on",
         "noDocument": "Document to upload",
