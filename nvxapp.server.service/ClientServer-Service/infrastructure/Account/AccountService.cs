@@ -301,6 +301,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
         // ---------------------------------------------------------------------------
 
         /// <summary>vero se l'utente del login ha un ruolo sopra User: puo' avere qualcuno sotto di se' da impersonare</summary>
+        /// <summary>vero se l'utente della richiesta non e' quello del login: si sta impersonando qualcuno</summary>
+        public virtual bool StaImpersonando() =>
+            !string.IsNullOrEmpty(this.UserIdFirstConnection) && !string.IsNullOrEmpty(this.CurrentUserId)
+            && this.UserIdFirstConnection != this.CurrentUserId;
+
         public virtual async Task<bool> PuoImpersonareQualcuno()
         {
             string login = string.IsNullOrEmpty(this.UserIdFirstConnection) ? this.CurrentUserId : this.UserIdFirstConnection;
@@ -2053,6 +2058,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
     {
         // impersonificazione tramite strumenti MCP (fase 6 dell'analisi MCP)
         public Task<bool> PuoImpersonareQualcuno();
+        // comando della chat "torna ad admin"
+        public bool StaImpersonando();
         public Task<List<ImpersonationTarget>> UtentiImpersonabili(string? search, int max);
         // comando della chat "impersona <dipendente>"
         public Task<List<DipendenteImpersonabile>> DipendentiImpersonabili(string? testo, int max);
