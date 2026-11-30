@@ -11,6 +11,12 @@
       <ion-icon name="person-circle-outline"></ion-icon>
       <span class="nvx-dip-fisso-nome">{{ nomeDipendente }}</span>
       <span class="nvx-dip-fisso-periodo">{{ periodoTesto }}</span>
+      <!-- vai a: dialog standard di selezione dei dipendenti (lo stesso della scelta del dipendente in alto) -->
+      <ion-button class="nvx-dip-fisso-vaia" shape="round" fill="outline" color="medium" (click)="vaiADipendente()"
+        [attr.aria-label]="'components.recordNavigator.goTo' | transloco"
+        [appHoverPopup]="{ content: ('components.recordNavigator.goTo' | transloco) }">
+        <ion-icon slot="icon-only" name="people-outline"></ion-icon>
+      </ion-button>
     </div>
   }
 
@@ -21,7 +27,7 @@
 
       <div class="time-sheet-container">
         <div #navAnchor>
-        <app-sedi-reparto-user-navigation [showPeriodSelect]="true"
+        <app-sedi-reparto-user-navigation #navDipendenti [showPeriodSelect]="true"
           [showSediSelect]="false"
           [showRepartoSelect]="true"
           [showUserSelect]="true"
