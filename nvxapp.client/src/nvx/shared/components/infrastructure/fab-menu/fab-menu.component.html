@@ -202,7 +202,7 @@
 
 
   <!-- personaggio dell'assistente (solo in modalita' Assistente): spostabile, un clic = tasto on/off del FAB -->
-  <app-assistant-widget [thinking]="isChatLoading" (positionChange)="onAssistantPosition($event)"></app-assistant-widget>
+  <app-assistant-widget [thinking]="isChatLoading" [countdown]="autoSendProgress" (positionChange)="onAssistantPosition($event)"></app-assistant-widget>
 
   <!-- FAB -->
   <ion-fab #fab slot="fixed" vertical="bottom" horizontal="end" class="nvx-fab">
@@ -281,9 +281,8 @@
         @if (autoSendLeft !== null) {
           <!-- una voce sola, ferma: il numero che scorre non va letto ogni secondo -->
           <span class="nvx-sr-only">{{ 'components.fabMenu.autoSendHint' | transloco: { s: autoSendSeconds } }}</span>
-          @for (run of [autoSendRun]; track run) {
-            <div class="nvx-voice-countdown" aria-hidden="true" [style.animation-duration.ms]="autoSendMs"></div>
-          }
+          <!-- progressione dell'attesa: larghezza guidata dal codice (visibile anche senza animazioni) -->
+          <div class="nvx-voice-countdown" aria-hidden="true"><div class="nvx-voice-countdown-bar" [style.width.%]="(autoSendProgress ?? 0) * 100"></div></div>
         }
       } @else {
         @if (voiceDraft) {

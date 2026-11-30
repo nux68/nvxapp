@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { ASSISTANT_AUTO_SEND_MS, AutoSendConditions, AutoSendController, autoSendEnabled, connectAssistantToVoice, isManualSend } from './assistant-voice-sync';
+import { ASSISTANT_AUTO_SEND_MS, AutoSendConditions, AutoSendCountdown, AutoSendController, autoSendEnabled, connectAssistantToVoice, isManualSend } from './assistant-voice-sync';
 import { ChatPreferenceStateService } from './chat-preference-state.service';
 import { ModalitaChatVoce } from '../../ClientServer-Service/Infrastructure/ChatPreference/Models/chat-preference-model';
 
@@ -170,5 +170,76 @@ describe('invio automatico a tempo (assistente acceso)', () => {
     expect(isManualSend({ showAssistantToggle: false }, { manualSend: true })).toBeTrue();     // manuale come prima
     expect(autoSendEnabled({ showAssistantToggle: true, assistantActive: false })).toBeFalse(); // assistente spento: niente
     expect(autoSendEnabled({ showAssistantToggle: true, assistantActive: true })).toBeTrue();
+  });
+});
+
+describe('progressione dell attesa (barra e anello)', () => {
+  let progress: (number | null)[];
+  let inviati: number;
+
+  beforeEach(() => { jasmine.clock().install(); progress = []; inviati = 0; });
+  afterEach(() => { jasmine.clock().uninstall(); });
+
+  const crea = (smooth: boolean) => new AutoSendCountdown(() => inviati++, () => { }, 4000, 1000, p => progress.push(p), smooth);
+
+  it('fluida: parte da 1, scende ogni 100 ms fino a 0 e finisce con null', () => {
+    const c = crea(true);
+    c.start();
+    expect(progress).toEqual([1]);
+    jasmine.clock().tick(100);
+    expect(progress[1]).toBeCloseTo(0.975, 5);
+    jasmine.clock().tick(1900);                       // a meta attesa
+    expect(progress[progress.length - 1]).toBeCloseTo(0.5, 5);
+    expect(progress.length).toBe(1 + 20);             // un aggiornamento ogni 100 ms
+    jasmine.clock().tick(2000);
+    expect(inviati).toBe(1);
+    expect(progress[progress.length - 1]).toBeNull();
+    expect(progress[progress.length - 2]).toBeCloseTo(0.025, 5);
+  });
+
+  it('movimento ridotto: scatti di un secondo, senza valori intermedi', () => {
+    const c = crea(false);
+    c.start();
+    jasmine.clock().tick(4000);
+    expect(progress).toEqual([1, 0.75, 0.5, 0.25, null]);
+    expect(inviati).toBe(1);
+  });
+
+  it('si azzera quando si ferma (Annulla, Invia, testo toccato) e riparte da 1 con nuovo parlato', () => {
+    const c = crea(true);
+    c.start();
+    jasmine.clock().tick(1500);
+    c.stop();
+    expect(progress[progress.length - 1]).toBeNull();
+    const n = progress.length;
+    jasmine.clock().tick(5000);
+    expect(progress.length).toBe(n);                  // fermo: nessun altro aggiornamento
+    expect(inviati).toBe(0);
+
+    c.start();                                        // nuovo parlato: riparte da capo
+    expect(progress[progress.length - 1]).toBe(1);
+    jasmine.clock().tick(100);
+    c.start();                                        // ancora nuovo parlato
+    expect(progress[progress.length - 1]).toBe(1);
+    jasmine.clock().tick(3999);
+    expect(inviati).toBe(0);
+    jasmine.clock().tick(1);
+    expect(inviati).toBe(1);
+  });
+
+  it('il controller passa la progressione e la ferma con le regole esistenti', () => {
+    const pr: (number | null)[] = [];
+    const ctrl = new AutoSendController(() => inviati++, () => { }, 4000, 1000, p => pr.push(p), true);
+    const pronto: AutoSendConditions = { enabled: true, hasText: true, modalOpen: false, assistantSpeaking: false, waitingReply: false, userSpeaking: false, hold: false };
+    ctrl.update(pronto, true);
+    jasmine.clock().tick(1000);
+    expect(pr[pr.length - 1]).toBeCloseTo(0.75, 5);
+    ctrl.update({ ...pronto, hold: true });           // testo toccato
+    expect(pr[pr.length - 1]).toBeNull();
+    ctrl.update(pronto, true);                        // nuovo parlato
+    expect(pr[pr.length - 1]).toBe(1);
+    ctrl.stop(false);
+    jasmine.clock().tick(5000);
+    expect(inviati).toBe(0);
   });
 });
