@@ -11,6 +11,12 @@
       "bookings": "Bookings",
       "resources": "Bookable resources"
     },
+    "nav": {
+      "risorsa": "Resource",
+      "veicolo": "Vehicle",
+      "bene": "Asset",
+      "categoria": "Category"
+    },
     "pages": {
       "settings": {
         "title": "Company assets settings",
