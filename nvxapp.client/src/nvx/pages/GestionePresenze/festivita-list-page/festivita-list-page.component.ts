@@ -8,7 +8,8 @@ import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { ParFestivitaService } from '../../../ClientServer-Service/GestionePresenze/Par_Festivita/par-festivita.service';
 import { TranslocoService } from '@jsverse/transloco';
-import { Par_Festivita_DeleteInModel, Par_Festivita_GetAllInModel, Par_FestivitaModel, TipoFestivita } from '../../../ClientServer-Service/GestionePresenze/Par_Festivita/Models/par-festivita-model';
+import { Par_Festivita_DeleteInModel, Par_Festivita_GetAllInModel, Par_FestivitaModel } from '../../../ClientServer-Service/GestionePresenze/Par_Festivita/Models/par-festivita-model';
+import { chiaveOrdineFestivita, quandoFestivita } from '../../../Utility/GestionePresenze/festivita-ordine';
 
 @Component({
   selector: 'app-festivita-list-page',
@@ -99,20 +100,11 @@ export class FestivitaListPageComponent {
 
   /** Testo della data: giorno e mese per le ricorrenti, data intera per le singole, "Pasqua + 1" per Pasquetta. */
   quando(item: Par_FestivitaModel): string {
-    if (item.tipoFestivita === TipoFestivita.Pasquetta)
-      return this.transloco.translate('attendance.pages.festivitaList.easterMonday');
-    if (!item.data)
-      return '';
-    const [anno, mese, giorno] = item.data.substring(0, 10).split('-');
-    return item.tipoFestivita === TipoFestivita.DataRicorrente
-      ? this.transloco.translate('attendance.pages.festivitaList.everyYear', { date: `${giorno}/${mese}` })
-      : `${giorno}/${mese}/${anno}`;
+    return quandoFestivita(item, this.transloco);
   }
 
   /** Ordine: ricorrenti per mese/giorno, poi Pasquetta, poi le date singole in ordine cronologico. */
   chiaveOrdine(f: Par_FestivitaModel): string {
-    return f.tipoFestivita === TipoFestivita.DataRicorrente ? '0' + (f.data ?? '').substring(5, 10)
-      : f.tipoFestivita === TipoFestivita.Pasquetta ? '1'
-        : '2' + (f.data ?? '');
+    return chiaveOrdineFestivita(f);
   }
 }

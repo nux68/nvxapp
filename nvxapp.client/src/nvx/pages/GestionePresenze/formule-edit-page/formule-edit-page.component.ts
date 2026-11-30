@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -8,11 +8,12 @@ import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-ca
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { ParFormuleService } from '../../../ClientServer-Service/GestionePresenze/Par_Formule/par-formule.service';
+import { ParametroNavigazione, perCodice } from '../../../Utility/GestionePresenze/parametro-navigazione';
 import {
   FORMULA_FASE_TESTO, FormulaErrore, FormulaFase, FormulaLogTipo, FormulaMetodo, FormulaProvaRisultato,
   Par_Formule_CtrlSintassiInModel, Par_Formule_DuplicaInModel, Par_Formule_GeneraAIInModel, Par_Formule_GeneraAIOutModel,
   Par_Formule_LogInModel, Par_Formule_LogRigaModel, Par_Formule_MetodiInModel, Par_Formule_ProvaInModel,
-  Par_Formule_RapportiProvaInModel, Par_Formule_RapportoProvaModel, Par_FormuleGetInModel, Par_FormuleModel, Par_FormulePutInModel
+  Par_Formule_RapportiProvaInModel, Par_Formule_RapportoProvaModel, Par_FormuleGetInModel, Par_FormuleInModel, Par_FormuleModel, Par_FormulePutInModel
 } from '../../../ClientServer-Service/GestionePresenze/Par_Formule/Models/par-formule-model';
 
 /*
@@ -30,6 +31,9 @@ import {
 export class FormuleEditPageComponent extends BasePageConfirmCancelComponent<Par_FormuleModel> {
 
   @ViewChild('editor') editor?: ElementRef<HTMLTextAreaElement>;
+
+  /** navigazione tra le formule (stesso ordine della lista: per codice) */
+  public readonly nav: ParametroNavigazione;
 
   public readonly SEG_DATI = 'dati';
   public readonly SEG_FORMULA = 'formula';
@@ -82,9 +86,33 @@ export class FormuleEditPageComponent extends BasePageConfirmCancelComponent<Par
     protected override userInterfaceService: UserInterfaceService,
     protected override fb: FormBuilder,
     private parFormuleService: ParFormuleService,
-    private transloco: TranslocoService
+    private transloco: TranslocoService,
+    private modalCtrl: ModalController
   ) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new ParametroNavigazione({
+      modalCtrl, transloco,
+      titolo: 'attendance.components.parametroSelectorModal.titoli.formula',
+      loadItems: () => this.parFormuleService.GetAll(new GenericRequest<Par_FormuleInModel>(Par_FormuleInModel)).pipe(
+        map(res => [...(res.data?.par_Formule ?? [])].sort(perCodice)
+          .map(f => ({ id: f.id, descrizione: f.titolo, dettaglio: f.codice })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter(),
+      // risultati di controllo, prova, AI e duplicazione appartengono alla formula aperta; la scheda resta quella in cui si e'
+      resetOnNavigate: () => {
+        this.errori = []; this.sintassiOk = false;
+        this.risultatoAI = null; this.richiestaAI = '';
+        this.duplicaCodice = ''; this.duplicaTitolo = '';
+        this.provaRisultato = null; this.provaErrori = [];
+        this.logRighe = null;
+      },
+      // il log e' della formula: se si e' sulla scheda del log lo si rilegge per la nuova formula
+      onLoaded: () => {
+        if (this.segmento === this.SEG_LOG && this._editModel?.id)
+          this.caricaLog();
+      }
+    });
   }
 
   get Title(): string { return this.transloco.translate('attendance.pages.formuleEdit.title'); }
@@ -99,6 +127,7 @@ export class FormuleEditPageComponent extends BasePageConfirmCancelComponent<Par
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     super.ionViewWillEnter();
     const request = new GenericRequest<Par_Formule_MetodiInModel>(Par_Formule_MetodiInModel);
     this.parFormuleService.Metodi(request).subscribe(res => {
@@ -112,7 +141,8 @@ export class FormuleEditPageComponent extends BasePageConfirmCancelComponent<Par
     request.data.id = history.state?.id ?? 0;
     return this.parFormuleService.Par_FormuleGet(request).pipe(
       map(res => res.data?.par_Formule ?? null),
-      catchError(error => { console.error('Errore durante la chiamata API:', error); return of(null); })
+      catchError(error => { console.error('Errore durante la chiamata API:', error); return of(null); }),
+      this.nav.afterLoad()
     );
   };
 
@@ -131,6 +161,7 @@ export class FormuleEditPageComponent extends BasePageConfirmCancelComponent<Par
 
   // con errori (formula non valida, codice duplicato) si resta sulla pagina
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved)) return;
     if (saved) this.navCtrl.back();
   }
 
