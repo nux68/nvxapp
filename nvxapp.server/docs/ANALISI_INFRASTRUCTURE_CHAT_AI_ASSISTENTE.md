@@ -4,7 +4,7 @@
 >
 > **Obiettivo**: conversazione naturale a voce con un personaggio animato (stile app per imparare le lingue), sopra la chat AI e i comandi vocali già esistenti. Il personaggio è **originale**: niente personaggi o mascotte di terzi.
 
-**Stato al 30/11/2026: 1 punto su 64 (AS1: autorizzazione della chat chiusa nel worktree, non ancora mergiata, da provare nell'app avviata). Il MVP usa la voce del browser (46 punti, costo zero); la fase Azure è successiva e opzionale (18 punti). Decise dall'utente il 30/11/2026: D1 (Rive 2D, personaggio originale) e D3 (MVP con voce del browser, Azure poi).**
+**Percorso "passo passo" dal 30/11/2026 (sezione 12): passo 1 (preferenza "Chat e voce" e visibilità nel FAB) svolto nel worktree `wt_chatpref`, 11 punti su 13, da provare nell'app e da mergiare. Il piano a 64 punti qui sotto resta come riferimento storico.** **Stato al 30/11/2026: 1 punto su 64 (AS1: autorizzazione della chat chiusa nel worktree, non ancora mergiata, da provare nell'app avviata). Il MVP usa la voce del browser (46 punti, costo zero); la fase Azure è successiva e opzionale (18 punti). Decise dall'utente il 30/11/2026: D1 (Rive 2D, personaggio originale) e D3 (MVP con voce del browser, Azure poi).**
 
 Legenda: ✅ svolto · ⏳ da fare · 🔍 da valutare. Lo stato si aggiorna nella checklist (sezione 11); la tabella della sezione 10 riassume per area.
 
@@ -428,3 +428,49 @@ Ordine: prerequisiti → fondamenta → dati → motore → voce del browser →
 - [ ] AS62 Verifica dei costi sul listino ufficiale (regione UE) e prova di consumo reale — Infrastructure_Dev (documento)
 - [ ] AS63 Aggiornare `ANALISI_INFRASTRUCTURE_LICENZE.md` e la guida utente con la voce Azure — Infrastructure_Dev (documento)
 - [ ] AS64 Merge della fase Azure verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente) — Infrastructure_Dev → moduli → AllFunction_Dev
+
+---
+
+## 12. Piano passo passo (dal 30/11/2026)
+
+L'implementazione precedente dell'assistente è stata ritirata il 30/11/2026 (personaggio, pannello, tabelle `UserVoicePreference` e `CompanyVoiceSetting` rimosse con la migration `RemoveAssistantVoice`). Restano la protezione dall'eco (`echo-guard.ts`) e la correzione di sicurezza della chat. Il percorso riparte **a passi**, decisi uno alla volta con l'utente; il FAB non viene sostituito, si aggiunge solo ciò che serve.
+
+### Passo 1: preferenza "Chat e voce" e visibilità nel FAB
+
+Decisioni dell'utente (30/11/2026):
+
+- Pagina di configurazione **"Chat e voce"** con le preferenze del **singolo utente**, salvate sul server (valgono su ogni dispositivo). Per ora una sola variabile, **Modalità**, con 4 valori:
+  - **Nessuna**: nel FAB non compaiono né il pulsante chat né il microfono;
+  - **Chat**: solo il pulsante chat (la chat a finestra di oggi, senza microfono);
+  - **Chat + vocale**: chat e microfono come oggi. **Valore predefinito** (anche senza riga salvata), così chi non sceglie nulla vede l'app com'è ora;
+  - **Assistente**: nel FAB non compaiono né chat né microfono; compare invece un pulsante per **accendere e spegnere l'assistente** (vedi sotto). L'assistente vero arriva nei passi successivi: per ora nessun altro effetto.
+- Pulsanti chat e microfono del FAB reagiscono subito alla scelta, anche senza ricaricare dopo il salvataggio.
+- **Dove si apre la pagina**: non dal FAB, ma dal menu a destra della barra in alto (`page-toolbar`, quello di tema e lingua), voce **Chat e voce**, visibile agli utenti con login in qualunque modalità (così si può sempre tornare indietro). Decisione dell'utente: il FAB resta solo con chat, microfono e tasto dell'assistente.
+- **Tasto on/off dell'assistente** (solo in modalità Assistente): pulsante in più nel FAB con icona e colore che mostrano lo stato (verde e icona piena se acceso, come il microfono con i comandi vocali attivi; il pulsante principale del FAB diventa verde se è acceso). Lo stato **non è una preferenza salvata**: vale per la sessione e parte sempre **spento** (login, ricarica della pagina, cambio di utente o azienda); torna spento anche al cambio di modalità e al logout. Sta in un servizio del client (`ChatPreferenceStateService.assistantActive$`), niente server né `localStorage`. Per ora accenderlo non fa altro: i passi successivi si agganciano a quello stato.
+- Pagina standard di modifica (`BasePageConfirmCancelComponent<T>`, Conferma salva e torna indietro, Annulla esce), testi it/en.
+
+Scelte tecniche:
+
+- **Riuso**: l'unico meccanismo di preferenze utente esistente è `NotificaPreferenza` (una riga per categoria di avviso, con chiave la categoria): non è adatto a una variabile generale, quindi **tabella nuova** nello schema `public`, `ChatVocePreferenza` (una riga per utente, indice univoco su `IdAspNetUsers`, chiave esterna in cascata verso `AspNetUsers`), migration `AddChatVocePreferenza`.
+- Repository `ChatVocePreferenzaRepository`, AutoMapper `ChatPreferenceMapper`, servizio `ChatPreferenceService`, controller `ChatPreferenceController` (`[Authorize]`, utente solo dal token). Nessun riferimento ai moduli.
+- **"Lavora come"**: le preferenze delle notifiche non hanno alcun controllo (scrivono per l'utente del token, cioè l'impersonato); la scrittura delle preferenze Chat e voce, invece, viene **rifiutata** quando l'utente del login (`UserIdFirstConnection`) è diverso da quello del token, come fa il lavoro senza rete. La lettura restituisce la preferenza dell'utente del token.
+- Client: `ChatPreferenceStateService` rilegge la preferenza quando cambiano utente o azienda del token (il primo token dopo il login non ha ancora l'azienda), vale solo l'ultima risposta; senza risposta valida resta il valore predefinito.
+
+Passi successivi: **ancora da decidere con l'utente**.
+
+Checklist del passo 1:
+
+- [x] P1.1 Ricerca di un meccanismo di preferenze utente da riusare: esiste solo `NotificaPreferenza` (per categoria), non adatto; decisione: tabella nuova in `public`
+- [x] P1.2 Entità `ChatVocePreferenza` e enum `ModalitaChatVoce`, `DbSet` e mappatura (indice univoco, FK in cascata), repository
+- [x] P1.3 Migration `AddChatVocePreferenza`; `has-pending-model-changes` pulito
+- [x] P1.4 Modelli, AutoMapper, servizio e controller `[Authorize]` (utente dal token), predefinito Chat + vocale, rifiuto della scrittura in "lavora come", messaggi it/en
+- [x] P1.5 Client: modelli, servizio HTTP, `ChatPreferenceStateService` (modalità, ricarica a cambio utente/azienda, ultima risposta, stato on/off dell'assistente di sessione)
+- [x] P1.6 Pagina "Chat e voce" (`BasePageConfirmCancelComponent`, Conferma/Annulla predefiniti), rotta `/chatpreference`, testi it/en
+- [x] P1.7 FAB: chat e microfono visibili secondo la modalità, reazione immediata, microfono acceso spento se sparisce
+- [x] P1.8 FAB: tasto on/off dell'assistente solo in modalità Assistente (icona e colore per lo stato, testi it/en)
+- [x] P1.9 Voce "Chat e voce" nel menu a destra della barra in alto (tema e lingua), solo con login
+- [x] P1.10 Test unitari del servizio di stato (visibilità per modalità, assistente spento all'inizio, reset a cambio modalità/utente/azienda/logout, ultima risposta)
+- [x] P1.11 Build server, `ng build` di sviluppo, manuali it/en (`/chatpreference`)
+- [ ] P1.12 Prova nell'app avviata (le 4 modalità, salvataggio e reazione immediata del FAB, tasto assistente, "lavora come") — non fatta
+- [ ] P1.13 Merge verso gli altri rami nell'ordine di progetto (solo su conferma dell'utente)
+- [ ] P2 Passi successivi dell'assistente: da decidere con l'utente
