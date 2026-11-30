@@ -119,6 +119,8 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
   public navCurrentId: string | null = null;
   /** stato del form e del modello subito dopo il caricamento: serve a riconoscere le modifiche non salvate */
   private _snapshot: string | null = null;
+  /** navigazione tra dipendenti: scheda del rapporto di lavoro da riaprire sul dipendente appena caricato */
+  private _sezioneDaRiapplicare: { posRapp: number, sottoScheda: string } | null = null;
   /** se valorizzato, AfterSave non torna indietro ma comunica l'esito (salvataggio prima di cambiare dipendente) */
   private _saveForNavigate: ((saved: boolean) => void) | null = null;
 
@@ -196,9 +198,9 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
   // ── Navigazione tra dipendenti ─────────────────────────────────────────────
 
   /**
-   * Dipendenti navigabili: gli stessi dell'elenco utenti (non disabilitati, piu' quello aperto), ordinati come il
-   * dialog standard di selezione (DipSelectorModalComponent: "cognome nome", localeCompare). Se il dialog cambia
-   * criterio va cambiato anche qui.
+   * Dipendenti navigabili: gli stessi dell'elenco utenti (UserCompanyList, anche i disattivati) e nello stesso ordine
+   * (user-company-list-page, sortByRole): prima gli amministratori, poi gli altri, ciascun gruppo per cognome e nome
+   * (senza cognome e nome vale la descrizione). Se l'elenco cambia criterio va cambiato anche qui.
    */
   private loadNavigation(): void {
     if (!this.navCurrentId) {
@@ -207,11 +209,17 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
       return;
     }
     this.accountService.UserCompanyList(new GenericRequest<UserCompanyListInModel>(UserCompanyListInModel)).subscribe(res => {
-      const items = (res.data?.userCompanyList ?? [])
-        .filter(x => !x.disabled || x.idAspNetUsers === this.navCurrentId)
-        .map<DipSelectorItem>(x => ({ id: x.idAspNetUsers, cognome: x.cognome ?? '', nome: x.nome ?? '', dettaglio: x.descrizione }));
-      const label = (i: DipSelectorItem) => `${i.cognome} ${i.nome}`.trim() || String(i.id);
-      this.navItems = items.sort((a, b) => label(a).localeCompare(label(b)));
+      const adminRoles = this.parameterService.Roles
+        .filter(role => role.code == RoleCode.CompanyAdmin || role.code == RoleCode.CompanyPowerAdmin)
+        .map(r => r.name);
+      const nome = (x: { cognome?: string | null, nome?: string | null, descrizione?: string | null }) =>
+        [x.cognome, x.nome].filter(v => !!v).join(' ').trim() || x.descrizione || '';
+      const ordinati = [...(res.data?.userCompanyList ?? [])]
+        .map(x => ({ x, admin: (x.roles ?? []).some(r => adminRoles.includes(r)) }))
+        .sort((a, b) => (a.admin !== b.admin ? (a.admin ? -1 : 1) : 0)
+                        || nome(a.x).localeCompare(nome(b.x), undefined, { sensitivity: 'base' })
+                        || (a.x.descrizione ?? '').localeCompare(b.x.descrizione ?? ''));
+      this.navItems = ordinati.map<DipSelectorItem>(({ x }) => ({ id: x.idAspNetUsers, cognome: x.cognome ?? '', nome: x.nome ?? '', dettaglio: x.descrizione }));
       this.navIds = this.navItems.map(i => String(i.id));
     });
   }
@@ -254,9 +262,18 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
 
   /** carica il dipendente scelto sulla stessa pagina: lo stato della cronologia viene sostituito, non accumulato */
   public onNavigate(ev: RecordNavigatorEvent): void {
+    // si resta nella stessa sezione: le schede fisse restano come sono; nel rapporto di lavoro si ricorda la posizione del
+    // rapporto (1o, 2o...) e la sotto-scheda, e si riapplicano sul dipendente caricato (vedi riapplicaSezione)
+    const rapporti = this._editModel?.dip_RapportoLavoro ?? [];
+    const idRapp = this.getCurr_RappLav_Id();
+    const posRapp = idRapp !== -1 ? rapporti.findIndex(r => r.id === idRapp) : -1;
+    const sottoScheda = idRapp !== -1 ? (this.currSection_segment_dip_rapp[idRapp] ?? '').replace(this.SEGMENT_MAIN_RAPP_LAV + idRapp + '_', '') : '';
+    this._sezioneDaRiapplicare = posRapp !== -1 ? { posRapp, sottoScheda } : null;
+
     history.replaceState({ ...history.state, id: ev.id }, '');
     this._snapshot = null;
-    this.currSection_segment_main = this.SEGMENT_MAIN_ANAGRAFICA;
+    if (posRapp !== -1)
+      this.currSection_segment_main = this.SEGMENT_MAIN_ANAGRAFICA;   // provvisorio: il rapporto giusto si sceglie a dati caricati
     this.currSection_segment_dip_rapp = {};
     this.contatoriMesi = [];
     this.currentRiporti = {};
@@ -326,6 +343,20 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
   }
 
 
+  /** dopo la navigazione: stesso rapporto (per posizione, altrimenti il primo) e stessa sotto-scheda, se esistono */
+  private riapplicaSezione(): void {
+    const sezione = this._sezioneDaRiapplicare;
+    this._sezioneDaRiapplicare = null;
+    const rapporti = this._editModel?.dip_RapportoLavoro ?? [];
+    if (!sezione || rapporti.length === 0)
+      return;
+    const rapp = rapporti[Math.min(sezione.posRapp, rapporti.length - 1)];
+    this.segment_main_segmentChanged({ detail: { value: this.SEGMENT_MAIN_RAPP_LAV + rapp.id } });
+    if (sezione.sottoScheda)
+      this.segment_dip_rapp_segmentChanged({ detail: { value: this.SEGMENT_MAIN_RAPP_LAV + rapp.id + '_' + sezione.sottoScheda } }, rapp.id);
+    this.cdr.detectChanges();
+  }
+
   segment_main_segmentChanged(event: any) {
     console.log('Segment principale cambiato:', event.detail.value);
     this.currSection_segment_main = event.detail.value;
@@ -384,7 +415,7 @@ export class UserDepartmentEditPageComponent extends BasePageConfirmCancelCompon
       return this.dipAnagraficaService.Dip_AnagraficaGet(request).pipe(
         map((res) => res.data.dip_Anagrafica),
         // dopo che la classe base ha riempito il form si fotografa lo stato "pulito"
-        tap(() => queueMicrotask(() => this._snapshot = this.currentState())),
+        tap(() => queueMicrotask(() => { this.riapplicaSezione(); this._snapshot = this.currentState(); })),
         catchError((error): Observable<Dip_Anagrafica4EditModel | null> => {
           console.error('Errore durante la chiamata API:', error);
           return of(null);
