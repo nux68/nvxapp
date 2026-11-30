@@ -204,18 +204,34 @@
   <!-- FAB -->
   <ion-fab #fab slot="fixed" vertical="bottom" horizontal="end" class="nvx-fab">
     <!-- verde quando i comandi vocali sono attivi, come il pulsante microfono -->
-    <ion-fab-button [color]="speechService.VoiceCommandActive ? 'success' : undefined">
+    <ion-fab-button [color]="(speechService.VoiceCommandActive || chatPreference.assistantActive) ? 'success' : undefined">
       <ion-icon name="grid-outline"></ion-icon>
     </ion-fab-button>
 
     <ion-fab-list side="top">
-      <ion-fab-button (click)="openModal('text')">
-        <ion-icon name="chatbubbles-outline"></ion-icon>
-      </ion-fab-button>
-      <ion-fab-button (click)="toggleVocalFromFab()"
-        [color]="speechService.VoiceCommandActive ? 'success' : ''">
-        <ion-icon [name]="speechService.VoiceCommandActive ? 'mic' : 'mic-outline'"></ion-icon>
-      </ion-fab-button>
+      <!-- chat e microfono secondo la preferenza "Chat e voce" dell'utente (Chat: solo la chat; Chat + vocale: entrambi) -->
+      @if (chatPreference.showChat) {
+        <ion-fab-button (click)="openModal('text')">
+          <ion-icon name="chatbubbles-outline"></ion-icon>
+        </ion-fab-button>
+      }
+      @if (chatPreference.showMicrophone) {
+        <ion-fab-button (click)="toggleVocalFromFab()"
+          [color]="speechService.VoiceCommandActive ? 'success' : ''">
+          <ion-icon [name]="speechService.VoiceCommandActive ? 'mic' : 'mic-outline'"></ion-icon>
+        </ion-fab-button>
+      }
+      <!-- modalita' Assistente: acceso/spento (stato di sessione, parte spento) -->
+      @if (chatPreference.showAssistantToggle) {
+        <ion-fab-button class="nvx-assistant-toggle" (click)="chatPreference.toggleAssistant()"
+          [color]="chatPreference.assistantActive ? 'success' : ''"
+          [attr.aria-pressed]="chatPreference.assistantActive"
+          [attr.aria-label]="(chatPreference.assistantActive ? 'components.fabMenu.assistantOn' : 'components.fabMenu.assistantOff') | transloco"
+          [title]="(chatPreference.assistantActive ? 'components.fabMenu.assistantOn' : 'components.fabMenu.assistantOff') | transloco">
+          <ion-icon [name]="chatPreference.assistantActive ? 'sparkles' : 'sparkles-outline'"></ion-icon>
+        </ion-fab-button>
+      }
+      <!-- la configurazione "Chat e voce" sta nel menu a destra della barra in alto (page-toolbar), con tema e lingua -->
       <!-- tema e lingua: nel menu a destra della barra in alto (page-toolbar) -->
     </ion-fab-list>
 

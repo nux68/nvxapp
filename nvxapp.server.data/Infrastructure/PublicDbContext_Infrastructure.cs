@@ -26,6 +26,7 @@ namespace nvxapp.server.data.Infrastructure
         public DbSet<Scadenza> Scadenza { get; set; }
         public DbSet<Notifica> Notifica { get; set; }
         public DbSet<NotificaPreferenza> NotificaPreferenza { get; set; }
+        public DbSet<ChatVocePreferenza> ChatVocePreferenza { get; set; }
         public DbSet<PresaVisione> PresaVisione { get; set; }
         // feed iCalendar personale (INF-CAL)
         public DbSet<CalendarioFeed> CalendarioFeed { get; set; }
@@ -696,6 +697,15 @@ namespace nvxapp.server.data.Infrastructure
                 entity.ToTable("NotificaPreferenza", Schema);
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => new { e.IdAspNetUsers, e.Categoria }).IsUnique();
+                entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.IdAspNetUsers).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // preferenze "Chat e voce" dell'utente: una riga per utente
+            modelBuilder.Entity<ChatVocePreferenza>(entity =>
+            {
+                entity.ToTable("ChatVocePreferenza", Schema);
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.IdAspNetUsers).IsUnique();
                 entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.IdAspNetUsers).OnDelete(DeleteBehavior.Cascade);
             });
 
