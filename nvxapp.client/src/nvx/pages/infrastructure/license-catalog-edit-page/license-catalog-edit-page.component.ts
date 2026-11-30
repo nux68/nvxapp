@@ -1,17 +1,15 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { LicenseService } from '../../../ClientServer-Service/Infrastructure/License/license.service';
-import {
-  AMBITI_LICENZA, AmbitoLicenza, LicenseCatalogGetInModel, LicenseCatalogModel, LicenseCatalogPutInModel, LicenseDealerModel, LicensePlanModel,
-  TipoSoggettoLicenza
-} from '../../../ClientServer-Service/Infrastructure/License/Models/license-model';
+import { AMBITI_LICENZA, AmbitoLicenza, LicenseCatalogGetInModel, LicenseCatalogModel, LicenseCatalogPutInModel, LicenseDealerModel, LicensePlanModel, TipoSoggettoLicenza, LicenseCatalogListInModel } from '../../../ClientServer-Service/Infrastructure/License/Models/license-model';
 import { LivelloLicenza } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 // listino con i tre piani in campi separati (il form non gestisce l'array dei piani)
 export class LicenseCatalogEditModel extends LicenseCatalogModel {
@@ -35,6 +33,9 @@ export class LicenseCatalogEditModel extends LicenseCatalogModel {
 })
 export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelComponent<LicenseCatalogEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   public readonly ambiti = AMBITI_LICENZA;
   public readonly tipiSoggetto = [TipoSoggettoLicenza.Company, TipoSoggettoLicenza.FinancialAdvisor];
   public readonly livelli: { key: 'free' | 'standard' | 'pro', livello: LivelloLicenza }[] = [
@@ -52,8 +53,35 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
               private licenseService: LicenseService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.listino',
+      loadItems: () => this.licenseService.LicenseCatalogList(new GenericRequest<LicenseCatalogListInModel>(LicenseCatalogListInModel)).pipe(
+        map(res => {
+          const listini = res.success && res.data ? res.data.listino : [];
+          // come la pagina elenco: per funzione (prima gli ambiti noti nell'ordine di AMBITI_LICENZA, poi gli altri), poi ordine del server
+          const ambiti = [...AMBITI_LICENZA, ...Array.from(new Set(listini.map(l => l.ambito))).filter(a => !AMBITI_LICENZA.includes(a))];
+          return ambiti.flatMap(a => listini.filter(l => l.ambito === a))
+            .map(l => ({ id: l.id, descrizione: l.descrizione ?? '', dettaglio: this.transloco.translate('pages.license.function' + l.ambito) }));
+        })),
+      resetOnNavigate: () => {
+        // il listino precedente poteva essere in sola lettura: si riabilitano i campi, tranne quelli del piano Free (sempre bloccati)
+        this._editForm.enable({ emitEvent: false });
+        for (const campo of ['prezzoMensile', 'prezzoAnnuale', 'attivo'])
+          this._editForm.get('free.' + campo)?.disable({ emitEvent: false });
+      },
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
+  }
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
   }
 
   get Title(): string { return this.transloco.translate('pages.licenseCatalogEdit.title'); }
@@ -151,7 +179,8 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
       catchError((error) => {
         console.error('Errore durante la chiamata API:', error);
         return of(null);
-      })
+      }),
+      this.nav.afterLoad()
     );
   };
 
@@ -199,6 +228,8 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
 
   // in caso di errore (es. listino gia' esistente) si resta sulla pagina
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved))
+      return;
     if (saved)
       this.navCtrl.back();
   }
