@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
@@ -13,8 +13,9 @@ import { ParameterService } from '../../../ClientServer-Service/Infrastructure/P
 import { RolesModel } from '../../../ClientServer-Service/Infrastructure/Parameter/Models/roles-model';
 
 import { UserCompanyEditModel, UserCompanyGetInModel, UserCompanyPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-company-model';
-import { UserDealerGetInModel, UserDealerEditModel, UserDealerPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-dealer-model';
+import { UserDealerGetInModel, UserDealerEditModel, UserDealerPutInModel, UserDealerListInModel, UserDealerListModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-dealer-model';
 import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-user-dealer-edit-page',
@@ -25,6 +26,16 @@ import { RoleCode } from '../../../ClientServer-Service/Infrastructure/Account/M
 })//UserDealerEditPageComponent
 export class UserDealerEditPageComponent extends BasePageConfirmCancelComponent<UserDealerEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
+  /** stesso ordine della pagina elenco: ruolo decrescente, poi descrizione */
+  private readonly perRuolo = (a: UserDealerListModel, b: UserDealerListModel): number => {
+    const roleA = this.parameterService.Roles.find(role => role.id === a.roleId)?.code || 0;
+    const roleB = this.parameterService.Roles.find(role => role.id === b.roleId)?.code || 0;
+    return roleB !== roleA ? roleB - roleA : (a.descrizione ?? '').localeCompare(b.descrizione ?? '');
+  };
+
   modifiedDescription: string | null = null;
 
   constructor(protected override navCtrl: NavController,
@@ -33,12 +44,33 @@ export class UserDealerEditPageComponent extends BasePageConfirmCancelComponent<
     private parameterService: ParameterService,
     private stringHelperService: StringHelperService,
     private accountService: AccountService,
+    private modalCtrl: ModalController,
     private transloco: TranslocoService) {
 
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.utente',
+      loadItems: () => this.accountService.UserDealerList(new GenericRequest<UserDealerListInModel>(UserDealerListInModel)).pipe(
+        map(res => [...(res.data?.userDealerList ?? [])].sort(this.perRuolo)
+          .map(x => ({ id: x.idUserDealer, descrizione: x.descrizione ?? '', dettaglio: this.parameterService.Roles.find(r => r.id === x.roleId)?.name ?? null })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
 
   }
 
+
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   get Title(): string { return this.transloco.translate('pages.userDealerEdit.title'); }
   get EditForm(): FormGroup {
@@ -64,7 +96,8 @@ export class UserDealerEditPageComponent extends BasePageConfirmCancelComponent<
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {

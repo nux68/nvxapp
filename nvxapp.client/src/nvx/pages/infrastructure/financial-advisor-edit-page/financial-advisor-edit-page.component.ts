@@ -1,15 +1,16 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
-import { NavController } from '@ionic/angular';
+import { NavController, ModalController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { FinancialAdvisorEditModel, FinancialAdvisorGetInModel, FinancialAdvisorPutInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/financial-advisor-model';
+import { FinancialAdvisorEditModel, FinancialAdvisorGetInModel, FinancialAdvisorPutInModel, FinancialAdvisorListInModel } from '../../../ClientServer-Service/Infrastructure/Account/Models/financial-advisor-model';
 import { AccountService } from '../../../ClientServer-Service/Infrastructure/Account/account.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { map, catchError, of, Observable } from 'rxjs';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { StringHelperService } from '../../../Utility/infrastructure/string-helper.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { RecordNavigazione, perDescrizione } from '../../../Utility/infrastructure/record-navigazione';
 
 
 
@@ -22,6 +23,9 @@ import { TranslocoService } from '@jsverse/transloco';
 })
 export class FinancialAdvisorEditPageComponent extends BasePageConfirmCancelComponent<FinancialAdvisorEditModel> {
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   modifiedDescription: string | null = null;
 
   constructor(protected override navCtrl: NavController,
@@ -29,14 +33,35 @@ export class FinancialAdvisorEditPageComponent extends BasePageConfirmCancelComp
               protected override fb: FormBuilder,
               private stringHelperService: StringHelperService,
               private accountService: AccountService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService)
   {
 
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl, transloco: this.transloco,
+      titolo: 'components.recordSelectorModal.titoli.consulente',
+      loadItems: () => this.accountService.FinancialAdvisorList(new GenericRequest<FinancialAdvisorListInModel>(FinancialAdvisorListInModel)).pipe(
+        map(res => [...(res.data?.financialAdvisorList ?? [])].sort(perDescrizione)
+          .map(x => ({ id: x.idFinancialAdvisor, descrizione: x.descrizione ?? '' })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
 
   }
 
   
+  override ionViewWillEnter() {
+    this.nav.enter();
+    super.ionViewWillEnter();
+  }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
+
   get Title(): string { return this.transloco.translate('pages.financialAdvisorEdit.title'); }
   get EditForm(): FormGroup {
     return this.fb.group({
@@ -59,7 +84,8 @@ export class FinancialAdvisorEditPageComponent extends BasePageConfirmCancelComp
         catchError((error) => {
           console.error('Errore durante la chiamata API:', error);
           return of(null); // Restituisce null in caso di errore
-        })
+        }),
+        this.nav.afterLoad()
       );
     }
     else {
