@@ -24,6 +24,8 @@
       "confirmWithdrawCancellation": "Ritirare la richiesta di annullamento? La richiesta resta approvata e l'annullamento non si potrà più chiedere."
     },
     "buttons": {
+      "save": "Salva",
+      "discard": "Non salvare",
       "confirm": "Conferma",
       "cancel": "Annulla",
       "edit": "Modifica",
@@ -73,7 +75,9 @@
     },
     "dialog": {
       "confirmTitle": "Conferma Operazione",
-      "confirmMessage": "Sei sicuro di voler procedere?"
+      "confirmMessage": "Sei sicuro di voler procedere?",
+      "unsavedTitle": "Modifiche non salvate",
+      "unsavedMessage": "Ci sono modifiche non salvate. Salvarle prima di continuare?"
     },
     "language": {
       "switchTo": "Passa a: {{language}}"
