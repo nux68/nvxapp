@@ -1613,4 +1613,16 @@ The statement is attached.</value>
     <value>Device registration already in progress: try again in a moment</value>
     <comment>lavoro senza rete (offline)</comment>
   </data>
+  <data name="ChatPreferenceNoUser" xml:space="preserve">
+    <value>User not recognized</value>
+    <comment>preferenze chat e voce</comment>
+  </data>
+  <data name="ChatPreferenceImpersonating" xml:space="preserve">
+    <value>While working as another user you cannot change their Chat and voice preferences</value>
+    <comment>preferenze chat e voce</comment>
+  </data>
+  <data name="ChatPreferenceModeInvalid" xml:space="preserve">
+    <value>Invalid Chat and voice mode</value>
+    <comment>preferenze chat e voce</comment>
+  </data>
 </root>
