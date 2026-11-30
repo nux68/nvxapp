@@ -41,7 +41,7 @@ export class HrChecklistTemplateListPageComponent {
       { key: 'numeroVoci', title: t('hr.fields.voci'), align: 'end', mobile: 'note', value: x => `${x.numeroVoci}` },
     ];
     const bEdit = userInterfaceService.Btn_Modifica;
-    bEdit.event = (x: M.HrModelloModel) => this.navCtrl.navigateForward('/hrchecklisttemplateedit', { state: { id: x.id } });
+    bEdit.event = (x: M.HrModelloModel) => this.navCtrl.navigateForward('/hrchecklisttemplateedit', { state: { id: x.id, showDisabled: this.showDisabled } });
     const bDel = userInterfaceService.Btn_Cancella;
     bDel.event = (x: M.HrModelloModel) => this.elimina(x);
     this.actions = [{ button: bDel, inMenu: true }, { button: bEdit, iconOnly: true }];

@@ -201,6 +201,7 @@
       },
       "employeeEdit": {
         "title": "Dipendente",
+        "navTitle": "Dipendenti",
         "personal": "Anagrafica",
         "employment": "Rapporto di lavoro",
         "codesNote": "Codice fiscale e matricola sono unici tra i dipendenti dell'azienda.",
@@ -257,6 +258,7 @@
       },
       "courseEdit": {
         "title": "Corso",
+        "navTitle": "Corsi",
         "newEdition": "Nuova edizione",
         "validityNote": "Vuoto = l'attestato non scade.",
         "skillNote": "Competenza comune che il dipendente acquisisce superando il corso.",
@@ -264,6 +266,7 @@
       },
       "courseEdition": {
         "title": "Edizione del corso",
+        "navTitle": "Edizioni del corso",
         "addParticipants": "Aggiungi partecipanti",
         "noParticipants": "Nessun partecipante: aggiungili con il pulsante +.",
         "noteValidity": "Con l'esito \"superato\" la scadenza è il conseguimento più {{mesi}} mesi. Gli attestati si caricano dopo il salvataggio.",
@@ -277,6 +280,7 @@
       },
       "planEdit": {
         "title": "Piano di formazione",
+        "navTitle": "Piani di formazione",
         "rows": "Corsi da seguire",
         "addRows": "Aggiungi dipendenti",
         "noRows": "Nessuna riga: aggiungi i dipendenti con il pulsante +.",
@@ -291,6 +295,7 @@
       },
       "templateEdit": {
         "title": "Modello di checklist",
+        "navTitle": "Modelli di checklist",
         "addItem": "Aggiungi voce",
         "defaultNote": "Uno solo per tipo: genera le checklist dalle date dei dipendenti (da 30 giorni fa in avanti).",
         "itemsNote": "Giorni rispetto alla data di assunzione o cessazione (negativi = prima). Il documento si consegna con la presa visione del dipendente.",
@@ -308,6 +313,7 @@
       },
       "checklistEdit": {
         "title": "Checklist del dipendente",
+        "navTitle": "Checklist",
         "cancelled": "Annullata",
         "completedOn": "completata il",
         "noDocument": "Documento da caricare",
