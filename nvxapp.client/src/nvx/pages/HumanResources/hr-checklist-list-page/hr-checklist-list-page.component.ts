@@ -56,7 +56,7 @@ export class HrChecklistListPageComponent {
       { key: 'stato', title: t('hr.fields.stato'), mobile: 'hidden', value: x => t('hr.enums.statoChecklist.' + x.stato) },
     ];
     const bOpen = userInterfaceService.Btn_Apri;
-    bOpen.event = (x: M.HrChecklistModel) => this.navCtrl.navigateForward('/hrchecklistedit', { state: { id: x.id } });
+    bOpen.event = (x: M.HrChecklistModel) => this.navCtrl.navigateForward('/hrchecklistedit', { state: { id: x.id, soloAperte: this.soloAperte } });
     this.actions = [{ button: bOpen }];
   }
 

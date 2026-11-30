@@ -10,6 +10,7 @@ import { FabMenuItem, FabMenuService } from '../../../Utility/infrastructure/fab
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { hrScegliDipendenti } from '../hr-ui';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 
 @Component({
   selector: 'app-hr-plan-edit-page',
@@ -27,6 +28,9 @@ export class HrPlanEditPageComponent extends BasePageConfirmCancelComponent<M.Hr
   private dipendenti: M.HrDipendenteBreveModel[] = [];
   private id = 0;
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
@@ -35,6 +39,16 @@ export class HrPlanEditPageComponent extends BasePageConfirmCancelComponent<M.Hr
               public fabMenuService: FabMenuService,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'hr.pages.planEdit.navTitle',
+      loadItems: () => this.service.PianoList(new GenericRequest<M.HrPianoListInModel>(M.HrPianoListInModel)).pipe(
+        map(res => (res.success && res.data ? res.data.piani : []).map(x => ({ id: x.id, descrizione: x.descrizione, dettaglio: String(x.anno) })))),
+      form: () => this._editForm, model: () => this._editModel,
+      extraState: () => this.righe,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
   }
 
   get Title(): string { return this.transloco.translate('hr.pages.planEdit.title'); }
@@ -48,6 +62,7 @@ export class HrPlanEditPageComponent extends BasePageConfirmCancelComponent<M.Hr
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     this.fabMenuService.fabMenuItem = [
       new FabMenuItem(this.transloco.translate('hr.pages.planEdit.addRows'), 'person-add-outline', () => this.aggiungi()),
     ];
@@ -59,7 +74,7 @@ export class HrPlanEditPageComponent extends BasePageConfirmCancelComponent<M.Hr
   }
 
   LoadData = (): Observable<M.HrPianoModel | null> => {
-    this.id = this.id || history.state?.id || 0;
+    this.id = this.nav.currentId !== null ? Number(this.nav.currentId) : (this.id || history.state?.id || 0);
     const request = new GenericRequest<M.HrIdInModel>(M.HrIdInModel);
     request.data.id = this.id;
     return this.service.PianoGet(request).pipe(map(res => {
@@ -68,7 +83,7 @@ export class HrPlanEditPageComponent extends BasePageConfirmCancelComponent<M.Hr
       this.dipendenti = res.data.dipendenti;
       this.righe = res.data.piano.righe.map(r => ({ ...r, entroIl: hrPerInput(r.entroIl) }));
       return res.data.piano;
-    }), catchError(() => of(null)));
+    }), catchError(() => of(null)), this.nav.afterLoad());
   };
 
   async aggiungi() {
@@ -85,6 +100,11 @@ export class HrPlanEditPageComponent extends BasePageConfirmCancelComponent<M.Hr
   }
 
   get righeValide(): boolean { return this.righe.every(r => !!r.idHr_Corso); }
+
+  override AfterSave(saved: boolean): void {
+    if (!this.nav.handleAfterSave(saved))
+      super.AfterSave(saved);
+  }
 
   SaveData = (editModel: M.HrPianoModel): Observable<boolean> => {
     if (!this.righeValide)

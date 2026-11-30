@@ -1,11 +1,12 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, map, of } from 'rxjs';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { HrService, hrData } from '../../../ClientServer-Service/HumanResources/hr.service';
 import * as M from '../../../ClientServer-Service/HumanResources/Models/hr-model';
+import { RecordNavigazione } from '../../../Utility/infrastructure/record-navigazione';
 import { CommonOrganizzazioneService } from '../../../ClientServer-Service/Infrastructure/Common/common-organizzazione.service';
 import { CommonOrganizzazione_CompetenzeGetAll_InModel, Par_CompetenzaCommonModel } from '../../../ClientServer-Service/Infrastructure/Common/Models/common-organizzazione-model';
 import { NvxListAction, NvxListColumn } from '../../../shared/components/infrastructure/nvx-list/nvx-list.component';
@@ -35,6 +36,9 @@ export class HrCourseEditPageComponent extends BasePageConfirmCancelComponent<M.
   private nuovo = false;
   private attiva = false;
 
+  /** navigazione tra i record (stesso ordine della pagina elenco) */
+  public readonly nav: RecordNavigazione;
+
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
@@ -42,8 +46,21 @@ export class HrCourseEditPageComponent extends BasePageConfirmCancelComponent<M.
               private organizzazione: CommonOrganizzazioneService,
               public fabMenuService: FabMenuService,
               private collectionDialogService: CollectionDialogService,
+              private modalCtrl: ModalController,
               private transloco: TranslocoService) {
     super(navCtrl, userInterfaceService, fb);
+    this.nav = new RecordNavigazione({
+      modalCtrl: this.modalCtrl, transloco: this.transloco,
+      titolo: 'hr.pages.courseEdit.navTitle',
+      loadItems: () => this.service.CorsoList(new GenericRequest<M.HrEmptyInModel>(M.HrEmptyInModel)).pipe(
+        map(res => (res.success && res.data ? [...res.data.corsi] : [])
+          .filter(x => x.attivo || history.state?.showDisabled || String(x.id) === String(history.state?.id))
+          .sort((a, b) => a.titolo.localeCompare(b.titolo))
+          .map(x => ({ id: x.id, descrizione: x.titolo, dettaglio: x.ente ?? undefined })))),
+      form: () => this._editForm, model: () => this._editModel,
+      save: () => this.ButtonConfirmClickEv({}),
+      reload: () => this.ionViewWillEnter()
+    });
     const t = (k: string) => this.transloco.translate(k);
     this.colEdizioni = [
       { key: 'dataInizio', title: t('hr.fields.dataInizio'), mobile: 'title', value: x => hrData(x.dataInizio) + (x.dataFine && x.dataFine !== x.dataInizio ? ' - ' + hrData(x.dataFine) : ''), sortValue: x => x.dataInizio },
@@ -74,6 +91,7 @@ export class HrCourseEditPageComponent extends BasePageConfirmCancelComponent<M.
   }
 
   override ionViewWillEnter() {
+    this.nav.enter();
     this.attiva = true;
     this.organizzazione.CompetenzeGetAll(new GenericRequest(CommonOrganizzazione_CompetenzeGetAll_InModel)).subscribe(res => this.competenze = res.success ? res.data.par_Competenza : []);
     super.ionViewWillEnter();
@@ -85,7 +103,7 @@ export class HrCourseEditPageComponent extends BasePageConfirmCancelComponent<M.
   }
 
   LoadData = (): Observable<M.HrCorsoModel | null> => {
-    this.id = this.id || history.state?.id || 0;
+    this.id = this.nav.currentId !== null ? Number(this.nav.currentId) : (this.id || history.state?.id || 0);
     this.aggiornaFab();
     if (!this.id) {
       this.edizioni = [];
@@ -96,7 +114,7 @@ export class HrCourseEditPageComponent extends BasePageConfirmCancelComponent<M.
     return this.service.CorsoGet(request).pipe(map(res => {
       this.edizioni = res.success ? res.data.edizioni : [];
       return res.success ? res.data.corso : null;
-    }), catchError(() => of(null)));
+    }), catchError(() => of(null)), this.nav.afterLoad());
   };
 
   private aggiornaFab() {
@@ -122,6 +140,7 @@ export class HrCourseEditPageComponent extends BasePageConfirmCancelComponent<M.
 
   // un corso nuovo resta aperto (per aggiungere le edizioni), uno esistente torna all'elenco
   override AfterSave(saved: boolean): void {
+    if (this.nav.handleAfterSave(saved)) return;
     if (!saved) return;
     if (this.nuovo) this.ionViewWillEnter();
     else this.navCtrl.back();
