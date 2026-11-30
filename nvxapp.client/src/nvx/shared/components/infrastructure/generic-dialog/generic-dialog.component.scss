@@ -3,3 +3,10 @@
 .nvx-dialog-message {
   text-align: center;
 }
+
+// il riquadro del messaggio sta al centro dell'area del dialog, anche in verticale
+ion-content::part(scroll) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
