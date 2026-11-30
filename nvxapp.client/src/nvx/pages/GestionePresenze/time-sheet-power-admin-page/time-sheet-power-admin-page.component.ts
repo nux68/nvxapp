@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectionStrategy, HostListener, ElementRef, ViewChild, NgZone, inject, AfterViewInit } from '@angular/core';
 import { ImportoEuroPipe } from '../../../shared/pipe/GestionePresenze/importo-euro.pipe';
 import { LanguageService } from '../../../Utility/infrastructure/language.service';
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
@@ -62,7 +62,40 @@ interface DayData {
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
+export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, AfterViewInit {
+
+  // ── dipendente fisso sotto la barra quando la scelta del dipendente esce dalla vista ──
+  @ViewChild('navAnchor') private navAnchor?: ElementRef<HTMLElement>;
+  public navNascosta = false;
+  private navObserver?: IntersectionObserver;
+  private readonly zone = inject(NgZone);
+
+  ngAfterViewInit(): void {
+    if (!this.navAnchor || typeof IntersectionObserver === 'undefined')
+      return;
+    this.navObserver = new IntersectionObserver(entries => {
+      const nascosta = !entries[0].isIntersecting;
+      if (nascosta !== this.navNascosta)
+        this.zone.run(() => this.navNascosta = nascosta);
+    });
+    this.navObserver.observe(this.navAnchor.nativeElement);
+  }
+
+  /** cognome e nome del dipendente mostrato */
+  public get nomeDipendente(): string {
+    if (!this.currUserId)
+      return '';
+    const dip = this.sharedParameterGestionePresenzeService.DipSelectorItems([this.currUserId])[0];
+    return `${dip?.cognome ?? ''} ${dip?.nome ?? ''}`.trim() || (dip?.dettaglio ?? '');
+  }
+
+  /** mese mostrato, es. "novembre 2026" */
+  public get periodoTesto(): string {
+    if (this.currYear === undefined || this.currMonth === undefined)
+      return '';
+    return new Date(this.currYear, this.currMonth, 1).toLocaleDateString(this.languageService.current || undefined, { month: 'long', year: 'numeric' });
+  }
+
 
 
   public loadCounter: boolean;
@@ -247,6 +280,7 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.navObserver?.disconnect();
     // Deregistrazione per evitare memory leak
     if (this.Dip_GG_Richiesta_refreshSub) {
       this.Dip_GG_Richiesta_refreshSub.unsubscribe();
