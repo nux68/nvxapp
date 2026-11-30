@@ -4,7 +4,7 @@
 >
 > **Obiettivo**: conversazione naturale a voce con un personaggio animato (stile app per imparare le lingue), sopra la chat AI e i comandi vocali già esistenti. Il personaggio è **originale**: niente personaggi o mascotte di terzi.
 
-**Stato al 30/11/2026: 0 punti su 57. Rilievo di sicurezza sulla chat (sezione 6.1) da chiudere per primo. Idea approvata dall'utente, scelte da confermare nella sezione 9.**
+**Stato al 30/11/2026: 1 punto su 57 (AS1: autorizzazione della chat chiusa nel worktree, non ancora mergiata). Resta da provare nell'app avviata. Idea approvata dall'utente, scelte da confermare nella sezione 9.**
 
 Legenda: ✅ svolto · ⏳ da fare · 🔍 da valutare. Lo stato si aggiorna nella checklist (sezione 11); la tabella della sezione 10 riassume per area.
 
@@ -202,9 +202,16 @@ Fuori da `ChatAiHandler`, `SpeechText` compare solo nel motore (`infrastructure/
 
 ## 6. Privacy, GDPR, sicurezza
 
-### 6.1 Prerequisito: autorizzazione dell'endpoint della chat (stato attuale)
+### 6.1 Prerequisito: autorizzazione dell'endpoint della chat (CHIUSO il 30/11/2026, AS1)
 
-**Rilievo verificato il 30/11/2026 nel worktree** (non corretto: questa è un'analisi):
+**Correzione fatta nel worktree `wt_chatauth` (ramo `Infrastructure_Dev_chatauth`), non ancora mergiata e non provata nell'app avviata:**
+
+- `[Authorize]` sulla classe `ChatAIController` (schema JWT predefinito, come `TicketController`); utente e azienda sono quelli del token (`ServiceBase.CurrentUserId`/`CurrentCompany`), il client non li passa. L'attributo era commentato dal 19/04/2025 (commit "Spostati files", spostamento dei file): nessun motivo funzionale, il client manda sempre il token con l'interceptor e la chat si usa solo dopo il login.
+- Hub `/chathub`: `[Authorize]` su `SignalRHub` e `RequireAuthorization()` sulla mappatura (il client si collega solo con token, `access_token` in query string gestito da `InstallAuthentication`). Il resto del rilievo sull'hub (broadcast, metodo di prova) resta in `ANALISI_INFRASTRUCTURE_SICUREZZA.md` (SIC-14).
+- Nessun progetto di test server esiste: la prova 401 automatica non c'è, resta una prova a mano (chiamata senza token = 401) e, per il `VoiceController` (AS5), il test va scritto con quello.
+- Restano aperti, in SIC-07: rifiuto esplicito di `CurrentUserId` vuoto, tetto di caratteri, limiti per utente e azienda, pulizia sessioni.
+
+**Rilievo originario verificato il 30/11/2026 (prima della correzione):**
 
 - In `nvxapp.server/Controllers/Infrastructure/ChatAIController.cs` l'attributo `[Authorize]` su `SendMessage` è **commentato** (`//[Authorize]`).
 - Non risulta un'autorizzazione globale: in `nvxapp.server/Program.cs` ci sono `UseAuthentication()` e `UseAuthorization()`, ma nessuna `FallbackPolicy` né `AuthorizeFilter` sui controller (ricerca nel progetto server senza esito); la classe base `NvxControllerBase` non ha `[Authorize]`. Altri controller (es. `TicketController`) mettono `[Authorize]` metodo per metodo e ci sono endpoint con `[AllowAnonymous]`: la protezione dipende dal singolo metodo.
@@ -287,7 +294,7 @@ Ogni fase si verifica con prove nell'app (server di prova); le prove vocali rich
 
 | Area | Punti | Stato |
 |---|---|---|
-| 0. Prerequisiti (sicurezza della chat, decisioni) | AS1–AS2 | ⏳ 0/2 |
+| 0. Prerequisiti (sicurezza della chat, decisioni) | AS1–AS2 | ⏳ 1/2 |
 | A. Fondamenta (provider, token, impostazioni, CSP, conteggio) | AS3–AS7 | ⏳ 0/5 |
 | B. Licenze, dati, abilitazioni | AS8–AS14 | ⏳ 0/7 |
 | C. Motore e testi per il parlato | AS15–AS19 | ⏳ 0/5 |
@@ -303,7 +310,7 @@ Ogni fase si verifica con prove nell'app (server di prova); le prove vocali rich
 Ordine: prerequisiti → fondamenta → licenze e dati → motore → voce → personaggio → interazione → privacy → prove → documentazione. Ramo di competenza: tutti `Infrastructure_Dev` (poi merge verso gli altri rami nell'ordine di progetto, solo su conferma); nessun punto tocca i rami dei moduli.
 
 ### 0. Prerequisiti
-- [ ] AS1 **Chiudere l'autorizzazione di `ChatAIController.SendMessage`** (`[Authorize]` commentato, nessuna policy globale; sezione 6.1) e verificare gli altri metodi senza controllo, coordinandosi con il piano sicurezza; prova 401 senza autenticazione. Prerequisito di AS5 e AS43 — Infrastructure_Dev
+- [x] AS1 **Chiudere l'autorizzazione di `ChatAIController.SendMessage`** (`[Authorize]` commentato, nessuna policy globale; sezione 6.1) e verificare gli altri metodi senza controllo, coordinandosi con il piano sicurezza; prova 401 senza autenticazione. Prerequisito di AS5 e AS43 — Infrastructure_Dev
 - [ ] AS2 Decisioni D1–D12 della sezione 9 prese dall'utente — Infrastructure_Dev (documento)
 
 ### A. Fondamenta
