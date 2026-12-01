@@ -63,7 +63,14 @@
           </button>
           @for (d of dimensioni(key); track d) {
             <button type="button" class="nvx-edit-size" [class.attivo]="dimensione(key) === d" [attr.aria-pressed]="dimensione(key) === d"
-              (click)="impostaDimensione(key, d)" [title]="'widgets.size.' + d | transloco">{{ ('widgets.size.' + d | transloco).charAt(0) }}</button>
+              (click)="impostaDimensione(key, d)" [title]="'widgets.size.title.' + d | transloco">{{ 'widgets.size.' + d | transloco }}</button>
+          }
+          @if (rigaIntera(key) !== null) {
+            <!-- collegamento: tutta la riga sul telefono -->
+            <button type="button" class="nvx-edit-size" [class.attivo]="rigaIntera(key)" [attr.aria-pressed]="rigaIntera(key)"
+              (click)="alternaRigaIntera(key)" [attr.aria-label]="'widgets.edit.fullRow' | transloco" [title]="'widgets.edit.fullRow' | transloco">
+              <ion-icon name="resize-outline"></ion-icon>
+            </button>
           }
           <button type="button" [disabled]="!spostabile(key, 1)" (click)="sposta(key, 1)"
             [attr.aria-label]="'widgets.edit.after' | transloco" [title]="'widgets.edit.after' | transloco">
@@ -88,7 +95,7 @@
           <!-- collegamenti: riempiono la riga a larghezze uguali -->
           <nav class="nvx-home-links" [attr.aria-label]="'widgets.dashboard.links' | transloco">
             @for (v of b.voci; track v.key) {
-              <div class="nvx-home-link-cella">
+              <div class="nvx-home-link-cella" [class.nvx-riga-intera]="v.rigaIntera">
                 <button type="button" class="nvx-home-link" (click)="apri(v.url)">
                   <ion-icon [name]="v.icon || 'link-outline'"></ion-icon>
                   <span>{{ v.title.trim() | transloco }}</span>
@@ -105,7 +112,7 @@
             @for (riga of b.righe; track $index) {
               <div class="nvx-widget-row">
                 @for (c of riga.celle; track c.widget.key) {
-                  <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione">
+                  <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione" [attr.data-taglia]="c.widget.size">
                     @if (inModifica) {
                       <ng-container *ngTemplateOutlet="comandi; context: { $implicit: c.widget.key }"></ng-container>
                     }
