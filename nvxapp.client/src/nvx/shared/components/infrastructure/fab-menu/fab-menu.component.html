@@ -271,20 +271,18 @@
         <span>{{ 'components.fabMenu.voiceDraftHint' | transloco }}</span>
       </div>
       @if (autoSendMode) {
-        <!-- assistente acceso: Annulla e Invia; se non si fa nulla il comando parte da solo (conto alla rovescia nel pulsante Invia) -->
+        <!-- assistente acceso: Annulla e Invia; se non si fa nulla il comando parte da solo (il conto alla rovescia e' solo sul bordo del personaggio) -->
         <ion-button class="nvx-voice-notice-close nvx-voice-cancel" fill="clear" size="small" (click)="clearVoiceDraft()">
           {{ 'common.buttons.cancel' | transloco }}
         </ion-button>
         @if (voiceDraft) {
           <ion-button class="nvx-voice-notice-action nvx-voice-send" fill="clear" size="small" (click)="sendVoiceDraft()" [disabled]="isChatLoading">
-            {{ 'common.buttons.send' | transloco }}@if (autoSendLeft !== null) { <span aria-hidden="true">&nbsp;({{ autoSendLeft }})</span> }
+            {{ 'common.buttons.send' | transloco }}
           </ion-button>
         }
         @if (autoSendLeft !== null) {
           <!-- una voce sola, ferma: il numero che scorre non va letto ogni secondo -->
           <span class="nvx-sr-only">{{ 'components.fabMenu.autoSendHint' | transloco: { s: autoSendSeconds } }}</span>
-          <!-- progressione dell'attesa: larghezza guidata dal codice (visibile anche senza animazioni) -->
-          <div class="nvx-voice-countdown" aria-hidden="true"><div class="nvx-voice-countdown-bar" [style.width.%]="(autoSendProgress ?? 0) * 100"></div></div>
         }
       } @else {
         @if (voiceDraft) {
