@@ -255,9 +255,22 @@
         padding-inline-end: 0;
         font-size: clamp(12px, 3.9vw, 15px);
         white-space: nowrap;
+        position: relative;   // per l'icona della posizione (sotto)
+        overflow: visible;
 
         &.nvx-pill-in-attesa {
           padding-left: 11px !important; // barra spessa (7px)
+        }
+
+        // icona della posizione come distintivo nell'angolo: non allarga la casella, che altrimenti
+        // supera il quarto di riga e va a capo da sola sui telefoni stretti
+        ion-icon.nvx-geo {
+          position: absolute;
+          top: -5px;
+          right: -3px;
+          margin: 0;
+          font-size: 13px;
+          filter: drop-shadow(0 0 1px var(--ion-background-color, #fff));
         }
       }
     }
