@@ -24,44 +24,45 @@
       }
     </header>
 
-    <!-- collegamenti alle voci di menu scelte, nell'ordine -->
-    @if (!caricamento && collegamenti().length > 0) {
-      <nav class="nvx-home-links" [attr.aria-label]="'widgets.dashboard.links' | transloco">
-        @for (v of collegamenti(); track v.key) {
-          <button type="button" class="nvx-home-link" (click)="apri(v.url)">
-            <ion-icon [name]="v.icon || 'link-outline'"></ion-icon>
-            <span>{{ v.title.trim() | transloco }}</span>
-          </button>
-        }
-      </nav>
-    }
-
-    <!-- widget scelti, nell'ordine -->
+    <!-- widget e collegamenti alle voci di menu mescolati, nell'ordine scelto: ogni cambio di tipo va a capo -->
     @if (!caricamento) {
-      @if (widgets.length === 0) {
+      @if (blocchi().length === 0) {
         <p class="nvx-home-empty">{{ 'widgets.dashboard.empty' | transloco }}</p>
       }
 
-      <!-- righe calcolate da widget-layout.ts: righe incomplete allargate o centrate, stessa altezza nella riga -->
-      <div class="nvx-widget-rows">
-        @for (riga of righe; track $index) {
-          <div class="nvx-widget-row">
-            @for (c of riga.celle; track c.widget.key) {
-              <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione">
-                @if (!c.widget.frameless) {
-                  <header class="nvx-widget-head">
-                    <ion-icon [name]="c.widget.icon"></ion-icon>
-                    <h2>{{ c.widget.title | transloco }}</h2>
-                  </header>
+      @for (b of blocchi(); track b.key) {
+        @if (b.tipo === 'menu') {
+          <nav class="nvx-home-links" [attr.aria-label]="'widgets.dashboard.links' | transloco">
+            @for (v of b.voci; track v.key) {
+              <button type="button" class="nvx-home-link" (click)="apri(v.url)">
+                <ion-icon [name]="v.icon || 'link-outline'"></ion-icon>
+                <span>{{ v.title.trim() | transloco }}</span>
+              </button>
+            }
+          </nav>
+        } @else {
+          <!-- righe calcolate da widget-layout.ts: righe incomplete allargate o centrate, stessa altezza nella riga -->
+          <div class="nvx-widget-rows">
+            @for (riga of b.righe; track $index) {
+              <div class="nvx-widget-row">
+                @for (c of riga.celle; track c.widget.key) {
+                  <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione">
+                    @if (!c.widget.frameless) {
+                      <header class="nvx-widget-head">
+                        <ion-icon [name]="c.widget.icon"></ion-icon>
+                        <h2>{{ c.widget.title | transloco }}</h2>
+                      </header>
+                    }
+                    <div class="nvx-widget-body">
+                      <ng-container *ngComponentOutlet="c.widget.component"></ng-container>
+                    </div>
+                  </section>
                 }
-                <div class="nvx-widget-body">
-                  <ng-container *ngComponentOutlet="c.widget.component"></ng-container>
-                </div>
-              </section>
+              </div>
             }
           </div>
         }
-      </div>
+      }
     }
   </div>
 
