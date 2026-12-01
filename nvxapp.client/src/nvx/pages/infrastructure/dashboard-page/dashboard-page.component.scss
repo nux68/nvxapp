@@ -74,24 +74,39 @@
   }
 }
 
-// collegamenti alle voci di menu: riquadri con icona e titolo, centrati (anche l'ultima riga incompleta);
-// 2 per riga su telefono
+// collegamenti alle voci di menu (ANALISI_INFRASTRUCTURE_DASHBOARD.md §4): riempiono la riga a larghezze uguali,
+// con una larghezza minima; quando non ci stanno vanno a capo e anche l'ultima riga si riempie.
+// Telefono: minimo piu' stretto, icona sopra il testo (2-3 per riga)
 .nvx-home-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 12px;
   margin-bottom: 20px;
 
+  .nvx-home-link-cella {
+    position: relative;
+    flex: 1 1 140px;
+    display: flex;
+    min-width: 0;
+  }
+
   .nvx-home-link {
-    flex: 0 1 180px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   @media (max-width: 575.98px) {
     gap: 8px;
 
+    .nvx-home-link-cella {
+      flex-basis: 96px;
+    }
+
     .nvx-home-link {
-      flex-basis: calc(50% - 4px);
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 6px;
+      font-size: 0.82rem;
     }
   }
 }
@@ -198,5 +213,103 @@ $gap: 16px;
     margin: 0;
     font-size: 1rem;
     font-weight: 700;
+  }
+}
+
+// ---------- modalita' modifica (ANALISI_INFRASTRUCTURE_DASHBOARD.md §5) ----------
+.nvx-home-edit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.nvx-home-edit-hint {
+  color: var(--nvx-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.nvx-home-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nvx-home-config.nvx-primario {
+  border-color: var(--ion-color-primary);
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+
+.nvx-home-modifica {
+  .nvx-widget,
+  .nvx-home-link-cella {
+    position: relative;
+    outline: 2px dashed rgba(var(--ion-color-primary-rgb), 0.45);
+    outline-offset: 3px;
+    border-radius: var(--nvx-radius-lg);
+  }
+
+  // in modifica i widget non si usano: solo i comandi
+  .nvx-widget-body,
+  .nvx-home-link {
+    pointer-events: none;
+    opacity: 0.75;
+  }
+
+  .nvx-home-link-cella {
+    padding-top: 30px;
+  }
+}
+
+// comandi di un elemento: in alto a destra del widget o sopra il collegamento
+.nvx-edit-tools {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--nvx-surface);
+  border: 1px solid var(--nvx-border-strong);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    ion-icon {
+      font-size: 16px;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    &.attivo {
+      background: var(--ion-color-primary);
+      color: var(--ion-color-primary-contrast);
+    }
+
+    &.nvx-edit-remove {
+      color: var(--ion-color-danger);
+    }
   }
 }
