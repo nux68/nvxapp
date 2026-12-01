@@ -7,9 +7,9 @@
 
   <div class="nvx-home">
 
-    <!-- saluto: legato al widget "Chiedi all'assistente" (c'e' solo con lui, che e' sempre il primo); "Personalizza" sempre -->
-    <header class="nvx-home-head" [class.nvx-home-head-solo]="!conSaluto()">
-      @if (conSaluto()) {
+    <!-- saluto: legato al widget "Chiedi all'assistente" (c'e' solo con lui, che e' sempre il primo) -->
+    @if (conSaluto()) {
+      <header class="nvx-home-head">
         <div class="nvx-home-icon">
           <ion-icon name="calendar-clear-outline"></ion-icon>
         </div>
@@ -17,14 +17,23 @@
           <h1>{{ 'pages.dashboard.greeting' | transloco: { name: userName } }}</h1>
           <p class="nvx-home-sub">{{ 'pages.dashboard.subtitle' | transloco }}</p>
         }
-      }
+      </header>
+    }
+
+    <!-- "Personalizza": nella prima riga sotto il widget dell'assistente, centrato; senza assistente in cima -->
+    <ng-template #personalizza>
       @if (paginaConfigurazione) {
-        <button type="button" class="nvx-home-config" (click)="configura()">
-          <ion-icon name="options-outline"></ion-icon>
-          {{ 'widgets.dashboard.customize' | transloco }}
-        </button>
+        <div class="nvx-home-config-riga">
+          <button type="button" class="nvx-home-config" (click)="configura()">
+            <ion-icon name="options-outline"></ion-icon>
+            {{ 'widgets.dashboard.customize' | transloco }}
+          </button>
+        </div>
       }
-    </header>
+    </ng-template>
+    @if (!caricamento && !conSaluto()) {
+      <ng-container *ngTemplateOutlet="personalizza"></ng-container>
+    }
 
     <!-- widget e collegamenti alle voci di menu mescolati, nell'ordine scelto: ogni cambio di tipo va a capo -->
     @if (!caricamento) {
@@ -63,6 +72,9 @@
               </div>
             }
           </div>
+          @if (b.inCima) {
+            <ng-container *ngTemplateOutlet="personalizza"></ng-container>
+          }
         }
       }
     }
