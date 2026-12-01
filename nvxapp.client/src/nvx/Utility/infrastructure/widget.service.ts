@@ -14,6 +14,7 @@ import { WidgetDocumentManagementService } from './widget-document-management.se
 import { WidgetHumanResourcesService } from './widget-human-resources.service';
 import { WidgetComplianceService } from './widget-compliance.service';
 import { WidgetAssetsService } from './widget-assets.service';
+import { PeriodoElaborazioneService } from './periodo-elaborazione.service';
 
 /** stato della dashboard dell'utente corrente */
 export interface DashboardStato {
@@ -48,7 +49,14 @@ export class WidgetService {
               private widgetAssetsService: WidgetAssetsService,
               private userDashboardService: UserDashboardService,
               private mainMenuService: MainMenuService,
-              private authService: AuthService) { }
+              private authService: AuthService,
+              private periodoElaborazioneService: PeriodoElaborazioneService) { }
+
+  /** il periodo di elaborazione vale solo con il suo widget nella dashboard: senza, torna nullo */
+  private allineaPeriodoElaborazione(widgets: string[]): void {
+    if (!widgets.includes(WidgetInfrastructureService.ChiavePeriodoElaborazione) && this.periodoElaborazioneService.periodo())
+      this.periodoElaborazioneService.Azzera();
+  }
 
   // ---------------------------------------------------------------------------
   // Collegamenti alle voci di menu nella dashboard: si salvano nello stesso elenco dei widget, con la chiave
@@ -134,12 +142,14 @@ export class WidgetService {
 
   /** widget da mostrare, nell'ordine scelto: i predefiniti se la dashboard non e' mai stata configurata */
   public Dashboard(stato: DashboardStato): WidgetDefinition[] {
-    if (!stato.configurata)
-      return this.Predefiniti;
     const disponibili = this.Disponibili;
-    return stato.chiavi
-      .map(k => disponibili.find(w => w.key === k))
-      .filter((w): w is WidgetDefinition => !!w);
+    const widgets = !stato.configurata
+      ? disponibili.filter(w => w.default)
+      : stato.chiavi
+          .map(k => disponibili.find(w => w.key === k))
+          .filter((w): w is WidgetDefinition => !!w);
+    this.allineaPeriodoElaborazione(widgets.map(w => w.key));
+    return widgets;
   }
 
   /** salva l'elenco (chiavi nell'ordine); restituisce lo stato salvato, null in caso di errore */
@@ -147,9 +157,12 @@ export class WidgetService {
     const request = new GenericRequest<UserDashboardPutInModel>(UserDashboardPutInModel);
     request.data.widgets = chiavi;
     return this.userDashboardService.UserDashboardPut(request).pipe(
-      map(res => res.success && res.data
-        ? { configurabile: res.data.configurabile, configurata: res.data.configurata, chiavi: res.data.widgets ?? [] }
-        : null));
+      map(res => {
+        if (!res.success || !res.data)
+          return null;
+        this.allineaPeriodoElaborazione(res.data.widgets ?? []);
+        return { configurabile: res.data.configurabile, configurata: res.data.configurata, chiavi: res.data.widgets ?? [] };
+      }));
   }
 
   /** pagina in cui l'utente corrente configura la dashboard (la pagina del suo ruolo), null se non puo' */
