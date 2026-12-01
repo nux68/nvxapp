@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { IonSelect, IonSelectOption } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PeriodoElaborazioneService } from '../../../../../Utility/infrastructure/periodo-elaborazione.service';
@@ -14,7 +13,7 @@ import { PeriodoElaborazioneService } from '../../../../../Utility/infrastructur
   templateUrl: './processing-period-widget.component.html',
   styleUrls: ['./processing-period-widget.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, IonSelect, IonSelectOption, TranslocoPipe]
+  imports: [IonSelect, IonSelectOption, TranslocoPipe]
 })
 export class ProcessingPeriodWidgetComponent {
 
