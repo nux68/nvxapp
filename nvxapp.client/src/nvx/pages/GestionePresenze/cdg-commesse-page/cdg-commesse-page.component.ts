@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { PeriodoElaborazioneService } from '../../../Utility/infrastructure/periodo-elaborazione.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { AzCommessaCdgService } from '../../../ClientServer-Service/GestionePresenze/Az_CommessaCdg/az-commessa-cdg.service';
 import { Az_CommessaCdg_GetInModel, CdgParametri, CdgRisultato, CdgSubCommessaModel } from '../../../ClientServer-Service/GestionePresenze/Az_CommessaCdg/Models/az-commessa-cdg-model';
@@ -40,8 +41,12 @@ export class CdgCommessePageComponent {
               private reportFabService: ReportFabService,
               private transloco: TranslocoService) {
     this.title = this.transloco.translate('attendance.pages.cdgCommesse.title');
+    // periodo di elaborazione (widget) se impostato, altrimenti il mese corrente
     const oggi = new Date();
-    this.meseDal = this.meseAl = `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}`;
+    const periodo = PeriodoElaborazioneService.Leggi();
+    const anno = periodo?.anno ?? oggi.getFullYear();
+    const mese = periodo?.mese ?? oggi.getMonth() + 1;
+    this.meseDal = this.meseAl = `${anno}-${String(mese).padStart(2, '0')}`;
 
     const salvati = this.cdgService.ParametriSalvati();
     if (salvati) {
