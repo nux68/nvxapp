@@ -1805,8 +1805,10 @@
     },
     "config": {
       "title": "La tua dashboard",
-      "note": "Scegli i widget da mostrare nella dashboard e il loro ordine. Vedi solo i widget degli applicativi attivi per la tua azienda.",
+      "note": "Scegli widget e collegamenti alle voci di menu e il loro ordine: si possono alternare. Nella dashboard ogni cambio di tipo va a capo.",
       "notConfigurable": "La dashboard si configura lavorando in un'azienda.",
+      "kindWidget": "Widget",
+      "kindLink": "Collegamento",
       "selected": "Nella dashboard",
       "available": "Widget disponibili",
       "noneSelected": "Nessun widget: la dashboard mostrerà solo il saluto.",
