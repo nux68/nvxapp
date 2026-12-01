@@ -24,6 +24,8 @@ export interface WidgetDefinition {
   anyApplication?: ApplicationType[];
   /** chiavi di traduzione del titolo e della descrizione (pagina di configurazione) */
   title: string;
+  /** titolo breve, mostrato al posto del titolo quando il widget e' stretto (es. "Periodo") */
+  shortTitle?: string;
   description: string;
   icon: string;
   /** ruoli che possono usarlo (assente = tutti) */

@@ -221,6 +221,27 @@ $gap: 16px;
     font-size: 1rem;
     font-weight: 700;
   }
+
+  .nvx-t-breve {
+    display: none;
+  }
+}
+
+// widget stretto (meno di 280 px): titolo breve, se il widget ne ha uno
+.nvx-widget {
+  container-type: inline-size;
+}
+
+@container (max-width: 280px) {
+  .nvx-widget-head h2.nvx-con-breve {
+    .nvx-t-lungo {
+      display: none;
+    }
+
+    .nvx-t-breve {
+      display: inline;
+    }
+  }
 }
 
 // ---------- modalita' modifica (ANALISI_INFRASTRUCTURE_DASHBOARD.md §5) ----------
