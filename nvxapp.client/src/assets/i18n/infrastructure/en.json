@@ -1827,6 +1827,14 @@
       "title": "Ask the assistant",
       "description": "Field to ask the AI assistant a question."
     },
+    "processingPeriod": {
+      "title": "Processing period",
+      "description": "Month and year used to open the attendance pages (calendar, anomalies, monthly check...). Removing the widget goes back to the current month.",
+      "month": "Month",
+      "year": "Year",
+      "note": "Attendance pages open on this period.",
+      "current": "Back to the current month"
+    },
     "requests": {
       "title": "Requests",
       "description": "Requests to approve (administrators) and your own pending requests, from all applications.",
