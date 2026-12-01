@@ -33,7 +33,8 @@ export interface BloccoDashboard {
   key: string;
   /** widget disposti in righe (widget-layout.ts) */
   righe: WidgetRiga[];
-  voci: (VoceNavigabile & { key: string })[];
+  /** collegamenti; rigaIntera: sul telefono occupa tutta la riga */
+  voci: (VoceNavigabile & { key: string, rigaIntera?: boolean })[];
   /** blocco del widget "in cima" (con il saluto della dashboard) */
   inCima?: boolean;
 }
@@ -111,7 +112,7 @@ export class WidgetService {
   // solo se diversa da quella predefinita del widget
   // ---------------------------------------------------------------------------
 
-  private static readonly Dimensioni: WidgetSize[] = ['small', 'medium', 'large'];
+  private static readonly Dimensioni: WidgetSize[] = ['xsmall', 'small', 'medium', 'large'];
 
   /** chiave senza la dimensione */
   public static ChiaveBase(chiave: string): string {
@@ -124,11 +125,9 @@ export class WidgetService {
     return d && WidgetService.Dimensioni.includes(d) ? d : undefined;
   }
 
-  /** dimensioni che l'utente puo' scegliere per il widget (il widget "in cima" non si ridimensiona) */
+  /** taglie che l'utente puo' scegliere: tutte (XS, S, M, L); il widget "in cima" non si ridimensiona */
   public static DimensioniAmmesse(w: WidgetDefinition): WidgetSize[] {
-    if (w.inCima)
-      return [w.size];
-    return (w.sizes && w.sizes.length > 0 ? w.sizes : WidgetService.Dimensioni).filter(d => WidgetService.Dimensioni.includes(d));
+    return w.inCima ? [w.size] : [...WidgetService.Dimensioni];
   }
 
   /** dimensione con cui il widget si mostra: quella scelta, se ammessa, altrimenti la predefinita */
@@ -138,12 +137,20 @@ export class WidgetService {
     return e.size && WidgetService.DimensioniAmmesse(e.widget).includes(e.size) ? e.size : e.widget.size;
   }
 
-  /** chiavi da salvare, nell'ordine, con la dimensione solo se diversa dalla predefinita */
+  /** chiavi da salvare, nell'ordine, con la dimensione solo se diversa dalla predefinita
+   *  (collegamenti: "@large" = tutta la riga sul telefono) */
   public static ChiaviDa(elementi: ElementoDashboard[]): string[] {
     return elementi.map(e => {
+      if (e.voce)
+        return WidgetService.RigaIntera(e) ? `${e.key}@large` : e.key;
       const d = WidgetService.DimensioneEffettiva(e);
       return e.widget && d && d !== e.widget.size ? `${e.key}@${d}` : e.key;
     });
+  }
+
+  /** collegamento che sul telefono occupa tutta la riga */
+  public static RigaIntera(e: ElementoDashboard): boolean {
+    return !!e.voce && e.size === 'large';
   }
 
   public static IsChiaveMenu(chiave: string): boolean {
@@ -238,7 +245,7 @@ export class WidgetService {
         continue;
       if (WidgetService.IsChiaveMenu(k)) {
         const voce = voci.find(v => v.key === k);
-        if (voce) elementi.push({ key: k, voce });
+        if (voce) elementi.push({ key: k, voce, size: WidgetService.DimensioneDi(chiave) === 'large' ? 'large' : undefined });
       } else {
         const widget = disponibili.find(w => w.key === k);
         if (widget) elementi.push({ key: k, widget, size: WidgetService.DimensioneDi(chiave) });
@@ -273,7 +280,7 @@ export class WidgetService {
       }
       // la disposizione usa la dimensione scelta dall'utente
       if (e.widget) widgets.push({ ...e.widget, size: WidgetService.DimensioneEffettiva(e) ?? e.widget.size });
-      else if (e.voce) corrente.voci.push(e.voce);
+      else if (e.voce) corrente.voci.push({ ...e.voce, rigaIntera: WidgetService.RigaIntera(e) });
     }
     chiudi();
     return blocchi;

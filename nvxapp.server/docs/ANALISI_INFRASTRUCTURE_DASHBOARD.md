@@ -10,7 +10,7 @@ dei ruoli, disposizione in righe di `widget-layout.ts`).
 L'utente sceglie, per la propria dashboard:
 
 - la **posizione** di widget e collegamenti alle voci di menu (gia' mescolabili: ogni cambio di tipo va a capo);
-- la **dimensione** dei widget (Piccolo, Medio, Grande);
+- la **taglia** dei widget: **XS, S, M, L** (2, 4, 6, 12 colonne);
 - i **collegamenti** riempiono tutta la riga, a larghezze uguali (anche piu' collegamenti su una riga sola).
 
 Si sceglie **direttamente sulla dashboard**, in una **modalita' modifica** aperta da "Personalizza", oppure nella pagina
@@ -22,7 +22,8 @@ delle Preferenze (che resta per aggiungere widget e voci di menu).
 |---|---|---|
 | D1 | **Niente posizionamento libero** (colonna/riga scelte a mano): la disposizione resta automatica, nell'ordine scelto | sul telefono la griglia e' una colonna sola; i widget hanno altezze variabili (buchi e sovrapposizioni); niente librerie di griglia esterne |
 | D2 | La dimensione dice **quanto spazio vuole il widget sul PC**; tablet e telefono la riducono da soli (regole di oggi) | una sola disposizione per tutti gli schermi |
-| D3 | Ogni widget dichiara le **dimensioni ammesse** (`sizes`); senza dichiarazione: tutte | evita widget illeggibili (es. un grafico Piccolo) |
+| D3 | **Tutte le taglie per tutti i widget** (XS, S, M, L), tranne il widget "in cima" (fisso, L) | richiesta dell'utente; il campo `sizes` per limitarle e' stato tolto |
+| D3b | Tablet e telefono: **al massimo 2 widget per riga**: XS, S e M a meta' riga, L a tutta la riga | sotto i 992 px 2, 4 e 6 colonne non sono leggibili |
 | D4 | "Chiedi all'assistente" (con il saluto) resta **Grande, in cima, non spostabile e non ridimensionabile** | gia' deciso (widget `inCima`) |
 | D5 | Spostamento con **frecce** (prima / dopo); il trascinamento e' un passo successivo | funziona allo stesso modo con mouse, dito e tastiera; nessuna libreria nuova |
 | D6 | Salvataggio **compatibile**: l'elenco resta di stringhe; la dimensione scelta si aggiunge alla chiave come `chiave@dimensione` (es. `infrastructure.requests@medium`) solo se diversa da quella predefinita | nessuna migration, i salvataggi vecchi restano validi |
@@ -30,19 +31,21 @@ delle Preferenze (che resta per aggiungere widget e voci di menu).
 
 ## 3. Disposizione (regole, invariate)
 
-Dashboard larga al massimo 1180 px, 12 colonne: **Piccolo** 4 (un terzo), **Medio** 6 (meta'), **Grande** 12 (tutta la riga).
+Dashboard larga al massimo 1180 px, 12 colonne: **XS** 2 (un sesto), **S** 4 (un terzo), **M** 6 (meta'), **L** 12 (tutta la riga).
 
 1. I widget riempiono le righe nell'ordine; quello che non ci sta va a capo.
 2. Riga incompleta con piu' widget: si allargano in proporzione (es. Piccolo + Medio = 40% e 60%).
 3. Widget da solo nella riga: largo almeno meta', centrato.
-4. Tablet (768–991 px): nessun widget sotto meta' riga. Telefono (< 768 px): un widget per riga.
+4. Tablet e telefono (< 992 px): al massimo 2 widget per riga: XS, S e M a meta' riga, L a tutta la riga.
 
-| Dimensioni scelte | PC | Tablet | Telefono |
-|---|---|---|---|
-| Piccolo, Piccolo, Piccolo | 3 da un terzo | 2 da meta', poi 1 da meta' centrato | 3 righe |
-| Medio, Medio | meta' e meta' | uguale | 2 righe |
-| Piccolo, Medio | 40% e 60% | 2 righe | 2 righe |
-| Medio, Medio, Piccolo | meta' e meta'; il Piccolo da solo, meta' e centrato | uguale | 3 righe |
+| Taglie scelte | PC | Tablet e telefono |
+|---|---|---|
+| XS x 6 | 6 da un sesto | 3 righe da 2 |
+| S, S, S | 3 da un terzo | 2 da meta', poi 1 da meta' centrato |
+| M, M | meta' e meta' | uguale |
+| S, M | 40% e 60% (riga allargata) | meta' e meta' |
+| XS, XS, M | 2 da un sesto e uno da meta' | 2 da meta', poi 1 da meta' centrato |
+| L | tutta la riga | tutta la riga |
 
 ## 4. Collegamenti che riempiono la riga
 
@@ -58,6 +61,9 @@ con una larghezza minima: quando non ci stanno vanno a capo e anche l'ultima rig
 
 Titoli lunghi: vanno a capo nel collegamento, non si tagliano.
 
+**Riga intera sul telefono**: ogni collegamento puo' essere impostato a "Riga intera (telefono)": sul telefono occupa
+tutta la riga, con l'icona accanto al testo; sul PC resta affiancato agli altri. Si salva come `menu.<voce>@large`.
+
 ## 5. Modalita' modifica sulla dashboard
 
 - "Personalizza" apre la modalita' modifica (prima apriva la pagina delle Preferenze).
@@ -70,8 +76,8 @@ Titoli lunghi: vanno a capo nel collegamento, non si tagliano.
 
 | Dove | Cosa |
 |---|---|
-| Server `UserDashboardService` | accetta `chiave@small|medium|large`; i doppioni si controllano sulla chiave |
-| Client `widget.model.ts` | `sizes?: WidgetSize[]` (dimensioni ammesse) |
+| Server `UserDashboardService` | accetta `chiave@xsmall|small|medium|large`; i doppioni si controllano sulla chiave |
+| Client `widget.model.ts` | `WidgetSize`: xsmall, small, medium, large |
 | Client `widget.service.ts` | lettura/scrittura di `chiave@dimensione`; `ElementoDashboard.size`; i blocchi usano la dimensione scelta |
 | Client `widget-layout.ts` | disposizione con la dimensione scelta (non piu' quella fissa del widget) |
 | Client `dashboard-page` | modalita' modifica, collegamenti che riempiono la riga |
@@ -88,6 +94,7 @@ Titoli lunghi: vanno a capo nel collegamento, non si tagliano.
 - [x] 7. Modalita' modifica sulla dashboard: sposta, togli, dimensione, Salva / Annulla / Aggiungi
 - [x] 8. Pagina delle Preferenze: scelta della dimensione nell'elenco "Nella dashboard"
 - [x] 9. Testi it/en
-- [ ] 10. Dimensioni ammesse per i widget degli applicativi (rami Presenze, Documentale, CRM, Risorse Umane, Compliance, Assets): oggi valgono tutte
+- [x] 13. Collegamenti: scelta "Riga intera (telefono)" in modalita' modifica e nelle Preferenze
+- [x] 10. Taglie XS, S, M, L (2/4/6/12 colonne) per tutti i widget, al massimo 2 per riga su tablet e telefono
 - [ ] 11. Trascinamento (drag and drop) in modalita' modifica, in aggiunta alle frecce
 - [ ] 12. Prova sul telefono reale
