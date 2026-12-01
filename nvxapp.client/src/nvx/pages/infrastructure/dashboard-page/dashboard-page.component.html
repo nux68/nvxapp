@@ -116,7 +116,13 @@
                     @if (!c.widget.frameless) {
                       <header class="nvx-widget-head">
                         <ion-icon [name]="c.widget.icon"></ion-icon>
-                        <h2>{{ c.widget.title | transloco }}</h2>
+                        <!-- con titolo breve: quello lungo solo se il widget e' abbastanza largo -->
+                        <h2 [class.nvx-con-breve]="!!c.widget.shortTitle">
+                          <span class="nvx-t-lungo">{{ c.widget.title | transloco }}</span>
+                          @if (c.widget.shortTitle) {
+                            <span class="nvx-t-breve">{{ c.widget.shortTitle | transloco }}</span>
+                          }
+                        </h2>
                       </header>
                     }
                     <div class="nvx-widget-body">
