@@ -3,8 +3,6 @@ import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
 import { DashboardStato, WidgetService } from '../../../Utility/infrastructure/widget.service';
-import { WidgetDefinition } from '../../../Utility/infrastructure/widget.model';
-import { disponiWidget, WidgetRiga } from '../../../Utility/infrastructure/widget-layout';
 
 /*
  Dashboard (pagina iniziale dopo il login): saluto, collegamenti alle voci di menu e widget scelti dall'utente
@@ -23,15 +21,13 @@ export class DashboardPageComponent {
 
   public title!: string;
 
-  public widgets: WidgetDefinition[] = [];
-  /** widget disposti in righe secondo numero e dimensioni (widget-layout.ts) */
-  public righe: WidgetRiga[] = [];
   public configurabile = false;
-  /** stato salvato: i collegamenti si ricalcolano anche quando il menu si compone dopo (signal delle voci) */
+  /** stato salvato: i blocchi si ricalcolano anche quando il menu si compone dopo (signal delle voci) */
   private readonly stato = signal<DashboardStato | null>(null);
-  public readonly collegamenti = computed(() => {
+  /** widget e collegamenti in blocchi dello stesso tipo, nell'ordine scelto: ogni cambio di tipo va a capo */
+  public readonly blocchi = computed(() => {
     const stato = this.stato();
-    return stato ? this.widgetService.Collegamenti(stato) : [];
+    return stato ? this.widgetService.Blocchi(stato) : [];
   });
   public caricamento = true;
   /** richiesta in corso: con ingressi ravvicinati vale solo l'ultima risposta */
@@ -50,14 +46,12 @@ export class DashboardPageComponent {
   ionViewWillEnter() {
     const numero = ++this.richiesta;
     this.caricamento = true;
-    this.righe = [];
+    this.stato.set(null);
     this.widgetService.Carica().subscribe(stato => {
       if (numero !== this.richiesta)
         return;
       this.configurabile = stato.configurabile;
       this.stato.set(stato);
-      this.widgets = this.widgetService.Dashboard(stato);
-      this.righe = disponiWidget(this.widgets);
       this.caricamento = false;
     });
   }
