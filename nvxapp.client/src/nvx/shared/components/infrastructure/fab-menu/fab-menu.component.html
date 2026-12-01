@@ -204,7 +204,8 @@
   <!-- personaggio dell'assistente (solo in modalita' Assistente): spostabile, un clic = tasto on/off del FAB -->
   <app-assistant-widget [thinking]="isChatLoading" [countdown]="autoSendProgress" (positionChange)="onAssistantPosition($event)"></app-assistant-widget>
 
-  <!-- FAB -->
+  <!-- FAB: invisibile se non ha voci (niente chat, microfono o assistente nelle preferenze e nessuna azione della pagina) -->
+  @if (haVoci) {
   <ion-fab #fab slot="fixed" vertical="bottom" horizontal="end" class="nvx-fab">
     <!-- verde quando i comandi vocali sono attivi, come il pulsante microfono -->
     <ion-fab-button [color]="(speechService.VoiceCommandActive || chatPreference.assistantActive) ? 'success' : undefined">
@@ -247,6 +248,7 @@
     </ion-fab-list>
 
   </ion-fab>
+  }
 
   <!-- bozza vocale con la modale chiusa (ascolto continuo): resta finche' l'utente non la invia o la svuota -->
   @if (!isModalOpen && (voiceDraft || (manualSendEffective && voiceInterim))) {
