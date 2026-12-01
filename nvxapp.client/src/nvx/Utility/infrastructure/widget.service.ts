@@ -6,7 +6,7 @@ import { UserDashboardGetInModel, UserDashboardPutInModel } from '../../ClientSe
 import { GenericRequest } from '../../ClientServer-Service/ModelsBase/generic-request';
 import { AuthService } from './auth.service';
 import { MainMenuService, VoceNavigabile } from './main-menu.service';
-import { WidgetDefinition } from './widget.model';
+import { WidgetDefinition, WidgetSize } from './widget.model';
 import { WidgetInfrastructureService } from './widget-infrastructure.service';
 import { WidgetAttendanceTrackingService } from './widget-attendance-tracking.service';
 import { WidgetCrmService } from './widget-crm.service';
@@ -21,6 +21,8 @@ import { disponiWidget, WidgetRiga } from './widget-layout';
 export interface ElementoDashboard {
   key: string;
   widget?: WidgetDefinition;
+  /** dimensione scelta dall'utente (assente = quella predefinita del widget) */
+  size?: WidgetSize;
   voce?: VoceNavigabile & { key: string };
 }
 
@@ -78,9 +80,10 @@ export class WidgetService {
   /** togliendo il widget "Periodo di elaborazione" dalla dashboard il periodo torna nullo */
   private allineaPeriodoElaborazione(chiavi: string[]): void {
     const chiave = WidgetInfrastructureService.ChiavePeriodoElaborazione;
-    if (this.ultimeChiavi?.includes(chiave) && !chiavi.includes(chiave))
+    const base = chiavi.map(WidgetService.ChiaveBase);
+    if (this.ultimeChiavi?.includes(chiave) && !base.includes(chiave))
       this.periodoElaborazioneService.Azzera();
-    this.ultimeChiavi = chiavi;
+    this.ultimeChiavi = base;
   }
 
   // ---------------------------------------------------------------------------
@@ -102,6 +105,46 @@ export class WidgetService {
 
   /** voci che non hanno senso come collegamento: la dashboard stessa e l'uscita */
   private static readonly MenuEsclusi = ['menu.dashboard', 'menu.logout'];
+
+  // ---------------------------------------------------------------------------
+  // Dimensione scelta dall'utente (ANALISI_INFRASTRUCTURE_DASHBOARD.md): si salva nella chiave, "chiave@dimensione",
+  // solo se diversa da quella predefinita del widget
+  // ---------------------------------------------------------------------------
+
+  private static readonly Dimensioni: WidgetSize[] = ['small', 'medium', 'large'];
+
+  /** chiave senza la dimensione */
+  public static ChiaveBase(chiave: string): string {
+    return chiave.split('@')[0];
+  }
+
+  /** dimensione salvata nella chiave, se valida */
+  public static DimensioneDi(chiave: string): WidgetSize | undefined {
+    const d = chiave.split('@')[1] as WidgetSize | undefined;
+    return d && WidgetService.Dimensioni.includes(d) ? d : undefined;
+  }
+
+  /** dimensioni che l'utente puo' scegliere per il widget (il widget "in cima" non si ridimensiona) */
+  public static DimensioniAmmesse(w: WidgetDefinition): WidgetSize[] {
+    if (w.inCima)
+      return [w.size];
+    return (w.sizes && w.sizes.length > 0 ? w.sizes : WidgetService.Dimensioni).filter(d => WidgetService.Dimensioni.includes(d));
+  }
+
+  /** dimensione con cui il widget si mostra: quella scelta, se ammessa, altrimenti la predefinita */
+  public static DimensioneEffettiva(e: ElementoDashboard): WidgetSize | undefined {
+    if (!e.widget)
+      return undefined;
+    return e.size && WidgetService.DimensioniAmmesse(e.widget).includes(e.size) ? e.size : e.widget.size;
+  }
+
+  /** chiavi da salvare, nell'ordine, con la dimensione solo se diversa dalla predefinita */
+  public static ChiaviDa(elementi: ElementoDashboard[]): string[] {
+    return elementi.map(e => {
+      const d = WidgetService.DimensioneEffettiva(e);
+      return e.widget && d && d !== e.widget.size ? `${e.key}@${d}` : e.key;
+    });
+  }
 
   public static IsChiaveMenu(chiave: string): boolean {
     return chiave.startsWith(WidgetService.PrefissoMenu);
@@ -189,13 +232,16 @@ export class WidgetService {
       return disponibili.filter(w => w.default).map(w => ({ key: w.key, widget: w }));
     const voci = this.VociMenuDisponibili;
     const elementi: ElementoDashboard[] = [];
-    for (const k of stato.chiavi) {
+    for (const chiave of stato.chiavi) {
+      const k = WidgetService.ChiaveBase(chiave);
+      if (elementi.some(e => e.key === k))
+        continue;
       if (WidgetService.IsChiaveMenu(k)) {
         const voce = voci.find(v => v.key === k);
         if (voce) elementi.push({ key: k, voce });
       } else {
         const widget = disponibili.find(w => w.key === k);
-        if (widget) elementi.push({ key: k, widget });
+        if (widget) elementi.push({ key: k, widget, size: WidgetService.DimensioneDi(chiave) });
       }
     }
     return elementi;
@@ -203,6 +249,11 @@ export class WidgetService {
 
   /** elementi in blocchi dello stesso tipo, nell'ordine: ogni cambio di tipo va a capo */
   public Blocchi(stato: DashboardStato): BloccoDashboard[] {
+    return WidgetService.BlocchiDa(this.Elementi(stato));
+  }
+
+  /** blocchi da un elenco di elementi (es. quello in modifica sulla dashboard) */
+  public static BlocchiDa(elementi: ElementoDashboard[]): BloccoDashboard[] {
     const blocchi: BloccoDashboard[] = [];
     let widgets: WidgetDefinition[] = [];
     let corrente: BloccoDashboard | null = null;
@@ -211,7 +262,7 @@ export class WidgetService {
         corrente.righe = disponiWidget(widgets);
       widgets = [];
     };
-    for (const e of this.Elementi(stato)) {
+    for (const e of WidgetService.InCimaPrima(elementi)) {
       const tipo = e.widget ? 'widget' : 'menu';
       // un widget "in cima" sta da solo nel suo blocco (prima riga); dopo di lui si va comunque a capo
       const daSolo = !!e.widget?.inCima || !!corrente?.inCima;
@@ -220,7 +271,8 @@ export class WidgetService {
         corrente = { tipo, key: e.key, righe: [], voci: [], inCima: !!e.widget?.inCima };
         blocchi.push(corrente);
       }
-      if (e.widget) widgets.push(e.widget);
+      // la disposizione usa la dimensione scelta dall'utente
+      if (e.widget) widgets.push({ ...e.widget, size: WidgetService.DimensioneEffettiva(e) ?? e.widget.size });
       else if (e.voce) corrente.voci.push(e.voce);
     }
     chiudi();
