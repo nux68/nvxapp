@@ -21,7 +21,7 @@ export interface WidgetRiga {
 }
 
 const COLONNE = 12;
-const COLONNE_PER_DIMENSIONE: Record<WidgetSize, number> = { small: 4, medium: 6, large: 12 };
+const COLONNE_PER_DIMENSIONE: Record<WidgetSize, number> = { xsmall: 2, small: 4, medium: 6, large: 12 };
 /** colonne minime di un widget da solo nella riga */
 const MINIMO_DA_SOLO = 6;
 

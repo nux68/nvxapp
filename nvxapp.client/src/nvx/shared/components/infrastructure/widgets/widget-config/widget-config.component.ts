@@ -103,6 +103,14 @@ export class WidgetConfigComponent implements OnInit {
     this.elementi = this.elementi.map(x => x.key === e.key ? { ...x, size: d } : x);
   }
 
+  public rigaIntera(e: ElementoDashboard): boolean {
+    return WidgetService.RigaIntera(e);
+  }
+
+  public alternaRigaIntera(e: ElementoDashboard): void {
+    this.elementi = this.elementi.map(x => x.key === e.key ? { ...x, size: x.size === 'large' ? undefined : 'large' } : x);
+  }
+
   /** chiave di traduzione del nome dell'applicativo */
   public nomeApplicativo(application: ApplicationType | null | undefined): string {
     return 'widgets.application.' + (application ?? 0);
