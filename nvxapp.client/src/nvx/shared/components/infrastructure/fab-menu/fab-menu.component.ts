@@ -19,6 +19,7 @@ import { ASSISTANT_AUTO_SEND_MS, AutoSendController, autoSendEnabled, connectAss
 import { AccountService } from '../../../../ClientServer-Service/Infrastructure/Account/account.service';
 import { UserLoadInModel } from '../../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { UserDataAdditionalModel, UserNavigationService } from '../../../../Utility/infrastructure/user-navigation.service';
+import { PeriodoElaborazioneService } from '../../../../Utility/infrastructure/periodo-elaborazione.service';
 
 @Component({
   selector: 'app-fab-menu',
@@ -135,7 +136,8 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     private zone:          NgZone,
     public  chatPreference: ChatPreferenceStateService,
     private accountService: AccountService,
-    private userNavigationService: UserNavigationService
+    private userNavigationService: UserNavigationService,
+    private periodoElaborazioneService: PeriodoElaborazioneService
   ) {
     this.fabMenuService.fabMenuItem$.subscribe(() => {
       if (this.fab) this.fab.close();
@@ -472,6 +474,10 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       this.impersona(action.value);
     } else if (action.action === 'returnToAdmin') {
       this.tornaAdAdmin();
+    } else if (action.action === 'processingPeriod' && /^\d{4}-\d{2}$/.test(action.value)) {
+      // "imposta il periodo di elaborazione a ...": come il widget della dashboard
+      const [anno, mese] = action.value.split('-').map(Number);
+      this.periodoElaborazioneService.Imposta(anno, mese);
     }
   }
 
