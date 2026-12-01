@@ -1805,8 +1805,10 @@
     },
     "config": {
       "title": "Your dashboard",
-      "note": "Choose the widgets shown on your dashboard and their order. You only see the widgets of the applications active for your company.",
+      "note": "Choose widgets and menu links and their order: they can be mixed. On the dashboard each change of type starts a new row.",
       "notConfigurable": "The dashboard can be configured while working in a company.",
+      "kindWidget": "Widget",
+      "kindLink": "Link",
       "selected": "On the dashboard",
       "available": "Available widgets",
       "noneSelected": "No widgets: the dashboard will only show the greeting.",
