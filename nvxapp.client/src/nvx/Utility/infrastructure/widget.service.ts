@@ -15,7 +15,7 @@ import { WidgetHumanResourcesService } from './widget-human-resources.service';
 import { WidgetComplianceService } from './widget-compliance.service';
 import { WidgetAssetsService } from './widget-assets.service';
 import { PeriodoElaborazioneService } from './periodo-elaborazione.service';
-import { disponiWidget, WidgetRiga } from './widget-layout';
+import { disponi, disponiWidget, Riga, WidgetRiga } from './widget-layout';
 
 /** elemento della dashboard: un widget oppure un collegamento a una voce di menu */
 export interface ElementoDashboard {
@@ -33,8 +33,8 @@ export interface BloccoDashboard {
   key: string;
   /** widget disposti in righe (widget-layout.ts) */
   righe: WidgetRiga[];
-  /** collegamenti; rigaIntera: sul telefono occupa tutta la riga */
-  voci: (VoceNavigabile & { key: string, rigaIntera?: boolean })[];
+  /** collegamenti disposti in righe con la loro taglia (stesse regole dei widget) */
+  righeVoci: Riga<VoceNavigabile & { key: string }>[];
   /** blocco del widget "in cima" (con il saluto della dashboard) */
   inCima?: boolean;
 }
@@ -130,27 +130,30 @@ export class WidgetService {
     return w.inCima ? [w.size] : [...WidgetService.Dimensioni];
   }
 
+  /** taglia predefinita dei collegamenti alle voci di menu */
+  public static readonly TagliaCollegamento: WidgetSize = 'xsmall';
+
+  /** taglie che si possono scegliere per l'elemento (collegamenti: tutte) */
+  public static TaglieAmmesse(e: ElementoDashboard): WidgetSize[] {
+    return e.widget ? WidgetService.DimensioniAmmesse(e.widget) : e.voce ? [...WidgetService.Dimensioni] : [];
+  }
+
   /** dimensione con cui il widget si mostra: quella scelta, se ammessa, altrimenti la predefinita */
   public static DimensioneEffettiva(e: ElementoDashboard): WidgetSize | undefined {
+    if (e.voce)
+      return e.size && WidgetService.Dimensioni.includes(e.size) ? e.size : WidgetService.TagliaCollegamento;
     if (!e.widget)
       return undefined;
     return e.size && WidgetService.DimensioniAmmesse(e.widget).includes(e.size) ? e.size : e.widget.size;
   }
 
-  /** chiavi da salvare, nell'ordine, con la dimensione solo se diversa dalla predefinita
-   *  (collegamenti: "@large" = tutta la riga sul telefono) */
+  /** chiavi da salvare, nell'ordine, con la taglia solo se diversa dalla predefinita (widget: la sua; collegamenti: XS) */
   public static ChiaviDa(elementi: ElementoDashboard[]): string[] {
     return elementi.map(e => {
-      if (e.voce)
-        return WidgetService.RigaIntera(e) ? `${e.key}@large` : e.key;
       const d = WidgetService.DimensioneEffettiva(e);
-      return e.widget && d && d !== e.widget.size ? `${e.key}@${d}` : e.key;
+      const predefinita = e.widget ? e.widget.size : WidgetService.TagliaCollegamento;
+      return d && d !== predefinita ? `${e.key}@${d}` : e.key;
     });
-  }
-
-  /** collegamento che sul telefono occupa tutta la riga */
-  public static RigaIntera(e: ElementoDashboard): boolean {
-    return !!e.voce && e.size === 'large';
   }
 
   public static IsChiaveMenu(chiave: string): boolean {
@@ -245,7 +248,7 @@ export class WidgetService {
         continue;
       if (WidgetService.IsChiaveMenu(k)) {
         const voce = voci.find(v => v.key === k);
-        if (voce) elementi.push({ key: k, voce, size: WidgetService.DimensioneDi(chiave) === 'large' ? 'large' : undefined });
+        if (voce) elementi.push({ key: k, voce, size: WidgetService.DimensioneDi(chiave) });
       } else {
         const widget = disponibili.find(w => w.key === k);
         if (widget) elementi.push({ key: k, widget, size: WidgetService.DimensioneDi(chiave) });
@@ -263,11 +266,15 @@ export class WidgetService {
   public static BlocchiDa(elementi: ElementoDashboard[]): BloccoDashboard[] {
     const blocchi: BloccoDashboard[] = [];
     let widgets: WidgetDefinition[] = [];
+    let voci: { elemento: VoceNavigabile & { key: string }, taglia: WidgetSize }[] = [];
     let corrente: BloccoDashboard | null = null;
     const chiudi = () => {
       if (corrente?.tipo === 'widget')
         corrente.righe = disponiWidget(widgets);
+      if (corrente?.tipo === 'menu')
+        corrente.righeVoci = disponi(voci);
       widgets = [];
+      voci = [];
     };
     for (const e of WidgetService.InCimaPrima(elementi)) {
       const tipo = e.widget ? 'widget' : 'menu';
@@ -275,12 +282,12 @@ export class WidgetService {
       const daSolo = !!e.widget?.inCima || !!corrente?.inCima;
       if (!corrente || corrente.tipo !== tipo || daSolo) {
         chiudi();
-        corrente = { tipo, key: e.key, righe: [], voci: [], inCima: !!e.widget?.inCima };
+        corrente = { tipo, key: e.key, righe: [], righeVoci: [], inCima: !!e.widget?.inCima };
         blocchi.push(corrente);
       }
       // la disposizione usa la dimensione scelta dall'utente
       if (e.widget) widgets.push({ ...e.widget, size: WidgetService.DimensioneEffettiva(e) ?? e.widget.size });
-      else if (e.voce) corrente.voci.push({ ...e.voce, rigaIntera: WidgetService.RigaIntera(e) });
+      else if (e.voce) voci.push({ elemento: e.voce, taglia: WidgetService.DimensioneEffettiva(e) ?? WidgetService.TagliaCollegamento });
     }
     chiudi();
     return blocchi;
