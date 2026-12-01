@@ -16,8 +16,9 @@
     --padding-bottom: 2px;
 
     // un po' di spazio tra l'etichetta (Mese, Anno) e il valore
-    &::part(label) {
-      margin-bottom: 6px;
+    // (l'etichetta e' sovrapposta: si abbassa il valore)
+    &::part(container) {
+      margin-top: 6px;
     }
   }
 }
