@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { PeriodoElaborazioneService } from '../../../Utility/infrastructure/periodo-elaborazione.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { SmartWorkingService } from '../../../ClientServer-Service/GestionePresenze/SmartWorking/smart-working.service';
 import { Dip_AccordoSW_CalendarioInModel, Dip_AccordoSW_CalendarioOutModel, LavoroAgileGiornoModel, LavoroAgileSettimanaModel } from '../../../ClientServer-Service/GestionePresenze/SmartWorking/Models/smart-working-model';
@@ -21,8 +22,14 @@ import { CollectionDialogService } from '../../../shared/components/infrastructu
 })
 export class LavoroAgilePageComponent {
 
+  private static meseIniziale(): Date {
+    const periodo = PeriodoElaborazioneService.Leggi();
+    return periodo ? new Date(periodo.anno, periodo.mese - 1, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  }
+
   public title: string;
-  public mese = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  // periodo di elaborazione (widget) se impostato, altrimenti il mese corrente
+  public mese = LavoroAgilePageComponent.meseIniziale();
   public dati: Dip_AccordoSW_CalendarioOutModel | null = null;
   public settimane: { lunedi: Date, giorni: (LavoroAgileGiornoModel | null)[], conteggio: LavoroAgileSettimanaModel | null }[] = [];
   public readonly stato = StatoRichiesta;

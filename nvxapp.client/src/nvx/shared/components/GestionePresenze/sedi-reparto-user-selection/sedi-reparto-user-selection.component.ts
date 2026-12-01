@@ -12,6 +12,7 @@ import { catchError, forkJoin, map, Observable, throwError } from 'rxjs';
 import { SharedParameterGestionePresenzeService } from '../../../shared-parameter-gestione-presenze.service';
 import { RoleCode } from '../../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
 import { ModalController } from '@ionic/angular';
+import { PeriodoElaborazioneService } from '../../../../Utility/infrastructure/periodo-elaborazione.service';
 import { DipSelectorModalComponent, DipSelectorResult } from '../../infrastructure/dip-selector-modal/dip-selector-modal.component';
 import { HoverPopupData } from '../../infrastructure/hover-popup/hover-popup.component';
 
@@ -27,6 +28,8 @@ export class SediRepartoUserSelectionComponent implements OnInit {
   // Input parameters to show/hide selects
 
   @Input() showPeriodSelect: boolean = true;
+  /** periodo iniziale dal widget "Periodo di elaborazione" se impostato (false: sempre il mese corrente, es. personale presente) */
+  @Input() usaPeriodoElaborazione: boolean = true;
   @Input() showSediSelect: boolean = true;
   @Input() showRepartoSelect: boolean = true;
   @Input() showUserSelect: boolean = true;
@@ -99,8 +102,10 @@ export class SediRepartoUserSelectionComponent implements OnInit {
     const currentYear = currentDate.getFullYear();
     const currentMonth = currentDate.getMonth() + 1; // JavaScript months are 0-11
 
-    this.selectedYear = currentYear;
-    this.selectedMonth = currentMonth;
+    // periodo del widget "Periodo di elaborazione", altrimenti il mese corrente
+    const periodo = this.usaPeriodoElaborazione ? PeriodoElaborazioneService.Leggi() : null;
+    this.selectedYear = periodo?.anno ?? currentYear;
+    this.selectedMonth = periodo?.mese ?? currentMonth;
 
     this.yearList = [];
     // 5 previous years
@@ -111,6 +116,9 @@ export class SediRepartoUserSelectionComponent implements OnInit {
     this.yearList.push(currentYear);
     // Next year
     this.yearList.push(currentYear + 1);
+    // anno del periodo fuori dall'elenco (es. periodo di elaborazione di molti anni fa)
+    if (this.selectedYear != null && !this.yearList.includes(this.selectedYear))
+      this.yearList = [...this.yearList, this.selectedYear].sort((a, b) => a - b);
 
     // Emit initial period
     this.emitPeriodChange();

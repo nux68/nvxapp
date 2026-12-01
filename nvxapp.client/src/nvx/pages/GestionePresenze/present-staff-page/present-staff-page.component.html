@@ -8,7 +8,8 @@
   <ion-card>
     <ion-card-content>
 
-      <app-sedi-reparto-user-selection [showPeriodSelect]="false"
+      <!-- personale presente: sempre oggi, non usa il periodo di elaborazione -->
+      <app-sedi-reparto-user-selection [showPeriodSelect]="false" [usaPeriodoElaborazione]="false"
         [showSediSelect]="false"
         [showRepartoSelect]="true"
         [showUserSelect]="true"
