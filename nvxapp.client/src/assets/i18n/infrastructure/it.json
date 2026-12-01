@@ -1798,6 +1798,23 @@
       "6": "Compliance",
       "7": "Risorse aziendali"
     },
+    "size": {
+      "label": "Dimensione",
+      "small": "Piccolo",
+      "medium": "Medio",
+      "large": "Grande"
+    },
+    "edit": {
+      "hint": "Sposta, ridimensiona o togli widget e collegamenti, poi salva.",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "add": "Aggiungi…",
+      "before": "Sposta prima",
+      "after": "Sposta dopo",
+      "remove": "Togli",
+      "saved": "Dashboard salvata.",
+      "error": "Dashboard non salvata."
+    },
     "dashboard": {
       "links": "Collegamenti",
       "customize": "Personalizza",

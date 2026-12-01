@@ -1798,6 +1798,23 @@
       "6": "Compliance",
       "7": "Company assets"
     },
+    "size": {
+      "label": "Size",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "edit": {
+      "hint": "Move, resize or remove widgets and links, then save.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "add": "Add…",
+      "before": "Move before",
+      "after": "Move after",
+      "remove": "Remove",
+      "saved": "Dashboard saved.",
+      "error": "Dashboard not saved."
+    },
     "dashboard": {
       "links": "Shortcuts",
       "customize": "Customize",
