@@ -1827,6 +1827,14 @@
       "title": "Chiedi all'assistente",
       "description": "Campo per fare una domanda all'assistente AI."
     },
+    "processingPeriod": {
+      "title": "Periodo di elaborazione",
+      "description": "Mese e anno con cui si aprono le pagine delle presenze (calendario, anomalie, quadratura...). Togliendo il widget si torna al mese corrente.",
+      "month": "Mese",
+      "year": "Anno",
+      "note": "Le pagine delle presenze si aprono su questo periodo.",
+      "current": "Torna al mese corrente"
+    },
     "requests": {
       "title": "Richieste",
       "description": "Richieste da approvare (amministratori) e proprie richieste in attesa, di tutti gli applicativi.",
