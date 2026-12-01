@@ -25,6 +25,36 @@ const COLONNE_PER_DIMENSIONE: Record<WidgetSize, number> = { xsmall: 2, small: 4
 /** colonne minime di un widget da solo nella riga */
 const MINIMO_DA_SOLO = 6;
 
+/** riga di elementi qualsiasi (es. collegamenti alle voci di menu), con la frazione della larghezza della riga */
+export interface Riga<T> {
+  celle: { elemento: T, taglia: WidgetSize, frazione: number }[];
+}
+
+/** stesse regole dei widget per elementi qualsiasi, ognuno con la sua taglia (es. i collegamenti) */
+export function disponi<T>(elementi: { elemento: T, taglia: WidgetSize }[]): Riga<T>[] {
+  const righe: { elemento: T, taglia: WidgetSize, colonne: number }[][] = [];
+  let corrente: { elemento: T, taglia: WidgetSize, colonne: number }[] = [];
+  let usate = 0;
+  for (const e of elementi) {
+    const colonne = COLONNE_PER_DIMENSIONE[e.taglia] ?? COLONNE;
+    if (corrente.length > 0 && usate + colonne > COLONNE) {
+      righe.push(corrente);
+      corrente = [];
+      usate = 0;
+    }
+    corrente.push({ ...e, colonne });
+    usate += colonne;
+  }
+  if (corrente.length > 0)
+    righe.push(corrente);
+  return righe.map(riga => {
+    const totale = riga.reduce((s, c) => s + c.colonne, 0);
+    if (riga.length === 1)
+      return { celle: [{ elemento: riga[0].elemento, taglia: riga[0].taglia, frazione: Math.max(riga[0].colonne, MINIMO_DA_SOLO) / COLONNE }] };
+    return { celle: riga.map(c => ({ elemento: c.elemento, taglia: c.taglia, frazione: c.colonne / totale })) };
+  });
+}
+
 export function disponiWidget(widgets: WidgetDefinition[]): WidgetRiga[] {
   // 1. righe da 12 colonne, nell'ordine
   const righe: { widget: WidgetDefinition, colonne: number }[][] = [];
