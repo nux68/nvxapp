@@ -108,6 +108,18 @@
       padding: 8px 6px;
       font-size: 0.82rem;
     }
+
+    // collegamento a tutta riga (scelta dell'utente): icona accanto al testo, come sul PC
+    .nvx-home-link-cella.nvx-riga-intera {
+      flex-basis: 100%;
+
+      .nvx-home-link {
+        flex-direction: row;
+        gap: 10px;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+      }
+    }
   }
 }
 
@@ -184,16 +196,13 @@ $gap: 16px;
   }
 }
 
-// tablet: nessun widget sotto meta' riga (i piccoli vanno due per riga)
+// tablet e telefono: al massimo 2 widget per riga (ANALISI_INFRASTRUCTURE_DASHBOARD.md): XS, S e M meta' riga, L tutta la riga
 @media (max-width: 991px) {
   .nvx-widget {
-    flex-basis: calc(max(var(--nvx-w), 0.5) * 100% - #{$gap} * (1 - max(var(--nvx-w), 0.5)));
+    flex-basis: calc(50% - #{$gap} / 2);
   }
-}
 
-// telefono: un widget per riga
-@media (max-width: 767px) {
-  .nvx-widget {
+  .nvx-widget[data-taglia='large'] {
     flex-basis: 100%;
   }
 }
