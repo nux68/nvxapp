@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActionSheetController, AlertController, ModalController, ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
+import { PeriodoElaborazioneService } from '../../../Utility/infrastructure/periodo-elaborazione.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
 import { TurniService } from '../../../ClientServer-Service/GestionePresenze/Turni/turni.service';
 import {
@@ -49,7 +50,8 @@ export class PianificazioneTurniPageComponent {
   public reparti: Az_SediRepartoModel[] = [];
   public idAz_SediReparto: number | null = null;
   public vista: Vista = 'settimana';
-  public inizio: Date = this.lunedi(new Date());
+  // settimana di oggi, oppure la prima settimana del periodo di elaborazione (widget) se e' un altro mese
+  public inizio: Date = this.lunedi(this.giornoIniziale());
   public giorni: Date[] = [];
   public dati: Dip_Turno_PianificazioneOutModel | null = null;
 
@@ -99,6 +101,14 @@ export class PianificazioneTurniPageComponent {
         this.idAz_SediReparto = this.reparti[0].id;
       this.carica();
     });
+  }
+
+  private giornoIniziale(): Date {
+    const oggi = new Date();
+    const periodo = PeriodoElaborazioneService.Leggi();
+    return periodo && (periodo.anno !== oggi.getFullYear() || periodo.mese !== oggi.getMonth() + 1)
+      ? new Date(periodo.anno, periodo.mese - 1, 1)
+      : oggi;
   }
 
   private lunedi(d: Date): Date {
