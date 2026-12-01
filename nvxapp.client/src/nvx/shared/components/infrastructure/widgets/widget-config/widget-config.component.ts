@@ -91,7 +91,7 @@ export class WidgetConfigComponent implements OnInit {
 
   /** dimensioni che si possono scegliere per l'elemento (vuoto: niente scelta) */
   public dimensioni(e: ElementoDashboard): WidgetSize[] {
-    const d = e.widget ? WidgetService.DimensioniAmmesse(e.widget) : [];
+    const d = WidgetService.TaglieAmmesse(e);
     return d.length > 1 ? d : [];
   }
 
@@ -101,14 +101,6 @@ export class WidgetConfigComponent implements OnInit {
 
   public impostaDimensione(e: ElementoDashboard, d: WidgetSize): void {
     this.elementi = this.elementi.map(x => x.key === e.key ? { ...x, size: d } : x);
-  }
-
-  public rigaIntera(e: ElementoDashboard): boolean {
-    return WidgetService.RigaIntera(e);
-  }
-
-  public alternaRigaIntera(e: ElementoDashboard): void {
-    this.elementi = this.elementi.map(x => x.key === e.key ? { ...x, size: x.size === 'large' ? undefined : 'large' } : x);
   }
 
   /** chiave di traduzione del nome dell'applicativo */

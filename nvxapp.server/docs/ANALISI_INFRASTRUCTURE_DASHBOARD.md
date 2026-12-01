@@ -47,7 +47,14 @@ Dashboard larga al massimo 1180 px, 12 colonne: **XS** 2 (un sesto), **S** 4 (un
 | XS, XS, M | 2 da un sesto e uno da meta' | 2 da meta', poi 1 da meta' centrato |
 | L | tutta la riga | tutta la riga |
 
-## 4. Collegamenti che riempiono la riga
+## 4. Collegamenti: taglie come i widget
+
+**Aggiornamento**: anche i collegamenti hanno le taglie **XS, S, M, L** (predefinita **XS**) e si dispongono con le stesse
+regole dei widget (righe da 12 colonne, incomplete allargate o centrate; tablet e telefono al massimo 2 per riga, L a tutta
+la riga). Sostituisce il riempimento automatico e la scelta "Riga intera (telefono)" descritti sotto (un vecchio
+`menu.<voce>@large` diventa L). Si salva come `menu.<voce>@<taglia>` solo se diversa da XS.
+
+### Prima versione (sostituita)
 
 I collegamenti di un gruppo (elementi consecutivi dello stesso tipo) si allargano a larghezze uguali fino a riempire la riga,
 con una larghezza minima: quando non ci stanno vanno a capo e anche l'ultima riga si riempie.
@@ -96,5 +103,6 @@ tutta la riga, con l'icona accanto al testo; sul PC resta affiancato agli altri.
 - [x] 9. Testi it/en
 - [x] 13. Collegamenti: scelta "Riga intera (telefono)" in modalita' modifica e nelle Preferenze
 - [x] 10. Taglie XS, S, M, L (2/4/6/12 colonne) per tutti i widget, al massimo 2 per riga su tablet e telefono
+- [x] 14. Collegamenti: taglie XS/S/M/L e stesse regole di disposizione dei widget
 - [ ] 11. Trascinamento (drag and drop) in modalita' modifica, in aggiunta alle frecce
 - [ ] 12. Prova sul telefono reale
