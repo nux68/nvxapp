@@ -34,6 +34,8 @@ export interface WidgetDefinition {
   zorder: number;
   /** senza cornice (titolo e bordo li disegna il widget) */
   frameless?: boolean;
+  /** sempre il primo della dashboard, da solo nella prima riga, e non si sposta (es. "Chiedi all'assistente", con il saluto) */
+  inCima?: boolean;
   /** componente standalone che mostra il widget: carica da solo i propri dati */
   component: Type<unknown>;
 }
