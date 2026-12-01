@@ -30,7 +30,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
         public const int MaxWidget = 50;
         // chiave del widget, con la dimensione scelta dall'utente se diversa da quella predefinita
         // (ANALISI_INFRASTRUCTURE_DASHBOARD.md): "infrastructure.requests" oppure "infrastructure.requests@medium"
-        private static readonly Regex FormatoChiave = new Regex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}(@(small|medium|large))?$", RegexOptions.Compiled);
+        private static readonly Regex FormatoChiave = new Regex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}(@(xsmall|small|medium|large))?$", RegexOptions.Compiled);
 
         private readonly IUserDashboardRepository _userDashboardRepository;
 
