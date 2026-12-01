@@ -4,13 +4,15 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, map, of } from 'rxjs';
 import { ApplicationType } from '../../../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { WidgetDefinition } from '../../../../../Utility/infrastructure/widget.model';
-import { DashboardStato, WidgetService } from '../../../../../Utility/infrastructure/widget.service';
+import { DashboardStato, ElementoDashboard, WidgetService } from '../../../../../Utility/infrastructure/widget.service';
 import { VoceNavigabile } from '../../../../../Utility/infrastructure/main-menu.service';
 
 /*
  Configurazione della propria dashboard (ANALISI_INFRASTRUCTURE_WIDGET.md), nelle pagine dei ruoli User, CompanyAdmin e
- CompanyPowerAdmin, in due schede: i widget (scelti, con ordine e rimozione, e disponibili raggruppati per applicativo)
- e i collegamenti alle voci di menu (scelti e disponibili raggruppati per sezione del menu).
+ CompanyPowerAdmin:
+   - "Nella dashboard": un solo elenco, nell'ordine, con widget e collegamenti alle voci di menu mescolati (si spostano e si
+     tolgono allo stesso modo); nella dashboard ogni cambio di tipo va a capo
+   - due schede con quello che si puo' aggiungere: i widget (per applicativo) e le voci di menu (per sezione del menu)
  Il salvataggio lo comanda la pagina (barra dei pulsanti) con salva(); le chiavi salvate che il ramo non conosce
  o che oggi non sono disponibili si conservano in coda.
 */
@@ -25,14 +27,13 @@ export class WidgetConfigComponent implements OnInit {
 
   public caricamento = true;
   public configurabile = false;
-  public scelti: WidgetDefinition[] = [];
+  /** widget e collegamenti nella dashboard, nell'ordine */
+  public elementi: ElementoDashboard[] = [];
   /** gruppi dei widget non ancora scelti, per applicativo (solo i gruppi con widget) */
   public gruppi: { application: ApplicationType | null, widgets: WidgetDefinition[] }[] = [];
 
-  /** scheda aperta: widget o voci di menu */
+  /** scheda aperta: widget o voci di menu da aggiungere */
   public scheda: 'widget' | 'menu' = 'widget';
-  /** voci di menu collegate alla dashboard, nell'ordine */
-  public menuScelti: (VoceNavigabile & { key: string })[] = [];
   /** voci di menu non ancora collegate, per sezione del menu */
   public menuGruppi: { section: string, voci: (VoceNavigabile & { key: string })[] }[] = [];
 
@@ -55,16 +56,15 @@ export class WidgetConfigComponent implements OnInit {
 
   private applica(stato: DashboardStato): void {
     this.configurabile = stato.configurabile;
-    this.scelti = this.widgetService.Dashboard(stato);
-    this.menuScelti = this.widgetService.Collegamenti(stato);
+    this.elementi = this.widgetService.Elementi(stato);
     const disponibili = new Set([...this.widgetService.Disponibili.map(w => w.key), ...this.widgetService.VociMenuDisponibili.map(v => v.key)]);
     this.conservate = stato.configurata ? stato.chiavi.filter(k => !disponibili.has(k)) : [];
     this.costruisciGruppi();
-    this.costruisciGruppiMenu();
   }
 
   private costruisciGruppi(): void {
-    const scelti = new Set(this.scelti.map(w => w.key));
+    const scelti = new Set(this.elementi.map(e => e.key));
+
     const gruppi: { application: ApplicationType | null, widgets: WidgetDefinition[] }[] = [];
     for (const w of this.widgetService.Disponibili.filter(x => !scelti.has(x.key))) {
       const app = w.application ?? null;
@@ -76,39 +76,17 @@ export class WidgetConfigComponent implements OnInit {
       g.widgets.push(w);
     }
     this.gruppi = gruppi;
-  }
 
-  private costruisciGruppiMenu(): void {
-    const scelti = new Set(this.menuScelti.map(v => v.key));
-    const gruppi: { section: string, voci: (VoceNavigabile & { key: string })[] }[] = [];
+    const menuGruppi: { section: string, voci: (VoceNavigabile & { key: string })[] }[] = [];
     for (const v of this.widgetService.VociMenuDisponibili.filter(x => !scelti.has(x.key))) {
-      let g = gruppi.find(x => x.section === v.section);
+      let g = menuGruppi.find(x => x.section === v.section);
       if (!g) {
         g = { section: v.section, voci: [] };
-        gruppi.push(g);
+        menuGruppi.push(g);
       }
       g.voci.push(v);
     }
-    this.menuGruppi = gruppi;
-  }
-
-  public aggiungiMenu(v: VoceNavigabile & { key: string }): void {
-    this.menuScelti = [...this.menuScelti, v];
-    this.costruisciGruppiMenu();
-  }
-
-  public rimuoviMenu(v: VoceNavigabile & { key: string }): void {
-    this.menuScelti = this.menuScelti.filter(x => x.key !== v.key);
-    this.costruisciGruppiMenu();
-  }
-
-  public spostaMenu(indice: number, verso: -1 | 1): void {
-    const j = indice + verso;
-    if (j < 0 || j >= this.menuScelti.length)
-      return;
-    const lista = [...this.menuScelti];
-    [lista[indice], lista[j]] = [lista[j], lista[indice]];
-    this.menuScelti = lista;
+    this.menuGruppi = menuGruppi;
   }
 
   /** chiave di traduzione del nome dell'applicativo */
@@ -117,26 +95,35 @@ export class WidgetConfigComponent implements OnInit {
   }
 
   public aggiungi(w: WidgetDefinition): void {
-    this.scelti = [...this.scelti, w];
+    this.elementi = [...this.elementi, { key: w.key, widget: w }];
     this.costruisciGruppi();
   }
 
-  public rimuovi(w: WidgetDefinition): void {
-    this.scelti = this.scelti.filter(x => x.key !== w.key);
+  public aggiungiMenu(v: VoceNavigabile & { key: string }): void {
+    this.elementi = [...this.elementi, { key: v.key, voce: v }];
+    this.costruisciGruppi();
+  }
+
+  public rimuovi(e: ElementoDashboard): void {
+    this.elementi = this.elementi.filter(x => x.key !== e.key);
     this.costruisciGruppi();
   }
 
   public sposta(indice: number, verso: -1 | 1): void {
     const j = indice + verso;
-    if (j < 0 || j >= this.scelti.length)
+    if (j < 0 || j >= this.elementi.length)
       return;
-    const lista = [...this.scelti];
+    const lista = [...this.elementi];
     [lista[indice], lista[j]] = [lista[j], lista[indice]];
-    this.scelti = lista;
+    this.elementi = lista;
   }
 
+  /** i widget predefiniti al posto dei widget scelti; i collegamenti restano, in coda */
   public ripristina(): void {
-    this.scelti = this.widgetService.Predefiniti;
+    this.elementi = [
+      ...this.widgetService.Predefiniti.map(w => ({ key: w.key, widget: w } as ElementoDashboard)),
+      ...this.elementi.filter(e => e.voce)
+    ];
     this.costruisciGruppi();
   }
 
@@ -144,7 +131,7 @@ export class WidgetConfigComponent implements OnInit {
   public salva(): Observable<boolean> {
     if (!this.configurabile)
       return of(false);
-    return this.widgetService.Salva([...this.scelti.map(w => w.key), ...this.menuScelti.map(v => v.key), ...this.conservate]).pipe(
+    return this.widgetService.Salva([...this.elementi.map(e => e.key), ...this.conservate]).pipe(
       map(stato => {
         if (stato)
           this.applica(stato);

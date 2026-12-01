@@ -408,4 +408,20 @@
   <data name="ReturnToAdminDone" xml:space="preserve">
     <value>Back to the administrator.</value>
   </data>
+  <data name="ProcessingPeriodDisplayName" xml:space="preserve">
+    <value>Processing period</value>
+  </data>
+  <data name="ProcessingPeriodDescription" xml:space="preserve">
+    <value>sets the month and year used to open the attendance pages, like the dashboard widget.</value>
+  </data>
+  <data name="ProcessingPeriodQuestion" xml:space="preserve">
+    <value>Which month do you want to process? (e.g. October 2026)</value>
+  </data>
+  <data name="ProcessingPeriodLabel" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="ProcessingPeriodDone" xml:space="preserve">
+    <value>Processing period: {0}.</value>
+    <comment>{0} = month and year</comment>
+  </data>
 </root>
