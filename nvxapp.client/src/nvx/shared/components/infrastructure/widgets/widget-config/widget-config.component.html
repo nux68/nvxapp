@@ -37,10 +37,10 @@
               </div>
             }
             <div class="nvx-wc-actions">
-              <ion-button fill="clear" size="small" [disabled]="i === 0" (click)="sposta(i, -1)" [attr.aria-label]="'widgets.config.moveUp' | transloco">
+              <ion-button fill="clear" size="small" [disabled]="!spostabile(i, -1)" (click)="sposta(i, -1)" [attr.aria-label]="'widgets.config.moveUp' | transloco">
                 <ion-icon slot="icon-only" name="chevron-up"></ion-icon>
               </ion-button>
-              <ion-button fill="clear" size="small" [disabled]="last" (click)="sposta(i, 1)" [attr.aria-label]="'widgets.config.moveDown' | transloco">
+              <ion-button fill="clear" size="small" [disabled]="!spostabile(i, 1)" (click)="sposta(i, 1)" [attr.aria-label]="'widgets.config.moveDown' | transloco">
                 <ion-icon slot="icon-only" name="chevron-down"></ion-icon>
               </ion-button>
               <ion-button fill="clear" size="small" color="danger" (click)="rimuovi(e)" [attr.aria-label]="'widgets.config.remove' | transloco">

@@ -95,8 +95,14 @@ export class WidgetConfigComponent implements OnInit {
   }
 
   public aggiungi(w: WidgetDefinition): void {
-    this.elementi = [...this.elementi, { key: w.key, widget: w }];
+    this.elementi = WidgetService.InCimaPrima([...this.elementi, { key: w.key, widget: w }]);
     this.costruisciGruppi();
+  }
+
+  /** l'elemento si puo' spostare nel verso indicato (il widget "in cima" resta fermo e nessuno gli passa sopra) */
+  public spostabile(indice: number, verso: -1 | 1): boolean {
+    const j = indice + verso;
+    return j >= 0 && j < this.elementi.length && !this.elementi[indice].widget?.inCima && !this.elementi[j].widget?.inCima;
   }
 
   public aggiungiMenu(v: VoceNavigabile & { key: string }): void {
@@ -111,7 +117,7 @@ export class WidgetConfigComponent implements OnInit {
 
   public sposta(indice: number, verso: -1 | 1): void {
     const j = indice + verso;
-    if (j < 0 || j >= this.elementi.length)
+    if (!this.spostabile(indice, verso))
       return;
     const lista = [...this.elementi];
     [lista[indice], lista[j]] = [lista[j], lista[indice]];
@@ -120,10 +126,10 @@ export class WidgetConfigComponent implements OnInit {
 
   /** i widget predefiniti al posto dei widget scelti; i collegamenti restano, in coda */
   public ripristina(): void {
-    this.elementi = [
+    this.elementi = WidgetService.InCimaPrima([
       ...this.widgetService.Predefiniti.map(w => ({ key: w.key, widget: w } as ElementoDashboard)),
       ...this.elementi.filter(e => e.voce)
-    ];
+    ]);
     this.costruisciGruppi();
   }
 
