@@ -166,10 +166,10 @@ export class DashboardPageComponent {
     this.bozza.set((this.bozza() ?? []).filter(e => e.key !== key));
   }
 
-  /** dimensioni che si possono scegliere per il widget (vuoto: niente scelta) */
+  /** taglie che si possono scegliere per il widget o il collegamento (vuoto: niente scelta) */
   public dimensioni(key: string): WidgetSize[] {
     const e = this.bozza()?.find(x => x.key === key);
-    const d = e?.widget ? WidgetService.DimensioniAmmesse(e.widget) : [];
+    const d = e ? WidgetService.TaglieAmmesse(e) : [];
     return d.length > 1 ? d : [];
   }
 
@@ -180,16 +180,6 @@ export class DashboardPageComponent {
 
   public impostaDimensione(key: string, d: WidgetSize): void {
     this.bozza.set((this.bozza() ?? []).map(e => e.key === key ? { ...e, size: d } : e));
-  }
-
-  /** collegamento: true se sul telefono occupa tutta la riga; null se non e' un collegamento */
-  public rigaIntera(key: string): boolean | null {
-    const e = this.bozza()?.find(x => x.key === key);
-    return e?.voce ? WidgetService.RigaIntera(e) : null;
-  }
-
-  public alternaRigaIntera(key: string): void {
-    this.bozza.set((this.bozza() ?? []).map(e => e.key === key && e.voce ? { ...e, size: e.size === 'large' ? undefined : 'large' } : e));
   }
 
   /** il widget "in cima" non si sposta, non si ridimensiona e non si toglie da qui */
