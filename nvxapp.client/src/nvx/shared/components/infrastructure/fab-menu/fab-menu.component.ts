@@ -518,6 +518,12 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   // Comandi vocali
   // -------------------------------------------------------------------------
 
+  /** il FAB ha almeno una voce: chat, microfono, tasto dell'assistente o un'azione della pagina */
+  get haVoci(): boolean {
+    return this.chatPreference.showChat || this.chatPreference.showMicrophone || this.chatPreference.showAssistantToggle
+      || (this.fabMenuService.fabMenuItem?.length ?? 0) > 0;
+  }
+
   toggleVoiceCommand() {
     this.speechService.VoiceCommandActive = !this.speechService.VoiceCommandActive;
   }
