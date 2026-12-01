@@ -351,3 +351,24 @@ $gap: 16px;
     }
   }
 }
+
+// telefono: comandi di modifica piu' piccoli
+@media (max-width: 575.98px) {
+  .nvx-edit-tools {
+    top: 2px;
+    right: 2px;
+    gap: 0;
+    padding: 1px;
+
+    button {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 3px;
+      font-size: 0.68rem;
+
+      ion-icon {
+        font-size: 13px;
+      }
+    }
+  }
+}
