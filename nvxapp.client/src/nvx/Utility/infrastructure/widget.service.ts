@@ -32,6 +32,8 @@ export interface BloccoDashboard {
   /** widget disposti in righe (widget-layout.ts) */
   righe: WidgetRiga[];
   voci: (VoceNavigabile & { key: string })[];
+  /** blocco del widget "in cima" (con il saluto della dashboard) */
+  inCima?: boolean;
 }
 
 /** stato della dashboard dell'utente corrente */
@@ -173,6 +175,15 @@ export class WidgetService {
 
   /** widget e collegamenti da mostrare, mescolati nell'ordine scelto: i widget predefiniti se mai configurata */
   public Elementi(stato: DashboardStato): ElementoDashboard[] {
+    return WidgetService.InCimaPrima(this.elementiSalvati(stato));
+  }
+
+  /** i widget "in cima" (es. assistente con il saluto) prima di tutto il resto, nell'ordine */
+  public static InCimaPrima(elementi: ElementoDashboard[]): ElementoDashboard[] {
+    return [...elementi.filter(e => e.widget?.inCima), ...elementi.filter(e => !e.widget?.inCima)];
+  }
+
+  private elementiSalvati(stato: DashboardStato): ElementoDashboard[] {
     const disponibili = this.Disponibili;
     if (!stato.configurata)
       return disponibili.filter(w => w.default).map(w => ({ key: w.key, widget: w }));
@@ -202,9 +213,11 @@ export class WidgetService {
     };
     for (const e of this.Elementi(stato)) {
       const tipo = e.widget ? 'widget' : 'menu';
-      if (!corrente || corrente.tipo !== tipo) {
+      // un widget "in cima" sta da solo nel suo blocco (prima riga); dopo di lui si va comunque a capo
+      const daSolo = !!e.widget?.inCima || !!corrente?.inCima;
+      if (!corrente || corrente.tipo !== tipo || daSolo) {
         chiudi();
-        corrente = { tipo, key: e.key, righe: [], voci: [] };
+        corrente = { tipo, key: e.key, righe: [], voci: [], inCima: !!e.widget?.inCima };
         blocchi.push(corrente);
       }
       if (e.widget) widgets.push(e.widget);

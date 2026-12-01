@@ -7,14 +7,16 @@
 
   <div class="nvx-home">
 
-    <!-- saluto -->
-    <header class="nvx-home-head">
-      <div class="nvx-home-icon">
-        <ion-icon name="calendar-clear-outline"></ion-icon>
-      </div>
-      @if (userName) {
-        <h1>{{ 'pages.dashboard.greeting' | transloco: { name: userName } }}</h1>
-        <p class="nvx-home-sub">{{ 'pages.dashboard.subtitle' | transloco }}</p>
+    <!-- saluto: legato al widget "Chiedi all'assistente" (c'e' solo con lui, che e' sempre il primo); "Personalizza" sempre -->
+    <header class="nvx-home-head" [class.nvx-home-head-solo]="!conSaluto()">
+      @if (conSaluto()) {
+        <div class="nvx-home-icon">
+          <ion-icon name="calendar-clear-outline"></ion-icon>
+        </div>
+        @if (userName) {
+          <h1>{{ 'pages.dashboard.greeting' | transloco: { name: userName } }}</h1>
+          <p class="nvx-home-sub">{{ 'pages.dashboard.subtitle' | transloco }}</p>
+        }
       }
       @if (paginaConfigurazione) {
         <button type="button" class="nvx-home-config" (click)="configura()">
