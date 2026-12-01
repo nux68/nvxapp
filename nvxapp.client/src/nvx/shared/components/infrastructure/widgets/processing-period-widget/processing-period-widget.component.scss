@@ -2,19 +2,27 @@
 
 @include wc.widget-common;
 
-// mese e anno affiancati
+// mese e anno affiancati, compatti
 .nvx-periodo {
   display: flex;
-  gap: 12px;
+  gap: 10px;
 
   ion-select {
     flex: 1 1 0;
     min-width: 0;
+    min-height: 40px;
+    --padding-top: 2px;
+    --padding-bottom: 2px;
   }
 }
 
-.nvx-periodo-nota {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: var(--ion-color-medium);
+.nvx-w-link {
+  margin-top: 4px;
+}
+
+// su telefono solo mese e anno
+@media (max-width: 575.98px) {
+  .nvx-w-link {
+    display: none;
+  }
 }
