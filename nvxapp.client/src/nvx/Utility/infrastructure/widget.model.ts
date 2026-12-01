@@ -27,7 +27,10 @@ export interface WidgetDefinition {
   icon: string;
   /** ruoli che possono usarlo (assente = tutti) */
   roles?: string[];
+  /** dimensione predefinita */
   size: WidgetSize;
+  /** dimensioni che l'utente puo' scegliere (assente = tutte; ANALISI_INFRASTRUCTURE_DASHBOARD.md) */
+  sizes?: WidgetSize[];
   /** nella dashboard di chi non l'ha ancora configurata */
   default?: boolean;
   /** ordine nel catalogo e tra i predefiniti */
