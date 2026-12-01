@@ -55,7 +55,7 @@ export class WidgetInfrastructureService implements iWidgetProvider {
         roles: RUOLI_AZIENDA,
         anyApplication: APPLICATIVI_RICHIESTE,
         size: 'small',
-        sizes: ['small', 'medium'],
+        sizes: ['small', 'medium', 'large'],
         default: true,
         zorder: 150,
         component: RequestsWidgetComponent
@@ -70,7 +70,7 @@ export class WidgetInfrastructureService implements iWidgetProvider {
         roles: RUOLI_AZIENDA,
         anyApplication: [ApplicationType.AttendanceTracking],
         size: 'small',
-        sizes: ['small', 'medium'],
+        sizes: ['small', 'medium', 'large'],
         default: false,
         zorder: 160,
         component: ProcessingPeriodWidgetComponent

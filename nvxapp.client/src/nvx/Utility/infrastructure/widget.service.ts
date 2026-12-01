@@ -129,7 +129,9 @@ export class WidgetService {
   public static DimensioniAmmesse(w: WidgetDefinition): WidgetSize[] {
     if (w.inCima)
       return [w.size];
-    return (w.sizes && w.sizes.length > 0 ? w.sizes : WidgetService.Dimensioni).filter(d => WidgetService.Dimensioni.includes(d));
+    // Grande (tutta la riga) e' sempre ammesso, anche se il widget dichiara solo dimensioni piu' piccole
+    const ammesse = w.sizes && w.sizes.length > 0 ? [...w.sizes, 'large' as WidgetSize] : WidgetService.Dimensioni;
+    return WidgetService.Dimensioni.filter(d => ammesse.includes(d));
   }
 
   /** dimensione con cui il widget si mostra: quella scelta, se ammessa, altrimenti la predefinita */

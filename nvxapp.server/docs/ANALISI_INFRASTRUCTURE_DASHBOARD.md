@@ -23,6 +23,7 @@ delle Preferenze (che resta per aggiungere widget e voci di menu).
 | D1 | **Niente posizionamento libero** (colonna/riga scelte a mano): la disposizione resta automatica, nell'ordine scelto | sul telefono la griglia e' una colonna sola; i widget hanno altezze variabili (buchi e sovrapposizioni); niente librerie di griglia esterne |
 | D2 | La dimensione dice **quanto spazio vuole il widget sul PC**; tablet e telefono la riducono da soli (regole di oggi) | una sola disposizione per tutti gli schermi |
 | D3 | Ogni widget dichiara le **dimensioni ammesse** (`sizes`); senza dichiarazione: tutte | evita widget illeggibili (es. un grafico Piccolo) |
+| D3b | **Grande** e' sempre tra le dimensioni ammesse (tranne il widget "in cima", fisso) | richiesta dell'utente: ogni widget si puo' portare a tutta la riga |
 | D4 | "Chiedi all'assistente" (con il saluto) resta **Grande, in cima, non spostabile e non ridimensionabile** | gia' deciso (widget `inCima`) |
 | D5 | Spostamento con **frecce** (prima / dopo); il trascinamento e' un passo successivo | funziona allo stesso modo con mouse, dito e tastiera; nessuna libreria nuova |
 | D6 | Salvataggio **compatibile**: l'elenco resta di stringhe; la dimensione scelta si aggiunge alla chiave come `chiave@dimensione` (es. `infrastructure.requests@medium`) solo se diversa da quella predefinita | nessuna migration, i salvataggi vecchi restano validi |
