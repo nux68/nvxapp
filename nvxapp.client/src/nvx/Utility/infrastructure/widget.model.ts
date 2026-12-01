@@ -12,7 +12,8 @@ import { ApplicationType } from '../../ClientServer-Service/Infrastructure/Accou
 */
 
 /** larghezza nella griglia della dashboard (12 colonne; sotto i 768px ogni widget occupa tutta la riga) */
-export type WidgetSize = 'small' | 'medium' | 'large';
+/** taglie: XS 2 colonne, S 4, M 6, L 12 (ANALISI_INFRASTRUCTURE_DASHBOARD.md) */
+export type WidgetSize = 'xsmall' | 'small' | 'medium' | 'large';
 
 export interface WidgetDefinition {
   /** chiave unica e stabile (si salva sul server): "<applicativo>.<nome>", es. "documents.storage" */
@@ -29,8 +30,6 @@ export interface WidgetDefinition {
   roles?: string[];
   /** dimensione predefinita */
   size: WidgetSize;
-  /** dimensioni che l'utente puo' scegliere (assente = tutte; ANALISI_INFRASTRUCTURE_DASHBOARD.md) */
-  sizes?: WidgetSize[];
   /** nella dashboard di chi non l'ha ancora configurata */
   default?: boolean;
   /** ordine nel catalogo e tra i predefiniti */
