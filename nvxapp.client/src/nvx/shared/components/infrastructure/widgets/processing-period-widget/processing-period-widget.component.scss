@@ -2,13 +2,14 @@
 
 @include wc.widget-common;
 
-// mese e anno affiancati, compatti
+// mese e anno affiancati, compatti; con poco spazio l'anno va a capo
 .nvx-periodo {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 
   ion-select {
-    flex: 1 1 0;
+    flex: 1 1 120px;
     min-width: 0;
     min-height: 40px;
     --padding-top: 2px;
