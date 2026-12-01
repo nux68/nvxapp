@@ -21,10 +21,11 @@
   }
 }
 
-// senza il widget dell'assistente: solo "Personalizza", a destra
-.nvx-home-head.nvx-home-head-solo {
-  align-items: flex-end;
-  margin-bottom: 12px;
+// "Personalizza": riga a se', centrata (sotto il widget dell'assistente, oppure in cima)
+.nvx-home-config-riga {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
 
   .nvx-home-config {
     margin-top: 0;
