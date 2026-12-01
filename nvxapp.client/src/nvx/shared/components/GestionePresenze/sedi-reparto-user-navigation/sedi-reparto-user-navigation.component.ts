@@ -12,6 +12,7 @@ import { catchError, forkJoin, map, Observable, throwError } from 'rxjs';
 import { SharedParameterGestionePresenzeService } from '../../../shared-parameter-gestione-presenze.service';
 import { RoleCode } from '../../../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
 import { ModalController } from '@ionic/angular';
+import { PeriodoElaborazioneService } from '../../../../Utility/infrastructure/periodo-elaborazione.service';
 import { DipSelectorModalComponent, DipSelectorResult } from '../../infrastructure/dip-selector-modal/dip-selector-modal.component';
 
 @Component({
@@ -37,6 +38,8 @@ export class SediRepartoUserNavigationComponent implements OnInit, OnChanges {
   @Input() initialUserId: string | null = null;
   @Input() initialYear: number | null = null;
   @Input() initialMonth: number | null = null;
+  /** periodo iniziale dal widget "Periodo di elaborazione" se impostato (false: sempre il mese corrente) */
+  @Input() usaPeriodoElaborazione: boolean = true;
 
   // Filtri opzionali: se valorizzati si propongono solo i reparti / gli utenti indicati
   // (es. quelli compatibili con le attività di una sub commessa). null = nessun filtro.
@@ -115,8 +118,11 @@ export class SediRepartoUserNavigationComponent implements OnInit, OnChanges {
     const currentYear = currentDate.getFullYear();
     const currentMonth = currentDate.getMonth() + 1; // JavaScript months are 0-11
 
-    this.selectedYear = this.initialYear ?? currentYear;
-    this.selectedMonth = this.initialMonth ?? currentMonth;
+    // periodo passato dalla pagina, altrimenti quello del widget "Periodo di elaborazione", altrimenti il mese corrente
+    const periodo = this.usaPeriodoElaborazione && (this.initialYear == null || this.initialMonth == null)
+      ? PeriodoElaborazioneService.Leggi() : null;
+    this.selectedYear = this.initialYear ?? periodo?.anno ?? currentYear;
+    this.selectedMonth = this.initialMonth ?? periodo?.mese ?? currentMonth;
 
     this.yearList = [];
     // 5 previous years
@@ -127,6 +133,9 @@ export class SediRepartoUserNavigationComponent implements OnInit, OnChanges {
     this.yearList.push(currentYear);
     // Next year
     this.yearList.push(currentYear + 1);
+    // anno del periodo fuori dall'elenco (es. periodo di elaborazione di molti anni fa)
+    if (this.selectedYear != null && !this.yearList.includes(this.selectedYear))
+      this.yearList = [...this.yearList, this.selectedYear].sort((a, b) => a - b);
 
     // Emit initial period
     this.emitPeriodChange();
