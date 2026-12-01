@@ -3,7 +3,7 @@ import { IonButton, IonIcon, IonLabel, IonNote, IonSegment, IonSegmentButton, Io
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, map, of } from 'rxjs';
 import { ApplicationType } from '../../../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
-import { WidgetDefinition } from '../../../../../Utility/infrastructure/widget.model';
+import { WidgetDefinition, WidgetSize } from '../../../../../Utility/infrastructure/widget.model';
 import { DashboardStato, ElementoDashboard, WidgetService } from '../../../../../Utility/infrastructure/widget.service';
 import { VoceNavigabile } from '../../../../../Utility/infrastructure/main-menu.service';
 
@@ -58,7 +58,7 @@ export class WidgetConfigComponent implements OnInit {
     this.configurabile = stato.configurabile;
     this.elementi = this.widgetService.Elementi(stato);
     const disponibili = new Set([...this.widgetService.Disponibili.map(w => w.key), ...this.widgetService.VociMenuDisponibili.map(v => v.key)]);
-    this.conservate = stato.configurata ? stato.chiavi.filter(k => !disponibili.has(k)) : [];
+    this.conservate = stato.configurata ? stato.chiavi.filter(k => !disponibili.has(WidgetService.ChiaveBase(k))) : [];
     this.costruisciGruppi();
   }
 
@@ -87,6 +87,20 @@ export class WidgetConfigComponent implements OnInit {
       g.voci.push(v);
     }
     this.menuGruppi = menuGruppi;
+  }
+
+  /** dimensioni che si possono scegliere per l'elemento (vuoto: niente scelta) */
+  public dimensioni(e: ElementoDashboard): WidgetSize[] {
+    const d = e.widget ? WidgetService.DimensioniAmmesse(e.widget) : [];
+    return d.length > 1 ? d : [];
+  }
+
+  public dimensione(e: ElementoDashboard): WidgetSize | undefined {
+    return WidgetService.DimensioneEffettiva(e);
+  }
+
+  public impostaDimensione(e: ElementoDashboard, d: WidgetSize): void {
+    this.elementi = this.elementi.map(x => x.key === e.key ? { ...x, size: d } : x);
   }
 
   /** chiave di traduzione del nome dell'applicativo */
@@ -137,7 +151,7 @@ export class WidgetConfigComponent implements OnInit {
   public salva(): Observable<boolean> {
     if (!this.configurabile)
       return of(false);
-    return this.widgetService.Salva([...this.elementi.map(e => e.key), ...this.conservate]).pipe(
+    return this.widgetService.Salva([...WidgetService.ChiaviDa(this.elementi), ...this.conservate]).pipe(
       map(stato => {
         if (stato)
           this.applica(stato);

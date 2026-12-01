@@ -28,7 +28,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
     {
         public static readonly string[] RuoliConfigurabili = { "User", "CompanyAdmin", "CompanyPowerAdmin" };
         public const int MaxWidget = 50;
-        private static readonly Regex FormatoChiave = new Regex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$", RegexOptions.Compiled);
+        // chiave del widget, con la dimensione scelta dall'utente se diversa da quella predefinita
+        // (ANALISI_INFRASTRUCTURE_DASHBOARD.md): "infrastructure.requests" oppure "infrastructure.requests@medium"
+        private static readonly Regex FormatoChiave = new Regex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}(@(small|medium|large))?$", RegexOptions.Compiled);
 
         private readonly IUserDashboardRepository _userDashboardRepository;
 
@@ -73,9 +75,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
                                 ?? throw new UserMessageException(InfrastructureMessages.Get("DashboardNotConfigurable"));
 
                 // chiavi richieste: formato valido, senza doppioni, nell'ordine ricevuto
+                // doppioni controllati sulla chiave (senza la dimensione): vale la prima
                 var widgets = (model.Data.Widgets ?? new List<string>())
                     .Select(x => (x ?? string.Empty).Trim())
-                    .Distinct()
+                    .GroupBy(x => x.Split('@')[0])
+                    .Select(g => g.First())
                     .ToList();
                 if (widgets.Count > MaxWidget)
                     throw new UserMessageException(InfrastructureMessages.Get("DashboardTooManyWidgets", MaxWidget));
