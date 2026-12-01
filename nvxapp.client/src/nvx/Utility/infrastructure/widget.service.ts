@@ -112,7 +112,7 @@ export class WidgetService {
   // solo se diversa da quella predefinita del widget
   // ---------------------------------------------------------------------------
 
-  private static readonly Dimensioni: WidgetSize[] = ['small', 'medium', 'large'];
+  private static readonly Dimensioni: WidgetSize[] = ['xsmall', 'small', 'medium', 'large'];
 
   /** chiave senza la dimensione */
   public static ChiaveBase(chiave: string): string {
@@ -125,13 +125,9 @@ export class WidgetService {
     return d && WidgetService.Dimensioni.includes(d) ? d : undefined;
   }
 
-  /** dimensioni che l'utente puo' scegliere per il widget (il widget "in cima" non si ridimensiona) */
+  /** taglie che l'utente puo' scegliere: tutte (XS, S, M, L); il widget "in cima" non si ridimensiona */
   public static DimensioniAmmesse(w: WidgetDefinition): WidgetSize[] {
-    if (w.inCima)
-      return [w.size];
-    // Grande (tutta la riga) e' sempre ammesso, anche se il widget dichiara solo dimensioni piu' piccole
-    const ammesse = w.sizes && w.sizes.length > 0 ? [...w.sizes, 'large' as WidgetSize] : WidgetService.Dimensioni;
-    return WidgetService.Dimensioni.filter(d => ammesse.includes(d));
+    return w.inCima ? [w.size] : [...WidgetService.Dimensioni];
   }
 
   /** dimensione con cui il widget si mostra: quella scelta, se ammessa, altrimenti la predefinita */

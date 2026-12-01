@@ -1799,12 +1799,19 @@
       "7": "Company assets"
     },
     "size": {
-      "linkFullRow": "Full row (phone)",
-      "linkNormal": "Side by side",
       "label": "Size",
-      "small": "Small",
-      "medium": "Medium",
-      "large": "Large"
+      "linkNormal": "Side by side",
+      "linkFullRow": "Full row (phone)",
+      "xsmall": "XS",
+      "small": "S",
+      "medium": "M",
+      "large": "L",
+      "title": {
+        "xsmall": "XS: 2 of 12 columns",
+        "small": "S: 4 of 12 columns (one third)",
+        "medium": "M: 6 of 12 columns (half)",
+        "large": "L: full row"
+      }
     },
     "edit": {
       "fullRow": "Full row on phones",

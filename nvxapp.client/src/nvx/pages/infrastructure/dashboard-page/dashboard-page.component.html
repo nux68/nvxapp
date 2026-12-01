@@ -63,7 +63,7 @@
           </button>
           @for (d of dimensioni(key); track d) {
             <button type="button" class="nvx-edit-size" [class.attivo]="dimensione(key) === d" [attr.aria-pressed]="dimensione(key) === d"
-              (click)="impostaDimensione(key, d)" [title]="'widgets.size.' + d | transloco">{{ ('widgets.size.' + d | transloco).charAt(0) }}</button>
+              (click)="impostaDimensione(key, d)" [title]="'widgets.size.title.' + d | transloco">{{ 'widgets.size.' + d | transloco }}</button>
           }
           @if (rigaIntera(key) !== null) {
             <!-- collegamento: tutta la riga sul telefono -->
@@ -112,7 +112,7 @@
             @for (riga of b.righe; track $index) {
               <div class="nvx-widget-row">
                 @for (c of riga.celle; track c.widget.key) {
-                  <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione">
+                  <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione" [attr.data-taglia]="c.widget.size">
                     @if (inModifica) {
                       <ng-container *ngTemplateOutlet="comandi; context: { $implicit: c.widget.key }"></ng-container>
                     }

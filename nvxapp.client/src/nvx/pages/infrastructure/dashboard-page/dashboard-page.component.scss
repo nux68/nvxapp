@@ -196,16 +196,13 @@ $gap: 16px;
   }
 }
 
-// tablet: nessun widget sotto meta' riga (i piccoli vanno due per riga)
+// tablet e telefono: al massimo 2 widget per riga (ANALISI_INFRASTRUCTURE_DASHBOARD.md): XS, S e M meta' riga, L tutta la riga
 @media (max-width: 991px) {
   .nvx-widget {
-    flex-basis: calc(max(var(--nvx-w), 0.5) * 100% - #{$gap} * (1 - max(var(--nvx-w), 0.5)));
+    flex-basis: calc(50% - #{$gap} / 2);
   }
-}
 
-// telefono: un widget per riga
-@media (max-width: 767px) {
-  .nvx-widget {
+  .nvx-widget[data-taglia='large'] {
     flex-basis: 100%;
   }
 }

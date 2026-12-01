@@ -41,7 +41,6 @@ export class WidgetInfrastructureService implements iWidgetProvider {
         icon: 'calendar-number-outline',
         roles: RUOLI_AZIENDA,
         size: 'medium',
-        sizes: ['medium', 'large'],
         default: false,
         zorder: 200,
         component: DeadlinesWidgetComponent
@@ -55,7 +54,6 @@ export class WidgetInfrastructureService implements iWidgetProvider {
         roles: RUOLI_AZIENDA,
         anyApplication: APPLICATIVI_RICHIESTE,
         size: 'small',
-        sizes: ['small', 'medium', 'large'],
         default: true,
         zorder: 150,
         component: RequestsWidgetComponent
@@ -70,7 +68,6 @@ export class WidgetInfrastructureService implements iWidgetProvider {
         roles: RUOLI_AZIENDA,
         anyApplication: [ApplicationType.AttendanceTracking],
         size: 'small',
-        sizes: ['small', 'medium', 'large'],
         default: false,
         zorder: 160,
         component: ProcessingPeriodWidgetComponent

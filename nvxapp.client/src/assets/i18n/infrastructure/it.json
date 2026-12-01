@@ -1799,12 +1799,19 @@
       "7": "Risorse aziendali"
     },
     "size": {
-      "linkFullRow": "Riga intera (telefono)",
-      "linkNormal": "Affiancato",
       "label": "Dimensione",
-      "small": "Piccolo",
-      "medium": "Medio",
-      "large": "Grande"
+      "linkNormal": "Affiancato",
+      "linkFullRow": "Riga intera (telefono)",
+      "xsmall": "XS",
+      "small": "S",
+      "medium": "M",
+      "large": "L",
+      "title": {
+        "xsmall": "XS: 2 colonne su 12",
+        "small": "S: 4 colonne su 12 (un terzo)",
+        "medium": "M: 6 colonne su 12 (metà)",
+        "large": "L: tutta la riga"
+      }
     },
     "edit": {
       "fullRow": "Tutta la riga sul telefono",
