@@ -182,6 +182,16 @@ export class DashboardPageComponent {
     this.bozza.set((this.bozza() ?? []).map(e => e.key === key ? { ...e, size: d } : e));
   }
 
+  /** collegamento: true se sul telefono occupa tutta la riga; null se non e' un collegamento */
+  public rigaIntera(key: string): boolean | null {
+    const e = this.bozza()?.find(x => x.key === key);
+    return e?.voce ? WidgetService.RigaIntera(e) : null;
+  }
+
+  public alternaRigaIntera(key: string): void {
+    this.bozza.set((this.bozza() ?? []).map(e => e.key === key && e.voce ? { ...e, size: e.size === 'large' ? undefined : 'large' } : e));
+  }
+
   /** il widget "in cima" non si sposta, non si ridimensiona e non si toglie da qui */
   public fisso(key: string): boolean {
     return !!this.bozza()?.find(x => x.key === key)?.widget?.inCima;
