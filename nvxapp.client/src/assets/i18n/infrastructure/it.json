@@ -1857,6 +1857,7 @@
       "description": "Campo per fare una domanda all'assistente AI."
     },
     "processingPeriod": {
+      "shortTitle": "Periodo",
       "title": "Periodo di elaborazione",
       "description": "Mese e anno con cui si aprono le pagine delle presenze (calendario, anomalie, quadratura...). Togliendo il widget si torna al mese corrente.",
       "month": "Mese",

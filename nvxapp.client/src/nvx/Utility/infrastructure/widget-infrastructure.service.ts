@@ -63,6 +63,7 @@ export class WidgetInfrastructureService implements iWidgetProvider {
       {
         key: WidgetInfrastructureService.ChiavePeriodoElaborazione,
         title: 'widgets.processingPeriod.title',
+        shortTitle: 'widgets.processingPeriod.shortTitle',
         description: 'widgets.processingPeriod.description',
         icon: 'calendar-outline',
         roles: RUOLI_AZIENDA,
