@@ -74,20 +74,27 @@
   }
 }
 
-// collegamenti alle voci di menu (ANALISI_INFRASTRUCTURE_DASHBOARD.md §4): riempiono la riga a larghezze uguali,
-// con una larghezza minima; quando non ci stanno vanno a capo e anche l'ultima riga si riempie.
-// Telefono: minimo piu' stretto, icona sopra il testo (2-3 per riga)
+// collegamenti alle voci di menu (ANALISI_INFRASTRUCTURE_DASHBOARD.md §4): taglie XS/S/M/L come i widget,
+// stesse righe da 12 colonne (incomplete allargate o centrate); tablet e telefono al massimo 2 per riga
 .nvx-home-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 12px;
   margin-bottom: 20px;
+}
+
+.nvx-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 
   .nvx-home-link-cella {
+    --nvx-w: 1;
     position: relative;
-    flex: 1 1 140px;
     display: flex;
     min-width: 0;
+    flex: 0 0 calc(var(--nvx-w) * 100% - 12px * (1 - var(--nvx-w)));
   }
 
   .nvx-home-link {
@@ -95,30 +102,21 @@
     min-width: 0;
   }
 
+  @media (max-width: 991px) {
+    .nvx-home-link-cella {
+      flex-basis: calc(50% - 6px);
+    }
+
+    .nvx-home-link-cella[data-taglia='large'] {
+      flex-basis: 100%;
+    }
+  }
+
   @media (max-width: 575.98px) {
     gap: 8px;
 
     .nvx-home-link-cella {
-      flex-basis: 96px;
-    }
-
-    .nvx-home-link {
-      flex-direction: column;
-      gap: 4px;
-      padding: 8px 6px;
-      font-size: 0.82rem;
-    }
-
-    // collegamento a tutta riga (scelta dell'utente): icona accanto al testo, come sul PC
-    .nvx-home-link-cella.nvx-riga-intera {
-      flex-basis: 100%;
-
-      .nvx-home-link {
-        flex-direction: row;
-        gap: 10px;
-        padding: 10px 12px;
-        font-size: 0.95rem;
-      }
+      flex-basis: calc(50% - 4px);
     }
   }
 }
@@ -268,8 +266,18 @@ $gap: 16px;
     opacity: 0.75;
   }
 
+  // collegamenti in modifica: i comandi sopra il pulsante, a capo se la cella e' stretta (es. XS)
   .nvx-home-link-cella {
-    padding-top: 30px;
+    flex-direction: column;
+    gap: 4px;
+
+    .nvx-edit-tools {
+      position: static;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-self: stretch;
+      border-radius: 12px;
+    }
   }
 }
 
