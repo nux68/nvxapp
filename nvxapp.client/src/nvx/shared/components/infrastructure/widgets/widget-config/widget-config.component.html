@@ -43,10 +43,12 @@
               <div class="nvx-wc-text">
                 <div class="nvx-wc-title">{{ v.title.trim() | transloco }}</div>
                 <div class="nvx-wc-desc">{{ 'widgets.config.kindLink' | transloco }} · {{ v.section.trim() | transloco }}</div>
-                <!-- sul telefono: tutta la riga oppure insieme agli altri collegamenti -->
-                <div class="nvx-wc-size" role="group" [attr.aria-label]="'widgets.edit.fullRow' | transloco">
-                  <button type="button" [class.attivo]="!rigaIntera(e)" [attr.aria-pressed]="!rigaIntera(e)" (click)="rigaIntera(e) && alternaRigaIntera(e)">{{ 'widgets.size.linkNormal' | transloco }}</button>
-                  <button type="button" [class.attivo]="rigaIntera(e)" [attr.aria-pressed]="rigaIntera(e)" (click)="!rigaIntera(e) && alternaRigaIntera(e)">{{ 'widgets.size.linkFullRow' | transloco }}</button>
+                <!-- taglia del collegamento, come per i widget -->
+                <div class="nvx-wc-size" role="group" [attr.aria-label]="'widgets.size.label' | transloco">
+                  @for (d of dimensioni(e); track d) {
+                    <button type="button" [class.attivo]="dimensione(e) === d" [attr.aria-pressed]="dimensione(e) === d"
+                      (click)="impostaDimensione(e, d)" [title]="'widgets.size.title.' + d | transloco">{{ 'widgets.size.' + d | transloco }}</button>
+                  }
                 </div>
               </div>
             }
