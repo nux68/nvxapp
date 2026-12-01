@@ -29,6 +29,8 @@ export class WidgetInfrastructureService implements iWidgetProvider {
         default: true,
         zorder: 100,
         frameless: true,
+        // con il saluto della dashboard: primo, da solo nella prima riga, non si sposta
+        inCima: true,
         component: AskAssistantWidgetComponent
       },
       // scadenzario (INF-SVC.3): per chi lavora in un'azienda; non predefinito, si aggiunge dalla configurazione della dashboard
