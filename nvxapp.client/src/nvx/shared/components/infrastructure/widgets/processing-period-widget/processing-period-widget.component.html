@@ -1,11 +1,11 @@
 <div class="nvx-periodo">
-  <ion-select interface="popover" [ngModel]="mese" (ngModelChange)="cambiaMese($event)"
+  <ion-select interface="popover" [value]="mese" (ionChange)="cambiaMese($event.detail.value)"
     [label]="'widgets.processingPeriod.month' | transloco" labelPlacement="stacked">
     @for (m of mesi; track m.value) {
       <ion-select-option [value]="m.value">{{ m.name }}</ion-select-option>
     }
   </ion-select>
-  <ion-select interface="popover" [ngModel]="anno" (ngModelChange)="cambiaAnno($event)"
+  <ion-select interface="popover" [value]="anno" (ionChange)="cambiaAnno($event.detail.value)"
     [label]="'widgets.processingPeriod.year' | transloco" labelPlacement="stacked">
     @for (a of anni; track a) {
       <ion-select-option [value]="a">{{ a }}</ion-select-option>
