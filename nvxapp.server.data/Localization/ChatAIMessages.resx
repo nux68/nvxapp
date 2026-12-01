@@ -417,4 +417,20 @@
   <data name="ReturnToAdminDone" xml:space="preserve">
     <value>Torni all'amministratore.</value>
   </data>
+  <data name="ProcessingPeriodDisplayName" xml:space="preserve">
+    <value>Periodo di elaborazione</value>
+  </data>
+  <data name="ProcessingPeriodDescription" xml:space="preserve">
+    <value>imposta il mese e l'anno con cui si aprono le pagine delle presenze, come il widget della dashboard.</value>
+  </data>
+  <data name="ProcessingPeriodQuestion" xml:space="preserve">
+    <value>Quale mese vuoi elaborare? (es. ottobre 2026)</value>
+  </data>
+  <data name="ProcessingPeriodLabel" xml:space="preserve">
+    <value>Periodo</value>
+  </data>
+  <data name="ProcessingPeriodDone" xml:space="preserve">
+    <value>Periodo di elaborazione: {0}.</value>
+    <comment>{0} = mese e anno</comment>
+  </data>
 </root>

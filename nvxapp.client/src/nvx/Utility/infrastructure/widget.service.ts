@@ -15,6 +15,24 @@ import { WidgetHumanResourcesService } from './widget-human-resources.service';
 import { WidgetComplianceService } from './widget-compliance.service';
 import { WidgetAssetsService } from './widget-assets.service';
 import { PeriodoElaborazioneService } from './periodo-elaborazione.service';
+import { disponiWidget, WidgetRiga } from './widget-layout';
+
+/** elemento della dashboard: un widget oppure un collegamento a una voce di menu */
+export interface ElementoDashboard {
+  key: string;
+  widget?: WidgetDefinition;
+  voce?: VoceNavigabile & { key: string };
+}
+
+/** elementi consecutivi dello stesso tipo: nella dashboard ogni cambio di tipo va a capo */
+export interface BloccoDashboard {
+  tipo: 'widget' | 'menu';
+  /** primo elemento del blocco (per il track) */
+  key: string;
+  /** widget disposti in righe (widget-layout.ts) */
+  righe: WidgetRiga[];
+  voci: (VoceNavigabile & { key: string })[];
+}
 
 /** stato della dashboard dell'utente corrente */
 export interface DashboardStato {
@@ -52,10 +70,15 @@ export class WidgetService {
               private authService: AuthService,
               private periodoElaborazioneService: PeriodoElaborazioneService) { }
 
-  /** il periodo di elaborazione vale solo con il suo widget nella dashboard: senza, torna nullo */
-  private allineaPeriodoElaborazione(widgets: string[]): void {
-    if (!widgets.includes(WidgetInfrastructureService.ChiavePeriodoElaborazione) && this.periodoElaborazioneService.periodo())
+  /** chiavi dell'ultima dashboard letta o salvata: per riconoscere la rimozione di un widget */
+  private ultimeChiavi: string[] | null = null;
+
+  /** togliendo il widget "Periodo di elaborazione" dalla dashboard il periodo torna nullo */
+  private allineaPeriodoElaborazione(chiavi: string[]): void {
+    const chiave = WidgetInfrastructureService.ChiavePeriodoElaborazione;
+    if (this.ultimeChiavi?.includes(chiave) && !chiavi.includes(chiave))
       this.periodoElaborazioneService.Azzera();
+    this.ultimeChiavi = chiavi;
   }
 
   // ---------------------------------------------------------------------------
@@ -134,22 +157,61 @@ export class WidgetService {
   /** stato salvato sul server; in errore si comporta come una dashboard mai configurata */
   public Carica(): Observable<DashboardStato> {
     return this.userDashboardService.UserDashboardGet(new GenericRequest<UserDashboardGetInModel>(UserDashboardGetInModel)).pipe(
-      map(res => res.success && res.data
-        ? { configurabile: res.data.configurabile, configurata: res.data.configurata, chiavi: res.data.widgets ?? [] }
-        : { configurabile: false, configurata: false, chiavi: [] }),
+      map(res => {
+        if (!res.success || !res.data)
+          return { configurabile: false, configurata: false, chiavi: [] };
+        this.ultimeChiavi = res.data.configurata ? (res.data.widgets ?? []) : this.Predefiniti.map(w => w.key);
+        return { configurabile: res.data.configurabile, configurata: res.data.configurata, chiavi: res.data.widgets ?? [] };
+      }),
       catchError(() => of({ configurabile: false, configurata: false, chiavi: [] })));
   }
 
   /** widget da mostrare, nell'ordine scelto: i predefiniti se la dashboard non e' mai stata configurata */
   public Dashboard(stato: DashboardStato): WidgetDefinition[] {
+    return this.Elementi(stato).map(e => e.widget).filter((w): w is WidgetDefinition => !!w);
+  }
+
+  /** widget e collegamenti da mostrare, mescolati nell'ordine scelto: i widget predefiniti se mai configurata */
+  public Elementi(stato: DashboardStato): ElementoDashboard[] {
     const disponibili = this.Disponibili;
-    const widgets = !stato.configurata
-      ? disponibili.filter(w => w.default)
-      : stato.chiavi
-          .map(k => disponibili.find(w => w.key === k))
-          .filter((w): w is WidgetDefinition => !!w);
-    this.allineaPeriodoElaborazione(widgets.map(w => w.key));
-    return widgets;
+    if (!stato.configurata)
+      return disponibili.filter(w => w.default).map(w => ({ key: w.key, widget: w }));
+    const voci = this.VociMenuDisponibili;
+    const elementi: ElementoDashboard[] = [];
+    for (const k of stato.chiavi) {
+      if (WidgetService.IsChiaveMenu(k)) {
+        const voce = voci.find(v => v.key === k);
+        if (voce) elementi.push({ key: k, voce });
+      } else {
+        const widget = disponibili.find(w => w.key === k);
+        if (widget) elementi.push({ key: k, widget });
+      }
+    }
+    return elementi;
+  }
+
+  /** elementi in blocchi dello stesso tipo, nell'ordine: ogni cambio di tipo va a capo */
+  public Blocchi(stato: DashboardStato): BloccoDashboard[] {
+    const blocchi: BloccoDashboard[] = [];
+    let widgets: WidgetDefinition[] = [];
+    let corrente: BloccoDashboard | null = null;
+    const chiudi = () => {
+      if (corrente?.tipo === 'widget')
+        corrente.righe = disponiWidget(widgets);
+      widgets = [];
+    };
+    for (const e of this.Elementi(stato)) {
+      const tipo = e.widget ? 'widget' : 'menu';
+      if (!corrente || corrente.tipo !== tipo) {
+        chiudi();
+        corrente = { tipo, key: e.key, righe: [], voci: [] };
+        blocchi.push(corrente);
+      }
+      if (e.widget) widgets.push(e.widget);
+      else if (e.voce) corrente.voci.push(e.voce);
+    }
+    chiudi();
+    return blocchi;
   }
 
   /** salva l'elenco (chiavi nell'ordine); restituisce lo stato salvato, null in caso di errore */
