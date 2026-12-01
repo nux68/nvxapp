@@ -29,6 +29,8 @@ export class DashboardPageComponent {
     const stato = this.stato();
     return stato ? this.widgetService.Blocchi(stato) : [];
   });
+  /** il saluto c'e' solo con il widget dell'assistente (sempre il primo blocco) */
+  public readonly conSaluto = computed(() => this.blocchi()[0]?.inCima === true);
   public caricamento = true;
   /** richiesta in corso: con ingressi ravvicinati vale solo l'ultima risposta */
   private richiesta = 0;
