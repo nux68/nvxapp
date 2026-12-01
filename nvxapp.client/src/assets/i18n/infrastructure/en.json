@@ -1799,12 +1799,15 @@
       "7": "Company assets"
     },
     "size": {
+      "linkFullRow": "Full row (phone)",
+      "linkNormal": "Side by side",
       "label": "Size",
       "small": "Small",
       "medium": "Medium",
       "large": "Large"
     },
     "edit": {
+      "fullRow": "Full row on phones",
       "hint": "Move, resize or remove widgets and links, then save.",
       "save": "Save",
       "cancel": "Cancel",

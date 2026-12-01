@@ -33,7 +33,8 @@ export interface BloccoDashboard {
   key: string;
   /** widget disposti in righe (widget-layout.ts) */
   righe: WidgetRiga[];
-  voci: (VoceNavigabile & { key: string })[];
+  /** collegamenti; rigaIntera: sul telefono occupa tutta la riga */
+  voci: (VoceNavigabile & { key: string, rigaIntera?: boolean })[];
   /** blocco del widget "in cima" (con il saluto della dashboard) */
   inCima?: boolean;
 }
@@ -138,12 +139,20 @@ export class WidgetService {
     return e.size && WidgetService.DimensioniAmmesse(e.widget).includes(e.size) ? e.size : e.widget.size;
   }
 
-  /** chiavi da salvare, nell'ordine, con la dimensione solo se diversa dalla predefinita */
+  /** chiavi da salvare, nell'ordine, con la dimensione solo se diversa dalla predefinita
+   *  (collegamenti: "@large" = tutta la riga sul telefono) */
   public static ChiaviDa(elementi: ElementoDashboard[]): string[] {
     return elementi.map(e => {
+      if (e.voce)
+        return WidgetService.RigaIntera(e) ? `${e.key}@large` : e.key;
       const d = WidgetService.DimensioneEffettiva(e);
       return e.widget && d && d !== e.widget.size ? `${e.key}@${d}` : e.key;
     });
+  }
+
+  /** collegamento che sul telefono occupa tutta la riga */
+  public static RigaIntera(e: ElementoDashboard): boolean {
+    return !!e.voce && e.size === 'large';
   }
 
   public static IsChiaveMenu(chiave: string): boolean {
@@ -238,7 +247,7 @@ export class WidgetService {
         continue;
       if (WidgetService.IsChiaveMenu(k)) {
         const voce = voci.find(v => v.key === k);
-        if (voce) elementi.push({ key: k, voce });
+        if (voce) elementi.push({ key: k, voce, size: WidgetService.DimensioneDi(chiave) === 'large' ? 'large' : undefined });
       } else {
         const widget = disponibili.find(w => w.key === k);
         if (widget) elementi.push({ key: k, widget, size: WidgetService.DimensioneDi(chiave) });
@@ -273,7 +282,7 @@ export class WidgetService {
       }
       // la disposizione usa la dimensione scelta dall'utente
       if (e.widget) widgets.push({ ...e.widget, size: WidgetService.DimensioneEffettiva(e) ?? e.widget.size });
-      else if (e.voce) corrente.voci.push(e.voce);
+      else if (e.voce) corrente.voci.push({ ...e.voce, rigaIntera: WidgetService.RigaIntera(e) });
     }
     chiudi();
     return blocchi;

@@ -58,6 +58,9 @@ con una larghezza minima: quando non ci stanno vanno a capo e anche l'ultima rig
 
 Titoli lunghi: vanno a capo nel collegamento, non si tagliano.
 
+**Riga intera sul telefono**: ogni collegamento puo' essere impostato a "Riga intera (telefono)": sul telefono occupa
+tutta la riga, con l'icona accanto al testo; sul PC resta affiancato agli altri. Si salva come `menu.<voce>@large`.
+
 ## 5. Modalita' modifica sulla dashboard
 
 - "Personalizza" apre la modalita' modifica (prima apriva la pagina delle Preferenze).
@@ -88,6 +91,7 @@ Titoli lunghi: vanno a capo nel collegamento, non si tagliano.
 - [x] 7. Modalita' modifica sulla dashboard: sposta, togli, dimensione, Salva / Annulla / Aggiungi
 - [x] 8. Pagina delle Preferenze: scelta della dimensione nell'elenco "Nella dashboard"
 - [x] 9. Testi it/en
+- [x] 13. Collegamenti: scelta "Riga intera (telefono)" in modalita' modifica e nelle Preferenze
 - [ ] 10. Dimensioni ammesse per i widget degli applicativi (rami Presenze, Documentale, CRM, Risorse Umane, Compliance, Assets): oggi valgono tutte
 - [ ] 11. Trascinamento (drag and drop) in modalita' modifica, in aggiunta alle frecce
 - [ ] 12. Prova sul telefono reale

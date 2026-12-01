@@ -1799,12 +1799,15 @@
       "7": "Risorse aziendali"
     },
     "size": {
+      "linkFullRow": "Riga intera (telefono)",
+      "linkNormal": "Affiancato",
       "label": "Dimensione",
       "small": "Piccolo",
       "medium": "Medio",
       "large": "Grande"
     },
     "edit": {
+      "fullRow": "Tutta la riga sul telefono",
       "hint": "Sposta, ridimensiona o togli widget e collegamenti, poi salva.",
       "save": "Salva",
       "cancel": "Annulla",

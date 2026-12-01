@@ -108,6 +108,18 @@
       padding: 8px 6px;
       font-size: 0.82rem;
     }
+
+    // collegamento a tutta riga (scelta dell'utente): icona accanto al testo, come sul PC
+    .nvx-home-link-cella.nvx-riga-intera {
+      flex-basis: 100%;
+
+      .nvx-home-link {
+        flex-direction: row;
+        gap: 10px;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+      }
+    }
   }
 }
 
