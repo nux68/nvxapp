@@ -1,0 +1,18 @@
+<div class="nvx-periodo">
+  <ion-select interface="popover" [ngModel]="mese" (ngModelChange)="cambiaMese($event)"
+    [label]="'widgets.processingPeriod.month' | transloco" labelPlacement="stacked">
+    @for (m of mesi; track m.value) {
+      <ion-select-option [value]="m.value">{{ m.name }}</ion-select-option>
+    }
+  </ion-select>
+  <ion-select interface="popover" [ngModel]="anno" (ngModelChange)="cambiaAnno($event)"
+    [label]="'widgets.processingPeriod.year' | transloco" labelPlacement="stacked">
+    @for (a of anni; track a) {
+      <ion-select-option [value]="a">{{ a }}</ion-select-option>
+    }
+  </ion-select>
+</div>
+<p class="nvx-periodo-nota">{{ 'widgets.processingPeriod.note' | transloco }}</p>
+@if (!eMeseCorrente) {
+  <button type="button" class="nvx-w-link" (click)="meseCorrente()">{{ 'widgets.processingPeriod.current' | transloco }}</button>
+}
