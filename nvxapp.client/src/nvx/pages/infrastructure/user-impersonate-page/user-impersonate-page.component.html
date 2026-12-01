@@ -14,11 +14,11 @@
 
       <ion-radio-group [(ngModel)]="selectedValue">
         @for (p of userCronology; track p) {
-          <div>
+          <!-- una voce per livello della gerarchia (utente del login, poi gli impersonati), ben distanziate -->
+          <div class="nvx-imp-voce">
             <ion-radio labelPlacement="end" [value]="p.userData.id">
               {{p.userData.userName}} {{p.userDataAdditional.gotoBackPage}}
             </ion-radio>
-            <br />
           </div>
         }
       </ion-radio-group>
