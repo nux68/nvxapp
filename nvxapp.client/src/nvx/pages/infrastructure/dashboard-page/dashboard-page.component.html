@@ -5,7 +5,7 @@
 
 <ion-content [fullscreen]="true">
 
-  <div class="nvx-home">
+  <div class="nvx-home" [class.nvx-home-modifica]="inModifica">
 
     <!-- saluto: legato al widget "Chiedi all'assistente" (c'e' solo con lui, che e' sempre il primo) -->
     @if (conSaluto()) {
@@ -20,20 +20,62 @@
       </header>
     }
 
-    <!-- "Personalizza": nella prima riga sotto il widget dell'assistente, centrato; senza assistente in cima -->
+    <!-- "Personalizza" (o, in modifica, Salva / Annulla / Aggiungi…): nella prima riga sotto il widget dell'assistente,
+         centrato; senza assistente in cima -->
     <ng-template #personalizza>
       @if (paginaConfigurazione) {
         <div class="nvx-home-config-riga">
-          <button type="button" class="nvx-home-config" (click)="configura()">
-            <ion-icon name="options-outline"></ion-icon>
-            {{ 'widgets.dashboard.customize' | transloco }}
-          </button>
+          @if (!inModifica) {
+            <button type="button" class="nvx-home-config" (click)="configura()">
+              <ion-icon name="options-outline"></ion-icon>
+              {{ 'widgets.dashboard.customize' | transloco }}
+            </button>
+          } @else {
+            <div class="nvx-home-edit-bar">
+              <span class="nvx-home-edit-hint">{{ 'widgets.edit.hint' | transloco }}</span>
+              <div class="nvx-home-edit-actions">
+                <button type="button" class="nvx-home-config" (click)="aggiungi()">
+                  <ion-icon name="add-outline"></ion-icon>{{ 'widgets.edit.add' | transloco }}
+                </button>
+                <button type="button" class="nvx-home-config" (click)="annulla()">
+                  <ion-icon name="close-outline"></ion-icon>{{ 'widgets.edit.cancel' | transloco }}
+                </button>
+                <button type="button" class="nvx-home-config nvx-primario" [disabled]="salvataggio" (click)="salva()">
+                  <ion-icon name="checkmark-outline"></ion-icon>{{ 'widgets.edit.save' | transloco }}
+                </button>
+              </div>
+            </div>
+          }
         </div>
       }
     </ng-template>
     @if (!caricamento && !conSaluto()) {
       <ng-container *ngTemplateOutlet="personalizza"></ng-container>
     }
+
+    <!-- comandi di modifica di un elemento: sposta prima/dopo, dimensione (solo widget), togli -->
+    <ng-template #comandi let-key>
+      @if (!fisso(key)) {
+        <div class="nvx-edit-tools" (click)="$event.stopPropagation()">
+          <button type="button" [disabled]="!spostabile(key, -1)" (click)="sposta(key, -1)"
+            [attr.aria-label]="'widgets.edit.before' | transloco" [title]="'widgets.edit.before' | transloco">
+            <ion-icon name="chevron-back-outline"></ion-icon>
+          </button>
+          @for (d of dimensioni(key); track d) {
+            <button type="button" class="nvx-edit-size" [class.attivo]="dimensione(key) === d" [attr.aria-pressed]="dimensione(key) === d"
+              (click)="impostaDimensione(key, d)" [title]="'widgets.size.' + d | transloco">{{ ('widgets.size.' + d | transloco).charAt(0) }}</button>
+          }
+          <button type="button" [disabled]="!spostabile(key, 1)" (click)="sposta(key, 1)"
+            [attr.aria-label]="'widgets.edit.after' | transloco" [title]="'widgets.edit.after' | transloco">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+          <button type="button" class="nvx-edit-remove" (click)="togli(key)"
+            [attr.aria-label]="'widgets.edit.remove' | transloco" [title]="'widgets.edit.remove' | transloco">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+      }
+    </ng-template>
 
     <!-- widget e collegamenti alle voci di menu mescolati, nell'ordine scelto: ogni cambio di tipo va a capo -->
     @if (!caricamento) {
@@ -43,12 +85,18 @@
 
       @for (b of blocchi(); track b.key) {
         @if (b.tipo === 'menu') {
+          <!-- collegamenti: riempiono la riga a larghezze uguali -->
           <nav class="nvx-home-links" [attr.aria-label]="'widgets.dashboard.links' | transloco">
             @for (v of b.voci; track v.key) {
-              <button type="button" class="nvx-home-link" (click)="apri(v.url)">
-                <ion-icon [name]="v.icon || 'link-outline'"></ion-icon>
-                <span>{{ v.title.trim() | transloco }}</span>
-              </button>
+              <div class="nvx-home-link-cella">
+                <button type="button" class="nvx-home-link" (click)="apri(v.url)">
+                  <ion-icon [name]="v.icon || 'link-outline'"></ion-icon>
+                  <span>{{ v.title.trim() | transloco }}</span>
+                </button>
+                @if (inModifica) {
+                  <ng-container *ngTemplateOutlet="comandi; context: { $implicit: v.key }"></ng-container>
+                }
+              </div>
             }
           </nav>
         } @else {
@@ -58,6 +106,9 @@
               <div class="nvx-widget-row">
                 @for (c of riga.celle; track c.widget.key) {
                   <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione">
+                    @if (inModifica) {
+                      <ng-container *ngTemplateOutlet="comandi; context: { $implicit: c.widget.key }"></ng-container>
+                    }
                     @if (!c.widget.frameless) {
                       <header class="nvx-widget-head">
                         <ion-icon [name]="c.widget.icon"></ion-icon>
