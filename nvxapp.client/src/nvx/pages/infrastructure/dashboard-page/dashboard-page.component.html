@@ -130,6 +130,13 @@
           <ng-container *ngTemplateOutlet="personalizza"></ng-container>
         }
       }
+
+      <!-- in modifica: in fondo la legenda delle taglie (PC e telefono) -->
+      @if (inModifica) {
+        <div class="nvx-home-legenda">
+          <app-widget-size-help></app-widget-size-help>
+        </div>
+      }
     }
   </div>
 
