@@ -114,6 +114,7 @@
       flex-basis: calc(50% - 8px);
     }
 
+    .nvx-home-link-cella[data-taglia='medium'],
     .nvx-home-link-cella[data-taglia='large'] {
       flex-basis: 100%;
     }
@@ -203,12 +204,13 @@ $gap: 16px;
   }
 }
 
-// tablet e telefono: al massimo 2 widget per riga (ANALISI_INFRASTRUCTURE_DASHBOARD.md): XS, S e M meta' riga, L tutta la riga
+// tablet e telefono: al massimo 2 widget per riga (ANALISI_INFRASTRUCTURE_DASHBOARD.md): XS e S meta' riga, M e L tutta la riga
 @media (max-width: 991px) {
   .nvx-widget {
     flex-basis: calc(50% - #{$gap} / 2);
   }
 
+  .nvx-widget[data-taglia='medium'],
   .nvx-widget[data-taglia='large'] {
     flex-basis: 100%;
   }
