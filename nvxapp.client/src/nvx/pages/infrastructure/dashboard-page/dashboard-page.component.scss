@@ -119,11 +119,13 @@
     }
   }
 
+  // telefono: stesso spazio e stessa larghezza dei widget (2 per riga, XS/S/M), cosi' widget e collegamenti
+  // si comportano allo stesso modo (prima i collegamenti a 50% - 4px con 8px di spazio andavano a capo per arrotondamento)
   @media (max-width: 575.98px) {
     gap: 8px;
 
     .nvx-home-link-cella {
-      flex-basis: calc(50% - 4px);
+      flex-basis: calc(50% - 8px);
     }
   }
 }
