@@ -1798,6 +1798,21 @@
       "6": "Compliance",
       "7": "Risorse aziendali"
     },
+    "sizeHelp": {
+      "title": "Dimensioni nella dashboard",
+      "size": "Taglia",
+      "desktop": "PC (da 992 px)",
+      "mobile": "Telefono e tablet",
+      "desktop_xsmall": "un sesto della riga (fino a 6 affiancati)",
+      "desktop_small": "un terzo della riga (fino a 3 affiancati)",
+      "desktop_medium": "metà riga (2 affiancati)",
+      "desktop_large": "tutta la riga",
+      "mobile_xsmall": "metà riga (2 affiancati)",
+      "mobile_small": "metà riga (2 affiancati)",
+      "mobile_medium": "metà riga (2 affiancati)",
+      "mobile_large": "tutta la riga",
+      "note": "Valgono per widget e collegamenti. Se una riga non è piena gli elementi si allargano in proporzione; un elemento da solo nella riga è largo almeno metà ed è centrato. \"Chiedi all'assistente\" occupa sempre tutta la prima riga."
+    },
     "size": {
       "label": "Dimensione",
       "linkNormal": "Affiancato",
