@@ -5,6 +5,7 @@ import { IonContent, IonIcon } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { DashboardPageComponent } from './dashboard-page.component';
 import { SharedComponentInfrastructureModule } from '../../../shared/shared-component-infrastructure.module';
+import { WidgetSizeHelpComponent } from '../../../shared/components/infrastructure/widgets/widget-size-help/widget-size-help.component';
 
 
 
@@ -19,7 +20,8 @@ import { SharedComponentInfrastructureModule } from '../../../shared/shared-comp
         component: DashboardPageComponent
       }
     ]),
-    SharedComponentInfrastructureModule
+    SharedComponentInfrastructureModule,
+    WidgetSizeHelpComponent
   ],
   declarations: [DashboardPageComponent]
 })
