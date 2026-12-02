@@ -77,65 +77,57 @@
       }
     </ng-template>
 
-    <!-- widget e collegamenti alle voci di menu mescolati, nell'ordine scelto: ogni cambio di tipo va a capo -->
+    <!-- widget e collegamenti alle voci di menu mescolati, nell'ordine scelto, anche sulla stessa riga (taglie XS/S/M/L) -->
     @if (!caricamento) {
       @if (blocchi().length === 0) {
         <p class="nvx-home-empty">{{ 'widgets.dashboard.empty' | transloco }}</p>
       }
 
       @for (b of blocchi(); track b.key) {
-        @if (b.tipo === 'menu') {
-          <!-- collegamenti: taglie XS/S/M/L come i widget (stesse righe: incomplete allargate o centrate) -->
-          <nav class="nvx-home-links" [attr.aria-label]="'widgets.dashboard.links' | transloco">
-            @for (riga of b.righeVoci; track $index) {
-              <div class="nvx-links-row">
-                @for (c of riga.celle; track c.elemento.key) {
-                  <div class="nvx-home-link-cella" [style.--nvx-w]="c.frazione" [attr.data-taglia]="c.taglia">
-                    <button type="button" class="nvx-home-link" (click)="apri(c.elemento.url)">
-                      <ion-icon [name]="c.elemento.icon || 'link-outline'"></ion-icon>
-                      <span>{{ c.elemento.title.trim() | transloco }}</span>
-                    </button>
+        <!-- righe calcolate da widget-layout.ts: incomplete allargate o centrate, stessa altezza nella riga -->
+        <div class="nvx-widget-rows">
+          @for (riga of b.righe; track $index) {
+            <div class="nvx-widget-row">
+              @for (c of riga.celle; track c.elemento.key) {
+                @if (c.elemento.widget; as w) {
+                  <section [class]="'nvx-widget' + (w.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione" [attr.data-taglia]="c.taglia">
                     @if (inModifica) {
-                      <ng-container *ngTemplateOutlet="comandi; context: { $implicit: c.elemento.key }"></ng-container>
+                      <ng-container *ngTemplateOutlet="comandi; context: { $implicit: w.key }"></ng-container>
                     }
-                  </div>
-                }
-              </div>
-            }
-          </nav>
-        } @else {
-          <!-- righe calcolate da widget-layout.ts: righe incomplete allargate o centrate, stessa altezza nella riga -->
-          <div class="nvx-widget-rows">
-            @for (riga of b.righe; track $index) {
-              <div class="nvx-widget-row">
-                @for (c of riga.celle; track c.widget.key) {
-                  <section [class]="'nvx-widget' + (c.widget.frameless ? ' frameless' : '')" [style.--nvx-w]="c.frazione" [attr.data-taglia]="c.widget.size">
-                    @if (inModifica) {
-                      <ng-container *ngTemplateOutlet="comandi; context: { $implicit: c.widget.key }"></ng-container>
-                    }
-                    @if (!c.widget.frameless) {
+                    @if (!w.frameless) {
                       <header class="nvx-widget-head">
-                        <ion-icon [name]="c.widget.icon"></ion-icon>
+                        <ion-icon [name]="w.icon"></ion-icon>
                         <!-- con titolo breve: quello lungo solo se il widget e' abbastanza largo -->
-                        <h2 [class.nvx-con-breve]="!!c.widget.shortTitle">
-                          <span class="nvx-t-lungo">{{ c.widget.title | transloco }}</span>
-                          @if (c.widget.shortTitle) {
-                            <span class="nvx-t-breve">{{ c.widget.shortTitle | transloco }}</span>
+                        <h2 [class.nvx-con-breve]="!!w.shortTitle">
+                          <span class="nvx-t-lungo">{{ w.title | transloco }}</span>
+                          @if (w.shortTitle) {
+                            <span class="nvx-t-breve">{{ w.shortTitle | transloco }}</span>
                           }
                         </h2>
                       </header>
                     }
                     <div class="nvx-widget-body">
-                      <ng-container *ngComponentOutlet="c.widget.component"></ng-container>
+                      <ng-container *ngComponentOutlet="w.component"></ng-container>
                     </div>
                   </section>
+                } @else if (c.elemento.voce; as v) {
+                  <!-- collegamento a una voce di menu, nella stessa riga dei widget -->
+                  <div class="nvx-home-link-cella" [style.--nvx-w]="c.frazione" [attr.data-taglia]="c.taglia">
+                    <button type="button" class="nvx-home-link" (click)="apri(v.url)">
+                      <ion-icon [name]="v.icon || 'link-outline'"></ion-icon>
+                      <span>{{ v.title.trim() | transloco }}</span>
+                    </button>
+                    @if (inModifica) {
+                      <ng-container *ngTemplateOutlet="comandi; context: { $implicit: v.key }"></ng-container>
+                    }
+                  </div>
                 }
-              </div>
-            }
-          </div>
-          @if (b.inCima) {
-            <ng-container *ngTemplateOutlet="personalizza"></ng-container>
+              }
+            </div>
           }
+        </div>
+        @if (b.inCima) {
+          <ng-container *ngTemplateOutlet="personalizza"></ng-container>
         }
       }
     }
