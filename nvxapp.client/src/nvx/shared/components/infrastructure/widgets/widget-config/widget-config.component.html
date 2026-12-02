@@ -139,5 +139,29 @@
       }
     </section>
 
+    <!-- legenda delle taglie: larghezza di widget e collegamenti su PC e su telefono -->
+    <section class="nvx-wc-legenda">
+      <h2>{{ 'widgets.sizeHelp.title' | transloco }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'widgets.sizeHelp.size' | transloco }}</th>
+            <th>{{ 'widgets.sizeHelp.desktop' | transloco }}</th>
+            <th>{{ 'widgets.sizeHelp.mobile' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of ['xsmall', 'small', 'medium', 'large']; track d) {
+            <tr>
+              <td><strong>{{ 'widgets.size.' + d | transloco }}</strong></td>
+              <td>{{ 'widgets.sizeHelp.desktop_' + d | transloco }}</td>
+              <td>{{ 'widgets.sizeHelp.mobile_' + d | transloco }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p>{{ 'widgets.sizeHelp.note' | transloco }}</p>
+    </section>
+
   </div>
 }
