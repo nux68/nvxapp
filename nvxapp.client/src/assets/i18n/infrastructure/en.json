@@ -1798,6 +1798,21 @@
       "6": "Compliance",
       "7": "Company assets"
     },
+    "sizeHelp": {
+      "title": "Sizes on the dashboard",
+      "size": "Size",
+      "desktop": "Desktop (from 992 px)",
+      "mobile": "Phone and tablet",
+      "desktop_xsmall": "one sixth of the row (up to 6 side by side)",
+      "desktop_small": "one third of the row (up to 3 side by side)",
+      "desktop_medium": "half row (2 side by side)",
+      "desktop_large": "full row",
+      "mobile_xsmall": "half row (2 side by side)",
+      "mobile_small": "half row (2 side by side)",
+      "mobile_medium": "half row (2 side by side)",
+      "mobile_large": "full row",
+      "note": "They apply to widgets and links. If a row is not full the items widen proportionally; an item alone in a row is at least half wide and centred. \"Ask the assistant\" always takes the whole first row."
+    },
     "size": {
       "label": "Size",
       "linkNormal": "Side by side",
