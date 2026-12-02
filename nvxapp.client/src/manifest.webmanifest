@@ -3,8 +3,14 @@
   "short_name": "HR++",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#212121",
-  "theme_color": "#212121",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "user_preferences": {
+    "color_scheme_dark": {
+      "background_color": "#212121",
+      "theme_color": "#212121"
+    }
+  },
   "orientation": "portrait",
   "icons": [
     {
