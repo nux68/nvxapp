@@ -1809,7 +1809,7 @@
       "desktop_large": "full row",
       "mobile_xsmall": "half row (2 side by side)",
       "mobile_small": "half row (2 side by side)",
-      "mobile_medium": "half row (2 side by side)",
+      "mobile_medium": "full row",
       "mobile_large": "full row",
       "note": "They apply to widgets and links. If a row is not full the items widen proportionally; an item alone in a row is at least half wide and centred. \"Ask the assistant\" always takes the whole first row."
     },
