@@ -23,7 +23,7 @@ delle Preferenze (che resta per aggiungere widget e voci di menu).
 | D1 | **Niente posizionamento libero** (colonna/riga scelte a mano): la disposizione resta automatica, nell'ordine scelto | sul telefono la griglia e' una colonna sola; i widget hanno altezze variabili (buchi e sovrapposizioni); niente librerie di griglia esterne |
 | D2 | La dimensione dice **quanto spazio vuole il widget sul PC**; tablet e telefono la riducono da soli (regole di oggi) | una sola disposizione per tutti gli schermi |
 | D3 | **Tutte le taglie per tutti i widget** (XS, S, M, L), tranne il widget "in cima" (fisso, L) | richiesta dell'utente; il campo `sizes` per limitarle e' stato tolto |
-| D3b | Tablet e telefono: **al massimo 2 widget per riga**: XS, S e M a meta' riga, L a tutta la riga | sotto i 992 px 2, 4 e 6 colonne non sono leggibili |
+| D3b | Tablet e telefono: **al massimo 2 per riga**: XS e S a meta' riga, **M e L a tutta la riga** | sotto i 992 px 2 e 4 colonne non sono leggibili; M a tutta riga su richiesta dell'utente |
 | D4 | "Chiedi all'assistente" (con il saluto) resta **Grande, in cima, non spostabile e non ridimensionabile** | gia' deciso (widget `inCima`) |
 | D5 | Spostamento con **frecce** (prima / dopo); il trascinamento e' un passo successivo | funziona allo stesso modo con mouse, dito e tastiera; nessuna libreria nuova |
 | D6 | Salvataggio **compatibile**: l'elenco resta di stringhe; la dimensione scelta si aggiunge alla chiave come `chiave@dimensione` (es. `infrastructure.requests@medium`) solo se diversa da quella predefinita | nessuna migration, i salvataggi vecchi restano validi |
@@ -36,7 +36,7 @@ Dashboard larga al massimo 1180 px, 12 colonne: **XS** 2 (un sesto), **S** 4 (un
 1. I widget riempiono le righe nell'ordine; quello che non ci sta va a capo.
 2. Riga incompleta con piu' widget: si allargano in proporzione (es. Piccolo + Medio = 40% e 60%).
 3. Widget da solo nella riga: largo almeno meta', centrato.
-4. Tablet e telefono (< 992 px): al massimo 2 widget per riga: XS, S e M a meta' riga, L a tutta la riga.
+4. Tablet e telefono (< 992 px): al massimo 2 per riga: XS e S a meta' riga, M e L a tutta la riga.
 
 | Taglie scelte | PC | Tablet e telefono |
 |---|---|---|

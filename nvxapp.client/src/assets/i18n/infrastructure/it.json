@@ -1809,7 +1809,7 @@
       "desktop_large": "tutta la riga",
       "mobile_xsmall": "metà riga (2 affiancati)",
       "mobile_small": "metà riga (2 affiancati)",
-      "mobile_medium": "metà riga (2 affiancati)",
+      "mobile_medium": "tutta la riga",
       "mobile_large": "tutta la riga",
       "note": "Valgono per widget e collegamenti. Se una riga non è piena gli elementi si allargano in proporzione; un elemento da solo nella riga è largo almeno metà ed è centrato. \"Chiedi all'assistente\" occupa sempre tutta la prima riga."
     },
