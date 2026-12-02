@@ -83,28 +83,35 @@
   margin-bottom: 20px;
 }
 
-.nvx-links-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-
+// collegamenti anche nelle righe dei widget (stesso spazio fra le celle: $gap)
+.nvx-links-row,
+.nvx-widget-row {
   .nvx-home-link-cella {
     --nvx-w: 1;
     position: relative;
     display: flex;
     min-width: 0;
-    flex: 0 0 calc(var(--nvx-w) * 100% - 12px * (1 - var(--nvx-w)));
+    flex: 0 0 calc(var(--nvx-w) * 100% - 16px * (1 - var(--nvx-w)));
   }
 
   .nvx-home-link {
     flex: 1 1 auto;
     min-width: 0;
   }
+}
 
+.nvx-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nvx-links-row,
+.nvx-widget-row {
   @media (max-width: 991px) {
     .nvx-home-link-cella {
-      flex-basis: calc(50% - 6px);
+      flex-basis: calc(50% - 8px);
     }
 
     .nvx-home-link-cella[data-taglia='large'] {
