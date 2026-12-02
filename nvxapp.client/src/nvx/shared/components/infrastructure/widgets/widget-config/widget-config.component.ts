@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { IonButton, IonIcon, IonLabel, IonNote, IonSegment, IonSegmentButton, IonSpinner } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { WidgetSizeHelpComponent } from '../widget-size-help/widget-size-help.component';
 import { Observable, map, of } from 'rxjs';
 import { ApplicationType } from '../../../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { WidgetDefinition, WidgetSize } from '../../../../../Utility/infrastructure/widget.model';
@@ -21,7 +22,7 @@ import { VoceNavigabile } from '../../../../../Utility/infrastructure/main-menu.
   templateUrl: './widget-config.component.html',
   styleUrls: ['./widget-config.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [IonButton, IonIcon, IonLabel, IonNote, IonSegment, IonSegmentButton, IonSpinner, TranslocoPipe]
+  imports: [IonButton, IonIcon, IonLabel, IonNote, IonSegment, IonSegmentButton, IonSpinner, TranslocoPipe, WidgetSizeHelpComponent]
 })
 export class WidgetConfigComponent implements OnInit {
 

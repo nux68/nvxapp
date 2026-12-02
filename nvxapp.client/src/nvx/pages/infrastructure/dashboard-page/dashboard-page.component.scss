@@ -381,3 +381,12 @@ $gap: 16px;
     }
   }
 }
+
+// legenda delle taglie in fondo alla dashboard in modifica
+.nvx-home-legenda {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-radius: var(--nvx-radius-lg);
+  background: var(--nvx-surface);
+  border: 1px solid var(--nvx-border);
+}
