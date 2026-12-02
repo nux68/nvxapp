@@ -9,7 +9,7 @@ dei ruoli, disposizione in righe di `widget-layout.ts`).
 
 L'utente sceglie, per la propria dashboard:
 
-- la **posizione** di widget e collegamenti alle voci di menu (gia' mescolabili: ogni cambio di tipo va a capo);
+- la **posizione** di widget e collegamenti alle voci di menu, **anche sulla stessa riga** (non si va piu' a capo al cambio di tipo);
 - la **taglia** dei widget: **XS, S, M, L** (2, 4, 6, 12 colonne);
 - i **collegamenti** riempiono tutta la riga, a larghezze uguali (anche piu' collegamenti su una riga sola).
 
@@ -104,5 +104,6 @@ tutta la riga, con l'icona accanto al testo; sul PC resta affiancato agli altri.
 - [x] 13. Collegamenti: scelta "Riga intera (telefono)" in modalita' modifica e nelle Preferenze
 - [x] 10. Taglie XS, S, M, L (2/4/6/12 colonne) per tutti i widget, al massimo 2 per riga su tablet e telefono
 - [x] 14. Collegamenti: taglie XS/S/M/L e stesse regole di disposizione dei widget
+- [x] 15. Widget e collegamenti sulla stessa riga: un unico blocco disposto con le taglie (il widget "in cima" resta da solo)
 - [ ] 11. Trascinamento (drag and drop) in modalita' modifica, in aggiunta alle frecce
 - [ ] 12. Prova sul telefono reale

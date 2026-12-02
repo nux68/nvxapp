@@ -15,7 +15,7 @@ import { WidgetHumanResourcesService } from './widget-human-resources.service';
 import { WidgetComplianceService } from './widget-compliance.service';
 import { WidgetAssetsService } from './widget-assets.service';
 import { PeriodoElaborazioneService } from './periodo-elaborazione.service';
-import { disponi, disponiWidget, Riga, WidgetRiga } from './widget-layout';
+import { disponi, Riga } from './widget-layout';
 
 /** elemento della dashboard: un widget oppure un collegamento a una voce di menu */
 export interface ElementoDashboard {
@@ -26,15 +26,14 @@ export interface ElementoDashboard {
   voce?: VoceNavigabile & { key: string };
 }
 
-/** elementi consecutivi dello stesso tipo: nella dashboard ogni cambio di tipo va a capo */
+/**
+ * blocco della dashboard: widget e collegamenti insieme, anche sulla stessa riga, disposti con la loro taglia
+ * (widget-layout.ts); il widget "in cima" (assistente con il saluto) ha un blocco tutto suo
+ */
 export interface BloccoDashboard {
-  tipo: 'widget' | 'menu';
   /** primo elemento del blocco (per il track) */
   key: string;
-  /** widget disposti in righe (widget-layout.ts) */
-  righe: WidgetRiga[];
-  /** collegamenti disposti in righe con la loro taglia (stesse regole dei widget) */
-  righeVoci: Riga<VoceNavigabile & { key: string }>[];
+  righe: Riga<ElementoDashboard>[];
   /** blocco del widget "in cima" (con il saluto della dashboard) */
   inCima?: boolean;
 }
@@ -257,39 +256,26 @@ export class WidgetService {
     return elementi;
   }
 
-  /** elementi in blocchi dello stesso tipo, nell'ordine: ogni cambio di tipo va a capo */
+  /** elementi in blocchi, nell'ordine: il widget "in cima" da solo, poi tutti gli altri insieme */
   public Blocchi(stato: DashboardStato): BloccoDashboard[] {
     return WidgetService.BlocchiDa(this.Elementi(stato));
   }
 
   /** blocchi da un elenco di elementi (es. quello in modifica sulla dashboard) */
   public static BlocchiDa(elementi: ElementoDashboard[]): BloccoDashboard[] {
+    const ordinati = WidgetService.InCimaPrima(elementi);
+    // la disposizione usa la taglia scelta dall'utente (widget e collegamenti con le stesse regole)
+    const conTaglia = (lista: ElementoDashboard[]) => lista.map(e => ({
+      elemento: e,
+      taglia: WidgetService.DimensioneEffettiva(e) ?? (e.widget ? e.widget.size : WidgetService.TagliaCollegamento)
+    }));
     const blocchi: BloccoDashboard[] = [];
-    let widgets: WidgetDefinition[] = [];
-    let voci: { elemento: VoceNavigabile & { key: string }, taglia: WidgetSize }[] = [];
-    let corrente: BloccoDashboard | null = null;
-    const chiudi = () => {
-      if (corrente?.tipo === 'widget')
-        corrente.righe = disponiWidget(widgets);
-      if (corrente?.tipo === 'menu')
-        corrente.righeVoci = disponi(voci);
-      widgets = [];
-      voci = [];
-    };
-    for (const e of WidgetService.InCimaPrima(elementi)) {
-      const tipo = e.widget ? 'widget' : 'menu';
-      // un widget "in cima" sta da solo nel suo blocco (prima riga); dopo di lui si va comunque a capo
-      const daSolo = !!e.widget?.inCima || !!corrente?.inCima;
-      if (!corrente || corrente.tipo !== tipo || daSolo) {
-        chiudi();
-        corrente = { tipo, key: e.key, righe: [], righeVoci: [], inCima: !!e.widget?.inCima };
-        blocchi.push(corrente);
-      }
-      // la disposizione usa la dimensione scelta dall'utente
-      if (e.widget) widgets.push({ ...e.widget, size: WidgetService.DimensioneEffettiva(e) ?? e.widget.size });
-      else if (e.voce) voci.push({ elemento: e.voce, taglia: WidgetService.DimensioneEffettiva(e) ?? WidgetService.TagliaCollegamento });
-    }
-    chiudi();
+    const inCima = ordinati.filter(e => e.widget?.inCima);
+    const altri = ordinati.filter(e => !e.widget?.inCima);
+    for (const e of inCima)
+      blocchi.push({ key: e.key, inCima: true, righe: disponi(conTaglia([e])) });
+    if (altri.length > 0)
+      blocchi.push({ key: altri[0].key, righe: disponi(conTaglia(altri)) });
     return blocchi;
   }
 
