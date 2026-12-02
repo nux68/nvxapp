@@ -1832,7 +1832,7 @@
     },
     "config": {
       "title": "La tua dashboard",
-      "note": "Scegli widget e collegamenti alle voci di menu e il loro ordine: si possono alternare. Nella dashboard ogni cambio di tipo va a capo.",
+      "note": "Scegli widget e collegamenti alle voci di menu, il loro ordine e la taglia (XS, S, M, L): stanno anche sulla stessa riga.",
       "notConfigurable": "La dashboard si configura lavorando in un'azienda.",
       "kindWidget": "Widget",
       "kindLink": "Collegamento",

@@ -1832,7 +1832,7 @@
     },
     "config": {
       "title": "Your dashboard",
-      "note": "Choose widgets and menu links and their order: they can be mixed. On the dashboard each change of type starts a new row.",
+      "note": "Choose widgets and menu links, their order and size (XS, S, M, L): they can also share a row.",
       "notConfigurable": "The dashboard can be configured while working in a company.",
       "kindWidget": "Widget",
       "kindLink": "Link",
