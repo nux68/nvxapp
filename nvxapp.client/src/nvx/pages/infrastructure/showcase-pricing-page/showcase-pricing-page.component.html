@@ -7,12 +7,12 @@
   <div class="nvx-sc">
 
     <section class="nvx-sc-hero">
-      <h1 class="nvx-sc-title">{{ c.titolo }}</h1>
-      <p class="nvx-sc-sub">{{ c.sottotitolo }}</p>
+      <h1 class="nvx-sc-title">{{ titolo }}</h1>
+      <p class="nvx-sc-sub">{{ sottotitolo }}</p>
     </section>
 
     <section class="nvx-sc-section">
-      @if (listini === null) {
+      @if (listini === null || !showcaseService.ModeLoaded) {
         <div class="nvx-scp-loading"><ion-spinner name="crescent"></ion-spinner></div>
       } @else if (!listino) {
         <p class="nvx-sc-note">{{ 'showcase.pricingPage.notAvailable' | transloco }}</p>
@@ -63,7 +63,7 @@
 
         <!-- schede dei piani del listino -->
         <div class="nvx-sc-grid">
-          @for (p of listino.piano; track p.livello) {
+          @for (p of pianiVisibili; track p.livello) {
             <div class="nvx-sc-plan" [class.nvx-sc-plan-evidenza]="isConsigliato(p)">
               @if (isConsigliato(p)) {
                 <div class="nvx-scp-ribbon">{{ 'pages.licenseSubscribe.recommended' | transloco }}</div>
@@ -116,7 +116,7 @@
         </div>
       }
 
-      @if (c.inclusi.length > 0) {
+      @if (c.inclusi.length > 0 && !showcaseService.FreeOnly) {
         <div class="nvx-scp-inclusi">
           <h2 class="nvx-sc-section-title">{{ 'showcase.pricingPage.includedTitle' | transloco }}</h2>
           <ul>
@@ -126,14 +126,14 @@
           </ul>
         </div>
       }
-      <p class="nvx-sc-note">{{ c.nota }}</p>
+      <p class="nvx-sc-note">{{ nota }}</p>
     </section>
 
-    @if (c.domande.length > 0) {
+    @if (domande.length > 0) {
       <section class="nvx-sc-section">
         <h2 class="nvx-sc-section-title">{{ 'showcase.pricingPage.faqTitle' | transloco }}</h2>
         <ion-accordion-group class="nvx-sc-faq">
-          @for (d of c.domande; track d.domanda) {
+          @for (d of domande; track d.domanda) {
             <ion-accordion [value]="d.domanda" toggleIcon="chevron-down" toggleIconSlot="end">
               <ion-item slot="header" lines="none">
                 <ion-label class="ion-text-wrap">{{ d.domanda }}</ion-label>

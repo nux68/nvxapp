@@ -175,7 +175,21 @@ export class RegisterPageComponent extends BasePageConfirmCancelComponent<Compan
   }
 
   public get sottotitolo(): string {
-    return this.studio ? this.transloco.translate('pages.register.studioSubtitle') : this.c.sottotitolo;
+    if (this.studio)
+      return this.transloco.translate('pages.register.studioSubtitle');
+    return this.showcaseService.FreeOnly ? this.transloco.translate('showcase.soloFree.sottotitoloRegistrazione') : this.c.sottotitolo;
+  }
+
+  /*
+   Vantaggi accanto al modulo. Con la modalita' piani "Solo Free" niente "30 giorni gratis" e "nessuna carta di credito":
+   quelli del ramo per il solo Free (c.vantaggiSoloFree), altrimenti quelli generici (showcase.soloFree.vantaggi), tutti veri per il piano Free.
+  */
+  public get vantaggi(): string[] {
+    if (!this.showcaseService.FreeOnly)
+      return this.c.vantaggi;
+    if (this.c.vantaggiSoloFree?.length)
+      return this.c.vantaggiSoloFree;
+    return ['pianoFree', 'attiva', 'ruoli'].map(k => this.transloco.translate('showcase.soloFree.vantaggi.' + k));
   }
 
   SaveData = (editModel: CompanyRegisterInModel): Observable<boolean> => {

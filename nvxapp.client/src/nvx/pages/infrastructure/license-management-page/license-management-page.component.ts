@@ -8,6 +8,7 @@ import { CollectionDialogService } from '../../../shared/components/infrastructu
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
 import { EsitoProvider, ProviderCheckoutService } from '../../../Utility/infrastructure/provider-checkout.service';
 import { LicenseService } from '../../../ClientServer-Service/Infrastructure/License/license.service';
+import { BaseConfigurationService } from '../../../ClientServer-Service/Infrastructure/BaseConfiguration/base-configuration.service';
 import {
   AmbitoLicenza, FonteCopertura, LicenseAutoRenewPutInModel, LicenseCancelInModel, LicenseFunctionStatusModel, LicenseOfferModel, LicensePaymentConfirmInModel, LicenseRenewInModel,
   LicenseStatusGetInModel, LicenseStatusGetOutModel, LicenseSubscriptionModel, MetodoPagamento, StatoAbbonamento, StatoPagamento, TipoSoggettoLicenza
@@ -57,7 +58,8 @@ export class LicenseManagementPageComponent {
               private checkout: ProviderCheckoutService,
               private toastCtrl: ToastController,
               public ui: UserInterfaceService,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              public baseConfig: BaseConfigurationService) {
     this.title = this.transloco.translate('pages.licenseManagement.title');
     this.btnRinnova = ui.Btn_Rinnova;
     this.btnRinnova.event = (a: LicenseSubscriptionModel) => this.rinnova(a);
