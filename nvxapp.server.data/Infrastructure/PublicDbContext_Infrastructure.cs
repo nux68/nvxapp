@@ -13,6 +13,8 @@ namespace nvxapp.server.data.Infrastructure
         public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
         public DbSet<AppSetting> AppSetting { get; set; }
+        // configurazione di base del SuperUser (una sola riga)
+        public DbSet<BaseConfiguration> BaseConfiguration { get; set; }
         public DbSet<CompanyApplication> CompanyApplication { get; set; }
         public DbSet<FinancialAdvisorApplication> FinancialAdvisorApplication { get; set; }
 
@@ -84,6 +86,7 @@ namespace nvxapp.server.data.Infrastructure
             Gen_DataProtectionKeys(modelBuilder);
             Gen_DealerAndCompany_Init(modelBuilder);
             Gen_AppSetting(modelBuilder);
+            Gen_BaseConfiguration(modelBuilder);
             Gen_CompanyApplication(modelBuilder);
             Gen_FinancialAdvisorApplication(modelBuilder);
             Gen_Storage(modelBuilder);
@@ -429,6 +432,20 @@ namespace nvxapp.server.data.Infrastructure
         {
             modelBuilder.Entity<DataProtectionKey>(entity => { entity.ToTable("DataProtectionKeys", Schema); });
         }
+        /*
+         Configurazione di base del SuperUser: una sola riga (Id = 1), creata dalla migration con i valori predefiniti
+         (PlansMode = AllPlans, quindi nulla cambia finche' il SuperUser non sceglie). Il vincolo impedisce altre righe.
+        */
+        private void Gen_BaseConfiguration(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<BaseConfiguration>(entity =>
+            {
+                entity.ToTable("BaseConfiguration", Schema, t => t.HasCheckConstraint("CK_BaseConfiguration_SingleRow", "\"Id\" = 1"));
+                entity.HasKey(e => e.Id);
+                entity.HasData(new BaseConfiguration { Id = Entities.Public.BaseConfiguration.SingleId, PlansMode = PlansMode.AllPlans });
+            });
+        }
+
         private void Gen_AppSetting(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<AppSetting>(entity =>
