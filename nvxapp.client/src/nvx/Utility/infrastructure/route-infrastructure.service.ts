@@ -43,6 +43,8 @@ export class RouteInfrastructureService {
       { path: 'login', loadChildren: () => import('../../pages/infrastructure/login-page/login-page.module').then(m => m.LoginPageModule) },
       { path: 'logout', loadChildren: () => import('../../pages/infrastructure/logout-page/logout-page.module').then(m => m.LogoutPageModule) },
       { path: 'userimpersonate', loadChildren: () => import('../../pages/infrastructure/user-impersonate-page/user-impersonate-page.module').then(m => m.UserImpersonatePageModule), canActivate: [RoleGuard4UserImpersonate] },
+      // personalizzazione della dashboard dei ruoli senza azienda (SuperUser, Admin, centri, studi): pagina dedicata
+      { path: 'dashboardconfig', loadChildren: () => import('../../pages/infrastructure/dashboard-config-page/dashboard-config-page.module').then(m => m.DashboardConfigPageModule), canActivate: [authenticatedGuard] },
       { path: 'user', loadChildren: () => import('../../pages/infrastructure/user-page/user-page.module').then(m => m.UserPageModule), canActivate: [RoleGuard4User] },
 
 
