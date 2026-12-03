@@ -436,6 +436,7 @@
     },
     "register": {
       "title": "Registrazione",
+      "signupsClosed": "Le nuove iscrizioni sono temporaneamente chiuse. Riprova più avanti.",
       "checkMail": "Controlla la posta",
       "sentToPrefix": "Email inviata a",
       "sentToSuffix": ". Il link vale {{hours}} ore; se non la trovi guarda anche nella posta indesiderata.",
@@ -849,6 +850,16 @@
       "pecEmail": "PEC (facoltativa)",
       "promoterAddress": "Città / indirizzo",
       "projectStartDate": "Data di inizio del progetto",
+      "protections": "Protezioni del gestore",
+      "protectionsNote": "Controlli per tenere sotto controllo i costi e lo spazio del server mentre si offre il piano gratuito.",
+      "signupsClosed": "Chiudi le nuove iscrizioni",
+      "signupsClosedNote": "Con l'interruttore acceso la registrazione di nuove aziende e studi dal sito viene rifiutata dal server e la pagina Registrazione mostra un messaggio. Chi ha già chiesto la registrazione può ancora confermarla dal link ricevuto; gli utenti esistenti non cambiano.",
+      "diskThreshold": "Soglia di avviso del disco (%)",
+      "diskThresholdNote": "Quando il disco del server (file degli applicativi e export) supera questa percentuale, ricevi una notifica nell'app, una sola volta per superamento (si riarma quando scende di almeno 2 punti sotto la soglia). Predefinita 80.",
+      "diskThresholdInvalid": "Indicare un valore tra 1 e 99.",
+      "diskUsed": "Disco occupato adesso: {{percent}}%",
+      "diskUnknown": "Disco occupato adesso: non misurabile",
+      "diskAlertActive": "Avviso già inviato: il disco è oltre la soglia.",
       "saved": "Configurazione salvata."
     },
     "storageSettings": {
@@ -1023,11 +1034,53 @@
       "maxStorage": "Spazio massimo in MB (Documentale)",
       "maxFileMB": "Dimensione massima di un file in MB (Documentale)",
       "maxVersions": "Versioni massime per documento (Documentale)",
+      "maxLocations": "Sedi massime dell'azienda",
+      "maxDepartments": "Reparti massimi dell'azienda",
+      "maxEmployeesNoAccess": "Dipendenti senza accesso massimi dell'azienda",
+      "exportDays": "Giorni di conservazione dei file degli export (vuoto o 0 = mai cancellati)",
       "maxTokens": "Risposte dell'assistente AI: lunghezza massima in token",
       "maxAiQuestions": "Domande all'assistente AI al mese (per azienda)",
       "emailNotifications": "Email di notifica",
       "emailNotificationsNote": "Le notifiche restano sempre nell'app. Senza email non partono le email di notifica; restano quelle dell'account (conferma registrazione, invito, recupero password). Per le aziende vale il piano più alto tra le licenze che hanno.",
       "cannotSave": "Per salvare completa o correggi: {{campi}}."
+    },
+    "legalAccept": {
+      "title": "Documenti legali",
+      "introAcceptance": "Per usare l'app, in qualità di amministratore dell'azienda, leggi e accetta questi documenti a nome dell'azienda.",
+      "introReceipt": "Prima di usare l'app leggi l'informativa sul trattamento dei dati personali e conferma di averne preso visione.",
+      "receiptNote": "Non è un consenso: serve solo a registrare che hai letto l'informativa. Ti verrà richiesto di nuovo solo se il documento cambia.",
+      "version": "Versione {{version}} del {{date}}",
+      "open": "Leggi il testo",
+      "accept": {
+        "terms": "Ho letto e accetto le condizioni d'uso a nome dell'azienda",
+        "dpa": "Ho letto e accetto l'accordo sul trattamento dei dati (DPA) a nome dell'azienda"
+      },
+      "read": {
+        "terms": "Ho letto le condizioni d'uso",
+        "privacy": "Ho preso visione dell'informativa privacy",
+        "dpa": "Ho letto l'accordo sul trattamento dei dati (DPA)"
+      },
+      "exit": "Esci",
+      "exitNote": "Senza questa conferma non si può usare l'app: con Esci ti scolleghi."
+    },
+    "legalAccept": {
+      "title": "Documenti legali",
+      "introAcceptance": "Per usare l'app, in qualità di amministratore dell'azienda, leggi e accetta questi documenti a nome dell'azienda.",
+      "introReceipt": "Prima di usare l'app leggi l'informativa sul trattamento dei dati personali e conferma di averne preso visione.",
+      "receiptNote": "Non è un consenso: serve solo a registrare che hai letto l'informativa. Ti verrà richiesto di nuovo solo se il documento cambia.",
+      "version": "Versione {{version}} del {{date}}",
+      "open": "Leggi il testo",
+      "accept": {
+        "terms": "Ho letto e accetto le condizioni d'uso a nome dell'azienda",
+        "dpa": "Ho letto e accetto l'accordo sul trattamento dei dati (DPA) a nome dell'azienda"
+      },
+      "read": {
+        "terms": "Ho letto le condizioni d'uso",
+        "privacy": "Ho preso visione dell'informativa privacy",
+        "dpa": "Ho letto l'accordo sul trattamento dei dati (DPA)"
+      },
+      "exit": "Esci",
+      "exitNote": "Senza questa conferma non si può usare l'app: con Esci ti scolleghi."
     },
     "licenseSettings": {
       "title": "Impostazioni licenze",
@@ -1040,6 +1093,14 @@
       "defaultFileMB": "Dimensione massima predefinita di un file in MB (Documentale)",
       "defaultVersions": "Versioni massime predefinite per documento (Documentale)",
       "defaultTokens": "Lunghezza massima delle risposte AI in token (per azienda)",
+      "defaultMaxSedi": "Sedi massime predefinite (per azienda)",
+      "defaultMaxSediNote": "Quante sedi può creare un'azienda. Vuoto o 0 = illimitate. Vale il piano più alto tra le licenze dell'azienda; superato il limite non si cancella niente, non si possono solo creare altre sedi.",
+      "defaultMaxReparti": "Reparti massimi predefiniti (per azienda)",
+      "defaultMaxRepartiNote": "Reparti di tutte le sedi. Vuoto o 0 = illimitati. Vale il piano più alto tra le licenze dell'azienda.",
+      "defaultMaxDipendentiSenzaAccesso": "Dipendenti senza accesso massimi predefiniti (per azienda)",
+      "defaultMaxDipendentiSenzaAccessoNote": "Dipendenti attivi in anagrafica che non hanno un utente per accedere all'app (quelli con l'accesso contano tra gli utenti). Vuoto o 0 = illimitati.",
+      "defaultGiorniExport": "Giorni di conservazione dei file degli export generati (per azienda)",
+      "defaultGiorniExportNote": "Ogni notte i file degli export più vecchi vengono cancellati. Vuoto o 0 = non si cancellano in automatico per quel piano. Vale il piano più alto tra le licenze dell'azienda; per chi non ha un'azienda vale Export:RetentionHours (24 ore).",
       "defaultTokensNote": "Per ogni risposta del fornitore AI (chat, riepiloghi, ticket, importazioni ed export con AI). Vuoto o 0 = predefinito del fornitore. Vale il piano più alto tra le licenze dell'azienda.",
       "defaultAiQuestions": "Domande predefinite all'assistente AI al mese (per azienda)",
       "defaultAiQuestionsNote": "Il limite vale per azienda, ogni mese, senza limite giornaliero; vuoto o 0 = illimitate. Vale il piano più alto tra le licenze dell'azienda.",
@@ -1991,6 +2052,7 @@
       "updated": "Ultimo aggiornamento: {{date}}",
       "undefined": "in corso di definizione",
       "unlimited": "senza limite",
+      "days": "giorni",
       "reviewNotice": "Questo testo è in fase di revisione da parte di un consulente: potrebbe cambiare. Per dubbi scrivici prima di usarlo come riferimento.",
       "textMissing": "Il testo di questa pagina non è al momento disponibile. Riprova più tardi.",
       "seePlans": "Vedi anche i piani disponibili"
@@ -2032,13 +2094,20 @@
       "file": "Dimensione massima di un file",
       "versions": "Versioni conservate per documento",
       "aiQuestions": "Domande all'assistente AI al mese, per azienda",
+      "locations": "Sedi, per azienda",
+      "departments": "Reparti, per azienda",
+      "employeesNoAccess": "Dipendenti in anagrafica senza accesso, per azienda",
+      "exportDays": "Conservazione dei file degli export generati",
       "email": "Email di notifica",
       "emailYes": "Le notifiche arrivano nell'app e anche per email",
       "emailNo": "Solo nell'app (le email riguardano solo l'account: conferma, inviti, password)"
     },
     "register": {
       "read": "Leggi",
-      "and": "e"
+      "and": "e",
+      "acceptTerms": "Accetto le condizioni d'uso",
+      "acceptPrivacy": "Ho letto l'informativa privacy",
+      "acceptDpa": "Accetto l'accordo sul trattamento dei dati (DPA) a nome dell'azienda"
     }
   }
 }
