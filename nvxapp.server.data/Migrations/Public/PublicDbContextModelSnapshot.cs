@@ -3497,7 +3497,7 @@ namespace nvxapp.server.data.Migrations.Public
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
 
-                    b.Property<int>("IdCompany")
+                    b.Property<int?>("IdCompany")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("ModifiedDate")
@@ -3509,6 +3509,11 @@ namespace nvxapp.server.data.Migrations.Public
                         .HasColumnType("character varying(4000)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdAspNetUsers")
+                        .IsUnique()
+                        .HasDatabaseName("IX_UserDashboard_IdAspNetUsers_SenzaAzienda")
+                        .HasFilter("\"IdCompany\" IS NULL");
 
                     b.HasIndex("IdCompany");
 
@@ -4142,8 +4147,7 @@ namespace nvxapp.server.data.Migrations.Public
                     b.HasOne("nvxapp.server.data.Entities.Public.Company", null)
                         .WithMany()
                         .HasForeignKey("IdCompany")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("nvxapp.server.data.Entities.Public.UserDealer", b =>

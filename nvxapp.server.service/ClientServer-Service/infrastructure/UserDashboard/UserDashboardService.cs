@@ -22,11 +22,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
      dopo il controllo del formato. I dati mostrati dai widget arrivano dai servizi di ogni applicativo, che
      ricontrollano i permessi come per le loro pagine.
      Configurano la propria dashboard gli utenti con ruolo User, CompanyAdmin o CompanyPowerAdmin in un'azienda;
-     gli altri vedono i widget predefiniti.
+     SuperUser, Admin, centri e studi configurano una dashboard personale (IdCompany null); gli altri vedono i predefiniti.
     */
     public class UserDashboardService : ServiceBase, IUserDashboardService
     {
         public static readonly string[] RuoliConfigurabili = { "User", "CompanyAdmin", "CompanyPowerAdmin" };
+
+        // ruoli senza azienda con una dashboard personale (una per utente, IdCompany null)
+        public static readonly string[] RuoliSenzaAzienda = { "SuperUser", "PowerAdmin", "Admin", "DealerPowerAdmin", "DealerAdmin",
+                                                              "FinancialAdvisorPowerAdmin", "FinancialAdvisorAdmin" };
         public const int MaxWidget = 50;
         // chiave del widget, con la dimensione scelta dall'utente se diversa da quella predefinita
         // (ANALISI_INFRASTRUCTURE_DASHBOARD.md): "infrastructure.requests" oppure "infrastructure.requests@medium"
@@ -52,11 +56,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
             {
                 var retVal = new UserDashboardGetOutModel();
 
-                int? idCompany = await AziendaConfigurabile();
-                retVal.Configurabile = idCompany != null;
-                if (idCompany != null)
+                var (configurabile, idCompany) = await AziendaConfigurabile();
+                retVal.Configurabile = configurabile;
+                if (configurabile)
                 {
-                    var riga = _userDashboardRepository.Dashboard(this.CurrentUserId, idCompany.Value);
+                    var riga = _userDashboardRepository.Dashboard(this.CurrentUserId, idCompany);
                     retVal.Configurata = riga != null;
                     retVal.Widgets = riga != null ? Leggi(riga.Widgets) : new List<string>();
                 }
@@ -71,8 +75,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
             {
                 var retVal = new UserDashboardPutOutModel();
 
-                int idCompany = await AziendaConfigurabile()
-                                ?? throw new UserMessageException(InfrastructureMessages.Get("DashboardNotConfigurable"));
+                var (configurabile, idCompany) = await AziendaConfigurabile();
+                if (!configurabile)
+                    throw new UserMessageException(InfrastructureMessages.Get("DashboardNotConfigurable"));
 
                 // chiavi richieste: formato valido, senza doppioni, nell'ordine ricevuto
                 // doppioni controllati sulla chiave (senza la dimensione): vale la prima
@@ -110,18 +115,20 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
             }, isSubProcess);
         }
 
-        // azienda corrente, se l'utente vi lavora con un ruolo che configura la dashboard; altrimenti null
-        private async Task<int?> AziendaConfigurabile()
+        // l'utente puo' configurare la dashboard? Con un ruolo d'azienda: quella dell'azienda corrente;
+        // con un ruolo senza azienda (SuperUser, Admin, centri e studi): quella personale (idCompany null)
+        private async Task<(bool Configurabile, int? IdCompany)> AziendaConfigurabile()
         {
-            if (!int.TryParse(this.CurrentCompany, out int idCompany) || idCompany <= 0)
-                return null;
-
             var user = await _userManager.FindByIdAsync(this.CurrentUserId);
             if (user == null)
-                return null;
-
+                return (false, null);
             var ruoli = await _userManager.GetRolesAsync(user);
-            return ruoli.Any(r => RuoliConfigurabili.Contains(r)) ? idCompany : null;
+
+            if (int.TryParse(this.CurrentCompany, out int idCompany) && idCompany > 0 && ruoli.Any(r => RuoliConfigurabili.Contains(r)))
+                return (true, idCompany);
+            if (ruoli.Any(r => RuoliSenzaAzienda.Contains(r)))
+                return (true, null);
+            return (false, null);
         }
 
         private static List<string> Leggi(string? json)
