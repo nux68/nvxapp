@@ -286,11 +286,15 @@ Standard e Pro sono proposte iniziali: sono parametri.
 
 L'app parte con il solo piano Free (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter, BETA50 e BETA51), ma Standard e Pro restano nel codice. Un campo del SuperUser decide come si mostrano i piani; la scelta non cancella nulla e si può invertire in qualsiasi momento.
 
-**Dati**: tabella `public."BaseConfiguration"` (entità `BaseConfiguration`, `Entities/Public/BaseConfiguration.cs`), **una sola riga** (`Id = 1`: la crea la migration `AddBaseConfiguration` e un vincolo di tabella impedisce altre righe). Ogni nuova configurazione del SuperUser sarà una nuova **colonna tipizzata** con un valore predefinito che lascia il comportamento com'è. Non si usa `AppSetting` (chiave/valore testuale dei parametri tecnici). Prima colonna: `PlansMode` (enum `PlansMode`: `AllPlans = 0` predefinito, `FreeOnly = 1`). Accesso solo con `IBaseConfigurationRepository` (`GetAsync`, `GetPlansModeAsync`, `SetPlansModeAsync`); senza riga vale `AllPlans`.
+**Dati**: tabella `public."BaseConfiguration"` (entità `BaseConfiguration`, `Entities/Public/BaseConfiguration.cs`), **una sola riga** (`Id = 1`: la crea la migration `AddBaseConfiguration` e un vincolo di tabella impedisce altre righe). Ogni nuova configurazione del SuperUser sarà una nuova **colonna tipizzata** con un valore predefinito che lascia il comportamento com'è. Non si usa `AppSetting` (chiave/valore testuale dei parametri tecnici). Prima colonna: `PlansMode` (enum `PlansMode`: `AllPlans = 0` predefinito, `FreeOnly = 1`). Accesso solo con `IBaseConfigurationRepository` (`GetAsync`, `GetPlansModeAsync`, `SetAsync(values)`); senza riga vale `AllPlans`.
+
+**Dati del promotore** (migration `BaseConfigurationPromoter`, 03/12/2026; usati dalle pagine legali pubbliche, ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-quater): colonne facoltative `PromoterName` (nome del promotore/titolare), `ContactEmail`, `PecEmail`, `PromoterAddress` (città/indirizzo), `ProjectStartDate` (data di inizio del progetto) e `ServiceName` (nome del servizio; vuoto = nome del sito nel client). Predefinito: tutte vuote, e le pagine mostrano "in corso di definizione", mai dati inventati. Il servizio le taglia dagli spazi, tratta il vuoto come non impostato e rifiuta (messaggio `BaseConfigurationInvalid`) i testi oltre il massimo (200/200/200/300/100 caratteri) e le email non valide; si modificano nel form di `/superuser` insieme alla modalità piani (stesso Conferma/Annulla).
 
 **API** (`BaseConfigurationController`, servizio `BaseConfigurationService`, modelli in `Infrastructure/BaseConfiguration/Models`, mapper AutoMapper `BaseConfigurationMapper`):
 - `BaseConfigurationGet` e `BaseConfigurationPut`: solo SuperUser (controllo nel servizio dal ruolo del token, mai dal client; messaggio `BaseConfigurationNotAllowed`); il valore deve essere un `PlansMode` definito.
 - `PlansModeGet`: **anonimo**, sola lettura, restituisce solo il numero della modalità (nessun altro campo della configurazione). Lo usano la vetrina, la registrazione e, dopo il login, le pagine delle licenze.
+- `PublicInfoGet`: **anonimo**, sola lettura, restituisce solo i sei dati pubblici del promotore (mai la modalità piani né altro). Lo usa `LegalService` del client per riempire i segnaposto delle pagine legali.
+- `License/FreePlanLimitsGet` (in `LicenseController`/`LicenseService`): **anonimo**, sola lettura, restituisce solo i limiti del piano Free letti da `LicenseSettingsProvider` a ogni richiesta (`Licenze_*_Free` in `AppSetting`: utenti, clienti, spazio, dimensione file, versioni, domande AI al mese, lunghezza risposte, email di notifica; `null` = senza limite). Così la pagina "Cosa include il piano Free" non va mai fuori allineamento quando il SuperUser cambia i valori. Non dipende da `Licenze_Attive`.
 
 **Controlli sul server** (non basta nascondere nel client): con `FreeOnly`
 - `LicenseSubscriptionManager.SubscribeAsync` (unico punto di sottoscrizione, vale anche per la manutenzione e per chi chiama il servizio) rifiuta un piano non Free con `PlansFreeOnly` e ignora il rinnovo automatico richiesto;
@@ -737,7 +741,8 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Sottoscrivi licenza e Gestione licenze con "Solo Free"
 - [x] Vetrina (Home, Funzionalità, Prezzi, menu e piè di pagina) e Registrazione con "Solo Free"
 - [x] Manuale it ed en; build server e client (exit code 0) e `has-pending-model-changes` Public (nessuna modifica pendente)
-- [ ] Prova in esecuzione nel browser (le due modalità, SuperUser che cambia e pagine pubbliche che seguono) e prova della migration su un database con dati
+- [x] Dati del promotore: colonne e migration `BaseConfigurationPromoter`, validazione nel servizio, campi nel form di `/superuser` (it, en), endpoint anonimi `PublicInfoGet` e `FreePlanLimitsGet`, manuale it ed en
+- [ ] Prova in esecuzione nel browser (le due modalità, SuperUser che cambia e pagine pubbliche che seguono) e prova della migration su un database con dati (anche `BaseConfigurationPromoter`)
 - [ ] (AllFunction_Dev, opzionale) `register.vantaggiSoloFree` con "Tutti e sei gli applicativi"
 
 ### Disdetta di una licenza (§15.8)

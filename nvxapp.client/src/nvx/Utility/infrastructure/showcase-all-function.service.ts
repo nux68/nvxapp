@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { Routes } from '@angular/router';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { MainMenuItem } from './main-menu.service';
 import { ShowcaseContenutiRidefiniti, voceShowcase } from './showcase.model';
 import { AmbitoLicenza } from '../../ClientServer-Service/Infrastructure/License/Models/license-model';
@@ -17,7 +17,15 @@ export class ShowcaseAllFunctionService {
   constructor(private transloco?: TranslocoService) { }
 
   public get Pages(): MainMenuItem[] { return []; }
-  public getRoutes(): Routes { return []; }
+  // /about e /contact della vetrina generica sono sostituite dalle pagine legali (/legal/about, /legal/contact): le vecchie
+  // rotte restano come reindirizzamento, cosi' i collegamenti esistenti continuano a funzionare
+  public getRoutes(): Routes {
+    const verso = (url: string): CanActivateFn => () => inject(Router).createUrlTree([url]);
+    return [
+      { path: 'about', children: [], canActivate: [verso('/legal/about')] },
+      { path: 'contact', children: [], canActivate: [verso('/legal/contact')] }
+    ];
+  }
 
   // testi tradotti: calcolati una volta, il cambio lingua ricarica la pagina
   private contenuti?: ShowcaseContenutiRidefiniti;
@@ -197,6 +205,21 @@ export class ShowcaseAllFunctionService {
           { icon: 'happy-outline', title: t('about.valori.semplice.title'), text: t('about.valori.semplice.text') },
           { icon: 'git-merge-outline', title: t('about.valori.integrato.title'), text: t('about.valori.integrato.text') },
           { icon: 'chatbubbles-outline', title: t('about.valori.vicino.title'), text: t('about.valori.vicino.text') }
+        ]
+      },
+      // la pagina Contatti e' /legal/contact (dati del promotore dalla configurazione di base): niente recapiti fissi nella vetrina
+      contact: { titolo: '', sottotitolo: '', email: '', telefono: '', indirizzo: '', orari: '', testoModulo: '' },
+      // applicativi inclusi nel piano Free, mostrati in /legal/freePlan con collegamento alla loro sezione di /features
+      freePlan: {
+        titolo: t('freePlan.titolo'),
+        intro: t('freePlan.intro'),
+        applicativi: [
+          { icon: 'calendar-clear-outline', title: t('features.gruppi.presenze.titolo'), text: t('features.gruppi.presenze.sottotitolo'), ambito: AmbitoLicenza.AttendanceTracking },
+          { icon: 'git-network-outline', title: t('features.gruppi.crm.titolo'), text: t('features.gruppi.crm.sottotitolo'), ambito: AmbitoLicenza.Crm },
+          { icon: 'documents-outline', title: t('features.gruppi.documentale.titolo'), text: t('features.gruppi.documentale.sottotitolo'), ambito: AmbitoLicenza.DocumentManagement },
+          { icon: 'id-card-outline', title: t('features.gruppi.risorseUmane.titolo'), text: t('features.gruppi.risorseUmane.sottotitolo'), ambito: AmbitoLicenza.HumanResources },
+          { icon: 'shield-checkmark-outline', title: t('features.gruppi.compliance.titolo'), text: t('features.gruppi.compliance.sottotitolo'), ambito: AmbitoLicenza.Compliance },
+          { icon: 'cube-outline', title: t('features.gruppi.risorseAziendali.titolo'), text: t('features.gruppi.risorseAziendali.sottotitolo'), ambito: AmbitoLicenza.Assets }
         ]
       },
       register: {

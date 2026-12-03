@@ -4,5 +4,11 @@
       <a (click)="vai(v.url)">{{ showcaseService.TitoloVoce(v) | transloco }}</a>
     }
   </nav>
+  <!-- collegamenti alle pagine legali e informative (BETA62): elenco in legal-documents.ts -->
+  <nav class="nvx-sc-footer-legal" [attr.aria-label]="'legal.footer.label' | transloco">
+    @for (d of documenti; track d.id) {
+      <a (click)="vai(urlOf(d.id))">{{ 'legal.pages.' + d.id | transloco }}</a>
+    }
+  </nav>
   <div>© {{ anno }} {{ showcaseService.Contenuti.brand.nome }} · {{ showcaseService.Contenuti.brand.slogan }}</div>
 </footer>

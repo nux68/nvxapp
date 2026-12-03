@@ -8,7 +8,7 @@
 >
 > Documenti collegati: `ANALISI_INFRASTRUCTURE_PUBBLICAZIONE.md` (VPS, ambienti, backup, sicurezza del server, di seguito **PUBBLICAZIONE**), `ANALISI_INFRASTRUCTURE_SICUREZZA.md` (rilievi `SIC-xx`, di seguito **SICUREZZA**), `ANALISI_INFRASTRUCTURE_DOCKER.md`.
 
-**Stato al 03/12/2026: 0 punti su 69 svolti.** Tabella di stato e checklist in fondo (§12).
+**Stato al 03/12/2026: 21 punti su 69 svolti.** Tabella di stato e checklist in fondo (§12).
 
 ---
 
@@ -211,6 +211,14 @@ Tutte le pagine e le informazioni che un'azienda (e il suo consulente o DPO) cer
 | **Novità e stato del servizio** | Elenco delle modifiche, lavori in corso, interruzioni | BETA24, BETA26 |
 | **Accessibilità** ⚖️ | Verificare se la dichiarazione di accessibilità è dovuta (European Accessibility Act, esenzioni per le microimprese) e in ogni caso indicare come segnalare problemi | BETA61 |
 
+**Dove sono le pagine e come si aggiornano** (03/12/2026, Infrastructure_Dev: valgono uguali in tutti i rami)
+- **Rotte**: `/legal` (elenco di tutti i documenti) e `/legal/<id>` (una pagina), pubbliche anche dopo il login (non hanno la guardia dello showcase). Id: `about`, `contact`, `privacy`, `cookies`, `terms`, `dpa`, `subprocessors`, `ai`, `retention`, `rights`, `employeeNotice`, `security`, `freePlan`, `faq`, `accessibility`. Una sola pagina Angular (`legal-page`) le mostra tutte.
+- **Testi**: in `nvxapp.client/src/assets/legal/it.json` e `en.json` (chiave = id), caricati solo quando si apre una pagina legale. Scelta motivata: testi lunghi, rivedibili da un consulente senza toccare l'interfaccia, senza appesantire il caricamento delle traduzioni dell'app. Struttura: `intro` e `sections` (titolo, paragrafi, elenco, tabella, blocco `limits`); nei testi, `{promotore}`, `{email}`, `{pec}`, `{indirizzo}`, `{dataInizio}`, `{servizio}` e i limiti del Free (`{domandeAI}`, ...) sono segnaposto, e `[testo](/legal/id)` è un collegamento. I titoli (piè di pagina, menu, elenco) sono nelle traduzioni `legal.pages.<id>`.
+- **Versione e data**: in un solo punto, `nvxapp.client/src/nvx/Utility/infrastructure/legal-documents.ts` (`LEGAL_VERSION`, `LEGAL_UPDATED`, oppure versione/data propria di un documento); compaiono in testa a ogni pagina. Lo stesso file elenca i documenti e dice quali mostrano l'avviso "testo in revisione" (`review`, tolto con `LEGAL_SHOW_REVIEW_NOTICE = false` dopo la verifica del consulente).
+- **Dati del promotore**: colonne di `BaseConfiguration` (nome, nome del servizio, email, PEC, indirizzo, data di inizio), modificabili dal SuperUser in `/superuser`, lette senza login da `BaseConfiguration/PublicInfoGet`. Campo vuoto = "in corso di definizione". Vedi ANALISI_INFRASTRUCTURE_LICENZE.md §5.3.
+- **Limiti del Free**: letti senza login da `License/FreePlanLimitsGet` (valori `Licenze_*_Free`), mai scritti nei testi.
+- **Collegamenti**: piè di pagina della vetrina (`app-showcase-footer`), registrazione (sotto la casella di accettazione: condizioni, informativa e DPA), app dopo il login (sezione Assistenza, voce "Informative e documenti legali").
+
 ## 10-quinquies. Cookie, archiviazione del browser e conferme sul trattamento (verifica del 03/12/2026)
 
 **Cookie: nessuno.** Nel client non c'è `document.cookie` e il server non imposta cookie (niente autenticazione a cookie, sessioni o antiforgery); il token di accesso resta solo in memoria. Non ci sono statistiche, pixel pubblicitari, font esterni o reCAPTCHA (`index.html` non carica risorse esterne).
@@ -259,15 +267,15 @@ Oggi la registrazione dell'azienda ha la casella `AccettaCondizioni`, ma il serv
 |---|---|---|
 | Decisioni e consulenze | BETA1–BETA5 | 0 |
 | Testi del sito | BETA6–BETA10 | 0 |
-| Privacy e documenti legali | BETA11–BETA20 | 0 |
-| Identità e contatti | BETA21–BETA26 | 0 |
-| Sicurezza | BETA27–BETA31 | 0 |
+| Privacy e documenti legali | BETA11–BETA20 | 5 |
+| Identità e contatti | BETA21–BETA26 | 1 |
+| Sicurezza | BETA27–BETA31 | 1 |
 | Avvio della beta | BETA32–BETA36 | 0 |
 | Fine del rodaggio | BETA37–BETA38 | 0 |
-| Spunti da aNotepad (§10-bis) | BETA39–BETA42 | 0 |
-| Offerta Free (§10-ter) | BETA43–BETA54 | 0 |
-| Documentazione di contorno (§10-quater) | BETA55–BETA63 | 0 |
-| Cookie e conferme sul trattamento (§10-quinquies) | BETA64–BETA69 | 0 |
+| Spunti da aNotepad (§10-bis) | BETA39–BETA42 | 2 |
+| Offerta Free (§10-ter) | BETA43–BETA54 | 3 |
+| Documentazione di contorno (§10-quater) | BETA55–BETA63 | 8 |
+| Cookie e conferme sul trattamento (§10-quinquies) | BETA64–BETA69 | 1 |
 
 ### CHECKLIST
 
@@ -286,11 +294,11 @@ Testi del sito (Infrastructure_Dev, `it.json`/`en.json` e vetrina)
 - [ ] **BETA10** Indicatore "Beta" visibile nel sito e nell'app.
 
 Privacy e documenti legali
-- [ ] **BETA11** ⚖️ Informativa privacy del sito e dell'app (pagina pubblica, it/en).
-- [ ] **BETA12** Verifica di cookie e archiviazione del browser; cookie policy e banner solo se servono.
-- [ ] **BETA13** ⚖️ Condizioni d'uso della beta (§6), accettate al primo accesso con data e versione salvate.
-- [ ] **BETA14** ⚖️ Modello di DPA (nomina a responsabile, art. 28) da far firmare a ogni azienda pilota.
-- [ ] **BETA15** Elenco pubblico dei sub-responsabili (hosting, email, AI, backup).
+- [x] **BETA11** ⚖️ Informativa privacy del sito e dell'app (pagina pubblica, it/en). _(pagina creata, testo da far verificare al consulente, 03/12/2026: `/legal/privacy`)_
+- [x] **BETA12** Verifica di cookie e archiviazione del browser; cookie policy e banner solo se servono. _(pagina `/legal/cookies` creata il 03/12/2026: nessun cookie, nessun banner; voci di localStorage e IndexedDB elencate come da §10-quinquies)_
+- [x] **BETA13** ⚖️ Condizioni d'uso della beta (§6), accettate al primo accesso con data e versione salvate. _(pagina creata, testo da far verificare al consulente, 03/12/2026: `/legal/terms`; il salvataggio dell'accettazione con data e versione resta in BETA64)_
+- [x] **BETA14** ⚖️ Modello di DPA (nomina a responsabile, art. 28) da far firmare a ogni azienda pilota. _(pagina creata, testo da far verificare al consulente, 03/12/2026: `/legal/dpa`; la versione da firmare si fornisce su richiesta, non esiste ancora come file)_
+- [x] **BETA15** Elenco pubblico dei sub-responsabili (hosting, email, AI, backup). _(pagina `/legal/subprocessors` creata il 03/12/2026: hosting (fornitore da completare), Brevo, DeepSeek, OpenStreetMap, voce del browser; nessun backup esterno dichiarato)_
 - [ ] **BETA16** Registro dei trattamenti come responsabile (art. 30 par. 2).
 - [ ] **BETA17** Procedura scritta per le violazioni di dati.
 - [ ] **BETA18** Scelta del fornitore AI per la beta (D3) e relativa configurazione.
@@ -298,7 +306,7 @@ Privacy e documenti legali
 - [ ] **BETA20** Procedura di cancellazione a fine beta o su richiesta (cancellazione fisica già presente: documentarla).
 
 Identità e contatti
-- [ ] **BETA21** Pagina "Chi siamo" con promotore, storia e stato beta.
+- [x] **BETA21** Pagina "Chi siamo" con promotore, storia e stato beta. _(pagina `/legal/about` creata il 03/12/2026; la motivazione del progetto è generica, da personalizzare)_
 - [ ] **BETA22** Email sul dominio del sito ed eventuale PEC.
 - [ ] **BETA23** Canale di assistenza (ticket) con tempi di risposta dichiarati.
 - [ ] **BETA24** Pagina delle novità (changelog).
@@ -310,7 +318,7 @@ Sicurezza
 - [ ] **BETA28** Login precompilato e utenti di prova disattivati in produzione.
 - [ ] **BETA29** Verifica in due passaggi almeno per gli amministratori (verificare se esiste).
 - [ ] **BETA30** Backup cifrati fuori dal VPS e prova di ripristino (PUBBLICAZIONE).
-- [ ] **BETA31** Pagina "Sicurezza e dati" in parole semplici.
+- [x] **BETA31** Pagina "Sicurezza e dati" in parole semplici. _(pagina creata, testo da far verificare al consulente, 03/12/2026: `/legal/security`; non promette backup)_
 
 Avvio della beta
 - [ ] **BETA32** Scelta delle aziende pilota e dei referenti.
@@ -325,9 +333,9 @@ Fine del rodaggio
 
 Spunti da aNotepad (§10-bis)
 - [ ] **BETA39** Azienda dimostrativa con dati fittizi, raggiungibile dal sito con "Prova la demo" (sola lettura o azzerata ogni notte).
-- [ ] **BETA40** Data di ultimo aggiornamento e versione in testa a privacy, condizioni della beta e DPA.
+- [x] **BETA40** Data di ultimo aggiornamento e versione in testa a privacy, condizioni della beta e DPA. _(03/12/2026: versione e data in testa a tutte le pagine legali, definite in un unico punto, `legal-documents.ts`)_
 - [ ] **BETA41** Esportazione dei dati e richiesta di cancellazione completa fatte da sé dall'amministratore dell'azienda, nell'app.
-- [ ] **BETA42** Pagina "Cosa include la beta e cosa succede dopo".
+- [x] **BETA42** Pagina "Cosa include la beta e cosa succede dopo". _(pagina `/legal/freePlan` creata il 03/12/2026 ("Cosa include il piano Free"): limiti letti dal server, promessa del preavviso di 90 giorni)_
 
 Offerta Free (§10-ter)
 - [ ] **BETA43** (Doc) Confermare l'offerta Free del §10-ter e la decisione D8.
@@ -344,20 +352,20 @@ Offerta Free (§10-ter)
 - [ ] **BETA54** Copia di sicurezza interna dell'intero server, non promessa ai clienti Free.
 
 Documentazione di contorno (§10-quater)
-- [ ] **BETA55** Pagina "Contatti e note legali" con recapiti del promotore e spiegazione del servizio gratuito senza partita IVA.
-- [ ] **BETA56** ⚖️ Pagina "Come usiamo l'intelligenza artificiale": l'AI interpreta solo i testi, dati inviati, fornitore e paese, niente addestramento (verificato sui termini del fornitore), come spegnerla, limiti del Free.
-- [ ] **BETA57** Pagina "Conservazione e cancellazione dei dati".
-- [ ] **BETA58** Pagina "Diritti dei dipendenti e degli interessati".
-- [ ] **BETA59** Pagina o sezione sui limiti del piano Free e su cosa succede quando si raggiungono.
-- [ ] **BETA60** Pagina "Domande frequenti".
-- [ ] **BETA61** ⚖️ Verifica dell'obbligo di dichiarazione di accessibilità e modo per segnalare problemi.
-- [ ] **BETA62** Piè di pagina del sito e dell'app con i collegamenti a tutte le pagine di contorno, anche nella pagina di registrazione.
-- [ ] **BETA63** ⚖️ Modello di informativa per i dipendenti, con l'avviso sui controlli a distanza (art. 4 dello Statuto dei lavoratori).
+- [x] **BETA55** Pagina "Contatti e note legali" con recapiti del promotore e spiegazione del servizio gratuito senza partita IVA. _(pagina `/legal/contact` creata il 03/12/2026; dati del promotore parametrici)_
+- [x] **BETA56** ⚖️ Pagina "Come usiamo l'intelligenza artificiale": l'AI interpreta solo i testi, dati inviati, fornitore e paese, niente addestramento (verificato sui termini del fornitore), come spegnerla, limiti del Free. _(pagina creata, testo da far verificare al consulente, 03/12/2026: `/legal/ai`; resta da verificare sui termini di DeepSeek se i testi servono per l'addestramento (oggi non garantito))_
+- [x] **BETA57** Pagina "Conservazione e cancellazione dei dati". _(pagina `/legal/retention` creata il 03/12/2026: cancellazione fisica, registro della cancellazione, nessuna promessa di backup)_
+- [x] **BETA58** Pagina "Diritti dei dipendenti e degli interessati". _(pagina `/legal/rights` creata il 03/12/2026)_
+- [x] **BETA59** Pagina o sezione sui limiti del piano Free e su cosa succede quando si raggiungono. _(pagina `/legal/freePlan` creata il 03/12/2026: limiti letti dal server (`FreePlanLimitsGet`), cosa succede al limite)_
+- [x] **BETA60** Pagina "Domande frequenti". _(pagina `/legal/faq` creata il 03/12/2026)_
+- [ ] **BETA61** ⚖️ Verifica dell'obbligo di dichiarazione di accessibilità e modo per segnalare problemi. _(pagina `/legal/accessibility` creata il 03/12/2026 con il modo per segnalare i problemi; la verifica dell'obbligo di dichiarazione resta ⚖️ da fare)_
+- [x] **BETA62** Piè di pagina del sito e dell'app con i collegamenti a tutte le pagine di contorno, anche nella pagina di registrazione. _(03/12/2026: piè di pagina della vetrina (`app-showcase-footer`) con tutti i collegamenti; nella registrazione sotto la casella di accettazione; nell'app voce "Informative e documenti legali" della sezione Assistenza)_
+- [x] **BETA63** ⚖️ Modello di informativa per i dipendenti, con l'avviso sui controlli a distanza (art. 4 dello Statuto dei lavoratori). _(pagina creata, testo da far verificare al consulente, 03/12/2026: `/legal/employeeNotice`, con l'avviso sull'art. 4 dello Statuto dei lavoratori)_
 
 Cookie e conferme sul trattamento (§10-quinquies)
 - [ ] **BETA64** Salvataggio dell'accettazione di condizioni, informativa e DPA alla registrazione (data, versione, utente), con nuova accettazione quando la versione cambia.
 - [ ] **BETA65** Presa visione dell'informativa dell'azienda al primo accesso di ogni utente, con data salvata.
-- [ ] **BETA66** OpenStreetMap (mappe e Nominatim) nell'informativa e tra i fornitori; verifica delle regole d'uso o scelta di un'alternativa.
-- [ ] **BETA67** Riconoscimento vocale del browser (Google in Chrome) spiegato nella pagina sull'AI e sulla voce e tra i fornitori.
+- [ ] **BETA66** OpenStreetMap (mappe e Nominatim) nell'informativa e tra i fornitori; verifica delle regole d'uso o scelta di un'alternativa. _(dichiarato il 03/12/2026 in `/legal/subprocessors`, `/legal/privacy` e `/legal/cookies`; resta la verifica delle regole d'uso di tile e Nominatim)_
+- [x] **BETA67** Riconoscimento vocale del browser (Google in Chrome) spiegato nella pagina sull'AI e sulla voce e tra i fornitori. _(03/12/2026: spiegato in `/legal/ai`, `/legal/subprocessors` e `/legal/privacy`)_
 - [ ] **BETA68** Spiegazione nell'app prima della richiesta dei permessi di posizione e microfono.
 - [ ] **BETA69** Casella separata e facoltativa per le comunicazioni commerciali, solo se ci sarà una newsletter.

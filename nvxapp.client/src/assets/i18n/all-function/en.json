@@ -874,6 +874,10 @@
           }
         }
       },
+      "freePlan": {
+        "titolo": "Applications included",
+        "intro": "The Free plan includes all the applications below. Pick one to see what it lets you do."
+      },
       "register": {
         "titolo": "Register your company",
         "sottotitolo": "Try every application for free.",
@@ -882,7 +886,7 @@
           "attiva": "Immediate activation",
           "nessunaCarta": "No credit card"
         },
-        "condizioni": "By signing up you accept the terms of service.",
+        "condizioni": "I accept the terms of use, the privacy notice and the data processing agreement (DPA)",
         "inviata": "Request sent: check your email to confirm.",
         "confermaTitolo": "Email confirmation",
         "esito": "Your company is ready: you can log in."
