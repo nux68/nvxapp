@@ -103,6 +103,13 @@ export class LegalPageComponent implements OnInit, OnDestroy {
   /** con "Tutti i piani" la pagina del Free rimanda ai prezzi; con "Solo Free" nessun riferimento ad altri piani */
   public get showPlansLink(): boolean { return this.doc?.id === 'freePlan' && !this.showcaseService.FreeOnly; }
 
+  /** applicativi inclusi nel piano Free, se la vetrina del ramo li definisce (punto di estensione: ShowcaseContenuti.freePlan) */
+  public get freePlanApps() { return this.doc?.id === 'freePlan' ? this.showcaseService.Contenuti.freePlan : undefined; }
+
+  public vaiFunzioni(ambito: number): void {
+    this.navCtrl.navigateForward('/features', { queryParams: { ambito } });
+  }
+
   public vai(url: string): void {
     this.navCtrl.navigateForward(url);
   }
