@@ -143,6 +143,25 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                 });
 
             migrationBuilder.CreateTable(
+                name: "Dip_GG_RichiestaOffline",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdDispositivo = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    IdDip_GG_Richiesta = table.Column<int>(type: "integer", nullable: true),
+                    DataRicezione = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Dip_GG_RichiestaOffline", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Dip_TimbraturaPin",
                 columns: table => new
                 {
@@ -1481,6 +1500,7 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                     IdDip_GG_Timbratura = table.Column<int>(type: "integer", nullable: false),
                     IdDip_RapportoLavoro = table.Column<int>(type: "integer", nullable: false),
                     IdAz_Sedi = table.Column<int>(type: "integer", nullable: true),
+                    IdAz_SediReparto = table.Column<int>(type: "integer", nullable: true),
                     Origine = table.Column<int>(type: "integer", nullable: false),
                     Differita = table.Column<bool>(type: "boolean", nullable: false),
                     DataDispositivo = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
@@ -1492,6 +1512,8 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                     EsitoGeofence = table.Column<int>(type: "integer", nullable: false),
                     QrSlot = table.Column<long>(type: "bigint", nullable: true),
                     IdAspNetUsers_Operatore = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true),
+                    IdDispositivo = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                    Anomalia = table.Column<int>(type: "integer", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
@@ -1499,6 +1521,11 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Dip_GG_TimbraturaInfo", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Dip_GG_TimbraturaInfo_Az_SediReparto_IdAz_SediReparto",
+                        column: x => x.IdAz_SediReparto,
+                        principalTable: "Az_SediReparto",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Dip_GG_TimbraturaInfo_Az_Sedi_IdAz_Sedi",
                         column: x => x.IdAz_Sedi,
@@ -1911,6 +1938,12 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                 column: "IdDip_RapportoLavoro");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Dip_GG_RichiestaOffline_IdDispositivo",
+                table: "Dip_GG_RichiestaOffline",
+                column: "IdDispositivo",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Dip_GG_TimbraturaInfo_IdAz_Sedi_QrSlot_IdDip_RapportoLavoro",
                 table: "Dip_GG_TimbraturaInfo",
                 columns: new[] { "IdAz_Sedi", "QrSlot", "IdDip_RapportoLavoro" },
@@ -1918,10 +1951,22 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                 filter: "\"QrSlot\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Dip_GG_TimbraturaInfo_IdAz_SediReparto",
+                table: "Dip_GG_TimbraturaInfo",
+                column: "IdAz_SediReparto");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Dip_GG_TimbraturaInfo_IdDip_GG_Timbratura",
                 table: "Dip_GG_TimbraturaInfo",
                 column: "IdDip_GG_Timbratura",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Dip_GG_TimbraturaInfo_IdDip_RapportoLavoro_IdDispositivo",
+                table: "Dip_GG_TimbraturaInfo",
+                columns: new[] { "IdDip_RapportoLavoro", "IdDispositivo" },
+                unique: true,
+                filter: "\"IdDispositivo\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Dip_GG_Timbrature_IdAz_SubCommessaAttivita",
@@ -2011,9 +2056,9 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                 columns: new[] { "IdAz_SediReparto", "Data" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Dip_Turno_IdDip_RapportoLavoro_Data",
+                name: "IX_Dip_Turno_IdDip_RapportoLavoro_Data_IdPar_Turno",
                 table: "Dip_Turno",
-                columns: new[] { "IdDip_RapportoLavoro", "Data" },
+                columns: new[] { "IdDip_RapportoLavoro", "Data", "IdPar_Turno" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -2301,6 +2346,9 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
 
             migrationBuilder.DropTable(
                 name: "Dip_GG_Result");
+
+            migrationBuilder.DropTable(
+                name: "Dip_GG_RichiestaOffline");
 
             migrationBuilder.DropTable(
                 name: "Dip_GG_TimbraturaInfo");
