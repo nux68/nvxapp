@@ -240,6 +240,11 @@ export class MainMenuService implements iMainMenuService {
 
   }
 
+  // sezione "Monitoraggio" (solo Infrastructure): SuperUser, PowerAdmin e Admin
+  public get Pages4Monitoring(): MainMenuItem[] {
+    return this.forInfrastructure(this.mainMenuInfrastructureService.Pages4Monitoring);
+  }
+
   // sezione "Assistenza": voci di Infrastructure (ticket, documentazione, manuale delle funzioni base) e voci dei rami
   // applicativi (es. il loro manuale), queste solo con l'applicativo attivo
   public get Pages4Support(): MainMenuItem[] {
