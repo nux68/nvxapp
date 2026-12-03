@@ -1645,4 +1645,24 @@ The statement is attached.</value>
     <value>Only the Free plan is available at the moment: you cannot subscribe to another plan.</value>
     <comment>licenze, modalita piani solo Free</comment>
   </data>
+  <data name="LicenseForcingSubjectRequired" xml:space="preserve">
+    <value>Specify a company or a firm.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingNotFound" xml:space="preserve">
+    <value>Licence not found.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingNoteTooLong" xml:space="preserve">
+    <value>The override note can be at most {0} characters long.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingCancelled" xml:space="preserve">
+    <value>A cancelled licence cannot be overridden.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingAlreadyPro" xml:space="preserve">
+    <value>The licence is already Pro: no override needed.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
 </root>

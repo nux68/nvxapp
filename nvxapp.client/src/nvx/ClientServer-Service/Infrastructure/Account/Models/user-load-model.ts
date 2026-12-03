@@ -55,6 +55,8 @@ export class UserLicenseFunctionModel {
   public application!: ApplicationType;
   // null = nessuna licenza valida
   public livello: LivelloLicenza | null = null;
+  // licenza forzata a Pro dal SuperUser (§5.4): livello e' gia' Pro
+  public forzata: boolean = false;
   public stato: StatoLicenza = StatoLicenza.NotSubscribed;
   public maxUtenti: number | null = null;
   public maxClienti: number | null = null;
