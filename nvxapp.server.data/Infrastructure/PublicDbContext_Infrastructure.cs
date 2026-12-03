@@ -35,6 +35,8 @@ namespace nvxapp.server.data.Infrastructure
         // riepilogo AI periodico (INF-AI)
         public DbSet<Riepilogo> Riepilogo { get; set; }
         public DbSet<CompanyRegistrationRequest> CompanyRegistrationRequest { get; set; }
+        // accettazioni e prese visione di condizioni, informativa e DPA (BETA64, BETA65)
+        public DbSet<LegalAcceptance> LegalAcceptance { get; set; }
 
         public DbSet<Dealer> Dealer { get; set; }
         public DbSet<UserDealer> UserDealer { get; set; }
@@ -94,6 +96,7 @@ namespace nvxapp.server.data.Infrastructure
             Gen_UserDashboard(modelBuilder);
             Gen_ServiziComuni(modelBuilder);
             Gen_CompanyRegistrationRequest(modelBuilder);
+            Gen_LegalAcceptance(modelBuilder);
             Gen_Ticket(modelBuilder);
             Gen_Document(modelBuilder);
             Gen_DeletionLog(modelBuilder);
@@ -185,6 +188,10 @@ namespace nvxapp.server.data.Infrastructure
             - Licenze_MaxFileMB_*     : dimensione massima di un file in MB (Documentale: Free 5, Standard 25, Pro 100; vuoto = illimitata)
             - Licenze_MaxTokenRisposta_*: lunghezza massima delle risposte AI in token (Free 800, Standard 2000, Pro illimitata = predefinito del fornitore)
             - Licenze_MaxVersioni_*   : versioni massime per documento (Documentale: Free 3, Standard 10, Pro illimitate)
+            - Licenze_MaxSedi_*       : sedi dell'azienda (Free 2, Standard 10, Pro illimitate; vuoto = illimitate) (§5.2)
+            - Licenze_MaxReparti_*    : reparti dell'azienda (Free 5, Standard 30, Pro illimitati)
+            - Licenze_MaxDipendentiSenzaAccesso_*: dipendenti in anagrafica senza utente collegato (Free 25, Standard 100, Pro illimitati)
+            - Licenze_GiorniExport_*  : giorni dopo i quali si cancellano i file degli export generati (Free 7, Standard 30, Pro 90; vuoto = mai)
             - Licenze_GraceGiorni     : giorni dopo la scadenza in cui la licenza vale ancora (si avvisa ma non si blocca)
             - Licenze_AvvisoGiorni    : giorni prima della scadenza in cui parte l'avviso
          Cancellazioni: gli abbonamenti spariscono con l'azienda o lo studio, i listini con il centro; i pagamenti restano.
@@ -214,6 +221,18 @@ namespace nvxapp.server.data.Infrastructure
         public const string Key_LicenzeMaxTokenRispostaFree = "Licenze_MaxTokenRisposta_Free";
         public const string Key_LicenzeMaxTokenRispostaStandard = "Licenze_MaxTokenRisposta_Standard";
         public const string Key_LicenzeMaxTokenRispostaPro = "Licenze_MaxTokenRisposta_Pro";
+        public const string Key_LicenzeMaxSediFree = "Licenze_MaxSedi_Free";
+        public const string Key_LicenzeMaxSediStandard = "Licenze_MaxSedi_Standard";
+        public const string Key_LicenzeMaxSediPro = "Licenze_MaxSedi_Pro";
+        public const string Key_LicenzeMaxRepartiFree = "Licenze_MaxReparti_Free";
+        public const string Key_LicenzeMaxRepartiStandard = "Licenze_MaxReparti_Standard";
+        public const string Key_LicenzeMaxRepartiPro = "Licenze_MaxReparti_Pro";
+        public const string Key_LicenzeMaxDipendentiSenzaAccessoFree = "Licenze_MaxDipendentiSenzaAccesso_Free";
+        public const string Key_LicenzeMaxDipendentiSenzaAccessoStandard = "Licenze_MaxDipendentiSenzaAccesso_Standard";
+        public const string Key_LicenzeMaxDipendentiSenzaAccessoPro = "Licenze_MaxDipendentiSenzaAccesso_Pro";
+        public const string Key_LicenzeGiorniExportFree = "Licenze_GiorniExport_Free";
+        public const string Key_LicenzeGiorniExportStandard = "Licenze_GiorniExport_Standard";
+        public const string Key_LicenzeGiorniExportPro = "Licenze_GiorniExport_Pro";
         public const string Key_LicenzeGraceGiorni = "Licenze_GraceGiorni";
         public const string Key_LicenzeAvvisoGiorni = "Licenze_AvvisoGiorni";
 
@@ -339,6 +358,18 @@ namespace nvxapp.server.data.Infrastructure
                 new AppSetting { Key = Key_LicenzeMaxTokenRispostaFree, Value = "800" },
                 new AppSetting { Key = Key_LicenzeMaxTokenRispostaStandard, Value = "2000" },
                 new AppSetting { Key = Key_LicenzeMaxTokenRispostaPro, Value = "" },
+                new AppSetting { Key = Key_LicenzeMaxSediFree, Value = "2" },
+                new AppSetting { Key = Key_LicenzeMaxSediStandard, Value = "10" },
+                new AppSetting { Key = Key_LicenzeMaxSediPro, Value = "" },
+                new AppSetting { Key = Key_LicenzeMaxRepartiFree, Value = "5" },
+                new AppSetting { Key = Key_LicenzeMaxRepartiStandard, Value = "30" },
+                new AppSetting { Key = Key_LicenzeMaxRepartiPro, Value = "" },
+                new AppSetting { Key = Key_LicenzeMaxDipendentiSenzaAccessoFree, Value = "25" },
+                new AppSetting { Key = Key_LicenzeMaxDipendentiSenzaAccessoStandard, Value = "100" },
+                new AppSetting { Key = Key_LicenzeMaxDipendentiSenzaAccessoPro, Value = "" },
+                new AppSetting { Key = Key_LicenzeGiorniExportFree, Value = "7" },
+                new AppSetting { Key = Key_LicenzeGiorniExportStandard, Value = "30" },
+                new AppSetting { Key = Key_LicenzeGiorniExportPro, Value = "90" },
                 new AppSetting { Key = Key_LicenzeGraceGiorni, Value = "7" },
                 new AppSetting { Key = Key_LicenzeAvvisoGiorni, Value = "10" });
         }
@@ -442,7 +473,25 @@ namespace nvxapp.server.data.Infrastructure
             {
                 entity.ToTable("BaseConfiguration", Schema, t => t.HasCheckConstraint("CK_BaseConfiguration_SingleRow", "\"Id\" = 1"));
                 entity.HasKey(e => e.Id);
+                entity.Property(e => e.DiskAlertThresholdPercent).HasDefaultValue(Entities.Public.BaseConfiguration.DiskAlertThresholdDefault);
                 entity.HasData(new BaseConfiguration { Id = Entities.Public.BaseConfiguration.SingleId, PlansMode = PlansMode.AllPlans });
+            });
+        }
+
+        /*
+         Accettazioni e prese visione dei documenti legali (BETA64, BETA65): spariscono con l'utente e con l'azienda.
+         Indici: per azienda (accettazioni di Condizioni e DPA) e per utente (presa visione dell'informativa).
+        */
+        private void Gen_LegalAcceptance(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<LegalAcceptance>(entity =>
+            {
+                entity.ToTable("LegalAcceptance", Schema);
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => new { e.IdAspNetUsers, e.Document, e.Version });
+                entity.HasIndex(e => new { e.IdCompany, e.Document, e.Version });
+                entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.IdAspNetUsers).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne<Company>().WithMany().HasForeignKey(e => e.IdCompany).OnDelete(DeleteBehavior.Cascade);
             });
         }
 

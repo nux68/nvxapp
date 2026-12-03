@@ -1,0 +1,47 @@
+<app-page-toolbar [title]="Title"
+  [showFilter]="ShowFilter"
+  [showBreadcrumbs]="false">
+</app-page-toolbar>
+
+<ion-content [fullscreen]="true">
+
+  <ion-card>
+    <ion-card-content>
+
+      @if (pending) {
+        <ion-item class="nvx-item-4-title">
+          <ion-label class="ion-text-wrap">
+            {{ (pending.mode === Mode.Acceptance ? 'pages.legalAccept.introAcceptance' : 'pages.legalAccept.introReceipt') | transloco }}
+          </ion-label>
+        </ion-item>
+        @if (pending.mode === Mode.Receipt) {
+          <ion-note class="nvx-nota-disabled">{{ 'pages.legalAccept.receiptNote' | transloco }}</ion-note>
+        }
+
+        <form [formGroup]="_editForm">
+          @for (doc of pending.documents; track doc.id) {
+            <ion-item lines="none">
+              <ion-label class="ion-text-wrap">
+                <h3>{{ titleOf(doc.id) }}</h3>
+                <p>{{ 'pages.legalAccept.version' | transloco: { version: doc.version, date: updatedOf(doc) } }}
+                  &middot; <a class="nvx-legal-link" (click)="apri(doc.id)">{{ 'pages.legalAccept.open' | transloco }}</a></p>
+              </ion-label>
+            </ion-item>
+            <ion-item lines="full">
+              <ion-checkbox [formControlName]="doc.id" labelPlacement="end" justify="start">
+                <span class="ion-text-wrap">{{ checkLabel(doc.id) }}</span>
+              </ion-checkbox>
+            </ion-item>
+          }
+        </form>
+        <ion-note class="nvx-nota-disabled">{{ 'pages.legalAccept.exitNote' | transloco }}</ion-note>
+      }
+
+      <br />
+
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
+
+<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>

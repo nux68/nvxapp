@@ -436,6 +436,7 @@
     },
     "register": {
       "title": "Registration",
+      "signupsClosed": "New sign-ups are temporarily closed. Please try again later.",
       "checkMail": "Check your inbox",
       "sentToPrefix": "Email sent to",
       "sentToSuffix": ". The link is valid for {{hours}} hours; if you can't find it, check your spam folder too.",
@@ -849,6 +850,16 @@
       "pecEmail": "Certified email (PEC, optional)",
       "promoterAddress": "City / address",
       "projectStartDate": "Project start date",
+      "protections": "Operator protections",
+      "protectionsNote": "Controls to keep the server costs and space under control while the free plan is offered.",
+      "signupsClosed": "Close new sign-ups",
+      "signupsClosedNote": "With the switch on, the registration of new companies and firms from the site is refused by the server and the Registration page shows a message. Who has already requested a registration can still confirm it from the link received; existing users do not change.",
+      "diskThreshold": "Disk alert threshold (%)",
+      "diskThresholdNote": "When the server disk (application files and exports) goes above this percentage, you get an in-app notification, once per crossing (it re-arms when it falls at least 2 points below the threshold). Default 80.",
+      "diskThresholdInvalid": "Enter a value between 1 and 99.",
+      "diskUsed": "Disk used now: {{percent}}%",
+      "diskUnknown": "Disk used now: not measurable",
+      "diskAlertActive": "Alert already sent: the disk is above the threshold.",
       "saved": "Configuration saved."
     },
     "storageSettings": {
@@ -1023,11 +1034,34 @@
       "maxStorage": "Maximum storage in MB (Documents)",
       "maxFileMB": "Maximum size of a file in MB (Documents)",
       "maxVersions": "Maximum versions per document (Documents)",
+      "maxLocations": "Maximum locations of the company",
+      "maxDepartments": "Maximum departments of the company",
+      "maxEmployeesNoAccess": "Maximum employees without access of the company",
+      "exportDays": "Days to keep export files (empty or 0 = never deleted)",
       "maxTokens": "AI assistant answers: maximum length in tokens",
       "maxAiQuestions": "AI assistant questions per month (per company)",
       "emailNotifications": "Notification emails",
       "emailNotificationsNote": "Notifications always stay in the app. Without emails, notification emails are not sent; account emails still are (registration confirmation, invitation, password recovery). For companies the highest plan among their licences applies.",
       "cannotSave": "To save, complete or correct: {{campi}}."
+    },
+    "legalAccept": {
+      "title": "Legal documents",
+      "introAcceptance": "To use the app, as the company administrator, read and accept these documents on behalf of the company.",
+      "introReceipt": "Before using the app, read the notice on the processing of personal data and confirm that you have read it.",
+      "receiptNote": "This is not a consent: it only records that you have read the notice. You will be asked again only if the document changes.",
+      "version": "Version {{version}} of {{date}}",
+      "open": "Read the text",
+      "accept": {
+        "terms": "I have read and accept the terms of use on behalf of the company",
+        "dpa": "I have read and accept the data processing agreement (DPA) on behalf of the company"
+      },
+      "read": {
+        "terms": "I have read the terms of use",
+        "privacy": "I have read the privacy notice",
+        "dpa": "I have read the data processing agreement (DPA)"
+      },
+      "exit": "Sign out",
+      "exitNote": "The app cannot be used without this confirmation: Sign out disconnects you."
     },
     "licenseSettings": {
       "title": "Licence settings",
@@ -1040,6 +1074,14 @@
       "defaultFileMB": "Default maximum size of a file in MB (Documents)",
       "defaultVersions": "Default maximum versions per document (Documents)",
       "defaultTokens": "Maximum length of AI answers in tokens (per company)",
+      "defaultMaxSedi": "Default maximum locations (per company)",
+      "defaultMaxSediNote": "How many locations a company can create. Empty or 0 = unlimited. The highest plan among the company's licences applies; above the limit nothing is deleted, only new locations cannot be created.",
+      "defaultMaxReparti": "Default maximum departments (per company)",
+      "defaultMaxRepartiNote": "Departments of all locations. Empty or 0 = unlimited. The highest plan among the company's licences applies.",
+      "defaultMaxDipendentiSenzaAccesso": "Default maximum employees without access (per company)",
+      "defaultMaxDipendentiSenzaAccessoNote": "Active employees on file without a user to log in to the app (those with access count among the users). Empty or 0 = unlimited.",
+      "defaultGiorniExport": "Days to keep generated export files (per company)",
+      "defaultGiorniExportNote": "Every night older export files are deleted. Empty or 0 = not deleted automatically for that plan. The highest plan among the company's licences applies; for users without a company Export:RetentionHours (24 hours) applies.",
       "defaultTokensNote": "For each answer of the AI provider (chat, summaries, tickets, imports and exports with AI). Empty or 0 = provider default. The highest plan among the company's licences applies.",
       "defaultAiQuestions": "Default AI assistant questions per month (per company)",
       "defaultAiQuestionsNote": "The limit is per company, each month, with no daily limit; empty or 0 = unlimited. The highest plan among the company's licences applies.",
@@ -1991,6 +2033,7 @@
       "updated": "Last updated: {{date}}",
       "undefined": "to be defined",
       "unlimited": "no limit",
+      "days": "days",
       "reviewNotice": "This text is being reviewed by a consultant and may change. If in doubt, write to us before relying on it.",
       "textMissing": "The text of this page is not available at the moment. Please try again later.",
       "seePlans": "See also the available plans"
@@ -2032,13 +2075,20 @@
       "file": "Maximum size of a file",
       "versions": "Versions kept per document",
       "aiQuestions": "Questions to the AI assistant per month, per company",
+      "locations": "Locations, per company",
+      "departments": "Departments, per company",
+      "employeesNoAccess": "Employees on file without access, per company",
+      "exportDays": "Retention of generated export files",
       "email": "Notification emails",
       "emailYes": "Notifications arrive in the app and also by email",
       "emailNo": "In the app only (emails only concern the account: confirmation, invitations, password)"
     },
     "register": {
       "read": "Read the",
-      "and": "and"
+      "and": "and",
+      "acceptTerms": "I accept the terms of use",
+      "acceptPrivacy": "I have read the privacy notice",
+      "acceptDpa": "I accept the data processing agreement (DPA) on behalf of the company"
     }
   }
 }
