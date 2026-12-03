@@ -788,7 +788,7 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Altri usi dell'AI in Infrastructure (riepilogo settimanale, risoluzione ticket) contati nello stesso limite tramite `ILlmClient`; comportamento dei job descritto sopra
 - [x] Opzione email disabilitata nelle preferenze di notifica per i piani senza email
 - [x] Parametro `MaxTokenRisposta` (Free 800, Standard 2000, Pro illimitata) per livello, su piano e abbonamento, applicato come `max_tokens` nella chat e in `ILlmClient`
-- [ ] (rami dei moduli) verificare che importazione dipendenti ed export paghe con AI conteggino l'azienda (token del job)
+- [x] (rami dei moduli) importazione dipendenti, ricetta dell'export paghe, formula con AI e spiegazione delle anomalie passano l'azienda a `ILlmClient` e gestiscono il limite raggiunto (AttendanceTracking_Dev, 03/12/2026; `ANALISI_ATTENDANCETRACKING_EXPORT_AI.md` §14)
 
 ### Configurazione di base e modalità piani (§5.3, 03/12/2026)
 - [x] Tabella `BaseConfiguration` (una riga, colonne tipizzate, predefinito "Tutti i piani"), migration `AddBaseConfiguration`, repository
@@ -811,8 +811,8 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Interruttore iscrizioni: rifiuto in `RegistrationService`, `SignupStatusGet` anonimo, messaggio nella pagina Registrazione, campi in `/superuser`
 - [x] Migration `AddFreeCompanyLimitsAndSignupSwitch` (nuove colonne, `AppSetting`, valori dei piani e degli abbonamenti già presenti); build server e client (exit code 0) e `has-pending-model-changes` Public (nessuna modifica pendente)
 - [x] Manuale it ed en (`/superuser`, `/legal`, `/licensecataloglist`)
-- [ ] (AttendanceTracking_Dev) collegare `EnsureCanAddLocationAsync` in `Az_SediService.AzSediPut` e `EnsureCanAddDepartmentAsync` in `Az_SediRepartoService.Az_SediRepartoPut`
-- [ ] (HumanResources_Dev) collegare `EnsureCanAddEmployeeWithoutAccessAsync` in `Hr_DipendenteService` (inserimento di un dipendente)
+- [x] (AttendanceTracking_Dev, 03/12/2026) collegati `EnsureCanAddLocationAsync` in `Az_SediService.AzSediPut` e `EnsureCanAddDepartmentAsync` in `Az_SediRepartoService.Az_SediRepartoPut`
+- [x] (HumanResources_Dev, 03/12/2026) collegato `EnsureCanAddEmployeeWithoutAccessAsync` in `Hr_DipendenteService` (inserimento di un dipendente)
 - [ ] Prova in esecuzione (limite raggiunto nei moduli, job notturno su file veri, notifica del disco con una soglia bassa, interruttore e messaggio nella Registrazione) e prova della migration su un database con dati
 
 ### Disdetta di una licenza (§15.8)
