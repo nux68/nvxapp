@@ -37,6 +37,9 @@ export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocu
   public clienti: DocClienteModel[] = [];
   public dettaglio: DocDettaglioModel | null = null;
   public file: File | null = null;
+  // limiti del piano (null = illimitati), dal setup: file troppo grandi si bloccano prima dell'invio (il server li controlla comunque)
+  public maxFileMB: number | null = null;
+  public maxVersioni: number | null = null;
   public readonly size = docSize;
   public readonly Categoria = DocCategoria;
 
@@ -122,6 +125,8 @@ export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocu
         this.tipi = res.data.tipi;
         this.cartelle = res.data.cartelle;
         this.dipendenti = res.data.dipendenti;
+        this.maxFileMB = res.data.maxFileMB;
+        this.maxVersioni = res.data.maxVersioni;
       }
       super.ionViewWillEnter();
     });
@@ -258,19 +263,31 @@ export class DocEditPageComponent extends BasePageConfirmCancelComponent<DocDocu
       this._editForm.patchValue({ firmaRichiesta: this.Tipo?.categoria === DocCategoria.Personale && !!this.Tipo?.firmaRichiesta });
   }
 
+  // true (con avviso) se il file supera la dimensione massima del piano
+  private async troppoGrande(file: File): Promise<boolean> {
+    if (this.maxFileMB == null || file.size <= this.maxFileMB * 1024 * 1024)
+      return false;
+    await this.collectionDialogService.ConfirmCancelDialog(this.transloco.translate('documents.pages.edit.fileTooLarge', { max: this.maxFileMB }));
+    return true;
+  }
+
   // titolo proposto dal nome del file
-  onFile(event: Event) {
+  async onFile(event: Event) {
     const input = event.target as HTMLInputElement;
     this.file = input.files && input.files.length ? input.files[0] : null;
+    if (this.file && await this.troppoGrande(this.file)) {
+      this.file = null;
+      input.value = '';
+    }
     if (this.file && !this._editForm.get('titolo')?.value)
       this._editForm.patchValue({ titolo: this.file.name.replace(/\.[^.]+$/, '') });
   }
 
-  onNewVersion(event: Event) {
+  async onNewVersion(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files && input.files.length ? input.files[0] : null;
     input.value = '';
-    if (!file || !this._editModel) return;
+    if (!file || !this._editModel || await this.troppoGrande(file)) return;
     this.service.NewVersion(this._editModel.id, file).subscribe(res => {
       if (res.success && res.data) this.mostra(res.data.dettaglio);
     });

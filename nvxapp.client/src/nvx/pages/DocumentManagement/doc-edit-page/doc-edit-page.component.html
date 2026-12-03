@@ -17,6 +17,7 @@
           {{ (file ? file.name : 'documents.pages.edit.chooseFile') | transloco }}
         </ion-button>
         @if (file) { <ion-note class="nvx-nota-disabled">{{ size(file.size) }}</ion-note> }
+        @if (maxFileMB != null) { <ion-note class="nvx-nota-disabled">{{ 'documents.pages.edit.maxFile' | transloco: { max: maxFileMB } }}</ion-note> }
       }
 
       <form [formGroup]="_editForm">
@@ -131,6 +132,9 @@
           <ion-button size="small" fill="outline" shape="round" (click)="versionInput.click()">
             <ion-icon slot="start" name="git-branch-outline"></ion-icon>{{ 'documents.buttons.newVersion' | transloco }}
           </ion-button>
+          @if (maxFileMB != null || maxVersioni != null) {
+            <ion-note class="nvx-nota-disabled">{{ 'documents.pages.edit.versionLimits' | transloco: { max: maxFileMB ?? '∞', versions: maxVersioni ?? '∞' } }}</ion-note>
+          }
           <ion-button size="small" fill="outline" shape="round" color="danger" (click)="cestino()">
             <ion-icon slot="start" name="trash-outline"></ion-icon>{{ 'documents.buttons.trash' | transloco }}
           </ion-button>
