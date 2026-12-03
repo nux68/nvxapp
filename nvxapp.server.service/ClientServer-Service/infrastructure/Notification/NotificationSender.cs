@@ -9,6 +9,7 @@ using nvxapp.server.data.Infrastructure.Tenancy;
 using nvxapp.server.data.Localization;
 using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Email;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Site;
 using nvxapp.server.service.HubAI;
 using Serilog;
@@ -37,6 +38,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
         private readonly INotificationCategories _categories;
         private readonly IConfiguration _configuration;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ILicenseGuard _licenseGuard;
 
         public NotificationSender(INotificaRepository notificaRepository,
                                   INotificaPreferenzaRepository preferenzaRepository,
@@ -46,7 +48,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
                                   IHubContext<SignalRHub> hubContext,
                                   INotificationCategories categories,
                                   IConfiguration configuration,
-                                  IHttpContextAccessor httpContextAccessor)
+                                  IHttpContextAccessor httpContextAccessor,
+                                  ILicenseGuard licenseGuard)
         {
             _notificaRepository = notificaRepository;
             _preferenzaRepository = preferenzaRepository;
@@ -57,6 +60,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
             _categories = categories;
             _configuration = configuration;
             _httpContextAccessor = httpContextAccessor;
+            _licenseGuard = licenseGuard;
         }
 
         public async Task<int> SendAsync(NotificationMessage message)
@@ -68,7 +72,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
             var categoria = _categories.Find(message.Categoria) ?? NotificationCategory.Generale;
             var preferenze = await _preferenzaRepository.FindAll(x => utenti.Contains(x.IdAspNetUsers) && x.Categoria == categoria.Code)
                                                         .ToDictionaryAsync(x => x.IdAspNetUsers);
-            var email = categoria.EmailAllowed && _emailService.Configured
+            // piano senza email di notifica (ANALISI_INFRASTRUCTURE_LICENZE.md §5.2): la notifica resta nell'app, l'email non parte.
+            // Le notifiche senza azienda (centro, studio) non dipendono da un piano e partono come prima.
+            bool emailDelPiano = message.IdCompany is not int idCompany || await _licenseGuard.EmailNotificationsAllowedAsync(idCompany);
+            var email = categoria.EmailAllowed && emailDelPiano && _emailService.Configured
                         ? await _aspNetUsersRepository.FindAll(x => utenti.Contains(x.Id) && x.Email != null && x.Email != "")
                                                       .ToDictionaryAsync(x => x.Id, x => x.Email!)
                         : new Dictionary<string, string>();

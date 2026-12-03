@@ -46,6 +46,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
         public string SpeechText { get; set; } = string.Empty;
         // Azione da eseguire nel client (es. cambio tema o lingua): ultima azione client del piano
         public ClientActionPayload? ClientAction { get; set; }
+        // Avviso per l'utente (limite di domande al mese del piano): domande rimaste quando ne restano poche. Vuoto = nessun avviso.
+        public string AiNotice { get; set; } = string.Empty;
 
         public ChatAIOutModel() { }
     }
@@ -327,6 +329,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
         [JsonPropertyName("format")]
         [JsonProperty("format")]
         public object Format { get; set; } = "json";
+
+        // opzioni del modello (es. num_predict = lunghezza massima della risposta in token); non inviate se vuote
+        [JsonPropertyName("options")]
+        [JsonProperty("options", NullValueHandling = NullValueHandling.Ignore)]
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, object>? Options { get; set; }
     }
 
     public class OllamaChatMessage

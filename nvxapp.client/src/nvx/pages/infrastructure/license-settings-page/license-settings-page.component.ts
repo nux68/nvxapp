@@ -14,7 +14,8 @@ import {
 /*
  Impostazioni delle licenze (SuperUser, ANALISI_INFRASTRUCTURE_LICENZE.md §3.3, §5.1, §8.1.1):
     - sistema licenze attivo (spento = nessun blocco, tutto come Pro)
-    - utenti predefiniti dei piani Free, Standard e Pro dei nuovi listini (vuoto = illimitati)
+    - limiti predefiniti dei piani Free, Standard e Pro dei nuovi listini (vuoto = illimitati): utenti, clienti, spazio,
+      domande AI al mese, email di notifica sì/no, dimensione massima dei file e versioni per documento (§5.2)
     - giorni di grace dopo la scadenza e giorni di preavviso
     - centri abilitati a definire i propri listini
 */
@@ -53,6 +54,21 @@ export class LicenseSettingsPageComponent extends BasePageConfirmCancelComponent
       maxSpazioMBFree: [null, [Validators.min(0)]],
       maxSpazioMBStandard: [null, [Validators.min(0)]],
       maxSpazioMBPro: [null, [Validators.min(0)]],
+      maxDomandeAIFree: [null, [Validators.min(0)]],
+      maxDomandeAIStandard: [null, [Validators.min(0)]],
+      maxDomandeAIPro: [null, [Validators.min(0)]],
+      emailNotificheFree: [false],
+      emailNotificheStandard: [true],
+      emailNotifichePro: [true],
+      maxFileMBFree: [null, [Validators.min(0)]],
+      maxFileMBStandard: [null, [Validators.min(0)]],
+      maxFileMBPro: [null, [Validators.min(0)]],
+      maxVersioniFree: [null, [Validators.min(0)]],
+      maxVersioniStandard: [null, [Validators.min(0)]],
+      maxVersioniPro: [null, [Validators.min(0)]],
+      maxTokenRispostaFree: [null, [Validators.min(0)]],
+      maxTokenRispostaStandard: [null, [Validators.min(0)]],
+      maxTokenRispostaPro: [null, [Validators.min(0)]],
       graceGiorni: [7, [Validators.required, Validators.min(0), Validators.max(365)]],
       avvisoGiorni: [10, [Validators.required, Validators.min(0), Validators.max(365)]],
     });
@@ -88,6 +104,21 @@ export class LicenseSettingsPageComponent extends BasePageConfirmCancelComponent
       maxSpazioMBFree: numero(editModel.maxSpazioMBFree),
       maxSpazioMBStandard: numero(editModel.maxSpazioMBStandard),
       maxSpazioMBPro: numero(editModel.maxSpazioMBPro),
+      maxDomandeAIFree: numero(editModel.maxDomandeAIFree),
+      maxDomandeAIStandard: numero(editModel.maxDomandeAIStandard),
+      maxDomandeAIPro: numero(editModel.maxDomandeAIPro),
+      emailNotificheFree: !!editModel.emailNotificheFree,
+      emailNotificheStandard: !!editModel.emailNotificheStandard,
+      emailNotifichePro: !!editModel.emailNotifichePro,
+      maxFileMBFree: numero(editModel.maxFileMBFree),
+      maxFileMBStandard: numero(editModel.maxFileMBStandard),
+      maxFileMBPro: numero(editModel.maxFileMBPro),
+      maxVersioniFree: numero(editModel.maxVersioniFree),
+      maxVersioniStandard: numero(editModel.maxVersioniStandard),
+      maxVersioniPro: numero(editModel.maxVersioniPro),
+      maxTokenRispostaFree: numero(editModel.maxTokenRispostaFree),
+      maxTokenRispostaStandard: numero(editModel.maxTokenRispostaStandard),
+      maxTokenRispostaPro: numero(editModel.maxTokenRispostaPro),
       graceGiorni: Number(editModel.graceGiorni) || 0,
       avvisoGiorni: Number(editModel.avvisoGiorni) || 0
     };
