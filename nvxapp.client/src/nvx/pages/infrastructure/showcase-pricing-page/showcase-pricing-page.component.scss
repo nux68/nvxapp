@@ -151,3 +151,10 @@
     padding: 8px 12px;
   }
 }
+
+/* "Include: ...": ogni applicativo porta alla sua sezione della pagina Funzionalita' */
+.nvx-sc-link {
+  color: var(--ion-color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}

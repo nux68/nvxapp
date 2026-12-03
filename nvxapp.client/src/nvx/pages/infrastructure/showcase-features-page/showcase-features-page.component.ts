@@ -1,4 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { NavController } from '@ionic/angular';
 import { ShowcaseService } from '../../../Utility/infrastructure/showcase.service';
@@ -12,17 +14,36 @@ import { ShowcaseContenuti, ShowcaseVoce } from '../../../Utility/infrastructure
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class ShowcaseFeaturesPageComponent {
+export class ShowcaseFeaturesPageComponent implements OnInit, OnDestroy {
 
   public readonly title: string;
 
   /** voce mostrata nel dialog di dettaglio (null = dialog chiuso) */
   public dettaglio: ShowcaseVoce | null = null;
 
+  private routeSub?: Subscription;
+
   constructor(public showcaseService: ShowcaseService,
               private navCtrl: NavController,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              private route: ActivatedRoute) {
     this.title = this.transloco.translate('showcase.menu.features');
+  }
+
+  /** /features?ambito=N (da "Include: ..." della pagina Piani): porta al gruppo dell'applicativo, se c'e' */
+  ngOnInit(): void {
+    this.routeSub = this.route.queryParamMap.subscribe(q => {
+      const ambito = Number(q.get('ambito'));
+      if (!ambito)
+        return;
+      const indice = (this.c.gruppi ?? []).findIndex(g => g.ambito === ambito);
+      if (indice >= 0)
+        setTimeout(() => this.vaiAlGruppo(indice), 300);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
   }
 
   public get c(): ShowcaseContenuti['features'] {
