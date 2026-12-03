@@ -12,7 +12,7 @@ using nvxapp.server.data.Infrastructure;
 namespace nvxapp.server.data.Migrations.HumanResources
 {
     [DbContext(typeof(HumanResourcesDbContext))]
-    [Migration("20261112054538_InitHumanResources")]
+    [Migration("20261203174756_InitHumanResources")]
     partial class InitHumanResources
     {
         /// <inheritdoc />
@@ -48,6 +48,12 @@ namespace nvxapp.server.data.Migrations.HumanResources
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");

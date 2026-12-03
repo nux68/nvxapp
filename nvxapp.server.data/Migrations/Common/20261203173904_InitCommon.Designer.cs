@@ -12,7 +12,7 @@ using nvxapp.server.data.Infrastructure;
 namespace nvxapp.server.data.Migrations.Common
 {
     [DbContext(typeof(CommonDbContext))]
-    [Migration("20261112112332_InitCommon")]
+    [Migration("20261203173904_InitCommon")]
     partial class InitCommon
     {
         /// <inheritdoc />
@@ -48,6 +48,12 @@ namespace nvxapp.server.data.Migrations.Common
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
