@@ -123,7 +123,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 await SoloSuperUser();
                 var s = model.Data.Settings;
                 var limiti = new[] { s.MaxUtentiFree, s.MaxUtentiStandard, s.MaxUtentiPro, s.MaxClientiFree, s.MaxClientiStandard, s.MaxClientiPro,
-                                     s.MaxSpazioMBFree, s.MaxSpazioMBStandard, s.MaxSpazioMBPro, s.MaxDomandeAIFree, s.MaxDomandeAIStandard, s.MaxDomandeAIPro, s.MaxFileMBFree, s.MaxFileMBStandard, s.MaxFileMBPro, s.MaxVersioniFree, s.MaxVersioniStandard, s.MaxVersioniPro, s.MaxTokenRispostaFree, s.MaxTokenRispostaStandard, s.MaxTokenRispostaPro };
+                                     s.MaxSpazioMBFree, s.MaxSpazioMBStandard, s.MaxSpazioMBPro, s.MaxDomandeAIFree, s.MaxDomandeAIStandard, s.MaxDomandeAIPro, s.MaxFileMBFree, s.MaxFileMBStandard, s.MaxFileMBPro, s.MaxVersioniFree, s.MaxVersioniStandard, s.MaxVersioniPro, s.MaxTokenRispostaFree, s.MaxTokenRispostaStandard, s.MaxTokenRispostaPro,
+                                     s.MaxSediFree, s.MaxSediStandard, s.MaxSediPro, s.MaxRepartiFree, s.MaxRepartiStandard, s.MaxRepartiPro, s.MaxDipendentiSenzaAccessoFree, s.MaxDipendentiSenzaAccessoStandard, s.MaxDipendentiSenzaAccessoPro, s.GiorniExportFree, s.GiorniExportStandard, s.GiorniExportPro };
                 if (limiti.Any(x => x.HasValue && x <= 0) || s.GraceGiorni < 0 || s.GraceGiorni > 365 || s.AvvisoGiorni < 0 || s.AvvisoGiorni > 365)
                     throw new UserMessageException(InfrastructureMessages.Get("LicenseSettingsInvalid"));
 
@@ -154,6 +155,18 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     MaxTokenRispostaFree = s.MaxTokenRispostaFree,
                     MaxTokenRispostaStandard = s.MaxTokenRispostaStandard,
                     MaxTokenRispostaPro = s.MaxTokenRispostaPro,
+                    MaxSediFree = s.MaxSediFree,
+                    MaxSediStandard = s.MaxSediStandard,
+                    MaxSediPro = s.MaxSediPro,
+                    MaxRepartiFree = s.MaxRepartiFree,
+                    MaxRepartiStandard = s.MaxRepartiStandard,
+                    MaxRepartiPro = s.MaxRepartiPro,
+                    MaxDipendentiSenzaAccessoFree = s.MaxDipendentiSenzaAccessoFree,
+                    MaxDipendentiSenzaAccessoStandard = s.MaxDipendentiSenzaAccessoStandard,
+                    MaxDipendentiSenzaAccessoPro = s.MaxDipendentiSenzaAccessoPro,
+                    GiorniExportFree = s.GiorniExportFree,
+                    GiorniExportStandard = s.GiorniExportStandard,
+                    GiorniExportPro = s.GiorniExportPro,
                     GraceGiorni = s.GraceGiorni,
                     AvvisoGiorni = s.AvvisoGiorni
                 });
@@ -245,7 +258,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                         || p.PrezzoMensile < 0 || p.PrezzoAnnuale < 0 || (p.MaxUtenti.HasValue && p.MaxUtenti <= 0)
                         || (p.MaxClienti.HasValue && p.MaxClienti <= 0) || (p.MaxSpazioMB.HasValue && p.MaxSpazioMB <= 0)
                         || (p.MaxDomandeAIMese.HasValue && p.MaxDomandeAIMese <= 0) || (p.MaxFileMB.HasValue && p.MaxFileMB <= 0)
-                        || (p.MaxVersioni.HasValue && p.MaxVersioni <= 0) || (p.MaxTokenRisposta.HasValue && p.MaxTokenRisposta <= 0))
+                        || (p.MaxVersioni.HasValue && p.MaxVersioni <= 0) || (p.MaxTokenRisposta.HasValue && p.MaxTokenRisposta <= 0)
+                        || (p.MaxSedi.HasValue && p.MaxSedi <= 0) || (p.MaxReparti.HasValue && p.MaxReparti <= 0)
+                        || (p.MaxDipendentiSenzaAccesso.HasValue && p.MaxDipendentiSenzaAccesso <= 0) || (p.GiorniExport.HasValue && p.GiorniExport <= 0))
                         throw new UserMessageException(InfrastructureMessages.Get("LicensePlanInvalid", p.Codice));
                     if (p.Livello == (int)LivelloLicenza.Free && (p.PrezzoMensile != 0 || p.PrezzoAnnuale != 0))
                         throw new UserMessageException(InfrastructureMessages.Get("LicenseFreeNotZero"));
@@ -308,6 +323,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                         piano.MaxDomandeAIMese = p.MaxDomandeAIMese;
                         piano.EmailNotifiche = p.EmailNotifiche;
                         piano.MaxTokenRisposta = p.MaxTokenRisposta;
+                        piano.MaxSedi = p.MaxSedi;
+                        piano.MaxReparti = p.MaxReparti;
+                        piano.MaxDipendentiSenzaAccesso = p.MaxDipendentiSenzaAccesso;
+                        piano.GiorniExport = p.GiorniExport;
                         piano.MaxFileMB = LicenseDefaults.UsaLimite(ambito, AmbitoLicenza.DocumentManagement) ? p.MaxFileMB : null;
                         piano.MaxVersioni = LicenseDefaults.UsaLimite(ambito, AmbitoLicenza.DocumentManagement) ? p.MaxVersioni : null;
                         // il piano Free resta sempre disponibile
@@ -326,6 +345,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     int? domandeAI = p.MaxDomandeAIMese, fileMB = p.MaxFileMB, versioni = p.MaxVersioni;
                     bool email = p.EmailNotifiche;
                     int? tokenRisposta = p.MaxTokenRisposta;
+                    int? sedi = p.MaxSedi, reparti = p.MaxReparti, dipSenzaAccesso = p.MaxDipendentiSenzaAccesso, giorniExport = p.GiorniExport;
                     if (utenti == null)
                         await attivi.Where(x => x.MaxUtentiBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxUtentiBloccato, (int?)null));
                     else
@@ -354,6 +374,23 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                         await attivi.Where(x => x.MaxTokenRispostaBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxTokenRispostaBloccato, (int?)null));
                     else
                         await attivi.Where(x => x.MaxTokenRispostaBloccato != null && x.MaxTokenRispostaBloccato < tokenRisposta).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxTokenRispostaBloccato, tokenRisposta));
+                    if (sedi == null)
+                        await attivi.Where(x => x.MaxSediBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxSediBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.MaxSediBloccato != null && x.MaxSediBloccato < sedi).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxSediBloccato, sedi));
+                    if (reparti == null)
+                        await attivi.Where(x => x.MaxRepartiBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxRepartiBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.MaxRepartiBloccato != null && x.MaxRepartiBloccato < reparti).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxRepartiBloccato, reparti));
+                    if (dipSenzaAccesso == null)
+                        await attivi.Where(x => x.MaxDipendentiSenzaAccessoBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxDipendentiSenzaAccessoBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.MaxDipendentiSenzaAccessoBloccato != null && x.MaxDipendentiSenzaAccessoBloccato < dipSenzaAccesso).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxDipendentiSenzaAccessoBloccato, dipSenzaAccesso));
+                    // giorni di conservazione degli export: piu' giorni = piu' favorevole (null = mai cancellati: il piu' favorevole)
+                    if (giorniExport == null)
+                        await attivi.Where(x => x.GiorniExportBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.GiorniExportBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.GiorniExportBloccato != null && x.GiorniExportBloccato < giorniExport).ExecuteUpdateAsync(u => u.SetProperty(x => x.GiorniExportBloccato, giorniExport));
                     // email di notifica accese sul piano: valgono subito; spente: dal rinnovo
                     if (email)
                         await attivi.Where(x => !x.EmailNotificheBloccato).ExecuteUpdateAsync(u => u.SetProperty(x => x.EmailNotificheBloccato, true));
@@ -447,7 +484,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     MaxVersioni = settings.MaxVersioni(LivelloLicenza.Free),
                     MaxDomandeAIMese = settings.MaxDomandeAI(LivelloLicenza.Free),
                     MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Free),
-                    EmailNotifiche = settings.EmailNotifiche(LivelloLicenza.Free)
+                    EmailNotifiche = settings.EmailNotifiche(LivelloLicenza.Free),
+                    MaxSedi = settings.MaxSedi(LivelloLicenza.Free),
+                    MaxReparti = settings.MaxReparti(LivelloLicenza.Free),
+                    MaxDipendentiSenzaAccesso = settings.MaxDipendentiSenzaAccesso(LivelloLicenza.Free),
+                    GiorniExport = settings.GiorniExport(LivelloLicenza.Free)
                 };
             }, isSubProcess);
         }
@@ -1022,6 +1063,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     MaxDomandeAIMese = settings.MaxDomandeAI(l),
                     EmailNotifiche = settings.EmailNotifiche(l),
                     MaxTokenRisposta = settings.MaxTokenRisposta(l),
+                    MaxSedi = settings.MaxSedi(l),
+                    MaxReparti = settings.MaxReparti(l),
+                    MaxDipendentiSenzaAccesso = settings.MaxDipendentiSenzaAccesso(l),
+                    GiorniExport = settings.GiorniExport(l),
                     MaxFileMB = settings.MaxFileMB(l),
                     MaxVersioni = settings.MaxVersioni(l),
                     Attivo = true
@@ -1060,6 +1105,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             MaxDomandeAIMese = p.MaxDomandeAIMese,
             EmailNotifiche = p.EmailNotifiche,
             MaxTokenRisposta = p.MaxTokenRisposta,
+            MaxSedi = p.MaxSedi,
+            MaxReparti = p.MaxReparti,
+            MaxDipendentiSenzaAccesso = p.MaxDipendentiSenzaAccesso,
+            GiorniExport = p.GiorniExport,
             MaxFileMB = p.MaxFileMB,
             MaxVersioni = p.MaxVersioni,
             Attivo = p.Attivo
@@ -1083,6 +1132,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 MaxDomandeAIMese = x.MaxDomandeAIMeseBloccato,
                 EmailNotifiche = x.EmailNotificheBloccato,
                 MaxTokenRisposta = x.MaxTokenRispostaBloccato,
+                MaxSedi = x.MaxSediBloccato,
+                MaxReparti = x.MaxRepartiBloccato,
+                MaxDipendentiSenzaAccesso = x.MaxDipendentiSenzaAccessoBloccato,
+                GiorniExport = x.GiorniExportBloccato,
                 MaxFileMB = x.MaxFileMBBloccato,
                 MaxVersioni = x.MaxVersioniBloccato,
                 DataInizio = x.DataInizio,
@@ -1124,6 +1177,18 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             MaxTokenRispostaFree = s.MaxTokenRispostaFree,
             MaxTokenRispostaStandard = s.MaxTokenRispostaStandard,
             MaxTokenRispostaPro = s.MaxTokenRispostaPro,
+            MaxSediFree = s.MaxSediFree,
+            MaxSediStandard = s.MaxSediStandard,
+            MaxSediPro = s.MaxSediPro,
+            MaxRepartiFree = s.MaxRepartiFree,
+            MaxRepartiStandard = s.MaxRepartiStandard,
+            MaxRepartiPro = s.MaxRepartiPro,
+            MaxDipendentiSenzaAccessoFree = s.MaxDipendentiSenzaAccessoFree,
+            MaxDipendentiSenzaAccessoStandard = s.MaxDipendentiSenzaAccessoStandard,
+            MaxDipendentiSenzaAccessoPro = s.MaxDipendentiSenzaAccessoPro,
+            GiorniExportFree = s.GiorniExportFree,
+            GiorniExportStandard = s.GiorniExportStandard,
+            GiorniExportPro = s.GiorniExportPro,
             GraceGiorni = s.GraceGiorni,
             AvvisoGiorni = s.AvvisoGiorni
         };

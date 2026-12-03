@@ -40,7 +40,7 @@
     <value>Indirizzo email non valido.</value>
   </data>
   <data name="RegistrationTermsNotAccepted" xml:space="preserve">
-    <value>Per registrarti devi accettare le condizioni del servizio.</value>
+    <value>Per registrarti devi accettare le condizioni d'uso, l'informativa privacy e l'accordo sul trattamento dei dati (DPA).</value>
   </data>
   <data name="RegistrationUnavailable" xml:space="preserve">
     <value>Registrazione non disponibile al momento.</value>
@@ -1739,5 +1739,45 @@ In allegato il rendiconto.</value>
   <data name="LicenseForcingAlreadyPro" xml:space="preserve">
     <value>La licenza è già di livello Pro: la forzatura non serve.</value>
     <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="RegistrationLegalVersionChanged" xml:space="preserve">
+    <value>Condizioni d'uso, informativa privacy o DPA sono stati aggiornati mentre compilavi la pagina: ricarica la pagina, leggi i testi e accettali di nuovo.</value>
+    <comment>registrazione, documenti legali</comment>
+  </data>
+  <data name="LegalAcceptNotAllowed" xml:space="preserve">
+    <value>L'accettazione dei documenti legali si fa con il proprio accesso, non lavorando come un altro utente.</value>
+    <comment>documenti legali</comment>
+  </data>
+  <data name="LegalAcceptIncomplete" xml:space="preserve">
+    <value>Per continuare devi confermare tutti i documenti indicati.</value>
+    <comment>documenti legali</comment>
+  </data>
+  <data name="LegalVersionChanged" xml:space="preserve">
+    <value>Uno dei documenti è stato aggiornato mentre lo leggevi: ricarica la pagina, leggi i testi e conferma di nuovo.</value>
+    <comment>documenti legali</comment>
+  </data>
+  <data name="LicenseLocationLimitReached" xml:space="preserve">
+    <value>Raggiunto il limite di {0} sedi del piano: passa a un piano superiore o elimina una sede.</value>
+    <comment>licenze, limite delle sedi</comment>
+  </data>
+  <data name="LicenseDepartmentLimitReached" xml:space="preserve">
+    <value>Raggiunto il limite di {0} reparti del piano: passa a un piano superiore o elimina un reparto.</value>
+    <comment>licenze, limite dei reparti</comment>
+  </data>
+  <data name="LicenseEmployeeWithoutAccessLimitReached" xml:space="preserve">
+    <value>Raggiunto il limite di {0} dipendenti senza accesso del piano: passa a un piano superiore, dai l'accesso a un dipendente o eliminane uno.</value>
+    <comment>licenze, limite dei dipendenti senza accesso</comment>
+  </data>
+  <data name="DiskAlertTitle" xml:space="preserve">
+    <value>Disco quasi pieno</value>
+    <comment>avviso al gestore, disco</comment>
+  </data>
+  <data name="DiskAlertText" xml:space="preserve">
+    <value>Il disco del server è occupato al {0}% (soglia di avviso {1}%, liberi circa {2} GB). Libera spazio o valuta di chiudere le nuove iscrizioni dalla Configurazione di base.</value>
+    <comment>avviso al gestore, disco</comment>
+  </data>
+  <data name="RegistrationClosed" xml:space="preserve">
+    <value>Le nuove iscrizioni sono temporaneamente chiuse. Riprova più avanti.</value>
+    <comment>registrazione chiusa dal SuperUser</comment>
   </data>
 </root>
