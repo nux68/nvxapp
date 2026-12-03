@@ -817,4 +817,5 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Manuale `/licenseforcing` e `/licensemanagement` (it, en)
 - [x] Build server e client, `has-pending-model-changes` pulito
 - [ ] Prova nel browser: forzare una licenza Standard, verificare livello Pro, limiti Pro, formule Presenze, "Solo Free", scadenza e disdetta
-- [ ] Merge nella catena (Infrastructure → rami → AllFunction)
+- [x] Merge nella catena (Infrastructure → rami → AllFunction), 03/12/2026 (AllFunction f0bc20fb)
+- [x] Scelte confermate dall'utente il 03/12/2026: forzatura valida solo a licenza valida (grace compresa; una nuova sottoscrizione riparte senza forzatura, il rinnovo della stessa licenza la mantiene); nessuno storico delle forzature oltre al log; nella pagina, cambiando centro, studio o azienda le modifiche non salvate si perdono
