@@ -1,0 +1,986 @@
+{
+  "about": {
+    "intro": "{servizio} è un servizio online per organizzare il lavoro di una piccola o media azienda e del suo consulente: presenze, documenti, risorse umane, clienti, adempimenti e risorse aziendali, con un assistente che capisce le richieste scritte o dette a voce.",
+    "sections": [
+      {
+        "h": "Chi c'è dietro",
+        "p": [
+          "Il servizio è promosso da {promotore}, {indirizzo}. Il progetto è iniziato il {dataInizio}.",
+          "Oggi {servizio} è un progetto gratuito: non c'è un'attività commerciale e non è stata aperta una partita IVA. Lo spieghiamo con trasparenza in [Contatti e note legali](/legal/contact)."
+        ]
+      },
+      {
+        "h": "A che punto siamo",
+        "p": [
+          "Il servizio è in fase di sviluppo: arrivano nuove funzioni di continuo e può capitare che qualcosa cambi o non funzioni come dovrebbe. Per questo il piano Free è offerto così com'è: dettagli in [Condizioni d'uso](/legal/terms) e in [Cosa include il piano Free](/legal/freePlan)."
+        ]
+      },
+      {
+        "h": "Come lavoriamo",
+        "ul": [
+          "Parole semplici: scriviamo cosa fa il servizio e cosa non fa.",
+          "I dati delle aziende restano delle aziende: li usiamo solo per far funzionare il servizio.",
+          "Diciamo quali servizi esterni usiamo, dove stanno i dati e come si cancellano: vedi [Sub-responsabili e servizi esterni](/legal/subprocessors) e [Conservazione e cancellazione dei dati](/legal/retention).",
+          "Ascoltiamo: segnala problemi e idee con i ticket di assistenza dell'app o scrivendo a {email}."
+        ]
+      },
+      {
+        "h": "Contatti",
+        "p": [
+          "Scrivici a {email}. Tutti i recapiti sono in [Contatti e note legali](/legal/contact)."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "intro": "Qui trovi chi gestisce il servizio e come contattarlo.",
+    "sections": [
+      {
+        "h": "Promotore del servizio",
+        "ul": [
+          "Nome: {promotore}",
+          "Città o indirizzo: {indirizzo}",
+          "Email: {email}",
+          "PEC: {pec}",
+          "Nome del servizio: {servizio}",
+          "Inizio del progetto: {dataInizio}"
+        ]
+      },
+      {
+        "h": "Servizio gratuito, senza attività commerciale",
+        "p": [
+          "Oggi {servizio} è offerto gratuitamente. Non vendiamo nulla, non incassiamo denaro e non emettiamo fatture: non c'è un'attività commerciale e non è stata aperta una partita IVA.",
+          "Per questo non indichiamo una partita IVA né un numero di iscrizione al registro delle imprese. Se in futuro offrissimo servizi a pagamento, i dati societari e fiscali saranno pubblicati in questa pagina prima di chiedere qualsiasi pagamento."
+        ]
+      },
+      {
+        "h": "Assistenza",
+        "p": [
+          "Per problemi con il servizio usa i ticket di assistenza dentro l'app. Per tutto il resto scrivi a {email}. Rispondiamo appena possibile, senza tempi garantiti, perché il servizio è gratuito."
+        ]
+      },
+      {
+        "h": "Legge applicabile",
+        "p": [
+          "Il servizio è regolato dalla legge italiana. Per le controversie vale il foro stabilito dalla legge. Il servizio è rivolto ad aziende e professionisti."
+        ]
+      },
+      {
+        "h": "Privacy",
+        "p": [
+          "Per le questioni sui dati personali vedi l'[Informativa privacy](/legal/privacy)."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "intro": "Questa informativa spiega come {promotore} tratta i dati personali di chi visita il sito di {servizio} e di chi si registra, ai sensi degli articoli 13 e 14 del Regolamento UE 2016/679 (GDPR).",
+    "sections": [
+      {
+        "h": "Chi è il titolare",
+        "p": [
+          "Il titolare del trattamento è {promotore}, {indirizzo}. Contatti: email {email}, PEC {pec}. Per qualsiasi richiesta sui dati personali scrivi all'email indicata.",
+          "Attenzione: i dati dei dipendenti e delle altre persone che un'azienda inserisce nel servizio sono trattati dall'azienda, che ne è titolare. {servizio} li tratta solo per conto dell'azienda, come responsabile del trattamento: vedi l'[Accordo sul trattamento dei dati](/legal/dpa) e [Diritti dei dipendenti e degli interessati](/legal/rights)."
+        ]
+      },
+      {
+        "h": "Quali dati trattiamo",
+        "ul": [
+          "Chi visita il sito: dati tecnici di connessione (per esempio indirizzo IP, data e ora, tipo di richiesta e di browser), che possono comparire nei registri tecnici (log) del server.",
+          "Chi si registra: nome dell'azienda o dello studio, nomi utente, indirizzo email e password (conservata in forma cifrata, mai in chiaro).",
+          "Chi usa il servizio: dati dell'account (nome utente, email, ruoli), preferenze (per esempio lingua e tema) e dati di accesso.",
+          "Chi ci scrive o apre un ticket di assistenza: i dati e gli allegati che invia.",
+          "Chi usa l'assistente AI: i testi scritti o dettati e le risposte ricevute (vedi [Come usiamo l'intelligenza artificiale](/legal/ai))."
+        ]
+      },
+      {
+        "h": "Perché li trattiamo e su quale base",
+        "p": [
+          "Non facciamo profilazione né marketing, non vendiamo dati e non mostriamo pubblicità."
+        ],
+        "table": {
+          "head": [
+            "Finalità",
+            "Base giuridica (GDPR)"
+          ],
+          "rows": [
+            [
+              "Creare e gestire l'account e fornire il servizio",
+              "Esecuzione del contratto o di misure precontrattuali richieste da chi si registra (art. 6.1.b)"
+            ],
+            [
+              "Sicurezza del servizio, prevenzione di abusi, registri tecnici",
+              "Legittimo interesse a proteggere il servizio (art. 6.1.f)"
+            ],
+            [
+              "Assistenza e risposta alle richieste",
+              "Esecuzione del contratto (art. 6.1.b) o legittimo interesse a rispondere (art. 6.1.f)"
+            ],
+            [
+              "Adempimenti di legge, per esempio richieste delle autorità",
+              "Obbligo di legge (art. 6.1.c)"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Il conferimento dei dati",
+        "p": [
+          "Per registrarsi servono nome, email e password: senza non possiamo creare l'account. Gli altri dati sono facoltativi o tecnici."
+        ]
+      },
+      {
+        "h": "Per quanto tempo li conserviamo",
+        "ul": [
+          "Account e dati del servizio: finché l'account o l'azienda esistono. Alla cancellazione i dati vengono eliminati: vedi [Conservazione e cancellazione dei dati](/legal/retention).",
+          "Ticket di assistenza: finché esiste l'azienda a cui si riferiscono; si eliminano con essa.",
+          "Registri tecnici (log): per il tempo necessario alla sicurezza e al funzionamento del servizio. Periodo: in corso di definizione."
+        ]
+      },
+      {
+        "h": "A chi comunichiamo i dati",
+        "p": [
+          "I dati sono visti solo da chi gestisce il servizio e dai fornitori che ci aiutano a farlo funzionare, nominati responsabili del trattamento: hosting, invio delle email, assistente AI. L'elenco aggiornato è in [Sub-responsabili e servizi esterni](/legal/subprocessors). Non vendiamo i dati."
+        ]
+      },
+      {
+        "h": "Trasferimenti fuori dall'Unione europea",
+        "p": [
+          "I server che ospitano i dati sono nell'Unione europea. Fa eccezione l'assistente AI: il fornitore attuale, DeepSeek, elabora i testi ricevuti su server fuori dall'UE (Cina). Per questo trasferimento le garanzie sono in corso di definizione: per questo motivo ti consigliamo di non scrivere dati personali nelle richieste all'assistente, che ogni utente può spegnere.",
+          "Altri casi riguardano il tuo browser: le mappe di OpenStreetMap nella timbratura per sede e il riconoscimento vocale (in Chrome l'audio è elaborato da Google). Dettagli in [Sub-responsabili e servizi esterni](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Cookie e archiviazione del browser",
+        "p": [
+          "Non usiamo cookie e non c'è alcun banner. Cosa si salva nel browser è spiegato in [Cookie e archiviazione del browser](/legal/cookies)."
+        ]
+      },
+      {
+        "h": "I tuoi diritti",
+        "p": [
+          "Puoi chiederci:"
+        ],
+        "ul": [
+          "l'accesso ai tuoi dati e una copia;",
+          "la correzione dei dati inesatti;",
+          "la cancellazione, nei casi previsti dalla legge;",
+          "la limitazione del trattamento;",
+          "di riceverli in un formato di uso comune (portabilità);",
+          "di opporti al trattamento basato sul legittimo interesse."
+        ]
+      },
+      {
+        "p": [
+          "Per esercitare i diritti scrivi a {email}: rispondiamo entro un mese. Hai anche il diritto di proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it)."
+        ]
+      },
+      {
+        "h": "Modifiche a questa informativa",
+        "p": [
+          "Se l'informativa cambia, aggiorniamo versione e data in testa alla pagina."
+        ]
+      }
+    ]
+  },
+  "cookies": {
+    "intro": "Non usiamo cookie. Il sito salva però alcune informazioni nel tuo browser (localStorage e IndexedDB) per ricordare le tue scelte e per far funzionare il lavoro senza rete. Sono strumenti tecnici o di preferenza: secondo le linee guida del Garante sui cookie (2021) non richiedono consenso, quindi non c'è alcun banner.",
+    "sections": [
+      {
+        "h": "Cookie",
+        "p": [
+          "Nessun cookie, nessuna statistica, nessun pixel pubblicitario, nessun carattere (font) o servizio di terze parti caricato dalle pagine del sito. Il token di accesso resta solo nella memoria della pagina e sparisce quando la chiudi."
+        ]
+      },
+      {
+        "h": "Cosa si salva nel browser",
+        "p": [
+          "Queste sono le voci, tutte tecniche o di preferenza:"
+        ],
+        "table": {
+          "head": [
+            "Voce",
+            "A cosa serve",
+            "Dove"
+          ],
+          "rows": [
+            [
+              "Lingua",
+              "Ricorda la lingua scelta",
+              "localStorage"
+            ],
+            [
+              "Tema",
+              "Ricorda se preferisci il tema chiaro o scuro",
+              "localStorage"
+            ],
+            [
+              "Menu aperto o chiuso",
+              "Ricorda come preferisci il menu laterale",
+              "localStorage"
+            ],
+            [
+              "Voce",
+              "Ricorda se vuoi le risposte vocali e come inviare i comandi dettati",
+              "localStorage"
+            ],
+            [
+              "Posizione dell'assistente",
+              "Ricorda dove hai spostato il pulsante dell'assistente",
+              "localStorage"
+            ],
+            [
+              "Periodo di elaborazione, vista delle attività CRM, parametri del controllo di gestione",
+              "Ricordano l'ultimo periodo o filtro scelto",
+              "localStorage"
+            ],
+            [
+              "Accesso già effettuato",
+              "Un segno (senza password) che su questo browser hai già fatto login: serve a proporti la pagina di accesso",
+              "localStorage"
+            ],
+            [
+              "Lavoro senza rete: codice del dispositivo, identità, PIN offline",
+              "Permettono di aprire il lavoro senza rete sul dispositivo",
+              "localStorage"
+            ],
+            [
+              "Lavoro senza rete: coda delle timbrature, chiosco e postazione, dati delle presenze",
+              "Conservano le operazioni fatte senza rete finché si possono inviare",
+              "localStorage e IndexedDB"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Dispositivi condivisi",
+        "p": [
+          "Se usi un dispositivo condiviso, per esempio un chiosco per le timbrature, i dati per il lavoro senza rete restano sul dispositivo finché non vengono inviati o cancellati. Usa sempre la funzione Esci quando hai finito."
+        ]
+      },
+      {
+        "h": "Come cancellarli",
+        "p": [
+          "Puoi cancellare questi dati dalle impostazioni del browser (dati dei siti). Le preferenze torneranno ai valori iniziali. Attenzione: le operazioni fatte senza rete e non ancora inviate andrebbero perse."
+        ]
+      },
+      {
+        "h": "Servizi esterni usati dal tuo browser",
+        "p": [
+          "Alcune funzioni fanno comunicare direttamente il tuo browser con servizi esterni (mappe, voce). Non sono cookie del sito, ma è giusto saperlo: vedi [Sub-responsabili e servizi esterni](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Se qualcosa cambia",
+        "p": [
+          "Se in futuro aggiungessimo statistiche o servizi non tecnici, chiederemmo prima il consenso con un banner e aggiorneremmo questa pagina."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "intro": "Queste condizioni regolano l'uso di {servizio}. Usando il servizio, o registrando un'azienda, le accetti.",
+    "sections": [
+      {
+        "h": "Chi offre il servizio",
+        "p": [
+          "{servizio} è offerto da {promotore}, di seguito «il gestore». Il servizio è rivolto ad aziende, studi e professionisti."
+        ]
+      },
+      {
+        "h": "Gratuito e «così com'è»",
+        "ul": [
+          "Il piano Free è gratuito: non chiediamo pagamenti né carte di credito.",
+          "Il servizio è in fase di sviluppo ed è fornito «così com'è», senza garanzia di continuità, di assenza di errori o di livelli di servizio.",
+          "Può essere interrotto per manutenzione, guasti o altri motivi.",
+          "Non promettiamo copie di sicurezza (backup): conserva tu i dati importanti, per esempio con le esportazioni."
+        ]
+      },
+      {
+        "h": "Limiti del piano Free",
+        "p": [
+          "Il piano Free ha dei limiti (per esempio utenti, spazio per i documenti, domande all'assistente AI). I valori in vigore sono in [Cosa include il piano Free](/legal/freePlan). Quando raggiungi un limite, l'operazione che lo supererebbe può essere rifiutata."
+        ]
+      },
+      {
+        "h": "I dati restano dell'azienda",
+        "p": [
+          "I dati inseriti dall'azienda restano dell'azienda. Il gestore li usa solo per far funzionare il servizio, per l'assistenza e per la sicurezza: mai per pubblicità, mai per venderli e non li usa per addestrare modelli di intelligenza artificiale.",
+          "Per i dati personali dei dipendenti e delle altre persone l'azienda è titolare del trattamento e il gestore è responsabile: vale l'[Accordo sul trattamento dei dati](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Controlla sempre i risultati",
+        "p": [
+          "I calcoli (presenze, ore, esportazioni per le paghe, scadenze) e le risposte dell'assistente AI possono contenere errori. L'azienda deve controllarli prima di usarli per paghe, adempimenti o decisioni. Il gestore non risponde di errori nei dati usati per paghe o adempimenti, nei limiti consentiti dalla legge."
+        ]
+      },
+      {
+        "h": "Uso consentito",
+        "ul": [
+          "Usa il servizio solo per attività lecite e con dati che hai il diritto di trattare.",
+          "Non tentare di accedere ai dati di altre aziende, di aggirare i limiti o di sovraccaricare il servizio.",
+          "Custodisci le credenziali: sei responsabile di ciò che avviene con il tuo account.",
+          "Informa i tuoi dipendenti sull'uso del servizio: vedi [Modello di informativa per i dipendenti](/legal/employeeNotice).",
+          "Se usi funzioni che possono controllare i lavoratori (per esempio timbrature con posizione), rispetta le regole sul controllo a distanza."
+        ]
+      },
+      {
+        "h": "Sospensione e chiusura",
+        "p": [
+          "Il gestore può sospendere o chiudere un account in caso di uso scorretto, di rischi per la sicurezza o su richiesta delle autorità, avvisando quando possibile. Puoi chiudere il tuo account in qualsiasi momento scrivendo a {email}. Alla chiusura i dati sono cancellati: vedi [Conservazione e cancellazione dei dati](/legal/retention)."
+        ]
+      },
+      {
+        "h": "Cambiamenti: preavviso di 90 giorni",
+        "p": [
+          "Se cambiamo in modo sfavorevole il piano Free (limiti, funzioni, gratuità) o queste condizioni, lo comunichiamo con almeno 90 giorni di preavviso e ti lasciamo il tempo di esportare i tuoi dati. Le modifiche favorevoli, o necessarie per legge o per la sicurezza, possono valere subito."
+        ]
+      },
+      {
+        "h": "Responsabilità",
+        "p": [
+          "Nei limiti consentiti dalla legge, il gestore non risponde di danni indiretti, mancato guadagno o perdita di dati derivanti dall'uso di un servizio gratuito. Restano ferme le responsabilità che la legge non permette di escludere."
+        ]
+      },
+      {
+        "h": "Legge applicabile e contatti",
+        "p": [
+          "Si applica la legge italiana. Per le controversie vale il foro stabilito dalla legge. Per qualsiasi domanda scrivi a {email}."
+        ]
+      },
+      {
+        "h": "Accettazione",
+        "p": [
+          "Accetti queste condizioni, l'[Informativa privacy](/legal/privacy) e l'[Accordo sul trattamento dei dati](/legal/dpa) spuntando la casella nella registrazione. Se i testi cambiano, aggiorniamo versione e data in testa alle pagine e ti avvisiamo con il preavviso indicato sopra."
+        ]
+      }
+    ]
+  },
+  "dpa": {
+    "intro": "Questo accordo è la nomina di {promotore} («responsabile») da parte dell'azienda che usa {servizio} («titolare») ai sensi dell'art. 28 del GDPR. Regola come {servizio} tratta, per conto dell'azienda, i dati personali che l'azienda inserisce nel servizio. Si conclude quando l'azienda si registra e accetta le condizioni; su richiesta (scrivendo a {email}) ne forniamo la versione da firmare.",
+    "sections": [
+      {
+        "h": "Oggetto e durata",
+        "p": [
+          "Il responsabile mette a disposizione il servizio online e tratta i dati per conto del titolare per tutto il tempo in cui il titolare usa il servizio."
+        ]
+      },
+      {
+        "h": "Persone e dati",
+        "ul": [
+          "Persone interessate: dipendenti e collaboratori dell'azienda, utenti del servizio, clienti e contatti dell'azienda, altre persone i cui dati l'azienda inserisce.",
+          "Dati: anagrafici e di contatto; presenze, orari e turni; assenze e giustificativi, che possono rivelare dati sulla salute (dati particolari, art. 9 GDPR); contratti, cedolini e documenti; formazione e sicurezza sul lavoro; dati di accesso; posizione, se l'azienda usa timbrature con posizione.",
+          "Natura e finalità: conservare, consultare, elaborare e mostrare i dati per erogare le funzioni del servizio scelte dall'azienda."
+        ]
+      },
+      {
+        "h": "Obblighi del responsabile",
+        "ul": [
+          "Tratta i dati solo su istruzioni documentate del titolare: questo accordo, l'uso del servizio e le ulteriori istruzioni inviate per email.",
+          "Garantisce la riservatezza di chi accede ai dati.",
+          "Adotta misure di sicurezza adeguate (art. 32 GDPR), descritte in [Sicurezza e dati](/legal/security).",
+          "Non usa i dati per scopi propri.",
+          "Avvisa il titolare se ritiene che un'istruzione violi la legge."
+        ]
+      },
+      {
+        "h": "Sub-responsabili",
+        "p": [
+          "Il titolare autorizza in generale i sub-responsabili elencati in [Sub-responsabili e servizi esterni](/legal/subprocessors). Il responsabile impone loro obblighi equivalenti a questi e comunica ogni aggiunta o sostituzione con un preavviso di almeno 30 giorni, durante i quali il titolare può opporsi per motivi legittimi; se non si trova un'alternativa, il titolare può chiudere l'account e far cancellare i dati."
+        ]
+      },
+      {
+        "h": "Trasferimenti fuori dall'Unione europea",
+        "p": [
+          "I dati sono ospitati nell'Unione europea. I trasferimenti fuori dall'UE avvengono solo tramite i sub-responsabili dichiarati: oggi l'assistente AI, quando un utente lo usa (vedi [Come usiamo l'intelligenza artificiale](/legal/ai)). Le garanzie per questo trasferimento (art. 46 GDPR) sono in corso di definizione; il titolare decide se consentire l'uso dell'assistente con dati personali."
+        ]
+      },
+      {
+        "h": "Assistenza al titolare",
+        "p": [
+          "Il responsabile aiuta il titolare, per quanto di sua competenza, a rispondere alle richieste degli interessati, a garantire la sicurezza, a gestire le violazioni e a fare le valutazioni d'impatto (artt. 32-36 GDPR). Le richieste degli interessati che riceve le inoltra senza ritardo al titolare, senza rispondere al suo posto."
+        ]
+      },
+      {
+        "h": "Violazioni dei dati",
+        "p": [
+          "Il responsabile informa il titolare senza ingiustificato ritardo e in ogni caso entro 48 ore da quando ne viene a conoscenza, con le informazioni disponibili, così che il titolare possa valutare la notifica al Garante entro 72 ore (art. 33 GDPR)."
+        ]
+      },
+      {
+        "h": "Cancellazione a fine rapporto",
+        "p": [
+          "Alla chiusura dell'azienda o dell'account, o su richiesta del titolare, il responsabile cancella i dati: vedi [Conservazione e cancellazione dei dati](/legal/retention). Se il titolare lo chiede prima della cancellazione, il responsabile lo aiuta a ottenere i dati in un formato di uso comune. Restano gli eventuali obblighi di legge di conservazione."
+        ]
+      },
+      {
+        "h": "Verifiche",
+        "p": [
+          "Il responsabile fornisce le informazioni necessarie a dimostrare il rispetto di questo accordo e consente verifiche ragionevoli, concordate con preavviso e senza compromettere la sicurezza degli altri utenti del servizio."
+        ]
+      },
+      {
+        "h": "Obblighi del titolare",
+        "ul": [
+          "Ha una base giuridica per i dati che inserisce e informa gli interessati: vedi [Modello di informativa per i dipendenti](/legal/employeeNotice).",
+          "Decide chi può accedere al servizio e con quale ruolo.",
+          "Inserisce solo i dati necessari.",
+          "Rispetta le regole sul controllo a distanza dei lavoratori se usa funzioni come le timbrature con posizione."
+        ]
+      },
+      {
+        "h": "Contatti",
+        "p": [
+          "Per questioni su questo accordo: email {email}, PEC {pec}."
+        ]
+      }
+    ]
+  },
+  "subprocessors": {
+    "intro": "Questi sono i fornitori che trattano dati per far funzionare {servizio} e i servizi esterni con cui il tuo browser comunica direttamente. Se l'elenco cambia, aggiorniamo versione e data e lo comunichiamo con il preavviso previsto dall'[Accordo sul trattamento dei dati](/legal/dpa).",
+    "sections": [
+      {
+        "h": "Fornitori che trattano dati per nostro conto (sub-responsabili)",
+        "table": {
+          "head": [
+            "Fornitore",
+            "Servizio",
+            "Dati trattati",
+            "Paese",
+            "Garanzie"
+          ],
+          "rows": [
+            [
+              "Hosting (VPS): fornitore in corso di definizione",
+              "Server e database dove stanno i dati del servizio",
+              "Tutti i dati del servizio",
+              "Unione europea",
+              "Server nell'UE; accordo con il fornitore in corso di definizione"
+            ],
+            [
+              "Brevo",
+              "Invio delle email dell'account: conferma della registrazione, inviti, recupero della password (e notifiche, se previste dal piano)",
+              "Indirizzo email e testo del messaggio",
+              "Francia (UE)",
+              "Fornitore con sede nell'UE; accordo di trattamento dati del fornitore"
+            ],
+            [
+              "DeepSeek",
+              "Assistente AI: interpreta i testi scritti o dettati e li trasforma in risposte, ricerche o azioni",
+              "Testo delle richieste e contesto della conversazione; per alcune funzioni, testi o documenti forniti dall'utente",
+              "Cina (fuori dall'UE)",
+              "Nessuna decisione di adeguatezza della Commissione europea; garanzie in corso di definizione. L'assistente si può spegnere"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Servizi esterni usati dal tuo browser",
+        "p": [
+          "Non trattano dati per nostro conto: il tuo browser li contatta direttamente quando usi certe funzioni."
+        ],
+        "table": {
+          "head": [
+            "Servizio",
+            "Quando",
+            "Cosa riceve",
+            "Chi lo gestisce"
+          ],
+          "rows": [
+            [
+              "OpenStreetMap: mappe (tile.openstreetmap.org) e ricerca dell'indirizzo dalle coordinate (Nominatim)",
+              "Solo nella pagina di timbratura per sede, quando la usi",
+              "Il tuo indirizzo IP e la posizione (coordinate) della mappa richiesta",
+              "OpenStreetMap Foundation (Regno Unito)"
+            ],
+            [
+              "Riconoscimento vocale del browser",
+              "Quando dai comandi a voce o usi la chat vocale",
+              "L'audio, elaborato dal produttore del browser: in Chrome sui server di Google",
+              "Il produttore del browser (Google per Chrome)"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Cosa non usiamo",
+        "p": [
+          "Non usiamo servizi di statistica, pubblicità o carattere (font) di terze parti, né script esterni nelle pagine del sito.",
+          "Per il piano Free non serve alcun servizio di pagamento.",
+          "Se useremo un fornitore per copie di sicurezza esterne, lo aggiungeremo a questo elenco."
+        ]
+      }
+    ]
+  },
+  "ai": {
+    "intro": "In {servizio} l'intelligenza artificiale (AI) è un aiuto: capisce ciò che scrivi o detti a voce e lo trasforma in una ricerca, una risposta o un'azione dell'app. Qui spieghiamo come funziona, con quali dati e con quali limiti. È anche l'informazione di trasparenza richiesta dalla normativa europea sull'AI.",
+    "sections": [
+      {
+        "h": "A cosa serve",
+        "ul": [
+          "Interpretare i testi scritti o dettati (chat e comandi vocali) e trasformarli in ricerche, risposte o azioni dell'app. Le azioni che modificano dati chiedono una conferma prima di essere eseguite.",
+          "Dove disponibile: scrivere il testo di alcuni riepiloghi a partire dai dati dell'app, proporre risposte ai ticket di assistenza basandosi sui documenti di assistenza, leggere file o foto per estrarne dati (per esempio per importare dipendenti) e interpretare i formati di esportazione per le paghe."
+        ]
+      },
+      {
+        "h": "Cosa non fa",
+        "p": [
+          "L'AI non prende decisioni sui dipendenti al posto delle persone: ogni azione parte da una richiesta di una persona, quelle che modificano dati chiedono conferma e le decisioni restano a chi usa il servizio."
+        ]
+      },
+      {
+        "h": "Quali dati vanno al fornitore",
+        "ul": [
+          "Il testo che scrivi o detti e il contesto della conversazione in corso, così come lo hai scritto (per esempio il nome di un dipendente che citi).",
+          "L'elenco dei comandi che il tuo ruolo può usare.",
+          "Per le funzioni che leggono file, foto o documenti: il contenuto di quel file, foto o documento.",
+          "Per i riepiloghi: i dati riassuntivi dell'app sui quali si basa il testo.",
+          "La password e i token di accesso non vengono mai inviati."
+        ]
+      },
+      {
+        "p": [
+          "Evita di scrivere dati personali non necessari nelle richieste, in particolare dati sulla salute."
+        ]
+      },
+      {
+        "h": "Fornitore e paese",
+        "p": [
+          "Oggi il fornitore è DeepSeek: i testi sono elaborati su server fuori dall'Unione europea (Cina). Per il trasferimento le garanzie sono in corso di definizione. Il gestore può cambiare fornitore: in tal caso aggiorniamo questa pagina e l'[elenco dei sub-responsabili](/legal/subprocessors) con il preavviso previsto."
+        ]
+      },
+      {
+        "h": "Addestramento dei modelli",
+        "p": [
+          "Il gestore non usa i dati dell'azienda per addestrare modelli. Non abbiamo ancora verificato in modo definitivo i termini del fornitore sull'uso dei testi ricevuti (per esempio per migliorare i suoi modelli): finché non lo avremo fatto, non lo garantiamo. Per questo conviene non scrivere dati personali nelle richieste."
+        ]
+      },
+      {
+        "h": "Puoi spegnerla",
+        "p": [
+          "Ogni utente può spegnere la chat e la voce dalle preferenze «Chat e voce». Le altre funzioni che usano l'AI sono quelle descritte sopra e partono solo quando le usi: se non vuoi che un contenuto vada al fornitore, non usarle o scrivici."
+        ]
+      },
+      {
+        "h": "Limite mensile di domande",
+        "p": [
+          "Ogni azienda ha un numero massimo di domande all'assistente AI al mese. Limite del piano Free: {domandeAI}. Ogni richiesta inviata al fornitore conta come una domanda. Raggiunto il limite l'AI si ferma; il resto del servizio continua a funzionare."
+        ]
+      },
+      {
+        "h": "Controlla le risposte",
+        "p": [
+          "L'AI può sbagliare: capire male un nome o una data, o dare una risposta inesatta. Controlla sempre il riepilogo prima di confermare e verifica i risultati prima di usarli per paghe o adempimenti."
+        ]
+      },
+      {
+        "h": "La voce",
+        "p": [
+          "Per i comandi a voce e la chat vocale si usa il riconoscimento vocale del tuo browser. In Chrome l'audio viene elaborato sui server di Google; con altri browser dipende dal produttore. Il gestore non riceve l'audio: riceve solo il testo riconosciuto, che va al fornitore AI come ogni altro testo. Se non vuoi usare la voce, scrivi oppure spegnila dalle preferenze."
+        ]
+      },
+      {
+        "h": "Dubbi o richieste",
+        "p": [
+          "Scrivi a {email}. Vedi anche [Sub-responsabili e servizi esterni](/legal/subprocessors) e [Informativa privacy](/legal/privacy)."
+        ]
+      }
+    ]
+  },
+  "retention": {
+    "intro": "Cosa succede ai tuoi dati e per quanto tempo restano.",
+    "sections": [
+      {
+        "h": "Finché usi il servizio",
+        "p": [
+          "I dati restano nel servizio finché l'azienda esiste. Non cancelliamo dati di nostra iniziativa per spingerti a cambiare."
+        ]
+      },
+      {
+        "h": "Se l'azienda viene cancellata",
+        "p": [
+          "Alla cancellazione di un'azienda i dati sono eliminati in modo fisico e definitivo, non solo nascosti. Si cancellano:"
+        ],
+        "ul": [
+          "i dati di tutti i moduli dell'azienda;",
+          "gli utenti collegati solo a quell'azienda;",
+          "i ticket di assistenza nati dall'azienda, con cronologia e allegati;",
+          "i documenti e le impostazioni dell'assistenza e le altre impostazioni dell'azienda."
+        ]
+      },
+      {
+        "h": "Se disdici una licenza",
+        "p": [
+          "Anche la disdetta di una licenza di una funzione (pulsante Disdici in Gestione licenze, che chiede conferma) elimina subito e definitivamente i dati di quella funzione, se non resta coperta da un'altra licenza."
+        ]
+      },
+      {
+        "h": "Come si chiede",
+        "p": [
+          "Oggi la cancellazione la esegue il gestore: scrivi a {email} dall'indirizzo di un amministratore dell'azienda. Prima di eseguirla controlliamo con te cosa verrà eliminato. La cancellazione è immediata e non si può annullare.",
+          "Una funzione per cancellare da soli l'azienda dalle impostazioni dell'app non c'è ancora."
+        ]
+      },
+      {
+        "h": "Prima di cancellare",
+        "p": [
+          "Esporta ciò che ti serve: dopo la cancellazione non è possibile recuperare i dati e il servizio non promette copie di sicurezza. Molte pagine dell'app hanno l'esportazione; l'esportazione completa di tutti i dati in un unico passaggio è in fase di verifica: se ti serve, scrivici."
+        ]
+      },
+      {
+        "h": "Cosa resta dopo la cancellazione",
+        "p": [
+          "Resta un registro tecnico della cancellazione: tipo di elemento eliminato, nome, data, chi l'ha eseguita e numero di dati cancellati, senza il contenuto dei dati. Serve a dimostrare che la cancellazione è avvenuta.",
+          "Le eventuali copie di sicurezza interne del gestore possono contenere i dati ancora per un periodo limitato. Periodo: in corso di definizione."
+        ]
+      },
+      {
+        "h": "Utenti",
+        "p": [
+          "Se un utente viene tolto da un'azienda, il collegamento è rimosso; se l'utente non ha altri collegamenti, anche il suo account è eliminato."
+        ]
+      },
+      {
+        "h": "Registri tecnici",
+        "p": [
+          "I registri tecnici (log) del server si conservano per il tempo necessario alla sicurezza e al funzionamento. Periodo: in corso di definizione."
+        ]
+      },
+      {
+        "h": "Contatti",
+        "p": [
+          "Per richieste sui dati: {email}. Vedi anche [Diritti dei dipendenti e degli interessati](/legal/rights)."
+        ]
+      }
+    ]
+  },
+  "rights": {
+    "intro": "I dati dei dipendenti e delle altre persone che un'azienda inserisce in {servizio} appartengono all'azienda: è lei il titolare del trattamento. {servizio} li tratta per suo conto, come responsabile.",
+    "sections": [
+      {
+        "h": "Se sei un dipendente o un'altra persona interessata",
+        "p": [
+          "Per accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, riceverli in un formato di uso comune o opporti al trattamento (artt. 15-22 GDPR) rivolgiti alla tua azienda: l'informativa che ti ha consegnato indica a chi scrivere.",
+          "Se scrivi a noi, inoltriamo la richiesta all'azienda, perché non possiamo decidere al suo posto."
+        ]
+      },
+      {
+        "h": "Come {servizio} aiuta l'azienda a rispondere",
+        "ul": [
+          "Le pagine dell'app permettono di consultare, esportare e correggere i dati.",
+          "La cancellazione è descritta in [Conservazione e cancellazione dei dati](/legal/retention).",
+          "Il gestore inoltra le richieste ricevute e collabora con l'azienda, come previsto dall'[Accordo sul trattamento dei dati](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Dati sulla salute e altri dati particolari",
+        "p": [
+          "Alcuni dati, per esempio le assenze per malattia, possono rivelare informazioni sulla salute. Sono trattati dall'azienda secondo le regole del lavoro e l'accesso è limitato per ruolo."
+        ]
+      },
+      {
+        "h": "Reclamo",
+        "p": [
+          "Hai il diritto di proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it)."
+        ]
+      },
+      {
+        "h": "Se visiti il sito o ti registri",
+        "p": [
+          "I diritti sui dati di chi visita il sito o si registra sono descritti nell'[Informativa privacy](/legal/privacy)."
+        ]
+      }
+    ]
+  },
+  "employeeNotice": {
+    "intro": "Testo di partenza che l'azienda può adattare e consegnare ai propri dipendenti. Va completato con i dati dell'azienda (le parti tra parentesi quadre) e fatto verificare dal proprio consulente o DPO: non sostituisce una consulenza legale.",
+    "sections": [
+      {
+        "h": "Informativa sul trattamento dei dati personali dei dipendenti (art. 13 GDPR)",
+        "p": [
+          "Titolare del trattamento: [ragione sociale], [indirizzo], [email o PEC di contatto], [eventuale responsabile della protezione dei dati]."
+        ]
+      },
+      {
+        "h": "Lo strumento che usiamo",
+        "p": [
+          "L'azienda usa il servizio online {servizio} per [indicare cosa si gestisce: presenze e orari, documenti, risorse umane, ...]. {servizio}, gestito da {promotore}, tratta i dati per conto dell'azienda come responsabile del trattamento."
+        ]
+      },
+      {
+        "h": "Quali dati trattiamo",
+        "ul": [
+          "dati anagrafici e di contatto;",
+          "presenze, orari, turni, permessi e ferie;",
+          "giustificativi e assenze (anche per malattia, limitatamente a ciò che serve);",
+          "contratti, cedolini e documenti del rapporto di lavoro;",
+          "formazione e sicurezza sul lavoro;",
+          "dati di accesso al servizio;",
+          "[solo se si usano timbrature con posizione: la posizione al momento della timbratura]."
+        ]
+      },
+      {
+        "h": "Perché e su quale base",
+        "p": [
+          "Non chiediamo il consenso per le presenze: nel rapporto di lavoro non sarebbe libero."
+        ],
+        "table": {
+          "head": [
+            "Finalità",
+            "Base giuridica"
+          ],
+          "rows": [
+            [
+              "Gestione del rapporto di lavoro, presenze, paghe",
+              "Esecuzione del contratto (art. 6.1.b GDPR)"
+            ],
+            [
+              "Obblighi di legge (contributivi, fiscali, sicurezza sul lavoro)",
+              "Obbligo di legge (art. 6.1.c)"
+            ],
+            [
+              "Dati sulla salute necessari al rapporto di lavoro",
+              "Obblighi in materia di diritto del lavoro (art. 9.2.b)"
+            ],
+            [
+              "Sicurezza informatica",
+              "Legittimo interesse (art. 6.1.f)"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Controlli a distanza (art. 4 dello Statuto dei lavoratori)",
+        "p": [
+          "[Compilare solo se si usano funzioni da cui può derivare un controllo a distanza, per esempio le timbrature con posizione.]",
+          "Prima di usarle va verificato con il proprio consulente se servono un accordo sindacale (RSU o RSA) o l'autorizzazione dell'Ispettorato del lavoro, come previsto dall'art. 4 della legge 300/1970: gli strumenti di sola registrazione di accessi e presenze sono trattati dalla legge in modo diverso, ma la rilevazione della posizione richiede una verifica specifica.",
+          "Ai lavoratori vanno date informazioni adeguate sulle modalità d'uso degli strumenti e sui controlli. Testo da adattare: «L'azienda rileva la posizione al momento della timbratura solo per [finalità], con le modalità [descrivere]. I dati sono usati per [finalità] e conservati per [durata]»."
+        ]
+      },
+      {
+        "h": "A chi comunichiamo i dati",
+        "p": [
+          "[Consulente del lavoro e altri professionisti], enti pubblici quando previsto dalla legge e il fornitore del servizio, come responsabile del trattamento. I sub-responsabili del servizio sono elencati in [Sub-responsabili e servizi esterni](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Trasferimenti fuori dall'Unione europea",
+        "p": [
+          "[Se l'azienda usa l'assistente AI: i testi inviati all'assistente sono elaborati da un fornitore fuori dall'UE; valutare se usarlo con dati dei dipendenti.] Vedi [Come usiamo l'intelligenza artificiale](/legal/ai)."
+        ]
+      },
+      {
+        "h": "Per quanto tempo conserviamo i dati",
+        "p": [
+          "[Indicare i tempi: per esempio per la durata del rapporto di lavoro e per i termini di legge successivi.]"
+        ]
+      },
+      {
+        "h": "I tuoi diritti",
+        "p": [
+          "Puoi chiedere l'accesso ai dati, la correzione, la cancellazione nei casi previsti, la limitazione, la portabilità e opporti al trattamento basato sul legittimo interesse, scrivendo a [contatto dell'azienda]. Puoi proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it)."
+        ]
+      },
+      {
+        "h": "Presa visione",
+        "p": [
+          "Il dipendente dichiara di aver ricevuto questa informativa il [data]. Firma: [____]. La presa visione non è un consenso."
+        ]
+      }
+    ]
+  },
+  "security": {
+    "intro": "Spieghiamo in parole semplici come proteggiamo i dati, dicendo solo ciò che è vero oggi.",
+    "sections": [
+      {
+        "h": "Dove stanno i dati",
+        "p": [
+          "Nei server (VPS) del fornitore di hosting, situati nell'Unione europea. Il fornitore è indicato in [Sub-responsabili e servizi esterni](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Chi può vedere cosa",
+        "p": [
+          "Ogni persona accede con le proprie credenziali. I ruoli (per esempio amministratore e utente) decidono cosa si vede e cosa si può fare: le pagine e le operazioni non permesse a un ruolo sono bloccate dal server, non solo nascoste."
+        ]
+      },
+      {
+        "h": "Aziende separate",
+        "p": [
+          "I dati di ogni azienda sono tenuti separati da quelli delle altre, in uno spazio dedicato del database. Gli utenti di un'azienda non vedono i dati delle altre."
+        ]
+      },
+      {
+        "h": "Connessioni e password",
+        "p": [
+          "Il sito è pensato per essere usato con connessione cifrata (HTTPS) e reindirizza le richieste non cifrate. Le password non sono conservate in chiaro."
+        ]
+      },
+      {
+        "h": "Assistente AI e assistenti esterni",
+        "p": [
+          "La chat dell'assistente richiede il login. L'accesso degli assistenti AI esterni (per esempio Claude) ai dati dell'azienda resta spento finché un amministratore dell'azienda non lo attiva."
+        ]
+      },
+      {
+        "h": "Accessi tecnici del gestore",
+        "p": [
+          "Il gestore può avere accesso tecnico ai dati per assistenza e manutenzione, solo quando serve e nel rispetto dell'[Accordo sul trattamento dei dati](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Cosa non promettiamo",
+        "p": [
+          "Il servizio è in sviluppo e gratuito: non promettiamo copie di sicurezza giornaliere né una disponibilità garantita. Conserva copie dei dati importanti."
+        ]
+      },
+      {
+        "h": "In caso di violazione dei dati",
+        "p": [
+          "Se avviene una violazione di dati personali avvisiamo senza ritardo le aziende interessate, che sono i titolari e devono valutare la notifica al Garante entro 72 ore: vedi l'[Accordo sul trattamento dei dati](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Segnalazioni",
+        "p": [
+          "Se trovi un problema di sicurezza scrivi a {email} e dacci il tempo di risolverlo prima di renderlo pubblico."
+        ]
+      }
+    ]
+  },
+  "freePlan": {
+    "intro": "Il piano Free è gratuito e senza scadenza, con limiti chiari. I numeri qui sotto sono letti dal servizio: sono sempre quelli in vigore.",
+    "sections": [
+      {
+        "h": "Cosa è incluso",
+        "ul": [
+          "Tutte le funzioni dei moduli disponibili nel servizio: l'elenco è nella pagina [Funzionalità](/features).",
+          "Per tutti i moduli: notifiche nell'app, scadenzario, assistente AI entro il limite, uso da computer, tablet e smartphone.",
+          "Assistenza con i ticket dell'app, senza tempi garantiti."
+        ]
+      },
+      {
+        "h": "Limiti",
+        "p": [
+          "Questi limiti valgono per ogni azienda:"
+        ],
+        "block": "limits"
+      },
+      {
+        "h": "Quando raggiungi un limite",
+        "p": [
+          "L'operazione che supererebbe il limite può essere rifiutata: libera spazio, riduci gli utenti o scrivici per capire come procedere. I dati già inseriti non vengono cancellati."
+        ]
+      },
+      {
+        "h": "Cosa non è compreso",
+        "ul": [
+          "Tempi di risposta garantiti all'assistenza.",
+          "Copie di sicurezza (backup) promesse e disponibilità garantita del servizio.",
+          "Email di notifica, salvo quanto indicato nella tabella dei limiti."
+        ]
+      },
+      {
+        "h": "La nostra promessa sul preavviso",
+        "p": [
+          "Il piano Free resta gratuito. Se in futuro cambiasse qualcosa (limiti, funzioni, gratuità) lo comunicheremo con almeno 90 giorni di preavviso, e i tuoi dati si possono sempre esportare. Vedi anche le [Condizioni d'uso](/legal/terms)."
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Le risposte brevi alle domande più frequenti. Per i dettagli, segui i collegamenti.",
+    "sections": [
+      {
+        "h": "Quanto costa?",
+        "p": [
+          "Il piano Free è gratuito: nessun pagamento e nessuna carta di credito. Oggi non c'è un'attività commerciale: vedi [Contatti e note legali](/legal/contact)."
+        ]
+      },
+      {
+        "h": "Ci sono limiti?",
+        "p": [
+          "Sì: per esempio utenti, spazio per i documenti e domande all'assistente AI. I valori in vigore sono in [Cosa include il piano Free](/legal/freePlan)."
+        ]
+      },
+      {
+        "h": "Di chi sono i dati che inserisco?",
+        "p": [
+          "Restano dell'azienda. Per i dati personali l'azienda è titolare e {servizio} è responsabile del trattamento: vedi l'[Accordo sul trattamento dei dati](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Dove sono conservati i dati?",
+        "p": [
+          "Su server nell'Unione europea. Fa eccezione l'assistente AI, il cui fornitore elabora i testi fuori dall'UE: vedi [Sub-responsabili e servizi esterni](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Come usate l'intelligenza artificiale? Posso spegnerla?",
+        "p": [
+          "L'AI serve a interpretare ciò che scrivi o detti e a trasformarlo in ricerche, risposte o azioni dell'app, e non decide sui dipendenti. Ogni utente può spegnerla dalle preferenze «Chat e voce». Dettagli in [Come usiamo l'intelligenza artificiale](/legal/ai)."
+        ]
+      },
+      {
+        "h": "Posso esportare i miei dati?",
+        "p": [
+          "Molte pagine dell'app hanno l'esportazione. L'esportazione completa di tutti i dati dell'azienda in un unico passaggio è in fase di verifica: se ti serve, scrivici a {email}."
+        ]
+      },
+      {
+        "h": "Come cancello i miei dati?",
+        "p": [
+          "Scrivi a {email} dall'indirizzo di un amministratore dell'azienda: la cancellazione è fisica e definitiva. Vedi [Conservazione e cancellazione dei dati](/legal/retention)."
+        ]
+      },
+      {
+        "h": "Devo informare i miei dipendenti?",
+        "p": [
+          "Sì. L'azienda, come titolare, deve consegnare loro un'informativa: trovi un testo di partenza in [Modello di informativa per i dipendenti](/legal/employeeNotice)."
+        ]
+      },
+      {
+        "h": "Usate cookie?",
+        "p": [
+          "No: non usiamo cookie e non c'è alcun banner. Vedi [Cookie e archiviazione del browser](/legal/cookies)."
+        ]
+      },
+      {
+        "h": "Come ricevo assistenza?",
+        "p": [
+          "Con i ticket di assistenza dentro l'app, oppure scrivendo a {email}. Non ci sono tempi di risposta garantiti."
+        ]
+      },
+      {
+        "h": "Il servizio può cambiare o chiudere?",
+        "p": [
+          "È in sviluppo e può cambiare. Per i cambiamenti sfavorevoli al piano Free o alle condizioni diamo almeno 90 giorni di preavviso: vedi [Condizioni d'uso](/legal/terms)."
+        ]
+      }
+    ]
+  },
+  "accessibility": {
+    "intro": "Vogliamo che {servizio} sia utilizzabile da tutti, e che chi trova un ostacolo possa dircelo facilmente.",
+    "sections": [
+      {
+        "h": "Il nostro impegno",
+        "p": [
+          "Rendere il sito e l'app accessibili è un nostro obiettivo. Non abbiamo ancora svolto una verifica formale di accessibilità: alcune parti potrebbero non essere pienamente accessibili."
+        ]
+      },
+      {
+        "h": "Dichiarazione di accessibilità",
+        "p": [
+          "Stiamo verificando se per un servizio gratuito di piccole dimensioni come questo sia dovuta una dichiarazione di accessibilità formale (European Accessibility Act, direttiva UE 2019/882, che prevede esenzioni per le microimprese). Finché la verifica non è conclusa, indichiamo comunque come segnalare i problemi."
+        ]
+      },
+      {
+        "h": "Come segnalare un problema",
+        "p": [
+          "Scrivi a {email} indicando la pagina, cosa volevi fare, il dispositivo, il browser e gli eventuali strumenti di assistenza che usi. Rispondiamo appena possibile. Puoi anche aprire un ticket dall'app."
+        ]
+      }
+    ]
+  }
+}

@@ -186,6 +186,23 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public List<LicensePublicCatalogModel> Listino { get; set; } = new List<LicensePublicCatalogModel>();
     }
 
+    // Limiti del piano Free (pagine legali e "Cosa include il piano Free", senza login): solo i valori Free delle impostazioni
+    // (AppSetting Licenze_*_Free); null = senza limite. Mai i valori degli altri piani.
+
+    public class FreePlanLimitsGetInModel { }
+
+    public class FreePlanLimitsGetOutModel : ModelResult
+    {
+        public int? MaxUtenti { get; set; }
+        public int? MaxClienti { get; set; }
+        public int? MaxSpazioMB { get; set; }
+        public int? MaxFileMB { get; set; }
+        public int? MaxVersioni { get; set; }
+        public int? MaxDomandeAIMese { get; set; }
+        public int? MaxTokenRisposta { get; set; }
+        public bool EmailNotifiche { get; set; }
+    }
+
     // ---------------------------------------------------------------------------
     // Gestione licenze del soggetto (azienda o studio)
 

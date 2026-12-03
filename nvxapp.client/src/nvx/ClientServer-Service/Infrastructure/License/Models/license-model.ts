@@ -161,6 +161,21 @@ export class LicensePublicPriceListOutModel extends ModelResult {
 }
 
 // ---------------------------------------------------------------------------
+// Limiti del piano Free (pagine legali, senza login): solo i valori Free delle impostazioni; null = senza limite
+
+export class FreePlanLimitsGetInModel { }
+export class FreePlanLimitsGetOutModel extends ModelResult {
+  public maxUtenti: number | null = null;
+  public maxClienti: number | null = null;
+  public maxSpazioMB: number | null = null;
+  public maxFileMB: number | null = null;
+  public maxVersioni: number | null = null;
+  public maxDomandeAIMese: number | null = null;
+  public maxTokenRisposta: number | null = null;
+  public emailNotifiche: boolean = false;
+}
+
+// ---------------------------------------------------------------------------
 // Licenze del soggetto (azienda o studio)
 
 export class LicenseSubscriptionModel {

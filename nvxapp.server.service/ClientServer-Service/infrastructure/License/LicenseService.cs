@@ -431,6 +431,27 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             }, isSubProcess);
         }
 
+        // limiti del piano Free (valori Free delle impostazioni, letti a ogni richiesta): pagine legali, senza login.
+        // Indipendente da Licenze_Attive: descrive il piano, non lo applica.
+        public virtual async Task<GenericResult<FreePlanLimitsGetOutModel>> FreePlanLimitsGet(GenericRequest<FreePlanLimitsGetInModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                var settings = await _settingsProvider.GetAsync();
+                return new FreePlanLimitsGetOutModel
+                {
+                    MaxUtenti = settings.MaxUtenti(LivelloLicenza.Free),
+                    MaxClienti = settings.MaxClienti(LivelloLicenza.Free),
+                    MaxSpazioMB = settings.MaxSpazioMB(LivelloLicenza.Free),
+                    MaxFileMB = settings.MaxFileMB(LivelloLicenza.Free),
+                    MaxVersioni = settings.MaxVersioni(LivelloLicenza.Free),
+                    MaxDomandeAIMese = settings.MaxDomandeAI(LivelloLicenza.Free),
+                    MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Free),
+                    EmailNotifiche = settings.EmailNotifiche(LivelloLicenza.Free)
+                };
+            }, isSubProcess);
+        }
+
         // ---------------------------------------------------------------------------
         // Licenze del soggetto
 
@@ -1123,6 +1144,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         Task<GenericResult<LicenseCatalogPutOutModel>> LicenseCatalogPut(GenericRequest<LicenseCatalogPutInModel> model, Boolean isSubProcess);
         Task<GenericResult<LicenseCatalogDeleteOutModel>> LicenseCatalogDelete(GenericRequest<LicenseCatalogDeleteInModel> model, Boolean isSubProcess);
         Task<GenericResult<LicensePublicPriceListOutModel>> LicensePublicPriceList(GenericRequest<LicensePublicPriceListInModel> model, Boolean isSubProcess);
+        Task<GenericResult<FreePlanLimitsGetOutModel>> FreePlanLimitsGet(GenericRequest<FreePlanLimitsGetInModel> model, Boolean isSubProcess);
         Task<GenericResult<LicenseStatusGetOutModel>> LicenseStatusGet(GenericRequest<LicenseStatusGetInModel> model, Boolean isSubProcess);
         Task<GenericResult<LicenseSubscribeOutModel>> LicenseSubscribe(GenericRequest<LicenseSubscribeInModel> model, Boolean isSubProcess);
         Task<GenericResult<LicenseRenewOutModel>> LicenseRenew(GenericRequest<LicenseRenewInModel> model, Boolean isSubProcess);
