@@ -75,6 +75,8 @@ export class NotificationPreferenceGetOutModel extends ModelResult {
   public preference: NotificationPreferenceModel[] = [];
   /** l'invio delle email e' configurato sul server */
   public emailConfigured = false;
+  /** il piano dell'azienda prevede le email di notifica (false = opzione email non disponibile) */
+  public emailPlanAllowed = true;
 }
 
 export class NotificationPreferencePutInModel {
@@ -84,6 +86,7 @@ export class NotificationPreferencePutInModel {
 export class NotificationPreferencePutOutModel extends ModelResult {
   public preference: NotificationPreferenceModel[] = [];
   public emailConfigured = false;
+  public emailPlanAllowed = true;
 }
 
 

@@ -96,6 +96,12 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
       maxUtenti: [null, [Validators.min(0)]],
       maxClienti: [null, [Validators.min(0)]],
       maxSpazioMB: [null, [Validators.min(0)]],
+      // limiti dell'azienda (§5.2): domande AI al mese (0 o vuoto = illimitate), email di notifica; file e versioni del Documentale (0 o vuoto = illimitati)
+      maxDomandeAIMese: [null, [Validators.min(0)]],
+      emailNotifiche: [true],
+      maxFileMB: [null, [Validators.min(0)]],
+      maxVersioni: [null, [Validators.min(0)]],
+      maxTokenRisposta: [null, [Validators.min(0)]],
       attivo: [{ value: true, disabled: free }],
     });
   }
@@ -116,7 +122,9 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
       const campi: [string, string][] = [['codice', 'pages.licenseCatalogEdit.planCode'], ['descrizione', 'pages.licenseCatalogEdit.planDescription'],
                                          ['prezzoMensile', 'pages.licenseCatalogEdit.monthlyPrice'], ['prezzoAnnuale', 'pages.licenseCatalogEdit.yearlyPrice'],
                                          ['maxUtenti', 'pages.licenseCatalogEdit.maxUsers'], ['maxClienti', 'pages.licenseCatalogEdit.maxClients'],
-                                         ['maxSpazioMB', 'pages.licenseCatalogEdit.maxStorage']];
+                                         ['maxSpazioMB', 'pages.licenseCatalogEdit.maxStorage'], ['maxDomandeAIMese', 'pages.licenseCatalogEdit.maxAiQuestions'],
+                                         ['maxFileMB', 'pages.licenseCatalogEdit.maxFileMB'], ['maxVersioni', 'pages.licenseCatalogEdit.maxVersions'],
+                                         ['maxTokenRisposta', 'pages.licenseCatalogEdit.maxTokens']];
       for (const [nome, chiave] of campi)
         if (this._editForm.get(l.key + '.' + nome)?.invalid)
           out.push(`${t(chiave)} (${livello})`);
@@ -201,6 +209,11 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
         maxUtenti: (numero(p.maxUtenti) ?? 0) > 0 ? numero(p.maxUtenti) : null,
         maxClienti: (numero(p.maxClienti) ?? 0) > 0 ? numero(p.maxClienti) : null,
         maxSpazioMB: (numero(p.maxSpazioMB) ?? 0) > 0 ? numero(p.maxSpazioMB) : null,
+        maxDomandeAIMese: (numero(p.maxDomandeAIMese) ?? 0) > 0 ? numero(p.maxDomandeAIMese) : null,
+        emailNotifiche: !!p.emailNotifiche,
+        maxFileMB: (numero(p.maxFileMB) ?? 0) > 0 ? numero(p.maxFileMB) : null,
+        maxVersioni: (numero(p.maxVersioni) ?? 0) > 0 ? numero(p.maxVersioni) : null,
+        maxTokenRisposta: (numero(p.maxTokenRisposta) ?? 0) > 0 ? numero(p.maxTokenRisposta) : null,
         attivo: free ? true : !!p.attivo,
       });
     });
