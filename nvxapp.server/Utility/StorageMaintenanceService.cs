@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using nvxapp.server.service.Helpers;
 using nvxapp.server.data.Entities.Public;
 using nvxapp.server.data.Infrastructure;
 using nvxapp.server.data.Repositories.Public;
@@ -38,15 +39,18 @@ namespace nvxapp.server.Utility
                 bool primoGiro = _ultimoGiorno == null;
                 if (primoGiro || (_ultimoGiorno < adesso.Date && adesso.Hour >= 2))
                 {
+                    var inizioJob = DateTime.Now;
                     try
                     {
                         await EseguiAsync(stoppingToken);
                         _ultimoGiorno = adesso.Date;
+                        MonitorQueue.Job("StorageMaintenance", inizioJob, true);
                     }
                     catch (OperationCanceledException) { return; }
                     catch (Exception ex)
                     {
                         Log.Error(ex, "Manutenzione dello spazio dei file non riuscita");
+                        MonitorQueue.Job("StorageMaintenance", inizioJob, false, null, ex.Message);
                         _ultimoGiorno ??= DateTime.MinValue;
                     }
                 }

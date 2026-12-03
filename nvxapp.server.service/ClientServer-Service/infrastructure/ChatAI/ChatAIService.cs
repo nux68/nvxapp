@@ -177,6 +177,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 _chatUserContext.UserId = CurrentUserId;
                 _chatUserContext.Roles = userRoles;
                 _chatUserContext.CurrentRoute = model.Data.CurrentRoute ?? string.Empty;
+                _monCanale = string.Equals(model.Data.Channel, "voice", StringComparison.OrdinalIgnoreCase) ? "voice" : "text";
                 _chatUserContext.Applications = applications;
                 _chatUserContext.MenuPages = model.Data.MenuPages ?? new();
 
@@ -1176,8 +1177,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                     continue;
                 }
 
+                var inizio = System.Diagnostics.Stopwatch.StartNew();
                 var cmdResult = await ExecuteCommandAsync(action);
                 action.State = cmdResult.Success ? ActionState.Done : ActionState.Failed;
+                RegistraComando(session, action.Intent, true, cmdResult.Success, (int)inizio.ElapsedMilliseconds, null);
 
                 var item = new ActionResultItem
                 {
@@ -1383,8 +1386,38 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
 
         // Frasi che la chat non ha capito: elenco da cui ricavare sinonimi, esempi e comandi nuovi.
         // Testo fisso "ChatAI frase non capita" per filtrarle nei log (file o tabella Serilog).
+        // monitoraggio dell'assistente (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md, M4): comandi eseguiti e frasi non capite,
+        // per azienda (la completa il servizio del monitoraggio); la frase non capita solo mascherata
+        private string _monCanale = "text";
+
+        private void RegistraComando(ChatSession session, string? intent, bool capito, bool riuscito, int durataMs, string? frase)
+        {
+            try
+            {
+                MonitorQueue.Assistant(new Mon_AssistantEvent
+                {
+                    Data = DateTime.Now,
+                    IdAspNetUsers = CurrentUserId,
+                    IdCompany = int.TryParse(CurrentCompany, out var c) ? c : null,
+                    Intent = MonitorQueue.Cut(intent, 100),
+                    Understood = capito,
+                    Success = riuscito,
+                    Channel = _monCanale,
+                    Page = MonitorQueue.NormalizeRoute(session.CurrentRoute),
+                    DurationMs = durataMs,
+                    Phrase = MonitorQueue.Cut(LogSanitizer.MaskText(frase), 300),
+                    Excluded = !string.Equals(UserIdFirstConnection, CurrentUserId, StringComparison.Ordinal)
+                });
+            }
+            catch
+            {
+                // il monitoraggio non deve mai cambiare la risposta
+            }
+        }
+
         private void LogNotUnderstood(ChatSession session, string userMessage)
         {
+            RegistraComando(session, null, false, false, 0, userMessage);
             var pending = session.ActionQueue.FirstOrDefault()?.Intent ?? string.Empty;
             Log.Information("[ChatAI] ChatAI frase non capita. Frase={Frase} Pagina={Pagina} Ruoli={Ruoli} PianoInCorso={PianoInCorso} Lingua={Lingua}",
                 LogSanitizer.MaskText(userMessage), session.CurrentRoute, string.Join(",", _chatUserContext.Roles), pending, ChatAIMessages.CurrentLanguage);
