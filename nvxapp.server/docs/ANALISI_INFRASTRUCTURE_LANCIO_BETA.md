@@ -8,7 +8,7 @@
 >
 > Documenti collegati: `ANALISI_INFRASTRUCTURE_PUBBLICAZIONE.md` (VPS, ambienti, backup, sicurezza del server, di seguito **PUBBLICAZIONE**), `ANALISI_INFRASTRUCTURE_SICUREZZA.md` (rilievi `SIC-xx`, di seguito **SICUREZZA**), `ANALISI_INFRASTRUCTURE_DOCKER.md`.
 
-**Stato al 02/12/2026: 0 punti su 38 svolti.** Tabella di stato e checklist in fondo (§12).
+**Stato al 02/12/2026: 0 punti su 42 svolti.** Tabella di stato e checklist in fondo (§12).
 
 ---
 
@@ -108,6 +108,24 @@ Poche righe chiare, accettate al primo accesso (con data e versione salvate):
 
 Al termine (o prima, se i segnali sono chiari): decidere con il commercialista la forma (partita IVA, SRLS/SRL), definire prezzi e condizioni contrattuali vere (con SLA minimi), aggiornare DPA e documenti legali, proporre alle aziende pilota la continuazione con un vantaggio per chi ha partecipato, e attivare i pagamenti solo a quel punto.
 
+## 10-bis. Spunti da un servizio esistente (aNotepad, letto il 02/12/2026)
+
+Confronto con `https://it.anotepad.com` (blocco note online gratuito, attivo dal 2009, finanziato da pubblicità e da un Premium da 1,99 $/mese). Informazioni tratte dalle sue pagine home, privacy, termini e "chi siamo", non verificate per altre vie. Si tengono solo gli spunti utili alla situazione di nvxapp (beta gratuita, nessuna partita IVA, dati di dipendenti).
+
+**Da riprendere**
+
+| Spunto | Come si applica a nvxapp | Punto |
+|---|---|---|
+| Si prova subito, senza attrito: la funzione principale è usabile senza registrazione | Un'**azienda dimostrativa con dati fittizi** già pronta, accessibile dal sito con un pulsante "Prova la demo" (sola lettura o azzerata ogni notte): chi valuta vede il prodotto prima di chiedere l'accesso alla beta, e nessun dato reale è coinvolto | BETA39 |
+| Pagine legali con la **data di ultimo aggiornamento** in evidenza | Privacy, condizioni della beta e DPA con data e numero di versione visibili in testa; l'accettazione salvata registra la versione (BETA13) | BETA40 |
+| **Cancellazione dell'account fatta da sé** dalle impostazioni, con rimozione permanente | Per l'amministratore dell'azienda: esportazione dei dati e richiesta di cancellazione completa direttamente dall'app (usa la cancellazione fisica già presente), con conferma e tempi dichiarati | BETA41 |
+| È detto chiaramente cosa è gratis e cosa darebbe il Premium | Pagina **"Cosa include la beta e cosa succede dopo"**: tutto gratuito durante la beta, nessun obbligo a fine beta, i prezzi saranno comunicati prima con preavviso | BETA42 |
+| Termini brevi: i contenuti restano dell'utente, licenza limitata solo per erogare il servizio, servizio "così com'è", responsabilità limitata | Riprendere le stesse clausole nelle condizioni della beta (§6): **i dati restano dell'azienda**, usati solo per erogare il servizio, mai per pubblicità o addestramento di modelli | BETA13 |
+| Anzianità dichiarata ("dal 2009") come segno di stabilità | Non c'è ancora anzianità: si compensa con trasparenza e continuità visibile — data di inizio del progetto nella pagina "Chi siamo" e pagina delle novità aggiornata con regolarità | BETA21, BETA24 |
+| API e integrazione MCP messe in evidenza | nvxapp ha già l'accesso per gli assistenti AI (MCP): metterlo in evidenza solo per ciò che funziona davvero oggi | BETA8 |
+
+**Da non riprendere** (per nvxapp farebbero perdere fiducia o violerebbero obblighi): anonimato del gestore (nessun nome, paese, indirizzo: per un gestionale con dati di dipendenti serve la pagina "Chi siamo", BETA21); assenza di riferimenti al GDPR e al DPA (§5); "l'uso continuato implica accettazione" (serve un'accettazione esplicita e salvata, BETA13); pubblicità con cookie di terze parti senza banner di consenso (nessuna pubblicità, solo archiviazione tecnica, BETA12); legge e foro esteri (legge italiana); funzioni a pagamento descritte solo nei termini e non sul sito (tutto ciò che si offre va scritto anche sul sito). Il modello Premium a pagamento presuppone un soggetto che fattura: per nvxapp resta escluso fino alla scelta della forma giuridica (§10).
+
 ## 11. Decisioni aperte per l'utente
 
 | # | Decisione | Proposta |
@@ -131,6 +149,7 @@ Al termine (o prima, se i segnali sono chiari): decidere con il commercialista l
 | Sicurezza | BETA27–BETA31 | 0 |
 | Avvio della beta | BETA32–BETA36 | 0 |
 | Fine del rodaggio | BETA37–BETA38 | 0 |
+| Spunti da aNotepad (§10-bis) | BETA39–BETA42 | 0 |
 
 ### CHECKLIST
 
@@ -185,3 +204,9 @@ Avvio della beta
 Fine del rodaggio
 - [ ] **BETA37** Questionario finale e decisione su prosecuzione, forma giuridica e prezzi.
 - [ ] **BETA38** ⚖️ Documenti contrattuali definitivi e attivazione dei pagamenti solo dopo la forma giuridica.
+
+Spunti da aNotepad (§10-bis)
+- [ ] **BETA39** Azienda dimostrativa con dati fittizi, raggiungibile dal sito con "Prova la demo" (sola lettura o azzerata ogni notte).
+- [ ] **BETA40** Data di ultimo aggiornamento e versione in testa a privacy, condizioni della beta e DPA.
+- [ ] **BETA41** Esportazione dei dati e richiesta di cancellazione completa fatte da sé dall'amministratore dell'azienda, nell'app.
+- [ ] **BETA42** Pagina "Cosa include la beta e cosa succede dopo".
