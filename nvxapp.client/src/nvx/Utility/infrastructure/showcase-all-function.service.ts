@@ -70,7 +70,7 @@ export class ShowcaseAllFunctionService {
         sezioni: [],
         gruppi: [
           {
-            titolo: t('features.gruppi.presenze.titolo'), sottotitolo: t('features.gruppi.presenze.sottotitolo'), icon: 'calendar-clear-outline',
+            ambito: AmbitoLicenza.AttendanceTracking, titolo: t('features.gruppi.presenze.titolo'), sottotitolo: t('features.gruppi.presenze.sottotitolo'), icon: 'calendar-clear-outline',
             sezioni: [
               v('finger-print-outline', 'features.gruppi.presenze.voci.timbrature'),
               v('calendar-number-outline', 'features.gruppi.presenze.voci.turni'),
@@ -83,7 +83,7 @@ export class ShowcaseAllFunctionService {
             ]
           },
           {
-            titolo: t('features.gruppi.crm.titolo'), sottotitolo: t('features.gruppi.crm.sottotitolo'), icon: 'git-network-outline',
+            ambito: AmbitoLicenza.Crm, titolo: t('features.gruppi.crm.titolo'), sottotitolo: t('features.gruppi.crm.sottotitolo'), icon: 'git-network-outline',
             sezioni: [
               v('business-outline', 'features.gruppi.crm.voci.clienti'),
               v('funnel-outline', 'features.gruppi.crm.voci.pipeline'),
@@ -95,7 +95,7 @@ export class ShowcaseAllFunctionService {
             ]
           },
           {
-            titolo: t('features.gruppi.documentale.titolo'), sottotitolo: t('features.gruppi.documentale.sottotitolo'), icon: 'documents-outline',
+            ambito: AmbitoLicenza.DocumentManagement, titolo: t('features.gruppi.documentale.titolo'), sottotitolo: t('features.gruppi.documentale.sottotitolo'), icon: 'documents-outline',
             sezioni: [
               v('folder-open-outline', 'features.gruppi.documentale.voci.archivio'),
               v('search-outline', 'features.gruppi.documentale.voci.ricerca'),
@@ -107,7 +107,7 @@ export class ShowcaseAllFunctionService {
             ]
           },
           {
-            titolo: t('features.gruppi.risorseUmane.titolo'), sottotitolo: t('features.gruppi.risorseUmane.sottotitolo'), icon: 'id-card-outline',
+            ambito: AmbitoLicenza.HumanResources, titolo: t('features.gruppi.risorseUmane.titolo'), sottotitolo: t('features.gruppi.risorseUmane.sottotitolo'), icon: 'id-card-outline',
             sezioni: [
               v('cloud-upload-outline', 'features.gruppi.risorseUmane.voci.cedolini'),
               v('person-outline', 'features.gruppi.risorseUmane.voci.portale'),
@@ -118,7 +118,7 @@ export class ShowcaseAllFunctionService {
             ]
           },
           {
-            titolo: t('features.gruppi.compliance.titolo'), sottotitolo: t('features.gruppi.compliance.sottotitolo'), icon: 'shield-checkmark-outline',
+            ambito: AmbitoLicenza.Compliance, titolo: t('features.gruppi.compliance.titolo'), sottotitolo: t('features.gruppi.compliance.sottotitolo'), icon: 'shield-checkmark-outline',
             sezioni: [
               v('school-outline', 'features.gruppi.compliance.voci.corsi'),
               v('medkit-outline', 'features.gruppi.compliance.voci.visite'),
@@ -130,7 +130,7 @@ export class ShowcaseAllFunctionService {
             ]
           },
           {
-            titolo: t('features.gruppi.risorseAziendali.titolo'), sottotitolo: t('features.gruppi.risorseAziendali.sottotitolo'), icon: 'cube-outline',
+            ambito: AmbitoLicenza.Assets, titolo: t('features.gruppi.risorseAziendali.titolo'), sottotitolo: t('features.gruppi.risorseAziendali.sottotitolo'), icon: 'cube-outline',
             sezioni: [
               v('car-outline', 'features.gruppi.risorseAziendali.voci.flotta'),
               v('alarm-outline', 'features.gruppi.risorseAziendali.voci.scadenzeVeicoli'),
