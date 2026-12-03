@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { FestivitaCalendarioService } from '../../../Utility/GestionePresenze/festivita-calendario.service';
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
 import { TimeSheetService } from '../../../Utility/GestionePresenze/time-sheet.service';
 import { MonthData, SegmentoItem, SegmentoRichiesta } from '../../../Utility/GestionePresenze/time-sheet-common-data';
@@ -84,7 +85,8 @@ export class TimeSheetAdminPageComponent implements OnInit, OnDestroy {
               private jobNotifierService: JobNotifierService,
               private transloco: TranslocoService,
               private modalCtrl: ModalController,
-              private timeSheetExportService: TimeSheetExportService
+              private timeSheetExportService: TimeSheetExportService,
+              private festivitaCalendario: FestivitaCalendarioService // festivita' dell'azienda evidenziate nel calendario
   ) {
     this.title = this.transloco.translate('attendance.pages.timeSheetAdmin.title');
     this.weeks = [];
@@ -94,6 +96,7 @@ export class TimeSheetAdminPageComponent implements OnInit, OnDestroy {
   }
 
   ionViewWillEnter() {
+    this.festivitaCalendario.Carica();
 
     // rientrando nella pagina (che Ionic tiene in memoria) il mese si ricarica: richieste approvate,
     // rifiutate o annullate da altre pagine (es. Richieste) non devono restare come prima.
@@ -292,7 +295,8 @@ export class TimeSheetAdminPageComponent implements OnInit, OnDestroy {
   getDayClass(day: any, index: number): { [key: string]: boolean } {
     return {
       'non-current-month': !day.isCurrentMonth,
-      'weekend': index > 4,
+      // fine settimana e festivita' del calendario aziendale (es. 8 dicembre)
+      'weekend': index > 4 || (day.isCurrentMonth && this.festivitaCalendario.IsFestivo(new Date(this.currYear, this.currMonth, day.day))),
       'has-content': (day.dip_GG_Timbratura && day.dip_GG_Timbratura.length > 0) ||
         (day.dip_GG_Giustificativi && day.dip_GG_Giustificativi.length > 0),
       'full-day-justification': this.hasFullDayJustification(day.dip_GG_Giustificativi)
