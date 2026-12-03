@@ -12,8 +12,8 @@ using nvxapp.server.data.Infrastructure;
 namespace nvxapp.server.data.Migrations.Public
 {
     [DbContext(typeof(PublicDbContext))]
-    [Migration("20261203120728_LicenseForcingPro")]
-    partial class LicenseForcingPro
+    [Migration("20261203173901_InitPublic")]
+    partial class InitPublic
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -339,6 +339,66 @@ namespace nvxapp.server.data.Migrations.Public
                         },
                         new
                         {
+                            Key = "Licenze_MaxSedi_Free",
+                            Value = "2"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxSedi_Standard",
+                            Value = "10"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxSedi_Pro",
+                            Value = ""
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxReparti_Free",
+                            Value = "5"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxReparti_Standard",
+                            Value = "30"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxReparti_Pro",
+                            Value = ""
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxDipendentiSenzaAccesso_Free",
+                            Value = "25"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxDipendentiSenzaAccesso_Standard",
+                            Value = "100"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxDipendentiSenzaAccesso_Pro",
+                            Value = ""
+                        },
+                        new
+                        {
+                            Key = "Licenze_GiorniExport_Free",
+                            Value = "7"
+                        },
+                        new
+                        {
+                            Key = "Licenze_GiorniExport_Standard",
+                            Value = "30"
+                        },
+                        new
+                        {
+                            Key = "Licenze_GiorniExport_Pro",
+                            Value = "90"
+                        },
+                        new
+                        {
                             Key = "Licenze_GraceGiorni",
                             Value = "7"
                         },
@@ -424,6 +484,12 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -490,6 +556,17 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<bool>("DiskAlertActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("DiskAlertThresholdPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(80);
+
+                    b.Property<bool>("FreeSignupsClosed")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -522,6 +599,9 @@ namespace nvxapp.server.data.Migrations.Public
                         new
                         {
                             Id = 1,
+                            DiskAlertActive = false,
+                            DiskAlertThresholdPercent = 80,
+                            FreeSignupsClosed = false,
                             PlansMode = 0
                         });
                 });
@@ -734,6 +814,13 @@ namespace nvxapp.server.data.Migrations.Public
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("AcceptedIp")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)");
+
                     b.Property<string>("AdminUserName")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -753,6 +840,10 @@ namespace nvxapp.server.data.Migrations.Public
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DpaVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp without time zone");
@@ -780,6 +871,14 @@ namespace nvxapp.server.data.Migrations.Public
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PrivacyVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("TermsVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<int>("Tipo")
                         .HasColumnType("integer");
@@ -1185,6 +1284,58 @@ namespace nvxapp.server.data.Migrations.Public
                     b.ToTable("FinancialAdvisorApplication", "public");
                 });
 
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.LegalAcceptance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AcceptedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Document")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("IdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAspNetUsers", "Document", "Version");
+
+                    b.HasIndex("IdCompany", "Document", "Version");
+
+                    b.ToTable("LegalAcceptance", "public");
+                });
+
             modelBuilder.Entity("nvxapp.server.data.Entities.Public.Lic_Abbonamento", b =>
                 {
                     b.Property<int>("Id")
@@ -1236,6 +1387,9 @@ namespace nvxapp.server.data.Migrations.Public
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<int?>("GiorniExportBloccato")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("IdCompany")
                         .HasColumnType("integer");
 
@@ -1257,10 +1411,19 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<int?>("MaxClientiBloccato")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxDipendentiSenzaAccessoBloccato")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("MaxDomandeAIMeseBloccato")
                         .HasColumnType("integer");
 
                     b.Property<int?>("MaxFileMBBloccato")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxRepartiBloccato")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxSediBloccato")
                         .HasColumnType("integer");
 
                     b.Property<int?>("MaxSpazioMBBloccato")
@@ -1525,6 +1688,9 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<bool>("EmailNotifiche")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("GiorniExport")
+                        .HasColumnType("integer");
+
                     b.Property<int>("IdListino")
                         .HasColumnType("integer");
 
@@ -1534,10 +1700,19 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<int?>("MaxClienti")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxDipendentiSenzaAccesso")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("MaxDomandeAIMese")
                         .HasColumnType("integer");
 
                     b.Property<int?>("MaxFileMB")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxReparti")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxSedi")
                         .HasColumnType("integer");
 
                     b.Property<int?>("MaxSpazioMB")
@@ -1780,6 +1955,411 @@ namespace nvxapp.server.data.Migrations.Public
                         .IsUnique();
 
                     b.ToTable("McpCompanySetting", "public");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_AccessEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Browser")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Channel")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Device")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("IdAspNetUsersLogin")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int?>("IdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Ip")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Data");
+
+                    b.HasIndex("IdAspNetUsers", "Data");
+
+                    b.HasIndex("IdCompany", "Data");
+
+                    b.ToTable("Mon_AccessEvent", "monitor");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_ApiStat", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Calls")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("Errors4xx")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Errors5xx")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Hour")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("MaxMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Slow")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("TotalMs")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Hour", "Endpoint")
+                        .IsUnique();
+
+                    b.ToTable("Mon_ApiStat", "monitor");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_AssistantEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Channel")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Excluded")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int?>("IdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Intent")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Page")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Phrase")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("Success")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Understood")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Data");
+
+                    b.HasIndex("IdCompany", "Data");
+
+                    b.ToTable("Mon_AssistantEvent", "monitor");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_AuditEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("IdAspNetUsersLogin")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int?>("IdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ObjectId")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("ObjectType")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("UserNameLogin")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Data");
+
+                    b.HasIndex("IdCompany", "Data");
+
+                    b.ToTable("Mon_AuditEvent", "monitor");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_ErrorGroup", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("FirstSeen")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("LastGuid")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int?>("LastIdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LastSeen")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Page")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Signature")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Version")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastSeen");
+
+                    b.HasIndex("Source", "Signature")
+                        .IsUnique();
+
+                    b.ToTable("Mon_ErrorGroup", "monitor");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_JobRun", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("End")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("Items")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Job")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("Start")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("Success")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Job", "Start");
+
+                    b.ToTable("Mon_JobRun", "monitor");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_UsageDaily", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("Application")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Channel")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("Day")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Device")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Events")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("IdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Users")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Day");
+
+                    b.HasIndex("IdCompany", "Day");
+
+                    b.ToTable("Mon_UsageDaily", "monitor");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.Mon_UsageEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("Application")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Channel")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Device")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Excluded")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int?>("IdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Data");
+
+                    b.HasIndex("IdCompany", "Data");
+
+                    b.ToTable("Mon_UsageEvent", "monitor");
                 });
 
             modelBuilder.Entity("nvxapp.server.data.Entities.Public.Notifica", b =>
@@ -2920,9 +3500,6 @@ namespace nvxapp.server.data.Migrations.Public
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
 
-                    b.Property<int>("IdCompany")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("timestamp without time zone");
 
@@ -2933,9 +3510,7 @@ namespace nvxapp.server.data.Migrations.Public
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IdCompany");
-
-                    b.HasIndex("IdAspNetUsers", "IdCompany")
+                    b.HasIndex("IdAspNetUsers")
                         .IsUnique();
 
                     b.ToTable("UserDashboard", "public");
@@ -3208,6 +3783,20 @@ namespace nvxapp.server.data.Migrations.Public
                         .IsRequired();
 
                     b.Navigation("FinancialAdvisorNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.LegalAcceptance", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Public.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("IdAspNetUsers")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Public.Company", null)
+                        .WithMany()
+                        .HasForeignKey("IdCompany")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("nvxapp.server.data.Entities.Public.Lic_Abbonamento", b =>
@@ -3545,12 +4134,6 @@ namespace nvxapp.server.data.Migrations.Public
                     b.HasOne("nvxapp.server.data.Entities.Public.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("IdAspNetUsers")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Public.Company", null)
-                        .WithMany()
-                        .HasForeignKey("IdCompany")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
