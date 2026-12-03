@@ -9,6 +9,7 @@ import { SignalrService } from '../nvx/Utility/infrastructure/signalr.service';
 import { environment } from '../environments/environment';
 import { MainMenuItem, MainMenuService, MenuType, VoceNavigabile } from '../nvx/Utility/infrastructure/main-menu.service';
 import { GRUPPO_SERVIZI, MainMenuInfrastructureService } from '../nvx/Utility/infrastructure/main-menu-infrastructure.service';
+import { MonitorTrackerService } from '../nvx/Utility/infrastructure/monitor-tracker.service';
 import { LongJobNotifierService } from '../nvx/Utility/infrastructure/long-job-notifier.service';
 import { JobNotifierService } from '../nvx/Utility/infrastructure/job-notifier.service';
 import { TicketNotifierService } from '../nvx/Utility/infrastructure/ticket-notifier.service';
@@ -105,9 +106,11 @@ export class AppComponent implements OnInit {
               private offlineStore: OfflineStoreService, // identita' offline: decide il menu senza login
               private offlineUi: OfflineUiService, // azioni dei moduli per il menu senza rete
               private router: Router,
-              titleService: Title
+              titleService: Title,
+              monitorTracker: MonitorTrackerService // monitoraggio: pagine visitate, fine sessione, errori (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md)
               )
   {
+    monitorTracker.Start();
 
     // titolo della scheda del browser: nome del sito del ramo
     titleService.setTitle(SITE_NAME);
@@ -307,6 +310,17 @@ export class AppComponent implements OnInit {
         aperta: primo?.menuHeader.title ?? ''
       };
     }).filter(a => a.sezioni.length > 0);
+
+    // "Monitoraggio" (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md): menu dedicato per SuperUser, PowerAdmin e Admin
+    const monitoraggio = this.authService.IsSuperUser || this.authService.IsInGroupAdmin
+      ? this.groupMenu(this.mainMenuService.Pages4Monitoring) : [];
+    if (monitoraggio.length > 0)
+      this.sezioniApplicativi = [...this.sezioniApplicativi, {
+        chiave: 'monitoring',
+        titolo: 'menu.monitoring',
+        sezioni: [{ gruppi: monitoraggio, mostra: () => true }],
+        aperta: monitoraggio[0].menuHeader.title
+      }];
 
     // "Assistenza" in fondo, come gli applicativi: dentro le sottosezioni "Assistenza" e "Configurazione"
     // (gruppi di Pages4Support, gia' filtrati per ruolo in getGroupedSupport)
