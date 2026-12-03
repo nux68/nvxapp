@@ -1,8 +1,9 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
+import { WidgetConfigComponent } from '../../../shared/components/infrastructure/widgets/widget-config/widget-config.component';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { GenericRequest } from '../../../ClientServer-Service/ModelsBase/generic-request';
@@ -27,6 +28,8 @@ import {
 export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseConfigurationModel> {
 
   public readonly PlansMode = PlansMode;
+  // personalizzazione della dashboard del SuperUser: si salva con lo stesso Conferma
+  @ViewChild(WidgetConfigComponent) widgetConfig?: WidgetConfigComponent;
   // misurati dal server (sola lettura)
   public diskUsedPercent: number | null = null;
   public diskAlertActive = false;
@@ -96,6 +99,8 @@ export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseC
         }
         return res.success;
       }),
+      // poi la dashboard personale (widget e voci di menu)
+      switchMap(ok => ok && this.widgetConfig ? this.widgetConfig.salva() : of(ok)),
       catchError((error) => {
         console.error('Errore durante la chiamata API:', error);
         return of(false);
