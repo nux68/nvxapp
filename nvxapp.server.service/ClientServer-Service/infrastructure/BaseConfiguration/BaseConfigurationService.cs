@@ -1,4 +1,5 @@
 using AutoMapper;
+using System.Net.Mail;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
      Configurazione di base dell'installazione (ANALISI_INFRASTRUCTURE_LICENZE.md, "Configurazione di base e modalita' piani").
         - lettura e modifica: solo SuperUser (ruolo letto dal token, mai dal client)
         - PlansModeGet: lettura ANONIMA della sola modalita' piani, per le pagine pubbliche (vetrina, registrazione)
+        - PublicInfoGet: lettura ANONIMA dei soli dati pubblici del promotore, per le pagine legali (privacy, condizioni, DPA, contatti...)
      Il rifiuto delle sottoscrizioni non Free con la modalita' "solo Free" sta in LicenseSubscriptionManager.
     */
     public class BaseConfigurationService : ServiceBase, IBaseConfigurationService
@@ -59,7 +61,17 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
                 if (!Enum.IsDefined(typeof(PlansMode), dati.PlansMode))
                     throw new UserMessageException(InfrastructureMessages.Get("BaseConfigurationInvalid"));
 
-                await _baseConfigurationRepository.SetPlansModeAsync((PlansMode)dati.PlansMode);
+                var valori = new BaseConfigurationEntity
+                {
+                    PlansMode = (PlansMode)dati.PlansMode,
+                    PromoterName = Testo(dati.PromoterName, BaseConfigurationEntity.PromoterNameMaxLength),
+                    ContactEmail = Email(dati.ContactEmail, BaseConfigurationEntity.ContactEmailMaxLength),
+                    PecEmail = Email(dati.PecEmail, BaseConfigurationEntity.PecEmailMaxLength),
+                    PromoterAddress = Testo(dati.PromoterAddress, BaseConfigurationEntity.PromoterAddressMaxLength),
+                    ProjectStartDate = dati.ProjectStartDate?.Date,
+                    ServiceName = Testo(dati.ServiceName, BaseConfigurationEntity.ServiceNameMaxLength)
+                };
+                await _baseConfigurationRepository.SetAsync(valori);
                 return new BaseConfigurationPutOutModel { Configuration = await ConfigurationAsync() };
             }, isSubProcess);
         }
@@ -69,6 +81,43 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
         {
             return await ExecuteAction(model, async () =>
                 new PlansModeGetOutModel { PlansMode = (int)await _baseConfigurationRepository.GetPlansModeAsync() }, isSubProcess);
+        }
+
+        // anonimo: restituisce solo i dati pubblici del promotore (vuoti se non ancora inseriti)
+        public virtual async Task<GenericResult<PublicInfoGetOutModel>> PublicInfoGet(GenericRequest<PublicInfoGetInModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                var riga = await _baseConfigurationRepository.GetAsync();
+                return new PublicInfoGetOutModel
+                {
+                    PromoterName = riga?.PromoterName,
+                    ContactEmail = riga?.ContactEmail,
+                    PecEmail = riga?.PecEmail,
+                    PromoterAddress = riga?.PromoterAddress,
+                    ProjectStartDate = riga?.ProjectStartDate,
+                    ServiceName = riga?.ServiceName
+                };
+            }, isSubProcess);
+        }
+
+        // testo libero: senza spazi ai bordi, vuoto = non impostato, oltre il massimo = non valido
+        private static string? Testo(string? valore, int maxLength)
+        {
+            var t = valore?.Trim();
+            if (string.IsNullOrEmpty(t))
+                return null;
+            if (t.Length > maxLength)
+                throw new UserMessageException(InfrastructureMessages.Get("BaseConfigurationInvalid"));
+            return t;
+        }
+
+        private static string? Email(string? valore, int maxLength)
+        {
+            var t = Testo(valore, maxLength);
+            if (t != null && !(MailAddress.TryCreate(t, out var indirizzo) && indirizzo.Address == t))
+                throw new UserMessageException(InfrastructureMessages.Get("BaseConfigurationInvalid"));
+            return t;
         }
 
         private async Task<BaseConfigurationModel> ConfigurationAsync()
@@ -86,5 +135,6 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
         Task<GenericResult<BaseConfigurationGetOutModel>> BaseConfigurationGet(GenericRequest<BaseConfigurationGetInModel> model, Boolean isSubProcess);
         Task<GenericResult<BaseConfigurationPutOutModel>> BaseConfigurationPut(GenericRequest<BaseConfigurationPutInModel> model, Boolean isSubProcess);
         Task<GenericResult<PlansModeGetOutModel>> PlansModeGet(GenericRequest<PlansModeGetInModel> model, Boolean isSubProcess);
+        Task<GenericResult<PublicInfoGetOutModel>> PublicInfoGet(GenericRequest<PublicInfoGetInModel> model, Boolean isSubProcess);
     }
 }
