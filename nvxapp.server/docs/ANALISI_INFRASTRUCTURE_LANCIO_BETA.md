@@ -8,7 +8,7 @@
 >
 > Documenti collegati: `ANALISI_INFRASTRUCTURE_PUBBLICAZIONE.md` (VPS, ambienti, backup, sicurezza del server, di seguito **PUBBLICAZIONE**), `ANALISI_INFRASTRUCTURE_SICUREZZA.md` (rilievi `SIC-xx`, di seguito **SICUREZZA**), `ANALISI_INFRASTRUCTURE_DOCKER.md`.
 
-**Stato al 03/12/2026: 0 punti su 63 svolti.** Tabella di stato e checklist in fondo (§12).
+**Stato al 03/12/2026: 0 punti su 69 svolti.** Tabella di stato e checklist in fondo (§12).
 
 ---
 
@@ -211,6 +211,35 @@ Tutte le pagine e le informazioni che un'azienda (e il suo consulente o DPO) cer
 | **Novità e stato del servizio** | Elenco delle modifiche, lavori in corso, interruzioni | BETA24, BETA26 |
 | **Accessibilità** ⚖️ | Verificare se la dichiarazione di accessibilità è dovuta (European Accessibility Act, esenzioni per le microimprese) e in ogni caso indicare come segnalare problemi | BETA61 |
 
+## 10-quinquies. Cookie, archiviazione del browser e conferme sul trattamento (verifica del 03/12/2026)
+
+**Cookie: nessuno.** Nel client non c'è `document.cookie` e il server non imposta cookie (niente autenticazione a cookie, sessioni o antiforgery); il token di accesso resta solo in memoria. Non ci sono statistiche, pixel pubblicitari, font esterni o reCAPTCHA (`index.html` non carica risorse esterne).
+
+**Archiviazione del browser** (`localStorage` e IndexedDB), tutta tecnica o di preferenza:
+- preferenze: lingua (`LanguageService`), tema (`ThemeService`), menu aperto o chiuso (`MenuLayoutService`), voce (`SpeechOutputService`, `SpeechService`), posizione del personaggio (`assistant-drag.ts`), periodo di elaborazione, vista delle attività CRM, parametri del controllo di gestione;
+- funzionamento offline: coda delle timbrature, chiosco e postazione (`KioskOfflineService`, `TimbraturaOfflineService`, pagine kiosk e postazione), PIN offline (`OfflinePinService`), identità e codice del dispositivo (`OfflineStoreService`), dati delle presenze offline in IndexedDB (`presenze-offline-db.ts`);
+- segno di accesso già effettuato (`AuthService`).
+
+Secondo le linee guida del Garante sui cookie (2021) gli strumenti tecnici e di preferenza **non richiedono consenso**: **nessun banner**, basta descriverli nella sezione "Cookie e archiviazione del browser" dell'informativa (BETA12), segnalando che su un dispositivo condiviso (chiosco) i dati offline restano sul dispositivo. Il banner servirà solo se un domani si aggiungono statistiche o servizi di terze parti non tecnici.
+
+**Servizi esterni chiamati dal browser**
+- **OpenStreetMap**: la pagina della timbratura per sede (`timbratura-sede-page`) carica le mappe da `tile.openstreetmap.org` e ricava l'indirizzo dalle coordinate con Nominatim (`nominatim.openstreetmap.org`); il browser invia a quei server indirizzo IP e coordinate. Va indicato nell'informativa e tra i fornitori. Le regole d'uso di Nominatim e dei tile pubblici sono restrittive (da verificare per un servizio pubblico): valutare un fornitore dedicato o un'installazione propria.
+- **Riconoscimento vocale del browser**: i comandi vocali e la chat vocale usano il riconoscimento del browser; in Chrome l'audio viene elaborato sui server di Google. Va spiegato nella pagina sull'AI e sulla voce (BETA56) e tra i fornitori.
+
+**Conferme sul trattamento**
+
+Oggi la registrazione dell'azienda ha la casella `AccettaCondizioni`, ma il server (`RegistrationService`) controlla solo che sia vera: **non salva data, versione né utente**. L'impostazione dell'accesso per gli assistenti AI esterni (MCP) ha già un avviso sulla riservatezza dei dati inviati al fornitore.
+
+| Chi | Cosa conferma | Come |
+|---|---|---|
+| Azienda (chi si registra) | Condizioni d'uso, presa visione dell'informativa, DPA | Caselle separate alla registrazione; si salvano data, versione del documento e utente. Se un documento cambia versione, nuova accettazione al primo accesso dell'amministratore |
+| Dipendenti e utenti | **Presa visione** dell'informativa dell'azienda (non consenso) | Al primo accesso si mostra l'informativa e si salva "letta il…"; si può riusare la presa visione del documentale |
+| Chiunque, solo se ci sarà una newsletter | Consenso alle comunicazioni commerciali | Casella separata, non spuntata, facoltativa |
+
+**Da evitare**: chiedere ai dipendenti il consenso per le presenze. Nel rapporto di lavoro il consenso non è considerato libero; la base giuridica è il contratto o l'obbligo di legge, indicata dall'azienda titolare. Ai dipendenti serve l'informativa, con la presa visione.
+
+**Permessi del dispositivo**: posizione (timbratura per sede e con QR) e microfono (voce) li chiede il browser; prima della richiesta l'app mostra una breve spiegazione di cosa si usa e perché. Per la posizione vale l'avviso sui controlli a distanza (BETA63).
+
 ## 11. Decisioni aperte per l'utente
 
 | # | Decisione | Proposta |
@@ -238,6 +267,7 @@ Tutte le pagine e le informazioni che un'azienda (e il suo consulente o DPO) cer
 | Spunti da aNotepad (§10-bis) | BETA39–BETA42 | 0 |
 | Offerta Free (§10-ter) | BETA43–BETA54 | 0 |
 | Documentazione di contorno (§10-quater) | BETA55–BETA63 | 0 |
+| Cookie e conferme sul trattamento (§10-quinquies) | BETA64–BETA69 | 0 |
 
 ### CHECKLIST
 
@@ -323,3 +353,11 @@ Documentazione di contorno (§10-quater)
 - [ ] **BETA61** ⚖️ Verifica dell'obbligo di dichiarazione di accessibilità e modo per segnalare problemi.
 - [ ] **BETA62** Piè di pagina del sito e dell'app con i collegamenti a tutte le pagine di contorno, anche nella pagina di registrazione.
 - [ ] **BETA63** ⚖️ Modello di informativa per i dipendenti, con l'avviso sui controlli a distanza (art. 4 dello Statuto dei lavoratori).
+
+Cookie e conferme sul trattamento (§10-quinquies)
+- [ ] **BETA64** Salvataggio dell'accettazione di condizioni, informativa e DPA alla registrazione (data, versione, utente), con nuova accettazione quando la versione cambia.
+- [ ] **BETA65** Presa visione dell'informativa dell'azienda al primo accesso di ogni utente, con data salvata.
+- [ ] **BETA66** OpenStreetMap (mappe e Nominatim) nell'informativa e tra i fornitori; verifica delle regole d'uso o scelta di un'alternativa.
+- [ ] **BETA67** Riconoscimento vocale del browser (Google in Chrome) spiegato nella pagina sull'AI e sulla voce e tra i fornitori.
+- [ ] **BETA68** Spiegazione nell'app prima della richiesta dei permessi di posizione e microfono.
+- [ ] **BETA69** Casella separata e facoltativa per le comunicazioni commerciali, solo se ci sarà una newsletter.
