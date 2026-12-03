@@ -289,6 +289,15 @@ export class LicenseManagementPageComponent {
       : this.transloco.translate('pages.licenseManagement.usersOfLimit', { attivi: this.status.utentiAttivi, limite: this.status.limiteUtenti });
   }
 
+  // domande alla chat AI nel mese con il limite del piano (§5.2)
+  domandeAI(): string {
+    if (!this.status)
+      return '';
+    return this.status.limiteDomandeAI == null
+      ? this.transloco.translate('pages.licenseManagement.aiUnlimitedOf', { usate: this.status.domandeAIMese })
+      : this.transloco.translate('pages.licenseManagement.aiOf', { usate: this.status.domandeAIMese, max: this.status.limiteDomandeAI });
+  }
+
   // limite della funzione con l'uso attuale (ANALISI_INFRASTRUCTURE_LICENZE.md §5.1): Presenze utenti, CRM clienti attivi, Documentale spazio
   limite(f: LicenseFunctionStatusModel): string {
     const t = (k: string, p?: any) => this.transloco.translate(k, p);
