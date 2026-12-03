@@ -22,6 +22,7 @@ using nvxapp.server.service.ClientServer_Service.Infrastructure.Account.Models;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
 using nvxapp.server.service.ServerModels;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 
 namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Az_SediRepartoService
 {
@@ -40,6 +41,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Az_SediRep
         private readonly IAz_SediRepartoUserRepository _az_RepartoUserRepository;
 
         private readonly IAz_SediAttivitaRepository _az_SediAttivitaRepository;
+        private readonly ILicenseGuard _licenseGuard;
 
 
 
@@ -57,6 +59,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Az_SediRep
                                   IAccountService accountService,
                                   IAz_SediRepartoUserService az_SediRepartoUserService,
                                   IGestionePresenzeUserUtility gestionePresenzeUserUtility,
+                                  ILicenseGuard licenseGuard,
                                   IAz_SediRepartoCommonRepository az_RepartoRepository) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _az_SediRepartoRepository = az_RepartoRepository;
@@ -67,6 +70,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Az_SediRep
             _az_RepartoUserRepository = az_RepartoUserRepository;
             _az_SediAttivitaRepository = az_SediAttivitaRepository;
             _az_SediRepartoAttivitaService = az_SediRepartoAttivitaService;
+            _licenseGuard = licenseGuard;
         }
 
         public virtual async Task<GenericResult<Az_SediReparto_GetAll_OutModel>> GetAll(GenericRequest<Az_SediReparto_GetAll_InModel> model, Boolean isSubProcess)
@@ -364,6 +368,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Az_SediRep
                     Az_SediReparto? az_SediReparto = await _az_SediRepartoRepository.FindByIdAsync(model.Data.Az_SediReparto.Id);
                     if (az_SediReparto == null)
                     {
+                        // limite di reparti del piano (ANALISI_INFRASTRUCTURE_LICENZE.md §5.5)
+                        await _licenseGuard.EnsureCanAddDepartmentAsync(IdCompany);
                         az_SediReparto = _mapper.Map<Az_SediReparto>(model.Data.Az_SediReparto);
                         az_SediReparto.IdAz_Sedi = model.Data.Az_SediReparto.IdAz_Sedi;
                     }
