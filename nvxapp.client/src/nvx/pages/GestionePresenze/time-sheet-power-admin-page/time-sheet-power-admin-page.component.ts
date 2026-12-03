@@ -196,7 +196,6 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
   }
 
   ionViewWillEnter() {
-    this.festivitaCalendario.Carica();
 
     // Legge i valori iniziali passati da history.state (es. dal ChatAI via NavigatePayload)
     const nav = history.state;
@@ -319,6 +318,8 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
 
 
   loadMonth() {
+    // festivita' dell'azienda per il calendario (rilette a ogni mese caricato: poche righe)
+    this.festivitaCalendario.Carica();
     if (!this.currUserId) {
       // Se non c'è un utente selezionato, resettiamo i dati
       this.currentDays = [];

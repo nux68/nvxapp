@@ -113,7 +113,6 @@ export class TimeSheetUserPageComponent implements OnInit, OnDestroy {
   }
 
   ionViewWillEnter() {
-    this.festivitaCalendario.Carica();
 
     this.visibile = true;
     if (this.daRicaricare) {
@@ -208,6 +207,8 @@ export class TimeSheetUserPageComponent implements OnInit, OnDestroy {
 
 
   loadMonth() {
+    // festivita' dell'azienda per il calendario (rilette a ogni mese caricato: poche righe)
+    this.festivitaCalendario.Carica();
 
     console.log(`UserPageComponent: Loading data for: ${this.currYear}-${this.currMonth + 1} via CalendarDataService`);
 
