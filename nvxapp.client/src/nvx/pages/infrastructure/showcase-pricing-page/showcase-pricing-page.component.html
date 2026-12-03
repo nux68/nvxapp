@@ -89,10 +89,18 @@
                 }
               </div>
               <ul>
-                <li><ion-icon name="checkmark-circle-outline"></ion-icon>{{ 'pages.licenseSubscribe.includes' | transloco: { funzioni: funzioniIncluse } }}</li>
+                <li><ion-icon name="checkmark-circle-outline"></ion-icon>
+                  <span>{{ 'showcase.pricingPage.includesLabel' | transloco }}
+                    @for (a of ambitiInclusi; track a; let last = $last) {
+                      <a class="nvx-sc-link" role="link" tabindex="0" (click)="apriFunzione(a)" (keydown.enter)="apriFunzione(a)">{{ nomeFunzione(a) }}</a>@if (!last) {, }
+                    }
+                    @if (!ambitiInclusi.length) { {{ funzioniIncluse }} }
+                  </span>
+                </li>
                 @for (l of limiti(p); track l) {
                   <li><ion-icon name="checkmark-circle-outline"></ion-icon>{{ l }}</li>
                 }
+                <li><ion-icon name="checkmark-circle-outline"></ion-icon>{{ assistenza(p) | transloco }}</li>
                 <!-- integrazione con gli assistenti AI: solo nei piani Pro (per ora solo presentazione) -->
                 @if (conAi(p)) {
                   <li class="nvx-scp-ai">
