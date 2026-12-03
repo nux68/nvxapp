@@ -14,6 +14,8 @@ namespace nvxapp.server.data.Entities.Public
         - ExpiresAt   : scadenza del link
         - Tipo        : cosa si registra, azienda (nello studio DEMO) o studio (nel centro DEMO)
         - ConfirmedAt / IdCompany / IdFinancialAdvisor: conferma avvenuta e azienda o studio creato
+        - AcceptedAt / AcceptedIp / TermsVersion / PrivacyVersion / DpaVersion: accettazione di condizioni, informativa e DPA fatta
+          alla richiesta (versioni decise dal server): alla conferma diventano le LegalAcceptance dell'amministratore creato (BETA64)
      Nessuna relazione con Company e FinancialAdvisor: i contesti degli applicativi mappano Company e
      scoprirebbero la tabella seguendo la relazione.
     */
@@ -50,6 +52,20 @@ namespace nvxapp.server.data.Entities.Public
         public TipoRegistrazione Tipo { get; set; } = TipoRegistrazione.Azienda;
 
         public int? IdFinancialAdvisor { get; set; }
+
+        public DateTime? AcceptedAt { get; set; }
+
+        [MaxLength(LegalAcceptance.IpMaxLength)]
+        public string? AcceptedIp { get; set; }
+
+        [MaxLength(LegalAcceptance.VersionMaxLength)]
+        public string? TermsVersion { get; set; }
+
+        [MaxLength(LegalAcceptance.VersionMaxLength)]
+        public string? PrivacyVersion { get; set; }
+
+        [MaxLength(LegalAcceptance.VersionMaxLength)]
+        public string? DpaVersion { get; set; }
     }
 
     // cosa si registra dallo showcase (salvato come intero)
