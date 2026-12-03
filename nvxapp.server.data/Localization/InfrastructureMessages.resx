@@ -1780,4 +1780,8 @@ In allegato il rendiconto.</value>
     <value>Le nuove iscrizioni sono temporaneamente chiuse. Riprova più avanti.</value>
     <comment>registrazione chiusa dal SuperUser</comment>
   </data>
+  <data name="MonitoringNotAllowed" xml:space="preserve">
+    <value>Il monitoraggio è riservato al SuperUser e agli amministratori della piattaforma.</value>
+    <comment>monitoraggio dell'utilizzo</comment>
+  </data>
 </root>
