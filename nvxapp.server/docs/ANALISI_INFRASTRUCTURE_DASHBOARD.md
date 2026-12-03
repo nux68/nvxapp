@@ -90,6 +90,18 @@ tutta la riga, con l'icona accanto al testo; sul PC resta affiancato agli altri.
 | Client `dashboard-page` | modalita' modifica, collegamenti che riempiono la riga |
 | Client `widget-config` | scelta della dimensione nell'elenco "Nella dashboard" |
 
+## 6b. Dashboard dei ruoli senza azienda (03/12/2026)
+
+SuperUser, PowerAdmin, Admin, centri (DealerPowerAdmin, DealerAdmin) e studi (FinancialAdvisorPowerAdmin,
+FinancialAdvisorAdmin) personalizzano la dashboard come aziende e utenti: "Personalizza" sulla dashboard e il riquadro
+"La tua dashboard" nella pagina del proprio ruolo (`/superuser`, `/poweradmin`, `/admin`, `/dealerpoweradmin`,
+`/dealeradmin`, `/financialadvisorpoweradmin`, `/financialadvisoradmin`).
+- La loro dashboard e' **personale**: `UserDashboard.IdCompany` nullo, una sola riga per utente (indice univoco filtrato
+  `IX_UserDashboard_IdAspNetUsers_SenzaAzienda`, valido anche su PostgreSQL 14); migration `UserDashboardNoCompany`.
+- I ruoli d'azienda hanno la precedenza: chi e' anche utente di un'azienda configura la dashboard di quell'azienda.
+- Widget disponibili: quelli senza limiti di ruolo (es. "Chiedi all'assistente"); i widget dei dati d'azienda restano
+  ai ruoli d'azienda. Collegamenti: tutte le voci del proprio menu.
+
 ## 7. Checklist
 
 - [x] 1. Analisi (questo documento)
@@ -105,5 +117,6 @@ tutta la riga, con l'icona accanto al testo; sul PC resta affiancato agli altri.
 - [x] 10. Taglie XS, S, M, L (2/4/6/12 colonne) per tutti i widget, al massimo 2 per riga su tablet e telefono
 - [x] 14. Collegamenti: taglie XS/S/M/L e stesse regole di disposizione dei widget
 - [x] 15. Widget e collegamenti sulla stessa riga: un unico blocco disposto con le taglie (il widget "in cima" resta da solo)
+- [x] 16. Personalizzazione anche per SuperUser, Admin, centri e studi (dashboard personale senza azienda)
 - [ ] 11. Trascinamento (drag and drop) in modalita' modifica, in aggiunta alle frecce
 - [ ] 12. Prova sul telefono reale
