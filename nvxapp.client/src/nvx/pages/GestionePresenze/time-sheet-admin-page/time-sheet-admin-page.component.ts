@@ -96,7 +96,6 @@ export class TimeSheetAdminPageComponent implements OnInit, OnDestroy {
   }
 
   ionViewWillEnter() {
-    this.festivitaCalendario.Carica();
 
     // rientrando nella pagina (che Ionic tiene in memoria) il mese si ricarica: richieste approvate,
     // rifiutate o annullate da altre pagine (es. Richieste) non devono restare come prima.
@@ -198,6 +197,8 @@ export class TimeSheetAdminPageComponent implements OnInit, OnDestroy {
 
 
   loadMonth() {
+    // festivita' dell'azienda per il calendario (rilette a ogni mese caricato: poche righe)
+    this.festivitaCalendario.Carica();
 
     // senza dipendente il server risponderebbe per l'utente collegato (l'admin): mese vuoto
     if (!this.currUserId)
