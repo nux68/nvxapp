@@ -13,7 +13,8 @@ import {
 
 /*
  Configurazione di base dell'installazione (solo SuperUser): una sola riga sul server, un solo Conferma e un solo Annulla
- (BasePageConfirmCancelComponent) per tutta la configurazione. Oggi contiene la modalita' piani ("Tutti i piani" / "Solo Free");
+ (BasePageConfirmCancelComponent) per tutta la configurazione. Oggi contiene la modalita' piani ("Tutti i piani" / "Solo Free")
+ e i dati del promotore delle pagine legali pubbliche (nome, email, PEC, indirizzo, data di inizio, nome del servizio; vuoti = "in corso di definizione");
  le prossime configurazioni si aggiungono come nuovi campi del form e del modello (ANALISI_INFRASTRUCTURE_LICENZE.md).
 */
 @Component({
@@ -40,12 +41,19 @@ export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseC
   get EditForm(): FormGroup {
     return this.fb.group({
       plansMode: [PlansMode.AllPlans, [Validators.required]],
+      // dati del promotore (pagine legali pubbliche): tutti facoltativi
+      promoterName: ['', [Validators.maxLength(200)]],
+      contactEmail: ['', [Validators.email, Validators.maxLength(200)]],
+      pecEmail: ['', [Validators.email, Validators.maxLength(200)]],
+      promoterAddress: ['', [Validators.maxLength(300)]],
+      projectStartDate: [''],
+      serviceName: ['', [Validators.maxLength(100)]],
     });
   }
 
   LoadData = (): Observable<BaseConfigurationModel | null> =>
     this.baseConfigurationService.BaseConfigurationGet(new GenericRequest<BaseConfigurationGetInModel>(BaseConfigurationGetInModel)).pipe(
-      map(res => res.data?.configuration ?? null),
+      map(res => res.data?.configuration ? this.perForm(res.data.configuration) : null),
       catchError((error) => {
         console.error('Errore durante la chiamata API:', error);
         return of(null);
@@ -54,7 +62,15 @@ export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseC
 
   SaveData = (editModel: BaseConfigurationModel): Observable<boolean> => {
     const request = new GenericRequest<BaseConfigurationPutInModel>(BaseConfigurationPutInModel);
-    request.data.configuration = { plansMode: Number(editModel.plansMode) };
+    request.data.configuration = {
+      plansMode: Number(editModel.plansMode),
+      promoterName: this.testo(editModel.promoterName),
+      contactEmail: this.testo(editModel.contactEmail),
+      pecEmail: this.testo(editModel.pecEmail),
+      promoterAddress: this.testo(editModel.promoterAddress),
+      projectStartDate: this.testo(editModel.projectStartDate),
+      serviceName: this.testo(editModel.serviceName)
+    };
     return this.baseConfigurationService.BaseConfigurationPut(request).pipe(
       map(res => {
         // la modalita' vale subito anche sulle altre pagine, senza ricaricare l'app
@@ -68,6 +84,17 @@ export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseC
       })
     );
   };
+
+  // i campi vuoti del form viaggiano come null; la data come "aaaa-mm-gg"
+  private testo(valore: string | null | undefined): string | null {
+    const t = (valore ?? '').trim();
+    return t === '' ? null : t;
+  }
+
+  // il server restituisce la data con l'ora: l'input date vuole solo "aaaa-mm-gg"
+  private perForm(c: BaseConfigurationModel): BaseConfigurationModel {
+    return { ...c, projectStartDate: c.projectStartDate ? c.projectStartDate.substring(0, 10) : null };
+  }
 
   override AfterSave(saved: boolean): void {
     if (saved)
