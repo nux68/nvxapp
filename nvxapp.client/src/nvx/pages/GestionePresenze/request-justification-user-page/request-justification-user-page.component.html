@@ -26,7 +26,7 @@
     <br />
 
     <ion-item>
-      <ion-label position="stacked" style="margin-bottom:13px;">{{ 'attendance.pages.requestJustificationUser.giustificativo' | transloco }}</ion-label>
+      <ion-label position="stacked">{{ 'attendance.pages.requestJustificationUser.giustificativo' | transloco }}</ion-label>
       <ion-select formControlName="justificationType" interface="popover" [placeholder]="'attendance.pages.requestJustificationUser.seleziona' | transloco" (ionChange)="onGiustificativoChange($event.detail.value)">
         @for (giustificativo of giustificativi; track giustificativo) {
           <ion-select-option [value]="giustificativo.codice">
@@ -82,12 +82,30 @@
   </div>
 }
 
-<!-- La sezione ore sarà visibile solo se fullDay è false -->
-@if (!fullDay && !aImporto) {
-  <!-- durata: controllo orario (ore 0 - massimo del giustificativo, minuti a passi di 5), come gli altri campi -->
-  <ion-item>
-    <ion-label position="stacked">{{ 'attendance.pages.requestJustificationUser.ore' | transloco }}</ion-label>
-      <ion-datetime-button datetime="durataDatetime"></ion-datetime-button>
+<!-- Ore e Dalle nello stesso riquadro: ore = durata (0 - massimo del giustificativo, minuti a passi di 5);
+     dalle = ora di inizio dei giustificativi a ore (l'intervallo del giorno e' dalle, dalle + ore) -->
+@if ((!fullDay && !aImporto) || richiedeDalle) {
+  <ion-item class="nvx-orario-item">
+    <div class="nvx-orario">
+      @if (!fullDay && !aImporto) {
+        <div class="nvx-orario-campo">
+          <div class="nvx-orario-label">{{ 'attendance.pages.requestJustificationUser.ore' | transloco }}</div>
+          <ion-datetime-button datetime="durataDatetime"></ion-datetime-button>
+        </div>
+      }
+      @if (richiedeDalle) {
+        <div class="nvx-orario-campo">
+          <div class="nvx-orario-label">{{ 'attendance.pages.requestJustificationUser.dalle' | transloco }}</div>
+          <div class="nvx-dalle-riga">
+            <ion-datetime-button datetime="dalleDatetime"></ion-datetime-button>
+            @if (alle) {
+              <span class="nvx-alle">{{ 'attendance.pages.requestJustificationUser.alle' | transloco }} {{ alle }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    @if (!fullDay && !aImporto) {
       <ion-modal [keepContentsMounted]="true">
         <ng-template>
           <ion-datetime id="durataDatetime"
@@ -103,35 +121,23 @@
           </ion-datetime>
         </ng-template>
       </ion-modal>
+    }
+    @if (richiedeDalle) {
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="dalleDatetime" minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
+            formControlName="dalle"
+            presentation="time"
+            [showDefaultButtons]="true"
+            (ionChange)="onDalleChange($event)"
+            [doneText]="'attendance.pages.requestJustificationUser.fatto' | transloco"
+            [cancelText]="'common.buttons.cancel' | transloco">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+    }
   </ion-item>
-}
-
-
-
-<!-- Giustificativo a ore: ora di inizio (dalle), l'intervallo del giorno e' dalle, dalle + ore -->
-@if (richiedeDalle) {
-  <ion-item>
-    <ion-label position="stacked">{{ 'attendance.pages.requestJustificationUser.dalle' | transloco }}</ion-label>
-    <div class="nvx-dalle-riga">
-      <ion-datetime-button datetime="dalleDatetime"></ion-datetime-button>
-      @if (alle) {
-        <span class="nvx-alle">{{ 'attendance.pages.requestJustificationUser.alle' | transloco }} {{ alle }}</span>
-      }
-    </div>
-    <ion-modal [keepContentsMounted]="true">
-      <ng-template>
-        <ion-datetime id="dalleDatetime" minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
-          formControlName="dalle"
-          presentation="time"
-          [showDefaultButtons]="true"
-          (ionChange)="onDalleChange($event)"
-          [doneText]="'attendance.pages.requestJustificationUser.fatto' | transloco"
-          [cancelText]="'common.buttons.cancel' | transloco">
-        </ion-datetime>
-      </ng-template>
-    </ion-modal>
-  </ion-item>
-  @if (_editForm.hasError('dalleRequired')) {
+  @if (richiedeDalle && _editForm.hasError('dalleRequired')) {
     <ion-note color="danger">{{ 'attendance.pages.requestJustificationUser.dalleObbligatorio' | transloco }}</ion-note>
   }
 }
