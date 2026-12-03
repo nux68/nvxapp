@@ -357,6 +357,7 @@
       "close": "Chiudi"
     },
     "pricingPage": {
+      "includesLabel": "Include:",
       "faqTitle": "Domande frequenti",
       "forCompanies": "Per le aziende",
       "forStudios": "Per gli studi",
