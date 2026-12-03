@@ -1,21 +1,17 @@
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using nvxapp.server.data.Entities.Public;
-using nvxapp.server.data.Infrastructure;
 
 #nullable disable
 
 namespace nvxapp.server.data.Migrations.Public
 {
     /*
-     Tipi di richiesta dei ticket per gli applicativi che non ne avevano (la migration iniziale ha solo Generale e Presenze):
-     CRM, Documentale, Risorse Umane, Compliance, Risorse aziendali. Solo dati: il modello non cambia.
+     Tipi di richiesta dei ticket degli altri applicativi (PopolateTicketType ha solo Generale e Presenze), chiamati dalla migration InitPublic:
+     CRM, Documentale, Risorse Umane, Compliance, Risorse aziendali (prima erano la migration AddTicketTypeApplicativi).
      Inseriti solo se il codice non c'e' gia' (il SuperUser puo' averli creati a mano), con i livelli abilitati.
      Nessun tipo ha la risposta automatica AI attiva.
     */
-    [DbContext(typeof(PublicDbContext))]
-    [Migration("20261126130000_AddTicketTypeApplicativi")]
-    public partial class AddTicketTypeApplicativi : Migration
+    public static class PopolateTicketTypeApplicativi
     {
         private static readonly TicketLevel[] Tutti =
         {
@@ -44,8 +40,7 @@ namespace nvxapp.server.data.Migrations.Public
             (7, "BUGAST", "Malfunzionamento Risorse aziendali", Tutti),
         };
 
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
+        public static void PopolateTicketTypeApplicativi_UP(MigrationBuilder migrationBuilder)
         {
             int ordine = 200;
             foreach (var tipo in Tipi)
@@ -64,19 +59,5 @@ WHERE t.""Codice"" = '{codice}'
             }
         }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            // si tolgono solo i tipi mai usati (nessun ticket, documento o impostazione AI collegati)
-            foreach (var tipo in Tipi)
-            {
-                string codice = tipo.codice.Replace("'", "''");
-                migrationBuilder.Sql($@"DELETE FROM public.""TicketTypeLevel"" WHERE ""IdTicketType"" IN (SELECT ""Id"" FROM public.""TicketType"" WHERE ""Codice"" = '{codice}')
-  AND NOT EXISTS (SELECT 1 FROM public.""Ticket"" k JOIN public.""TicketType"" t ON t.""Id"" = k.""IdTicketType"" WHERE t.""Codice"" = '{codice}');");
-                migrationBuilder.Sql($@"DELETE FROM public.""TicketType"" t WHERE t.""Codice"" = '{codice}'
-  AND NOT EXISTS (SELECT 1 FROM public.""TicketTypeLevel"" l WHERE l.""IdTicketType"" = t.""Id"")
-  AND NOT EXISTS (SELECT 1 FROM public.""Ticket"" k WHERE k.""IdTicketType"" = t.""Id"");");
-            }
-        }
     }
 }
