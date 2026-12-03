@@ -826,6 +826,11 @@
           "datiPronti": "Ready-made parameters and tables"
         },
         "nota": "Prices exclude VAT. The bundle includes attendance, CRM, documents, human resources, compliance and company assets; you can activate or deactivate an application at any time.",
+        "soloFree": {
+          "sottotitolo": "The free plan, with all six applications.",
+          "nota": "The free plan includes attendance, CRM, documents, human resources, compliance and company assets; you can activate or deactivate an application at any time.",
+          "sceltaRisposta": "No: activate only the ones you need and add the others whenever you want."
+        },
         "domande": {
           "scelta": {
             "domanda": "Do I have to activate all the applications?",

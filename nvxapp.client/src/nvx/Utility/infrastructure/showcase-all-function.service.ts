@@ -168,6 +168,16 @@ export class ShowcaseAllFunctionService {
           t('pricing.inclusi.datiPronti')
         ],
         nota: t('pricing.nota'),
+        // modalita' piani "Solo Free": niente prezzi, IVA o piano cumulativo
+        sottotitoloSoloFree: t('pricing.soloFree.sottotitolo'),
+        notaSoloFree: t('pricing.soloFree.nota'),
+        domandeSoloFree: [
+          { domanda: t('pricing.domande.scelta.domanda'), risposta: t('pricing.soloFree.sceltaRisposta') },
+          { domanda: t('pricing.domande.dati.domanda'), risposta: t('pricing.domande.dati.risposta') },
+          { domanda: t('pricing.domande.collegamenti.domanda'), risposta: t('pricing.domande.collegamenti.risposta') },
+          { domanda: t('pricing.domande.installare.domanda'), risposta: t('pricing.domande.installare.risposta') },
+          { domanda: t('pricing.domande.consulente.domanda'), risposta: t('pricing.domande.consulente.risposta') }
+        ],
         domande: [
           { domanda: t('pricing.domande.scelta.domanda'), risposta: t('pricing.domande.scelta.risposta') },
           { domanda: t('pricing.domande.dati.domanda'), risposta: t('pricing.domande.dati.risposta') },

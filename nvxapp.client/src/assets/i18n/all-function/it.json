@@ -826,6 +826,11 @@
           "datiPronti": "Parametri e tabelle già pronti"
         },
         "nota": "Prezzi IVA esclusa. Il piano cumulativo comprende presenze, CRM, documentale, risorse umane, compliance e risorse aziendali; puoi attivare o disattivare un applicativo in qualunque momento.",
+        "soloFree": {
+          "sottotitolo": "Il piano Free, gratuito, con tutti e sei gli applicativi.",
+          "nota": "Il piano Free comprende presenze, CRM, documentale, risorse umane, compliance e risorse aziendali; puoi attivare o disattivare un applicativo in qualunque momento.",
+          "sceltaRisposta": "No: attivi solo quelli che ti servono e aggiungi gli altri quando vuoi."
+        },
         "domande": {
           "scelta": {
             "domanda": "Devo attivare tutti gli applicativi?",
