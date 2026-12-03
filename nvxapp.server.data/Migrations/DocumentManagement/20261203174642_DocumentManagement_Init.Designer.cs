@@ -13,7 +13,7 @@ using nvxapp.server.data.Infrastructure;
 namespace nvxapp.server.data.Migrations.DocumentManagement
 {
     [DbContext(typeof(DocumentManagementDbContext))]
-    [Migration("20261111155016_DocumentManagement_Init")]
+    [Migration("20261203174642_DocumentManagement_Init")]
     partial class DocumentManagement_Init
     {
         /// <inheritdoc />
@@ -49,6 +49,12 @@ namespace nvxapp.server.data.Migrations.DocumentManagement
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -274,6 +280,9 @@ namespace nvxapp.server.data.Migrations.DocumentManagement
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataAssunzione")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DataCessazione")
