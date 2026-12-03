@@ -2199,6 +2199,7 @@
       "empty": "No widgets on the dashboard."
     },
     "config": {
+      "pageTitle": "Customize the dashboard",
       "title": "Your dashboard",
       "note": "Choose widgets and menu links, their order and size (XS, S, M, L): they can also share a row.",
       "notConfigurable": "The dashboard can be configured while working in a company.",
