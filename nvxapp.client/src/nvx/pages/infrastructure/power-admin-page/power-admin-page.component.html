@@ -6,8 +6,13 @@
 <ion-content [fullscreen]="true">
   
 
-  <div id="container">
-    <strong class="capitalize">{{ title }}</strong>
-    <p>{{title}}Component works...</p>
-  </div>
+  <!-- personalizzazione della propria dashboard (widget e voci di menu), come per le aziende -->
+  <ion-card>
+    <ion-card-content>
+      <ion-item class="nvx-item-4-title">
+        <ion-label>{{ 'widgets.config.title' | transloco }}</ion-label>
+      </ion-item>
+      <app-widget-config></app-widget-config>
+    </ion-card-content>
+  </ion-card>
 </ion-content>
