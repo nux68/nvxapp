@@ -29,6 +29,17 @@ export class ShowcaseFeaturesPageComponent {
     return this.showcaseService.Contenuti.features;
   }
 
+  /** bottoni del riquadro finale: con la modalita' piani "Solo Free" "Prova gratis" diventa "Registrati" e "Vedi i prezzi" "Vedi i piani" */
+  public get ctaPrimaria(): string {
+    return this.showcaseService.FreeOnly
+      ? this.transloco.translate('showcase.soloFree.registrati')
+      : this.showcaseService.Contenuti.home.ctaPrimaria;
+  }
+
+  public get ctaPrezzi(): string {
+    return this.transloco.translate(this.showcaseService.FreeOnly ? 'showcase.soloFree.vediPiani' : 'showcase.featuresPage.seePrices');
+  }
+
   /** indice dei gruppi: porta al blocco del gruppo scelto */
   public vaiAlGruppo(indice: number): void {
     document.getElementById('nvx-sc-gruppo-' + indice)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
