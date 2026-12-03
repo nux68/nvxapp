@@ -58,6 +58,8 @@ export const ASSISTENTI_AI: ShowcaseAssistenteAi[] = [
 /** Gruppo di voci con intestazione propria (pagina funzionalita'). */
 export interface ShowcaseGruppo {
   titolo: string;
+  /** facoltativo: applicativo del gruppo; la pagina Piani porta qui da "Include: ..." (/features?ambito=N) */
+  ambito?: AmbitoLicenza;
   sottotitolo?: string;
   icon?: string;
   sezioni: ShowcaseVoce[];

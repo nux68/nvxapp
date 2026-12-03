@@ -357,6 +357,7 @@
       "close": "Chiudi"
     },
     "pricingPage": {
+      "includesLabel": "Include:",
       "faqTitle": "Domande frequenti",
       "forCompanies": "Per le aziende",
       "forStudios": "Per gli studi",
@@ -1095,6 +1096,7 @@
       "choose": "Scegli {{piano}}",
       "includes": "Include: {{funzioni}}",
       "support": "Assistenza tramite ticket",
+      "supportFree": "Assistenza tramite ticket, senza tempi di risposta garantiti",
       "summary": "La tua scelta",
       "title": "Sottoscrivi licenza",
       "confirm": "Sottoscrivi",

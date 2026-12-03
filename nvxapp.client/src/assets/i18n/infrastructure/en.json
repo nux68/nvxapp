@@ -357,6 +357,7 @@
       "close": "Close"
     },
     "pricingPage": {
+      "includesLabel": "Includes:",
       "faqTitle": "Frequently asked questions",
       "forCompanies": "For companies",
       "forStudios": "For firms",
@@ -1095,6 +1096,7 @@
       "choose": "Choose {{piano}}",
       "includes": "Includes: {{funzioni}}",
       "support": "Support via tickets",
+      "supportFree": "Support via tickets, with no guaranteed response times",
       "summary": "Your choice",
       "title": "Subscribe to a licence",
       "confirm": "Subscribe",
