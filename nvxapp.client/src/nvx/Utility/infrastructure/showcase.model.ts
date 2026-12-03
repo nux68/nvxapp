@@ -111,6 +111,12 @@ export interface ShowcaseContenuti {
     notaSoloFree?: string;
     domandeSoloFree?: ShowcaseDomanda[];
   };
+  /** facoltativo: elenco degli applicativi inclusi nel piano Free, mostrato nella pagina /legal/freePlan (ogni voce porta a /features?ambito=N); se manca la pagina non lo mostra */
+  freePlan?: {
+    titolo: string;
+    intro?: string;
+    applicativi: { icon: string; title: string; text?: string; ambito: AmbitoLicenza }[];
+  };
   about: {
     titolo: string;
     sottotitolo: string;
