@@ -1264,6 +1264,10 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Timbratura
         {
             return await ExecuteAction(model, async () =>
             {
+                // utente senza azienda (SuperUser, centro, studio): nessun dato delle presenze da copiare, risposta vuota senza aprire lo schema dell'azienda
+                if (!int.TryParse(CurrentCompany, out var idCompany) || idCompany <= 0)
+                    return new TimbraturaEvoluta_OfflineDatiOutModel { GeneratoIl = DateTime.Now, ValiditaGiorni = ValiditaCopiaOfflineGiorni, IdAspNetUsers = string.Empty };
+
                 var retVal = new TimbraturaEvoluta_OfflineDatiOutModel { GeneratoIl = DateTime.Now, ValiditaGiorni = ValiditaCopiaOfflineGiorni, IdAspNetUsers = CurrentUserId };
                 int idAzienda = await _turniUtility.IdAziendaAsync(CurrentCompany);
                 var dip = await _gestionePresenzeUserUtility.Get_DipAna_DipRapp(CurrentUserId, true);
