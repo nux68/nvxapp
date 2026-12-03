@@ -20,7 +20,11 @@ namespace nvxapp.server.data.Entities.Public
         public ICollection<UserCompany>? UserCompany { get; set; }
         public ICollection<UserFinancialAdvisor>? UserFinancialAdvisor { get; set; }
 
+        // ultimo accesso (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md, M1): aggiornato dal servizio del monitoraggio
+        public DateTime? LastAccessAt { get; set; }
+        public MonDevice? LastAccessDevice { get; set; }
 
+        
     }
 
 
