@@ -93,6 +93,7 @@
                 @for (l of limiti(p); track l) {
                   <li><ion-icon name="checkmark-circle-outline"></ion-icon>{{ l }}</li>
                 }
+                <li><ion-icon name="checkmark-circle-outline"></ion-icon>{{ assistenza(p) | transloco }}</li>
                 <!-- integrazione con gli assistenti AI: solo nei piani Pro (per ora solo presentazione) -->
                 @if (conAi(p)) {
                   <li class="nvx-scp-ai">

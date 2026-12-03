@@ -164,6 +164,11 @@ export class ShowcasePricingPageComponent implements OnInit {
   }
 
   /** limiti del piano per la funzione: Presenze utenti, CRM clienti, Documentale spazio, Cumulativo tutti */
+  /** riga dell'assistenza nella scheda del piano: nel Free senza tempi di risposta garantiti (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter) */
+  public assistenza(p: LicensePlanModel): string {
+    return p.livello === LivelloLicenza.Free ? 'pages.licenseSubscribe.supportFree' : 'pages.licenseSubscribe.support';
+  }
+
   public limiti(p: LicensePlanModel): string[] {
     const t = (k: string, par?: Record<string, unknown>) => this.transloco.translate('pages.licenseSubscribe.' + k, par);
     const tutti = this.ambito === AmbitoLicenza.Cumulativo;
