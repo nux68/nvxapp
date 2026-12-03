@@ -16,6 +16,7 @@ using nvxapp.server.service.ClientServer_Service.DocumentManagement._utility;
 using nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_DocumentoService.Models;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Acknowledgement;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Email;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Storage;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Helpers;
@@ -64,6 +65,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Docu
         private readonly IDocumentManagementUtility _utility;
         private readonly IFileStorage _fileStorage;
         private readonly IStorageQuotaService _quota;
+        private readonly ILicenseGuard _licenseGuard;
         private readonly IEmailService _emailService;
         private readonly IServiceProvider _serviceProvider;
 
@@ -85,6 +87,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Docu
                                     IDocumentManagementUtility utility,
                                     IFileStorage fileStorage,
                                     IStorageQuotaService quota,
+                                    ILicenseGuard licenseGuard,
                                     IEmailService emailService,
                                     IServiceProvider serviceProvider) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
@@ -101,6 +104,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Docu
             _utility = utility;
             _fileStorage = fileStorage;
             _quota = quota;
+            _licenseGuard = licenseGuard;
             _emailService = emailService;
             _serviceProvider = serviceProvider;
         }
@@ -220,6 +224,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Docu
 
                 var letto = await LeggiFileAsync(file, nomeFile);
                 // spazio per tutte le copie: se non basta non si carica nulla
+                await _licenseGuard.EnsureFileSizeAsync(ctx.IdCompany, letto.Bytes.Length);
                 long totale = (long)letto.Bytes.Length * ids.Count;
                 await _quota.ReserveAsync(ctx.IdCompany, totale);
                 await _quota.ReleaseAsync(ctx.IdCompany, totale);
@@ -301,6 +306,9 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Docu
             {
                 var ctx = await _utility.ContestoAsync();
                 var doc = await DocumentoModificabileAsync(ctx, model.Data.Id);
+
+                // limite di versioni del piano: si contano quelle presenti oggi (non il numero progressivo); oltre il limite si blocca solo l'aggiunta, nulla si cancella
+                await _licenseGuard.EnsureCanAddVersionAsync(ctx.IdCompany, await _versioneRepository.FindAll(v => v.IdDoc_Documento == doc.Id).CountAsync());
 
                 var caricato = await CaricaFileAsync(ctx, file, nomeFile, contentType);
                 try
@@ -984,7 +992,8 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Docu
             var bytes = letto.Bytes;
             using var buffer = new MemoryStream(bytes, writable: false);
 
-            // spazio: oltre quota o file troppo grande si blocca qui, prima di salvare
+            // limite del piano per il singolo file (prima dello spazio), poi spazio: oltre il limite o la quota si blocca qui, prima di salvare
+            await _licenseGuard.EnsureFileSizeAsync(ctx.IdCompany, bytes.Length);
             await _quota.ReserveAsync(ctx.IdCompany, bytes.Length);
             try
             {
