@@ -58,6 +58,9 @@ Installers.InstallAuthentication(builder, useSignalR);
 Boolean useMcp = McpEndpoint.Install(builder);
 // credenziale offline del dispositivo (lavoro senza rete): schema "DeviceOffline" e limite di frequenza, vedi Utility/OfflineDeviceEndpoint.cs
 OfflineDeviceEndpoint.Install(builder);
+
+// monitoraggio dell'utilizzo (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md): interruttori e servizi in background
+MonitorEndpoint.Install(builder);
 // dietro un reverse proxy (Docker): IP e schema originali da X-Forwarded-*; disattivato di default (ReverseProxy:Enabled)
 Boolean useReverseProxy = Installers.InstallForwardedHeaders(builder);
 
@@ -155,6 +158,9 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// monitoraggio: tempi ed esiti delle chiamate /api e operazioni per azienda (dopo l'autenticazione: serve l'utente)
+app.UseNvxMonitoring();
+
 // Middleware per i file statici
 app.UseDefaultFiles(); // Serve automaticamente il file "index.html"
 
@@ -210,6 +216,9 @@ app.MapControllers();
 
 if (useMcp)
     McpEndpoint.Map(app);
+
+// /health per il proxy o un controllo esterno (solo "ok" o 503)
+MonitorEndpoint.MapHealth(app);
 
 
 if (useSignalR)

@@ -1,7 +1,11 @@
 # Monitoraggio dell'utilizzo per il SuperUser — analisi
 
-Ramo **Infrastructure**. Strumenti con cui il **SuperUser** (gestore della piattaforma) vede **cosa** viene usato
-(applicativi, pagine, funzioni, assistente) e **come** (chi, quando, da quale dispositivo, con quali tempi ed errori).
+Ramo **Infrastructure**. Strumenti con cui il **SuperUser** e gli **amministratori di piattaforma** (Admin e PowerAdmin,
+stesso livello del SuperUser) vedono **cosa** viene usato
+(applicativi, pagine, funzioni, assistente) e **come** (quando, da quale dispositivo, con quali tempi ed errori).
+
+**Decisioni dell'utente (03/12/2026)**: statistiche d'uso **solo per azienda** (nessun dettaglio per persona, salvo accessi
+e operazioni delicate); tutte le funzioni in un **menu dedicato "Monitoraggio"**, visibile a SuperUser, PowerAdmin e Admin.
 
 Collegati: `ANALISI_INFRASTRUCTURE_SICUREZZA.md` (SIC-06 tentativi di accesso, SIC-23 dati personali nei log, SIC-33
 pannello Hangfire), `ANALISI_INFRASTRUCTURE_LICENZE.md` (quota AI), `ANALISI_INFRASTRUCTURE_MCP.md` (`McpCallLog`),
@@ -125,9 +129,9 @@ schede M1–M7, che sono legate ad aziende, licenze e applicativi e restano dent
 | D4 | Scrittura **in differita**: gli eventi vanno in una coda in memoria (`Channel`) e un servizio in background li scrive a gruppi | nessun rallentamento delle richieste; se la coda è piena gli eventi si scartano (contatore degli scartati) |
 | D5 | **Aggregati giornalieri** + eventi singoli con scadenza | consultazione veloce anche su mesi; tabelle piccole |
 | D6 | Conservazione: eventi d'uso 90 giorni, accessi 12 mesi, audit 24 mesi, aggregati 24 mesi, errori 90 giorni; tutto configurabile | proporzionalità (GDPR) e disco |
-| D7 | Il SuperUser vede **di default aggregati per azienda**; il dettaglio per persona solo in M1 (accessi) e M7 (audit), per sicurezza e assistenza | vedi §7: lo strumento non deve diventare un controllo dell'attività dei lavoratori |
-| D8 | Gli amministratori delle aziende **non** vedono queste schede; in futuro, se richiesto, una vista ridotta della **propria** azienda solo aggregata | stesso motivo di D7 |
-| D9 | Protezione su due livelli: guard client `RoleGuard4SuperUser` e controllo nel servizio con `IsSuperUserAsync()` (utente del login) su ogni endpoint | oggi i controller non hanno policy per ruolo |
+| D7 | **Deciso**: utilizzo, assistente, prestazioni **solo aggregati per azienda** (utenti distinti, conteggi); il dettaglio per persona solo in M1 (accessi) e M7 (operazioni delicate), per sicurezza e assistenza | vedi §7: lo strumento non deve diventare un controllo dell'attività dei lavoratori |
+| D8 | **Deciso**: menu dedicato **"Monitoraggio"** (sezione di primo livello come "Assistenza") visibile a **SuperUser, PowerAdmin e Admin**; gli amministratori di centri, studi e aziende non lo vedono | strumenti di piattaforma |
+| D9 | Protezione su due livelli: guard client `RoleGuard4Admin` (SuperUser o gruppo Admin, come le pagine Admin) e controllo nel servizio sul ruolo dell'utente corrente (SuperUser, PowerAdmin, Admin) su ogni endpoint | oggi i controller non hanno policy per ruolo |
 | D10 | Il traffico del SuperUser e in "lavora come" è **marcato ed escluso** dalle statistiche | altrimenti l'assistenza falsa i numeri |
 | D11 | Interruttore generale `Monitoring:Enabled` e uno per ciascun gruppo (accessi, utilizzo, prestazioni, assistente) | si può spegnere senza rilasciare |
 
@@ -152,8 +156,10 @@ l'aggregazione di `UsageDaily`.
 
 ## 6. Pagine e menu
 
-- Menu SuperUser (`Pages4SuperUser`): nuova voce **Monitoraggio** (`/monitoring`), con schede: Riepilogo, Utilizzo,
-  Accessi, Assistente, Prestazioni ed errori, Sistema e job, Operazioni delicate.
+- Sezione di menu dedicata **Monitoraggio** (`Pages4Monitoring`, dopo gli applicativi e prima di "Assistenza"), una voce
+  per scheda: Riepilogo (`/monitoring/summary`), Utilizzo (`/monitoring/usage`), Accessi (`/monitoring/access`),
+  Assistente (`/monitoring/assistant`), Prestazioni ed errori (`/monitoring/performance`), Sistema e job
+  (`/monitoring/system`), Operazioni delicate (`/monitoring/audit`). Una sola pagina, la scheda dipende dalla rotta.
 - Filtri in alto comuni (periodo, centro/studio/azienda, applicativo); grafici con lo stile esistente; esportazione in Excel.
 - Dalla lista aziende e dalla lista utenti: link a "Utilizzo di questa azienda" / "Accessi di questo utente".
 - Testi it/en, voce nel manuale del SuperUser.
@@ -164,7 +170,8 @@ l'aggregazione di `UsageDaily`.
   trattamento** per conto delle aziende. Va indicato nell'informativa e nel contratto (finalità: sicurezza, assistenza,
   miglioramento del servizio, statistiche aggregate).
 - Lo strumento **non** deve permettere di controllare l'attività del singolo lavoratore (art. 4 dello Statuto dei
-  lavoratori): da qui D7 e D8, e il dettaglio per persona limitato ad accessi e operazioni delicate.
+  lavoratori): da qui D7 (deciso), e il dettaglio per persona limitato ad accessi e operazioni delicate.
+- Gli eventi d'uso conservano l'utente solo per contare gli **utenti distinti**; nessuna vista li mostra per persona.
 - Minimizzazione: niente contenuti (D3), IP conservati 12 mesi (eventualmente troncati nelle statistiche), scadenze (D6).
 - Le stesse regole vanno applicate al log su file esistente (SIC-23), altrimenti il monitoraggio ordinato convive con un
   log disordinato pieno di dati.
@@ -191,25 +198,55 @@ l'aggregazione di `UsageDaily`.
   chiudere prima SIC-33 (policy per ruolo).
 - **Client offline**: gli eventi in coda possono arrivare in ritardo → si usa l'ora dell'evento, non quella di arrivo.
 
-## 10. Checklist
+## 10. Implementazione (03/12/2026)
 
-- [ ] 1. Decisioni D1–D11 confermate dall'utente
-- [ ] 2. Verifica privacy (§7): informativa, ruolo di responsabile, limiti del dettaglio per persona
-- [ ] 3. Schema `monitor`, contesto, migration, repository; coda in differita con servizio in background
-- [ ] 4. Interruttori `Monitoring:*` in configurazione
-- [ ] 5. M1: registrazione di login, login falliti, logout, lavora come, offline; `LastAccessAt` sull'utente
-- [ ] 6. Pagina `/monitoring` (guard `RoleGuard4SuperUser`, controlli `IsSuperUserAsync`), voce nel menu SuperUser, testi it/en
-- [ ] 7. Scheda Accessi (elenco, falliti per utente e IP, mai entrati)
-- [ ] 8. M2: invio a gruppi delle pagine visitate dal client (con coda offline e `sendBeacon`)
-- [ ] 9. M2: codici funzione sulle operazioni principali di ogni applicativo (da elencare per ramo)
-- [ ] 10. Job notturno di aggregazione `UsageDaily` e pulizia per scadenza
-- [ ] 11. Scheda Utilizzo e scheda azienda; licenze attive non usate; aziende ferme
-- [ ] 12. M3: scheda Riepilogo con confronto col periodo precedente e filtri comuni
-- [ ] 13. M4: eventi dell'assistente con token e costo stimato; frasi non capite mascherate; `aiaccesslog` come scheda protetta
-- [ ] 14. M5: middleware tempi per endpoint, `ErrorHandler` client, raggruppamento errori server
-- [ ] 15. M6: `/health`, storico job, utenti collegati ora
-- [ ] 16. M7: registro operazioni delicate
+| Parte | Dove |
+|---|---|
+| Tabelle (schema `monitor`), migration `AddMonitoring`, ultimo accesso su `AspNetUsers` | `Entities/Public/Monitor.cs`, `PublicDbContext_Infrastructure.cs` (`Gen_Monitor`), `Repositories/Public/MonitorRepository.cs` |
+| Coda in memoria (eventi, contatori API, utenti collegati, dispositivo dal user agent) | `nvxapp.server.service/Helpers/MonitorQueue.cs` |
+| Scrittura a gruppi, azienda e ruolo dell'utente, esclusione del SuperUser | `nvxapp.server/Utility/MonitorWriterService.cs` |
+| Aggregato giornaliero e pulizia a scadenza (ogni ora / una volta al giorno) | `MonitorMaintenanceService.cs` |
+| Middleware `/api`: tempi ed esiti per endpoint, **operazioni** (chiamate che non sono letture) per azienda, **operazioni delicate** con regole sui nomi (delete, export, revoke, licenze, applicativi, utenti...); `/health` | `MonitorEndpoint.cs` (valgono anche per i controller dei rami degli applicativi) |
+| Accessi: login riusciti e falliti, "lavora come" (anche come operazione delicata); uscita e fine sessione dal client | `AccountService` (`RegistraAccesso`, `RegistraLavoraCome`), `MonitoringService.MonitoringTrack` |
+| Errori tecnici del server (in `ServiceBase.ExecuteAction`) e del browser (`MonitorErrorHandler`) raggruppati per firma | `ServiceBase.RegistraErrore`, `monitor-error-handler.ts` |
+| Assistente: comandi eseguiti (intento, esito, durata, testo o voce) e frasi non capite mascherate | `ChatAIService.RegistraComando`, campo `Channel` di `ChatAIInModel` |
+| Job: esiti di spazio file, licenze, pagamenti, scadenzario, pulizia file e del monitoraggio | `MonitorQueue.Job` nei servizi di `nvxapp.server/Utility` |
+| Utenti collegati ora | `SignalRHub` (`MonitorQueue.Connected/Disconnected`) |
+| Viste e controllo del ruolo (SuperUser, PowerAdmin, Admin) | `MonitoringService`, `MonitoringController` |
+| Client: pagine visitate a gruppi (fetch con keepalive, fuori dall'interceptor), intestazione `X-Nvx-Display` (app installata / browser) | `monitor-tracker.service.ts`, `http-interceptor.ts` |
+| Menu dedicato "Monitoraggio" (7 voci), rotta `monitoring/:scheda`, pagina unica con filtri comuni ricordati nel browser | `main-menu-infrastructure.service.ts` (`Pages4Monitoring`), `app.component.ts`, `pages/infrastructure/monitoring-page` |
+| Configurazione `Monitoring:*` (interruttori e giorni di conservazione), testi it/en, manuale | `appsettings.json`, `InfrastructureMessages`, `assets/i18n/infrastructure`, `Manuals/infrastructure.*.md` |
+
+**Scelte fatte in implementazione**
+- Le "funzioni usate" (M2) sono ricavate **in automatico** dalle chiamate al server che non sono letture (`Controller/Azione`): niente
+  codici da aggiungere a mano nei rami degli applicativi. L'applicativo si ricava dalla cartella del controller quando c'e'
+  (es. `GestionePresenze`); per le pagine dalla voce di menu.
+- Le operazioni delicate (M7) sono riconosciute con regole sui nomi di controller e azioni, piu' "lavora come" e il registro
+  delle cancellazioni gia' esistente (`DeletionLog`), mostrato nella stessa scheda.
+- I tempi delle API sono di tutta la piattaforma (non per azienda); gli errori si filtrano per azienda.
+- Token e costo dei modelli AI non sono ancora salvati: il client LLM non legge il consumo dalla risposta del fornitore.
+
+## 11. Checklist
+
+- [x] 1. Decisioni D7 (solo per azienda) e D8 (menu dedicato) confermate dall'utente il 03/12/2026; le altre applicate come proposte
+- [ ] 2. Verifica privacy (§7) con il consulente: informativa, ruolo di responsabile, limiti del dettaglio per persona
+- [x] 3. Schema `monitor`, migration, repository; coda in differita con servizio in background
+- [x] 4. Interruttori `Monitoring:*` e conservazione `Monitoring:Retention:*` in configurazione
+- [x] 5. M1: login, login falliti, uscita/fine sessione, lavora come; `LastAccessAt` sull'utente
+- [ ] 5b. M1: accessi con la credenziale offline (oggi solo `OfflineDevice.LastUsedAt`)
+- [x] 6. Menu dedicato "Monitoraggio" (guard `RoleGuard4Admin`, controllo nel servizio), testi it/en
+- [x] 7. Scheda Accessi (elenco, falliti per utente e indirizzo, dispositivi, mai entrati)
+- [x] 8. M2: pagine visitate dal client a gruppi (coda offline, invio alla chiusura)
+- [x] 9. M2: operazioni ricavate dalle chiamate al server (vale per tutti i rami)
+- [x] 10. Aggregato giornaliero `Mon_UsageDaily` e pulizia a scadenza
+- [x] 11. Scheda Utilizzo con elenco aziende (clic = utilizzo dell'azienda), licenze attive non usate, aziende ferme
+- [x] 12. M3: Riepilogo con confronto col periodo precedente e filtri comuni
+- [x] 13. M4: comandi dell'assistente, testo/voce, frasi non capite mascherate, quota, strumenti MCP
+- [ ] 13b. M4: token e costo stimato dei modelli AI
+- [x] 14. M5: tempi per endpoint, errori del server e del browser raggruppati
+- [x] 15. M6: `/health`, storico job, utenti collegati ora, disco, memoria, coda
+- [x] 16. M7: operazioni delicate (regole sui nomi, lavora come, cancellazioni)
 - [ ] 17. M8: avvisi a soglia e riepilogo settimanale
 - [ ] 18. M9 (facoltativo): OpenTelemetry e Seq nel compose
-- [ ] 19. Esportazione Excel delle schede; manuale del SuperUser
+- [ ] 19. Esportazione Excel delle schede (manuale fatto)
 - [ ] 20. Prova con dati reali: volumi delle tabelle e tempi delle richieste prima e dopo

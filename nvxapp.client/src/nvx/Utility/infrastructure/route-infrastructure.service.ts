@@ -40,6 +40,9 @@ export class RouteInfrastructureService {
       { path: 'user', loadChildren: () => import('../../pages/infrastructure/user-page/user-page.module').then(m => m.UserPageModule), canActivate: [RoleGuard4User] },
 
 
+      // monitoraggio dell'utilizzo (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md): SuperUser, PowerAdmin e Admin; la scheda e' nella rotta
+      { path: 'monitoring', redirectTo: 'monitoring/summary', pathMatch: 'full' },
+      { path: 'monitoring/:scheda', loadChildren: () => import('../../pages/infrastructure/monitoring-page/monitoring-page.module').then(m => m.MonitoringPageModule), canActivate: [RoleGuard4Admin] },
       { path: 'superuser', loadChildren: () => import('../../pages/infrastructure/super-user-page/super-user-page.module').then(m => m.SuperUserPageModule), canActivate: [RoleGuard4SuperUser] },
       { path: 'companymove', loadChildren: () => import('../../pages/infrastructure/company-move-page/company-move-page.module').then(m => m.CompanyMovePageModule), canActivate: [RoleGuard4SuperUser] },
       { path: 'poweradmin', loadChildren: () => import('../../pages/infrastructure/power-admin-page/power-admin-page.module').then(m => m.PowerAdminPageModule), canActivate: [RoleGuard4Admin] },

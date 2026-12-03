@@ -1720,4 +1720,8 @@ In allegato il rendiconto.</value>
     <value>In questo momento è disponibile solo il piano Free: non puoi sottoscrivere un altro piano.</value>
     <comment>licenze, modalita piani solo Free</comment>
   </data>
+  <data name="MonitoringNotAllowed" xml:space="preserve">
+    <value>Il monitoraggio è riservato al SuperUser e agli amministratori della piattaforma.</value>
+    <comment>monitoraggio dell'utilizzo</comment>
+  </data>
 </root>

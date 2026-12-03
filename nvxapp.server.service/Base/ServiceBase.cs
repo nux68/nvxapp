@@ -112,7 +112,13 @@ namespace nvxapp.server.Base
                 if (isUserMessage)
                     Log.Warning("END Call(ExecuteAction USER MESSAGE): {a1}, GUID: {a2}, result: {a3}", function.Method.Name, callGUID, LogSanitizer.MaskText(_err));
                 else
+                {
                     Log.Error(e, "END Call(ExecuteAction ERR): {a1}, GUID: {a2}, result: {a3}", function.Method.Name, callGUID, LogSanitizer.MaskText(_err));
+                    // monitoraggio (M5): errore tecnico raggruppato per firma; la chiamata HTTP conta come errore
+                    // anche se risponde 200 con il messaggio generico. Un sotto processo lo registra il chiamante.
+                    if (!isSubProcess)
+                        RegistraErrore(_class, function.Method.Name, e, callGUID);
+                }
 
                 /* 
                    se è un sotto processo
@@ -126,6 +132,41 @@ namespace nvxapp.server.Base
                     : InfrastructureMessages.Get("UnexpectedError", callGUID.ToString("N")[..8]));
             }
 
+        }
+
+        /// <summary>chiave di HttpContext.Items: la chiamata e' finita con un errore tecnico (letta dal middleware del monitoraggio)</summary>
+        public const string MonitorTechnicalErrorKey = "nvx.monitor.error";
+
+        private void RegistraErrore(string classe, string metodo, Exception e, Guid callGUID)
+        {
+            try
+            {
+                var http = _httpContextAccessor.HttpContext;
+                if (http != null)
+                    http.Items[MonitorTechnicalErrorKey] = true;
+
+                // metodo: il nome della lambda di ExecuteAction e' "<Login>b__0": si tiene solo "Login"
+                var nome = metodo.StartsWith('<') && metodo.IndexOf('>') > 1 ? metodo[1..metodo.IndexOf('>')] : metodo;
+                var adesso = DateTime.Now;
+                var interna = e;
+                while (interna.InnerException != null) interna = interna.InnerException;
+                MonitorQueue.Error(new data.Entities.Public.Mon_ErrorGroup
+                {
+                    Source = data.Entities.Public.MonErrorSource.Server,
+                    Signature = MonitorQueue.Cut($"{classe}.{nome}|{interna.GetType().Name}", 300)!,
+                    Message = MonitorQueue.Cut(LogSanitizer.MaskText(interna.Message), 1000),
+                    Page = MonitorQueue.Cut(http?.Request.Path.Value, 150),
+                    FirstSeen = adesso,
+                    LastSeen = adesso,
+                    Count = 1,
+                    LastGuid = callGUID.ToString("N"),
+                    LastIdCompany = int.TryParse(CurrentCompany, out var c) ? c : null
+                });
+            }
+            catch
+            {
+                // il monitoraggio non deve mai cambiare l'esito della chiamata
+            }
         }
 
         protected async Task Initialize()

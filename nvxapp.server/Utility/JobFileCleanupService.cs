@@ -25,15 +25,18 @@ namespace nvxapp.server.Utility
             using var timer = new PeriodicTimer(Intervallo);
             do
             {
+                var inizioJob = DateTime.Now;
                 try
                 {
                     var cancellati = NVXSystem.PulisciFileJob(_retention);
+                    MonitorQueue.Job("JobFileCleanup", inizioJob, true, cancellati);
                     if (cancellati > 0)
                         Log.Information("Pulizia file dei job: cancellati {Count} file piu' vecchi di {Hours} ore", cancellati, _retention.TotalHours);
                 }
                 catch (Exception ex)
                 {
                     Log.Error(ex, "Pulizia file dei job non riuscita");
+                    MonitorQueue.Job("JobFileCleanup", inizioJob, false, null, ex.Message);
                 }
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));

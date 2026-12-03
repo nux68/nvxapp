@@ -188,3 +188,26 @@ I dati per la liquidazione del centro: trattenuta della piattaforma (la imposta 
 
 @@ /paymentsettings
 Le impostazioni dei pagamenti ai centri: trattenuta generale della piattaforma e invio automatico di rendiconti e riepiloghi annuali.
+
+@@ /monitoring/summary
+Il menu **Monitoraggio** (SuperUser e amministratori della piattaforma) mostra come viene usata la piattaforma. In alto, in ogni scheda, scegli il **periodo** e, se vuoi, **centro, studio, azienda** e **applicativo**: i filtri restano anche cambiando scheda. Il **Riepilogo** riporta i numeri chiave (utenti e aziende attivi, accessi, pagine aperte, operazioni, comandi all'assistente, errori) confrontati con il periodo precedente, l'andamento giornaliero, le aziende più attive e quelle **ferme** (applicativi attivi ma nessuna attività da 14 giorni).
+> I dati d'uso sono **solo per azienda**: non si vede che cosa ha fatto la singola persona. Il traffico del SuperUser e quello fatto in "lavora come" non viene contato.
+
+@@ /monitoring/usage
+Applicativi, pagine e operazioni più usati, dispositivi (PC, telefono, tablet), browser o app installata, ore e giorni di utilizzo. In fondo l'elenco delle aziende con utenti attivi e ultima attività e le **licenze non usate** (applicativi attivi ma mai aperti nel periodo). Fai clic su un'azienda per vedere solo i suoi dati.
+
+@@ /monitoring/access
+Accessi riusciti e falliti, uscite, inizio e fine di "lavora come", con dispositivo e indirizzo. Gli accessi falliti sono raggruppati anche per utente e per indirizzo (utile per riconoscere tentativi ripetuti). L'elenco **Mai entrati** riporta gli utenti delle aziende che non hanno mai fatto l'accesso da quando il monitoraggio è attivo.
+> È la sola scheda, con Operazioni delicate, che mostra le persone: serve a sicurezza e assistenza.
+
+@@ /monitoring/assistant
+Comandi eseguiti dall'assistente (chat e voce), comandi più usati, uso per azienda, frasi non capite (con nomi e numeri mascherati), domande contate dalla quota del piano e chiamate dei client AI esterni (MCP).
+
+@@ /monitoring/performance
+Tempi e numero delle chiamate al server, chiamate lente (oltre un secondo) e **errori** raggruppati, del server e del browser. Il **codice** di un errore è lo stesso che l'utente vede nel messaggio "errore imprevisto": con quello si ritrova il dettaglio nel log.
+
+@@ /monitoring/system
+Stato del sistema: database, tempo dall'avvio, utenti collegati ora (anche per azienda), memoria, disco libero, coda degli eventi del monitoraggio, ultime esecuzioni dei **job** notturni con eventuali errori, righe e conservazione dei dati del monitoraggio.
+
+@@ /monitoring/audit
+Operazioni delicate: cancellazioni, export, revoche, licenze, applicativi, spostamento di aziende, utenti e ruoli, configurazione di base, "lavora come". Per ogni operazione: quando, chi l'ha fatta (anche se lavorava come un altro utente) e su quale azienda.

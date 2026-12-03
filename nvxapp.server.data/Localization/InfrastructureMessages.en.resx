@@ -1645,4 +1645,8 @@ The statement is attached.</value>
     <value>Only the Free plan is available at the moment: you cannot subscribe to another plan.</value>
     <comment>licenze, modalita piani solo Free</comment>
   </data>
+  <data name="MonitoringNotAllowed" xml:space="preserve">
+    <value>Monitoring is reserved to the SuperUser and the platform administrators.</value>
+    <comment>monitoraggio dell'utilizzo</comment>
+  </data>
 </root>

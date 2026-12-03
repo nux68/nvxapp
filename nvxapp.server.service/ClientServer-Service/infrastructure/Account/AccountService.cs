@@ -148,6 +148,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                         if (!result.Succeeded)
                         {
                             retVal.AddMessage(InfrastructureMessages.Get("LoginWrongPassword"), MessageType.Error);
+                            RegistraAccesso(MonAccessType.LoginFailed, applicationUser.Id, applicationUser.Id, applicationUser.UserName, "password");
 
                             //throw new Exception("Password errata");
                         }
@@ -165,12 +166,14 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                                                                               UserId = applicationUser.Id
                                                                           }
                                                                       );
+                            RegistraAccesso(MonAccessType.Login, applicationUser.Id, applicationUser.Id, applicationUser.UserName, null);
                         }
                     }
                     else
                     {
                         //throw new Exception("Nome utente non trovato");
                         retVal.AddMessage(InfrastructureMessages.Get("LoginUserNotFound"), MessageType.Error);
+                        RegistraAccesso(MonAccessType.LoginFailed, null, null, model.Data.UserName, "user");
                     }
                 }
                 else
@@ -503,6 +506,39 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
             return identita;
         }
 
+        // monitoraggio degli accessi (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md, M1): in coda, mai bloccante
+        private void RegistraAccesso(MonAccessType tipo, string? idUser, string? idLogin, string? userName, string? motivo)
+        {
+            var e = MonitorQueue.AccessFrom(_httpContextAccessor.HttpContext, tipo);
+            e.IdAspNetUsers = idUser;
+            e.IdAspNetUsersLogin = idLogin;
+            e.UserName = MonitorQueue.Cut(userName, 256);
+            e.Reason = motivo;
+            MonitorQueue.Access(e);
+        }
+
+        private void RegistraLavoraCome(MonAccessType tipo, ApplicationUser utente, string idLogin, string company)
+        {
+            int? idCompany = int.TryParse(company, out var c) ? c : null;
+            var e = MonitorQueue.AccessFrom(_httpContextAccessor.HttpContext, tipo);
+            e.IdAspNetUsers = utente.Id;
+            e.IdAspNetUsersLogin = idLogin;
+            e.UserName = MonitorQueue.Cut(utente.UserName, 256);
+            e.IdCompany = idCompany;
+            MonitorQueue.Access(e);
+            MonitorQueue.Audit(new Mon_AuditEvent
+            {
+                Data = e.Data,
+                IdAspNetUsersLogin = idLogin,
+                IdAspNetUsers = utente.Id,
+                UserName = e.UserName,
+                IdCompany = idCompany,
+                Operation = tipo == MonAccessType.ImpersonateStart ? "impersonate.start" : "impersonate.end",
+                ObjectType = "user",
+                ObjectId = utente.Id
+            });
+        }
+
         public virtual async Task<GenericResult<UserLoadOutModel>> UserLoad(GenericRequest<UserLoadInModel> model, Boolean isSubProcess)
         {
             return await ExecuteAction(model, async () =>
@@ -592,6 +628,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                                                                             UserIdFirstConnection = userIdFirstConnection
                                                                         }
                                                                     );
+
+                            // monitoraggio: inizio e fine di "lavora come" (accessi e operazioni delicate)
+                            if (!string.Equals(applicationUser.Id, userIdFirstConnection, StringComparison.Ordinal))
+                                RegistraLavoraCome(MonAccessType.ImpersonateStart, applicationUser, userIdFirstConnection, company);
+                            else if (!string.IsNullOrEmpty(this.CurrentUserId) && !string.Equals(this.CurrentUserId, userIdFirstConnection, StringComparison.Ordinal))
+                                RegistraLavoraCome(MonAccessType.ImpersonateEnd, applicationUser, userIdFirstConnection, company);
 
                             retVal.UserData.Id = model.Data.Id;
                             retVal.UserData.UserName = applicationUser.UserName;

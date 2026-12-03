@@ -188,3 +188,26 @@ The centre's settlement data: platform fee (set by the SuperUser), IBAN, account
 
 @@ /paymentsettings
 The settings of the centre payments: general platform fee and automatic sending of statements and annual summaries.
+
+@@ /monitoring/summary
+The **Monitoring** menu (SuperUser and platform administrators) shows how the platform is used. At the top of every tab choose the **period** and, optionally, **center, firm, company** and **application**: filters are kept when you change tab. The **Summary** shows key figures (active users and companies, sign-ins, pages opened, operations, assistant commands, errors) compared with the previous period, the daily trend, the most active companies and the **idle** ones (active applications but no activity for 14 days).
+> Usage data is **per company only**: you cannot see what a single person did. SuperUser traffic and work done in "work as" mode is not counted.
+
+@@ /monitoring/usage
+Most used applications, pages and operations, devices (PC, phone, tablet), browser or installed app, hours and days of use. At the bottom, the list of companies with active users and last activity, and the **unused licenses** (applications active but never opened in the period). Click a company to see only its data.
+
+@@ /monitoring/access
+Successful and failed sign-ins, sign-outs, start and end of "work as", with device and address. Failed sign-ins are also grouped by user and by address (useful to spot repeated attempts). The **Never signed in** list shows company users who never signed in since monitoring was enabled.
+> Together with Sensitive operations, it is the only tab that shows people: it is meant for security and support.
+
+@@ /monitoring/assistant
+Commands executed by the assistant (chat and voice), most used commands, usage by company, misunderstood sentences (with names and numbers masked), questions counted by the plan quota and calls from external AI clients (MCP).
+
+@@ /monitoring/performance
+Server call times and counts, slow calls (over one second) and grouped **errors**, from the server and the browser. The **code** of an error is the same the user sees in the "unexpected error" message: use it to find the details in the log.
+
+@@ /monitoring/system
+System status: database, uptime, users online now (also by company), memory, free disk, monitoring event queue, last runs of the nightly **jobs** with any errors, rows and retention of the monitoring data.
+
+@@ /monitoring/audit
+Sensitive operations: deletions, exports, revocations, licenses, applications, company moves, users and roles, basic configuration, "work as". For each operation: when, who did it (even when working as another user) and on which company.
