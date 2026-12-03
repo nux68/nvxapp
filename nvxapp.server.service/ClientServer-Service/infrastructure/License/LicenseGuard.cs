@@ -38,12 +38,33 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         public int? MaxUtenti { get; set; }
         public int? MaxClienti { get; set; }
         public int? MaxSpazioMB { get; set; }
+        /// <summary>limiti del Documentale (§5.2): dimensione massima di un file in MB e versioni massime per documento (null = illimitati)</summary>
+        public int? MaxFileMB { get; set; }
+        public int? MaxVersioni { get; set; }
         public FonteCopertura Fonte { get; set; }
         public DateTime? DataScadenza { get; set; }
         public int? IdAbbonamento { get; set; }
         public string? DescrizionePiano { get; set; }
         public string? Studio { get; set; }
         /// <summary>true = sistema licenze non attivo, risposta neutra</summary>
+        public bool Neutra { get; set; }
+    }
+
+    /// <summary>
+    /// Limiti dell'azienda non legati a una funzione (ANALISI_INFRASTRUCTURE_LICENZE.md §5.2): vale il piano di livello piu' alto
+    /// tra tutte le coperture valide dell'azienda (propria, studio con DisponibileSuCompany, cumulativa).
+    /// </summary>
+    public class LicenseCompanyLimits
+    {
+        /// <summary>livello del piano che vale; null = nessuna copertura valida (valgono i valori del piano Free delle impostazioni) o sistema non attivo</summary>
+        public LivelloLicenza? Livello { get; set; }
+        /// <summary>domande alla chat AI al mese (null = illimitate)</summary>
+        public int? MaxDomandeAIMese { get; set; }
+        /// <summary>le notifiche partono anche via email</summary>
+        public bool EmailNotifiche { get; set; } = true;
+        /// <summary>lunghezza massima delle risposte AI in token per ogni chiamata al fornitore (null = predefinito del fornitore)</summary>
+        public int? MaxTokenRisposta { get; set; }
+        /// <summary>true = sistema licenze non attivo: nessun limite, email consentite</summary>
         public bool Neutra { get; set; }
     }
 
@@ -106,6 +127,22 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         // spazio (Documentale)
         /// <summary>quota dello spazio data dalla licenza Documentale; null = la licenza non si applica (si usa il pacchetto)</summary>
         Task<LicenseStorageQuota?> StorageQuotaAsync(int idCompany);
+        /// <summary>dimensione massima di un file in MB (§5.2): quella della licenza Documentale; null = illimitata, licenze spente o Documentale non coperto</summary>
+        Task<int?> MaxFileMBAsync(int idCompany);
+        /// <summary>versioni massime per documento (§5.2): quelle della licenza Documentale; null = illimitate, licenze spente o Documentale non coperto</summary>
+        Task<int?> MaxVersionsAsync(int idCompany);
+        /// <summary>Errore per l'utente (UserMessageException) se il file supera la dimensione massima del piano. Da chiamare prima del caricamento (anche prima di StorageQuotaService.ReserveAsync).</summary>
+        Task EnsureFileSizeAsync(int idCompany, long bytes);
+        /// <summary>Errore per l'utente se il documento ha gia' il numero massimo di versioni del piano (versioniAttuali = quante ne ha oggi).</summary>
+        Task EnsureCanAddVersionAsync(int idCompany, int versioniAttuali);
+
+        // limiti dell'azienda (§5.2)
+        /// <summary>limiti non legati a una funzione: piano di livello piu' alto tra le coperture; licenze spente = illimitato, email si</summary>
+        Task<LicenseCompanyLimits> CompanyLimitsAsync(int idCompany);
+        /// <summary>domande alla chat AI al mese consentite all'azienda (null = illimitate)</summary>
+        Task<int?> AiQuestionLimitAsync(int idCompany);
+        /// <summary>true se le notifiche dell'azienda possono partire anche via email (le email dell'account partono sempre)</summary>
+        Task<bool> EmailNotificationsAllowedAsync(int idCompany);
 
         Task<LicenseCoverage> StudioCoverageAsync(int idFinancialAdvisor, AmbitoLicenza ambito, bool reale = false);
         Task<LivelloLicenza?> StudioLevelAsync(int idFinancialAdvisor, ApplicationType ambito);
@@ -283,6 +320,79 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             };
         }
 
+        public async Task<int?> MaxFileMBAsync(int idCompany)
+        {
+            if (!await EnabledAsync())
+                return null;
+            var c = await CoverageAsync(idCompany, AmbitoLicenza.DocumentManagement);
+            return c.Livello == null ? null : c.MaxFileMB;
+        }
+
+        public async Task<int?> MaxVersionsAsync(int idCompany)
+        {
+            if (!await EnabledAsync())
+                return null;
+            var c = await CoverageAsync(idCompany, AmbitoLicenza.DocumentManagement);
+            return c.Livello == null ? null : c.MaxVersioni;
+        }
+
+        public async Task EnsureFileSizeAsync(int idCompany, long bytes)
+        {
+            var max = await MaxFileMBAsync(idCompany);
+            if (max != null && bytes > max.Value * MB)
+                throw new UserMessageException(InfrastructureMessages.Get("LicenseFileTooLarge", max));
+        }
+
+        public async Task EnsureCanAddVersionAsync(int idCompany, int versioniAttuali)
+        {
+            var max = await MaxVersionsAsync(idCompany);
+            if (max != null && versioniAttuali + 1 > max.Value)
+                throw new UserMessageException(InfrastructureMessages.Get("LicenseVersionLimitReached", max));
+        }
+
+        // --- limiti dell'azienda non legati a una funzione (§5.2)
+
+        public async Task<LicenseCompanyLimits> CompanyLimitsAsync(int idCompany)
+        {
+            var settings = await _settingsProvider.GetAsync();
+            if (!settings.Attive)
+                return new LicenseCompanyLimits { Neutra = true, EmailNotifiche = true };
+
+            var idStudio = await _companyRepository.FindAll(x => x.Id == idCompany).Select(x => (int?)x.IdFinancialAdvisor).FirstOrDefaultAsync();
+            var righe = await _abbonamentoRepository
+                .FindAll(x => x.Stato == StatoAbbonamento.Attivo
+                              && (x.IdCompany == idCompany
+                                  || (idStudio != null && x.IdFinancialAdvisor == idStudio && x.DisponibileSuCompany)))
+                .ToListAsync();
+            var oggi = DateTime.Today;
+            var migliore = righe.Where(x => oggi <= FineValidita(x.DataScadenza, settings.GraceGiorni))
+                                .OrderByDescending(x => x.Livello)
+                                .ThenByDescending(x => x.MaxDomandeAIMeseBloccato ?? int.MaxValue)
+                                .ThenByDescending(x => x.EmailNotificheBloccato)
+                                .ThenByDescending(x => x.MaxTokenRispostaBloccato ?? int.MaxValue)
+                                .FirstOrDefault();
+            if (migliore != null)
+                return new LicenseCompanyLimits
+                {
+                    Livello = migliore.Livello,
+                    MaxDomandeAIMese = migliore.MaxDomandeAIMeseBloccato,
+                    EmailNotifiche = migliore.EmailNotificheBloccato,
+                    MaxTokenRisposta = migliore.MaxTokenRispostaBloccato
+                };
+
+            // nessuna copertura valida: valgono i valori del piano Free delle impostazioni
+            return new LicenseCompanyLimits
+            {
+                MaxDomandeAIMese = settings.MaxDomandeAI(LivelloLicenza.Free),
+                EmailNotifiche = settings.EmailNotifiche(LivelloLicenza.Free),
+                MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Free)
+            };
+        }
+
+        public async Task<int?> AiQuestionLimitAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).MaxDomandeAIMese;
+
+        public async Task<bool> EmailNotificationsAllowedAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).EmailNotifiche;
+
         // ---------------------------------------------------------------------------
         // Studio (funzioni lato studio)
 
@@ -379,6 +489,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 MaxUtenti = migliore.MaxUtentiBloccato,
                 MaxClienti = migliore.MaxClientiBloccato,
                 MaxSpazioMB = migliore.MaxSpazioMBBloccato,
+                MaxFileMB = migliore.MaxFileMBBloccato,
+                MaxVersioni = migliore.MaxVersioniBloccato,
                 Fonte = migliore.IdCompany != null ? FonteCopertura.Propria : FonteCopertura.Studio,
                 DataScadenza = migliore.DataScadenza,
                 IdAbbonamento = migliore.Id,
