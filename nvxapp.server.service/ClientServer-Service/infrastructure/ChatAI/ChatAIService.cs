@@ -9,6 +9,7 @@ using nvxapp.server.data.Entities.Public;
 using nvxapp.server.data.Infrastructure.Tenancy;
 using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Models;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Helpers;
 using nvxapp.server.service.Interfaces;
@@ -39,6 +40,14 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
         private readonly IChatUserContext _chatUserContext;
         // applicativi attivi dell'azienda: i comandi degli altri non compaiono (IntentDefinition.Application)
         private readonly ICompanyApplicationRepository? _companyApplicationRepository;
+        // domande al mese del piano (ANALISI_INFRASTRUCTURE_LICENZE.md §5.2); null = non si conta (es. programma di prova delle frasi)
+        private readonly IAiQuotaService? _aiQuotaService;
+        // avviso sulle domande rimaste, calcolato nella richiesta in corso (il servizio e' Scoped)
+        private string _aiNotice = string.Empty;
+        // lunghezza massima della risposta del piano in token per le chiamate della richiesta in corso (null = predefinito del fornitore)
+        private int? _maxResponseTokens;
+        // sotto questa soglia la risposta porta l'avviso delle domande rimaste
+        private const int AiQuotaWarningThreshold = 10;
 
         private readonly string _ollamaUrl;
         private readonly string _ollamaModel;
@@ -84,10 +93,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                              IIntentCatalog intentCatalog,
                              IChatSessionStore sessionStore,
                              IChatUserContext chatUserContext,
-                             ICompanyApplicationRepository companyApplicationRepository
+                             ICompanyApplicationRepository companyApplicationRepository,
+                             IAiQuotaService aiQuotaService
                              ) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _companyApplicationRepository = companyApplicationRepository;
+            _aiQuotaService = aiQuotaService;
             _rabbitMqConnection = rabbitMqConnection;
             _webApiService = webApiService;
             _commandRegistry = commandRegistry;
@@ -169,9 +180,35 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 _chatUserContext.Applications = applications;
                 _chatUserContext.MenuPages = model.Data.MenuPages ?? new();
 
-                return await ProcessMessageAsync(model.Data);
+                _aiNotice = string.Empty;
+                _maxResponseTokens = null;
+                var risposta = await ProcessMessageAsync(model.Data);
+                risposta.AiNotice = _aiNotice;
+                return risposta;
 
             }, isSubProcess);
+        }
+
+        // Conta una domanda al fornitore AI per l'azienda della richiesta (claim "company"). Null = non si applica: nessun
+        // servizio o utente senza azienda (centro, studio, superuser). Con poche domande rimaste prepara l'avviso per l'utente.
+        private async Task<AiQuotaTicket?> TryConsumeAiQuestionAsync()
+        {
+            if (_aiQuotaService == null || !int.TryParse(CurrentCompany, out var idCompany) || idCompany <= 0)
+                return null;
+            var ticket = await _aiQuotaService.TryConsumeAsync(idCompany);
+            _maxResponseTokens = ticket.MaxTokenRisposta;
+            if (ticket.Consumata && ticket.Rimaste is int rimaste && rimaste <= AiQuotaWarningThreshold)
+                _aiNotice = ChatAIMessages.Get("AiQuotaRemaining", rimaste);
+            return ticket;
+        }
+
+        // Il fornitore non ha risposto: la domanda non conta.
+        private async Task ReleaseAiQuestionAsync(AiQuotaTicket? ticket)
+        {
+            if (ticket == null || _aiQuotaService == null || !int.TryParse(CurrentCompany, out var idCompany) || idCompany <= 0)
+                return;
+            try { await _aiQuotaService.ReleaseAsync(idCompany, ticket); _aiNotice = string.Empty; }
+            catch (Exception ex) { Log.Warning(ex, "[ChatAI] Domanda non restituita al contatore dell'azienda {IdCompany}", idCompany); }
         }
 
         // Applicativi attivi dell'azienda della richiesta (claim "company"); nessuno se l'utente non ha
@@ -264,6 +301,16 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
             session.AddToHistory("user", userMessage);
             var previousPlan = ClonePlan(session.ActionQueue);
 
+            // limite mensile di domande del piano: si conta solo il turno che arriva davvero al fornitore AI
+            // (reset, help, conferme e nomi dei comandi non passano da qui)
+            var quota = await TryConsumeAiQuestionAsync();
+            if (quota is { Consumata: false })
+            {
+                var blocked = ChatAIMessages.Get("AiQuotaReached", quota.Limite);
+                session.AddToHistory("assistant", blocked);
+                return BuildErrorResponse(session, blocked, BuildIntentSuggestions());
+            }
+
             ExtractedPlan? plan;
             try
             {
@@ -271,6 +318,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
             }
             catch (Exception ex)
             {
+                await ReleaseAiQuestionAsync(quota);
                 // Il dialogo in corso resta valido: si ripete la richiesta invece di chiuderlo.
                 // Il dettaglio dell'errore è già nel log (Call_LLM_TurnAsync).
                 if (wasReady)
@@ -614,7 +662,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                     Model = _ollamaModel,
                     Messages = messages,
                     Stream = false,
-                    Format = _responseFormat == "json_schema" ? schema : "json"
+                    Format = _responseFormat == "json_schema" ? schema : "json",
+                    Options = _maxResponseTokens == null ? null : new Dictionary<string, object> { ["num_predict"] = _maxResponseTokens.Value }
                 }),
                 "AI_openrouter" => await PostToOpenRouterChatAsync(messages, BuildOpenAiResponseFormat(schema)),
                 "AI_groq" => await PostToGroqChatAsync(messages, BuildOpenAiResponseFormat(schema)),
@@ -652,6 +701,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
             };
             if (responseFormat != null)
                 body["response_format"] = responseFormat;
+            if (_maxResponseTokens != null)
+                body["max_tokens"] = _maxResponseTokens.Value;
 
             // livello di ragionamento: Groq lo vuole come reasoning_effort, OpenRouter come reasoning.effort
             if (_reasoningEffort != null)
