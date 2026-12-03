@@ -81,6 +81,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         private readonly ILic_AbbonamentoRepository _abbonamentoRepository;
         private readonly ILic_PagamentoRepository _pagamentoRepository;
         private readonly ILic_PianoRepository _pianoRepository;
+        private readonly IBaseConfigurationRepository _baseConfigurationRepository;
         private readonly ILicenseCatalogResolver _resolver;
         private readonly ILicenseSettingsProvider _settingsProvider;
         private readonly IPaymentGatewayResolver _gatewayResolver;
@@ -96,6 +97,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         public LicenseSubscriptionManager(ILic_AbbonamentoRepository abbonamentoRepository,
                                           ILic_PagamentoRepository pagamentoRepository,
                                           ILic_PianoRepository pianoRepository,
+                                          IBaseConfigurationRepository baseConfigurationRepository,
                                           ILicenseCatalogResolver resolver,
                                           ILicenseSettingsProvider settingsProvider,
                                           IPaymentGatewayResolver gatewayResolver,
@@ -111,6 +113,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             _abbonamentoRepository = abbonamentoRepository;
             _pagamentoRepository = pagamentoRepository;
             _pianoRepository = pianoRepository;
+            _baseConfigurationRepository = baseConfigurationRepository;
             _resolver = resolver;
             _settingsProvider = settingsProvider;
             _gatewayResolver = gatewayResolver;
@@ -134,6 +137,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                           ?? throw new UserMessageException(InfrastructureMessages.Get("LicenseNoCatalog"));
             var piano = listino.Lic_Piano?.FirstOrDefault(p => p.Livello == livello && p.Attivo)
                         ?? throw new UserMessageException(InfrastructureMessages.Get("LicensePlanNotAvailable"));
+
+            // modalita' piani "solo Free" (configurazione di base del SuperUser): un piano non Free si rifiuta qui, non basta nasconderlo
+            // nel client; il rinnovo automatico non si imposta (nessun pagamento da rinnovare)
+            if (await _baseConfigurationRepository.GetPlansModeAsync() == PlansMode.FreeOnly)
+            {
+                if (piano.Livello != LivelloLicenza.Free)
+                    throw new UserMessageException(InfrastructureMessages.Get("PlansFreeOnly"));
+                rinnovoAutomatico = false;
+            }
 
             var precedenti = await AbbonamentiValidi(soggetto, ambito).ToListAsync();
             if (precedenti.Any(x => x.Stato == StatoAbbonamento.InAttesa))
