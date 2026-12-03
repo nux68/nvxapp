@@ -105,7 +105,9 @@ Qui il CompanyPowerAdmin decide se gli utenti dell'azienda possono lavorare senz
 > Il PIN non arriva mai al server: dopo 5 tentativi sbagliati l'accesso senza rete del dispositivo si cancella e l'utente deve accedere di nuovo con la rete; i dati in attesa non si perdono.
 
 @@ /superuser
-La configurazione di base dell'installazione, riservata al SuperUser. Oggi contiene **Come mostrare i piani**: con **Tutti i piani** (predefinito) il sito e la sottoscrizione propongono Free, Standard e Pro; con **Solo Free** Standard e Pro non si mostrano e non si possono sottoscrivere, il rinnovo automatico non si propone e il sito cambia ("Prova gratis" diventa "Registrati", "Prezzi" diventa "Piani", la registrazione non cita più i 30 giorni gratis né la carta di credito). Le licenze già sottoscritte non cambiano. Conferma per salvare, Annulla per uscire.
+La configurazione di base dell'installazione, riservata al SuperUser. Oggi contiene **Come mostrare i piani** e i **Dati del promotore**. Come mostrare i piani: con **Tutti i piani** (predefinito) il sito e la sottoscrizione propongono Free, Standard e Pro; con **Solo Free** Standard e Pro non si mostrano e non si possono sottoscrivere, il rinnovo automatico non si propone e il sito cambia ("Prova gratis" diventa "Registrati", "Prezzi" diventa "Piani", la registrazione non cita più i 30 giorni gratis né la carta di credito). Le licenze già sottoscritte non cambiano.
+
+**Dati del promotore** (nome del promotore o titolare, nome del servizio, email di contatto, PEC facoltativa, città o indirizzo, data di inizio del progetto): compaiono nelle pagine legali pubbliche (Chi siamo, Contatti e note legali, Informativa privacy, Condizioni d'uso, Accordo sul trattamento dei dati, ...). Un campo lasciato vuoto si mostra come "in corso di definizione"; il nome del servizio, se vuoto, è il nome del sito. Le email devono essere valide. Conferma per salvare, Annulla per uscire.
 
 @@ /dealerlist
 I centri. Con **+** ne crei uno nuovo con il suo primo amministratore; con **Modifica** cambi i dati; con **Impersona** entri nel centro come suo amministratore.
@@ -161,6 +163,9 @@ Le aziende seguite dallo studio.
 
 @@ /ticketlist
 Le richieste di assistenza (ticket). Con **+** ne apri una nuova scegliendo il tipo di richiesta, descrivi il problema e allega file se servono. Nel dettaglio segui le risposte, rispondi o chiudi il ticket. Il contatore accanto alla voce indica i ticket in carico a te.
+
+@@ /legal
+Le informative e i documenti legali pubblici del servizio (privacy, cookie, condizioni d'uso, accordo sul trattamento dei dati, sub-responsabili, uso dell'intelligenza artificiale, conservazione e cancellazione, sicurezza, piano Free, domande frequenti, accessibilità). Sono visibili a tutti, anche senza login, e dal piè di pagina del sito; ognuna riporta in testa versione e data di ultimo aggiornamento. I limiti del piano Free che vi compaiono sono letti dal servizio e non vanno mai fuori allineamento.
 
 @@ /tickettypelist
 I tipi di richiesta dei ticket, con i livelli di assistenza che li gestiscono.

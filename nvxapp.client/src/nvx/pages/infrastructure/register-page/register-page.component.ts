@@ -11,6 +11,7 @@ import { ShowcaseService } from '../../../Utility/infrastructure/showcase.servic
 import { ShowcaseContenuti } from '../../../Utility/infrastructure/showcase.model';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { TranslocoService } from '@jsverse/transloco';
+import { legalUrl } from '../../../Utility/infrastructure/legal-documents';
 
 /*
  Showcase: registrazione di una nuova azienda o di un nuovo studio (prima del login).
@@ -49,6 +50,11 @@ export class RegisterPageComponent extends BasePageConfirmCancelComponent<Compan
   public scadenzaOre = 0;
 
   private btnHome: ButtonItem;
+
+  /** apre una pagina legale (condizioni, informativa, DPA) (si torna indietro con il pulsante Indietro) */
+  public vaiLegale(id: string): void {
+    this.navCtrl.navigateForward(legalUrl(id));
+  }
 
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,

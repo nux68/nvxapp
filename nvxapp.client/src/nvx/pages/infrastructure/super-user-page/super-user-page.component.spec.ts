@@ -10,7 +10,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { SuperUserPageComponent } from './super-user-page.component';
 import { PlansMode } from '../../../ClientServer-Service/Infrastructure/BaseConfiguration/Models/base-configuration-model';
 
-// Configurazione di base del SuperUser: pagina con un solo form (modalita' piani), Conferma e Annulla standard
+// Configurazione di base del SuperUser: pagina con un solo form (modalita' piani e dati del promotore), Conferma e Annulla standard
 describe('SuperUserPageComponent', () => {
   let component: SuperUserPageComponent;
   let fixture: ComponentFixture<SuperUserPageComponent>;
@@ -40,5 +40,13 @@ describe('SuperUserPageComponent', () => {
 
   it('parte da "Tutti i piani"', () => {
     expect(component._editForm.get('plansMode')?.value).toBe(PlansMode.AllPlans);
+  });
+
+  it('i dati del promotore sono facoltativi ma le email devono essere valide', () => {
+    expect(component._editForm.valid).toBeTrue();
+    component._editForm.get('contactEmail')?.setValue('non-una-email');
+    expect(component._editForm.valid).toBeFalse();
+    component._editForm.get('contactEmail')?.setValue('info@esempio.it');
+    expect(component._editForm.valid).toBeTrue();
   });
 });

@@ -148,6 +148,7 @@
     "customers": "Clienti",
     "manualInfrastructure": "Manuale funzioni base",
     "manualVoiceCommands": "Comandi vocali",
+    "legalDocuments": "Informative e documenti legali",
     "licenseManagement": "Gestione licenze",
     "licenseCatalogs": "Listini licenze",
     "preferences": "Preferenze",
@@ -331,7 +332,7 @@
         "nessunaCarta": "Nessuna carta di credito",
         "attiva": "Attiva in un minuto"
       },
-      "condizioni": "Accetto le condizioni del servizio e l’informativa sulla privacy",
+      "condizioni": "Accetto le condizioni d’uso, l’informativa sulla privacy e l’accordo sul trattamento dei dati (DPA)",
       "inviata": "Ti abbiamo inviato un’email con il link per attivare l’account: aprilo per completare la registrazione.",
       "confermaTitolo": "Attivazione account",
       "esito": "La tua azienda è pronta. Questi sono gli utenti creati: accedi con la password che hai scelto."
@@ -816,6 +817,14 @@
       "plansModeAll": "Tutti i piani (Free, Standard, Pro)",
       "plansModeFree": "Solo Free",
       "plansModeNote": "Con \"Solo Free\" Standard e Pro non si mostrano nel sito, nella registrazione e nella sottoscrizione, non si possono sottoscrivere e il rinnovo automatico non si propone; nelle pagine pubbliche \"Prova gratis\" diventa \"Registrati\" e \"Prezzi\" diventa \"Piani\". Le licenze già sottoscritte non cambiano.",
+      "promoterInfo": "Dati del promotore (pagine legali pubbliche)",
+      "promoterNote": "Compaiono in Chi siamo, Contatti, Informativa privacy, Condizioni d'uso e Accordo sul trattamento dei dati. Un campo vuoto si mostra come \"in corso di definizione\".",
+      "promoterName": "Nome del promotore / titolare",
+      "serviceName": "Nome del servizio (vuoto = nome del sito)",
+      "contactEmail": "Email di contatto",
+      "pecEmail": "PEC (facoltativa)",
+      "promoterAddress": "Città / indirizzo",
+      "projectStartDate": "Data di inizio del progetto",
       "saved": "Configurazione salvata."
     },
     "storageSettings": {
@@ -1948,6 +1957,62 @@
       "none": "Nessuna scadenza nei prossimi 30 giorni.",
       "noData": "Scadenze non disponibili.",
       "openAll": "Apri lo scadenzario"
+    }
+  },
+  "legal": {
+    "common": {
+      "version": "Versione {{version}}",
+      "updated": "Ultimo aggiornamento: {{date}}",
+      "undefined": "in corso di definizione",
+      "unlimited": "senza limite",
+      "reviewNotice": "Questo testo è in fase di revisione da parte di un consulente: potrebbe cambiare. Per dubbi scrivici prima di usarlo come riferimento.",
+      "textMissing": "Il testo di questa pagina non è al momento disponibile. Riprova più tardi.",
+      "seePlans": "Vedi anche i piani disponibili"
+    },
+    "index": {
+      "title": "Informazioni e documenti",
+      "subtitle": "Chi siamo, come trattiamo i dati e a quali condizioni offriamo il servizio.",
+      "allDocuments": "Tutte le informative e i documenti"
+    },
+    "groups": {
+      "service": "Il servizio",
+      "privacy": "Privacy e dati",
+      "company": "Per le aziende"
+    },
+    "footer": {
+      "label": "Informative e documenti legali"
+    },
+    "pages": {
+      "about": "Chi siamo",
+      "contact": "Contatti e note legali",
+      "privacy": "Informativa privacy",
+      "cookies": "Cookie e archiviazione del browser",
+      "terms": "Condizioni d'uso",
+      "dpa": "Accordo sul trattamento dei dati (DPA)",
+      "subprocessors": "Sub-responsabili e servizi esterni",
+      "ai": "Come usiamo l'intelligenza artificiale",
+      "retention": "Conservazione e cancellazione dei dati",
+      "rights": "Diritti dei dipendenti e degli interessati",
+      "employeeNotice": "Modello di informativa per i dipendenti",
+      "security": "Sicurezza e dati",
+      "freePlan": "Cosa include il piano Free",
+      "faq": "Domande frequenti",
+      "accessibility": "Accessibilità"
+    },
+    "limits": {
+      "users": "Utenti con accesso",
+      "customers": "Clienti (CRM)",
+      "space": "Spazio per i documenti, per azienda",
+      "file": "Dimensione massima di un file",
+      "versions": "Versioni conservate per documento",
+      "aiQuestions": "Domande all'assistente AI al mese, per azienda",
+      "email": "Email di notifica",
+      "emailYes": "Le notifiche arrivano nell'app e anche per email",
+      "emailNo": "Solo nell'app (le email riguardano solo l'account: conferma, inviti, password)"
+    },
+    "register": {
+      "read": "Leggi",
+      "and": "e"
     }
   }
 }

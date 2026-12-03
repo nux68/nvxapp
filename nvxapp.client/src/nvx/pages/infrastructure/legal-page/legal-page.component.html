@@ -1,0 +1,116 @@
+<app-page-toolbar [title]="title"
+  [showFilter]="false"
+  [showBreadcrumbs]="false">
+</app-page-toolbar>
+
+<ion-content [fullscreen]="true">
+  <div class="nvx-sc">
+
+    <section class="nvx-sc-hero">
+      <h1 class="nvx-sc-title">{{ title }}</h1>
+      @if (doc) {
+        <!-- versione e data di ultimo aggiornamento (BETA40): si cambiano in legal-documents.ts -->
+        <p class="nvx-sc-sub nvx-legal-meta">{{ 'legal.common.version' | transloco: { version: version } }} · {{ 'legal.common.updated' | transloco: { date: updated } }}</p>
+      } @else {
+        <p class="nvx-sc-sub">{{ 'legal.index.subtitle' | transloco }}</p>
+      }
+    </section>
+
+    @if (isIndex) {
+      @for (g of groups; track g) {
+        <section class="nvx-sc-section nvx-legal">
+          <h2>{{ 'legal.groups.' + g | transloco }}</h2>
+          <ul class="nvx-legal-index">
+            @for (d of documentsOf(g); track d.id) {
+              <li><a (click)="vai(urlOf(d.id))">{{ titleOf(d.id) }}</a></li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <section class="nvx-sc-section nvx-legal">
+
+        @if (showReviewNotice) {
+          <p class="nvx-legal-review">{{ 'legal.common.reviewNotice' | transloco }}</p>
+        }
+
+        @if (textMissing) {
+          <p>{{ 'legal.common.textMissing' | transloco }}</p>
+        }
+
+        @if (text) {
+          @if (text.intro) {
+            <p class="nvx-legal-intro">
+              <ng-container *ngTemplateOutlet="rich; context: { $implicit: text.intro }"></ng-container>
+            </p>
+          }
+
+          @for (sec of text.sections; track $index) {
+            @if (sec.h) { <h2>{{ fill(sec.h) }}</h2> }
+
+            @for (p of sec.p ?? []; track $index) {
+              <p>
+                <ng-container *ngTemplateOutlet="rich; context: { $implicit: p }"></ng-container>
+              </p>
+            }
+
+            @if (sec.ul?.length) {
+              <ul>
+                @for (li of sec.ul ?? []; track $index) {
+                  <li>
+                    <ng-container *ngTemplateOutlet="rich; context: { $implicit: li }"></ng-container>
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (sec.table; as tab) {
+              <div class="nvx-legal-table-wrap">
+                <table class="nvx-legal-table">
+                  <thead>
+                    <tr>
+                      @for (h of tab.head; track $index) { <th>{{ fill(h) }}</th> }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of tab.rows; track $index) {
+                      <tr>
+                        @for (cell of row; track $index) { <td>{{ fill(cell) }}</td> }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            @if (sec.block === 'limits') {
+              <!-- limiti del piano Free: letti dal server (impostazioni Licenze_*_Free), mai scritti nei testi -->
+              <div class="nvx-legal-table-wrap">
+                <table class="nvx-legal-table">
+                  <tbody>
+                    @for (r of limitRows; track r.label) {
+                      <tr><th>{{ r.label }}</th><td>{{ r.value }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+
+          @if (showPlansLink) {
+            <p><a (click)="vai('/pricing')">{{ 'legal.common.seePlans' | transloco }}</a></p>
+          }
+        }
+
+        <p class="nvx-sc-muted"><a (click)="vai(urlOf())">{{ 'legal.index.allDocuments' | transloco }}</a></p>
+      </section>
+    }
+
+  </div>
+  <app-showcase-footer></app-showcase-footer>
+</ion-content>
+
+<!-- testo con collegamenti [testo](/url): ogni pezzo e' un elemento, cosi' gli spazi sono solo quelli del testo -->
+<ng-template #rich let-text>
+  @for (s of segments(text); track $index) {@if (s.url) {<a (click)="vai(s.url)">{{ s.text }}</a>} @else {<span>{{ s.text }}</span>}}
+</ng-template>
