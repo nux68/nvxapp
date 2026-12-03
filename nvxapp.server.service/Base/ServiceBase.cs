@@ -338,6 +338,8 @@ namespace nvxapp.server.Base
         // Permette di propagare il token a TUTTI i servizi annidati senza impostarlo su ognuno.
         private static readonly AsyncLocal<TokenProperty?> _asyncLocalToken = new AsyncLocal<TokenProperty?>();
         public static void SetBackgroundToken(TokenProperty? token) => _asyncLocalToken.Value = token;
+        /// <summary>Azienda del token di background in corso (stringa vuota se non c'e'): per i servizi che non sono ServiceBase.</summary>
+        public static string BackgroundCompany => _asyncLocalToken.Value?.Company ?? string.Empty;
         private TokenProperty? EffectiveToken => tokenProperty ?? _asyncLocalToken.Value;
 
         // IServiceScopeFactory statico (singleton): inizializzato una volta in Program.cs.

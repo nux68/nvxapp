@@ -121,7 +121,27 @@
               <ion-input type="number" formControlName="maxSpazioMB" [label]="'pages.licenseCatalogEdit.maxStorage' | transloco" labelPlacement="floating" min="0"></ion-input>
             </ion-item>
           }
-          @if (_editForm.get(l.key + '.maxUtenti')?.invalid || _editForm.get(l.key + '.maxClienti')?.invalid || _editForm.get(l.key + '.maxSpazioMB')?.invalid) {
+          @if (usaLimite(Ambito.DocumentManagement)) {
+            <ion-item>
+              <ion-input type="number" formControlName="maxFileMB" [label]="'pages.licenseCatalogEdit.maxFileMB' | transloco" labelPlacement="floating" min="0"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input type="number" formControlName="maxVersioni" [label]="'pages.licenseCatalogEdit.maxVersions' | transloco" labelPlacement="floating" min="0"></ion-input>
+            </ion-item>
+          }
+          <!-- limiti dell'azienda: ogni listino li ha, vale il piano piu' alto tra le licenze dell'azienda -->
+          <ion-item>
+            <ion-input type="number" formControlName="maxDomandeAIMese" [label]="'pages.licenseCatalogEdit.maxAiQuestions' | transloco" labelPlacement="floating" min="0"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" formControlName="maxTokenRisposta" [label]="'pages.licenseCatalogEdit.maxTokens' | transloco" labelPlacement="floating" min="0"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-toggle formControlName="emailNotifiche" justify="start">{{ 'pages.licenseCatalogEdit.emailNotifications' | transloco }}</ion-toggle>
+          </ion-item>
+          <ion-note class="nvx-nota-disabled">{{ 'pages.licenseCatalogEdit.emailNotificationsNote' | transloco }}</ion-note>
+          @if (_editForm.get(l.key + '.maxUtenti')?.invalid || _editForm.get(l.key + '.maxClienti')?.invalid || _editForm.get(l.key + '.maxSpazioMB')?.invalid
+               || _editForm.get(l.key + '.maxFileMB')?.invalid || _editForm.get(l.key + '.maxVersioni')?.invalid || _editForm.get(l.key + '.maxDomandeAIMese')?.invalid || _editForm.get(l.key + '.maxTokenRisposta')?.invalid) {
             <ion-note color="danger">{{ 'pages.licenseCatalogEdit.maxUsersInvalid' | transloco }}</ion-note>
           }
           <ion-note class="nvx-nota-disabled">{{ 'pages.licenseCatalogEdit.maxUsersNote' | transloco }}</ion-note>
