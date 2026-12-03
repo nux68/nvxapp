@@ -5,6 +5,8 @@ import { GenericRequest } from '../../ClientServer-Service/ModelsBase/generic-re
 import { BaseConfigurationService } from '../../ClientServer-Service/Infrastructure/BaseConfiguration/base-configuration.service';
 import { PublicInfoGetInModel, PublicInfoGetOutModel } from '../../ClientServer-Service/Infrastructure/BaseConfiguration/Models/base-configuration-model';
 import { LicenseService } from '../../ClientServer-Service/Infrastructure/License/license.service';
+import { LegalAcceptanceService } from '../../ClientServer-Service/Infrastructure/Legal/legal-acceptance.service';
+import { LegalDocument, legalUpdated, legalVersion } from './legal-documents';
 import { FreePlanLimitsGetInModel, FreePlanLimitsGetOutModel } from '../../ClientServer-Service/Infrastructure/License/Models/license-model';
 import { TranslocoService } from '@jsverse/transloco';
 import { withBuildVersion } from './build-version';
@@ -44,7 +46,7 @@ export interface LegalSegment {
    delle traduzioni dell'app) e tenuti separati dai testi dell'interfaccia: un consulente puo' rivederli senza toccare il resto.
  - I dati del promotore (BaseConfiguration, modificabili dal SuperUser) e i limiti del piano Free (impostazioni Licenze_*_Free) si leggono
    dal server senza login; nei testi sono segnaposto {promotore}, {email}, {pec}, {indirizzo}, {dataInizio}, {servizio},
-   {utenti}, {clienti}, {spazio}, {file}, {versioni}, {domandeAI}: un dato vuoto o non letto diventa "in corso di definizione",
+   {utenti}, {clienti}, {spazio}, {file}, {versioni}, {domandeAI}, {sedi}, {reparti}, {dipendentiSenzaAccesso}, {giorniExport}: un dato vuoto o non letto diventa "in corso di definizione",
    mai un dato inventato.
 */
 @Injectable({
@@ -67,6 +69,7 @@ export class LegalService {
   constructor(httpBackend: HttpBackend,
               private baseConfigurationService: BaseConfigurationService,
               private licenseService: LicenseService,
+              private legalAcceptanceService: LegalAcceptanceService,
               private transloco: TranslocoService,
               private languageService: LanguageService) {
     this.http = new HttpClient(httpBackend);
@@ -77,6 +80,8 @@ export class LegalService {
     if (this.dataRequested)
       return;
     this.dataRequested = true;
+    // versioni di condizioni, informativa e DPA: le decide il server (BETA64)
+    this.legalAcceptanceService.loadVersions();
     this.baseConfigurationService.PublicInfoGet(new GenericRequest<PublicInfoGetInModel>(PublicInfoGetInModel)).subscribe({
       next: res => { if (res.success && res.data) this.info.set(res.data); },
       error: () => { this.dataRequested = false; }
@@ -85,6 +90,18 @@ export class LegalService {
       next: res => { if (res.success && res.data) this.limits.set(res.data); },
       error: () => { this.dataRequested = false; }
     });
+  }
+
+  /**
+   * versione del documento mostrata in testa alla pagina: per condizioni d'uso, informativa e DPA (che si accettano) quella decisa dal server,
+   * quando e' arrivata; per le altre pagine, e come ripiego, quella di legal-documents.ts
+   */
+  public versionOf(doc: LegalDocument): string {
+    return this.legalAcceptanceService.versionOf(doc.id)?.version ?? legalVersion(doc);
+  }
+
+  public updatedOf(doc: LegalDocument): string {
+    return this.legalAcceptanceService.versionOf(doc.id)?.updated ?? legalUpdated(doc);
   }
 
   /** testi di tutte le pagine nella lingua corrente (una sola richiesta, poi in memoria) */
@@ -150,7 +167,12 @@ export class LegalService {
       spazio: limit(has, limits?.maxSpazioMB, ' MB'),
       file: limit(has, limits?.maxFileMB, ' MB'),
       versioni: limit(has, limits?.maxVersioni),
-      domandeAI: limit(has, limits?.maxDomandeAIMese)
+      domandeAI: limit(has, limits?.maxDomandeAIMese),
+      sedi: limit(has, limits?.maxSedi),
+      reparti: limit(has, limits?.maxReparti),
+      dipendentiSenzaAccesso: limit(has, limits?.maxDipendentiSenzaAccesso),
+      // giorni di conservazione degli export: vuoto = non si cancellano in automatico
+      giorniExport: limit(has, limits?.giorniExport, ' ' + t('days'))
     };
   }
 

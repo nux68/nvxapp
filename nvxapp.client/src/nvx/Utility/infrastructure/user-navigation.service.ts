@@ -45,6 +45,8 @@ export class UserNavigationService {
       this.authService.setFinancialAdvisorApplications(userData.financialAdvisorApplications);
       this.authService.setMenuRestrictions(userData.menuRestrictions);
       this.authService.setLicense(userData.license);
+      // documenti legali da accettare (solo per chi accede con il proprio login: durante l'impersonificazione il server non li chiede)
+      this.authService.setLegalPending(userData.legalPending);
     }
 
     
@@ -99,6 +101,7 @@ export class UserNavigationService {
           this.authService.setMenuRestrictions(usl.data.userData.menuRestrictions);
           this._userCronology[this._userCronology.length - 1].userData.license = usl.data.userData.license;
           this.authService.setLicense(usl.data.userData.license);
+          this.authService.setLegalPending(usl.data.userData.legalPending);
 
           if (this._userCronology[this._userCronology.length - 1].userDataAdditional.gotoBackPage != null)
             this.navCtrl.navigateForward(this._userCronology[this._userCronology.length - 1].userDataAdditional.gotoBackPage);
@@ -144,6 +147,7 @@ export class UserNavigationService {
             this.authService.setMenuRestrictions(usl.data.userData.menuRestrictions);
             this._userCronology[idx].userData.license = usl.data.userData.license;
             this.authService.setLicense(usl.data.userData.license);
+            this.authService.setLegalPending(usl.data.userData.legalPending);
 
             if (this._userCronology[this._userCronology.length - 1].userDataAdditional.gotoBackPage != null)
               this.navCtrl.navigateForward(gotoBackPage);

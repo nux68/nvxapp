@@ -46,6 +46,19 @@ export class LicenseSettingsModel {
   public maxTokenRispostaFree: number | null = 800;
   public maxTokenRispostaStandard: number | null = 2000;
   public maxTokenRispostaPro: number | null = null;
+  // altri limiti dell'azienda per livello (§5.2): sedi, reparti, dipendenti senza accesso (null = illimitati); giorni di conservazione degli export (null = mai cancellati)
+  public maxSediFree: number | null = 2;
+  public maxSediStandard: number | null = 10;
+  public maxSediPro: number | null = null;
+  public maxRepartiFree: number | null = 5;
+  public maxRepartiStandard: number | null = 30;
+  public maxRepartiPro: number | null = null;
+  public maxDipendentiSenzaAccessoFree: number | null = 25;
+  public maxDipendentiSenzaAccessoStandard: number | null = 100;
+  public maxDipendentiSenzaAccessoPro: number | null = null;
+  public giorniExportFree: number | null = 7;
+  public giorniExportStandard: number | null = 30;
+  public giorniExportPro: number | null = 90;
   public graceGiorni: number = 7;
   public avvisoGiorni: number = 10;
 }
@@ -91,6 +104,11 @@ export class LicensePlanModel {
   public maxVersioni: number | null = null;
   // lunghezza massima delle risposte AI in token (null = predefinito del fornitore)
   public maxTokenRisposta: number | null = null;
+  // altri limiti dell'azienda (ogni listino, §5.2): null = illimitati; giorniExport null = i file degli export non si cancellano in automatico
+  public maxSedi: number | null = null;
+  public maxReparti: number | null = null;
+  public maxDipendentiSenzaAccesso: number | null = null;
+  public giorniExport: number | null = null;
   public attivo: boolean = true;
 }
 
@@ -173,6 +191,10 @@ export class FreePlanLimitsGetOutModel extends ModelResult {
   public maxDomandeAIMese: number | null = null;
   public maxTokenRisposta: number | null = null;
   public emailNotifiche: boolean = false;
+  public maxSedi: number | null = null;
+  public maxReparti: number | null = null;
+  public maxDipendentiSenzaAccesso: number | null = null;
+  public giorniExport: number | null = null;
 }
 
 // ---------------------------------------------------------------------------
@@ -194,6 +216,10 @@ export class LicenseSubscriptionModel {
   public maxFileMB: number | null = null;
   public maxVersioni: number | null = null;
   public maxTokenRisposta: number | null = null;
+  public maxSedi: number | null = null;
+  public maxReparti: number | null = null;
+  public maxDipendentiSenzaAccesso: number | null = null;
+  public giorniExport: number | null = null;
   public dataInizio: string = '';
   public dataScadenza: string = '';
   public stato: StatoAbbonamento = StatoAbbonamento.Attivo;
