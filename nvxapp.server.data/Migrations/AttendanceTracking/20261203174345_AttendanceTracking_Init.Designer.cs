@@ -12,7 +12,7 @@ using nvxapp.server.data.Infrastructure;
 namespace nvxapp.server.data.Migrations.AttendanceTracking
 {
     [DbContext(typeof(AttendanceTrackingDbContext))]
-    [Migration("20261112113353_AttendanceTracking_Init")]
+    [Migration("20261203174345_AttendanceTracking_Init")]
     partial class AttendanceTracking_Init
     {
         /// <inheritdoc />
@@ -63,6 +63,12 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -1800,6 +1806,48 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                     b.ToTable("Dip_AccordoSW");
                 });
 
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.GestionePresenze.Dip_GG_RichiestaOffline", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("DataRicezione")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int?>("IdDip_GG_Richiesta")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("IdDispositivo")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdDispositivo")
+                        .IsUnique();
+
+                    b.ToTable("Dip_GG_RichiestaOffline");
+                });
+
             modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.GestionePresenze.Dip_GG_TimbraturaInfo", b =>
                 {
                     b.Property<int>("Id")
@@ -1807,6 +1855,9 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Anomalia")
+                        .HasColumnType("integer");
 
                     b.Property<string>("ChangeUser")
                         .HasMaxLength(256)
@@ -1837,11 +1888,18 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                     b.Property<int?>("IdAz_Sedi")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("IdAz_SediReparto")
+                        .HasColumnType("integer");
+
                     b.Property<int>("IdDip_GG_Timbratura")
                         .HasColumnType("integer");
 
                     b.Property<int>("IdDip_RapportoLavoro")
                         .HasColumnType("integer");
+
+                    b.Property<string>("IdDispositivo")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<double?>("Latitudine")
                         .HasColumnType("double precision");
@@ -1863,8 +1921,14 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IdAz_SediReparto");
+
                     b.HasIndex("IdDip_GG_Timbratura")
                         .IsUnique();
+
+                    b.HasIndex("IdDip_RapportoLavoro", "IdDispositivo")
+                        .IsUnique()
+                        .HasFilter("\"IdDispositivo\" IS NOT NULL");
 
                     b.HasIndex("IdAz_Sedi", "QrSlot", "IdDip_RapportoLavoro")
                         .IsUnique()
@@ -1961,7 +2025,7 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
 
                     b.HasIndex("IdAz_SediReparto", "Data");
 
-                    b.HasIndex("IdDip_RapportoLavoro", "Data")
+                    b.HasIndex("IdDip_RapportoLavoro", "Data", "IdPar_Turno")
                         .IsUnique();
 
                     b.ToTable("Dip_Turno");
@@ -3722,6 +3786,10 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                         .HasForeignKey("IdAz_Sedi")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_SediReparto", "Az_SediRepartoNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_SediReparto");
+
                     b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_GG_Timbratura", "Dip_GG_TimbraturaNavigation")
                         .WithMany()
                         .HasForeignKey("IdDip_GG_Timbratura")
@@ -3729,6 +3797,8 @@ namespace nvxapp.server.data.Migrations.AttendanceTracking
                         .IsRequired();
 
                     b.Navigation("Az_SediNavigation");
+
+                    b.Navigation("Az_SediRepartoNavigation");
 
                     b.Navigation("Dip_GG_TimbraturaNavigation");
                 });

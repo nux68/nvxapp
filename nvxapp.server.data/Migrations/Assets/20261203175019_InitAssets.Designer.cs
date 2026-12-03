@@ -9,11 +9,11 @@ using nvxapp.server.data.Infrastructure;
 
 #nullable disable
 
-namespace nvxapp.server.data.Migrations.Compliance
+namespace nvxapp.server.data.Migrations.Assets
 {
-    [DbContext(typeof(ComplianceDbContext))]
-    [Migration("20261112054615_InitCompliance")]
-    partial class InitCompliance
+    [DbContext(typeof(AssetsDbContext))]
+    [Migration("20261203175019_InitAssets")]
+    partial class InitAssets
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -48,6 +48,12 @@ namespace nvxapp.server.data.Migrations.Compliance
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -124,6 +130,653 @@ namespace nvxapp.server.data.Migrations.Compliance
                         });
                 });
 
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Bene", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("CodiceInventario")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataAcquisto")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Descrizione")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("IdAst_Categoria")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IdAz_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("IdAz_Sedi")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MarcaModello")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("NumeroSerie")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("ScadenzaGaranzia")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Stato")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("Valore")
+                        .HasColumnType("numeric(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAst_Categoria");
+
+                    b.HasIndex("IdAz_Sedi");
+
+                    b.HasIndex("IdAz_Anagrafica", "CodiceInventario")
+                        .IsUnique();
+
+                    b.ToTable("Ast_Bene");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_BeneAssegnazione", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("CondizioniConsegna")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("CondizioniRestituzione")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataAvvisoCessazione")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("DataConsegna")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataRestituzione")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("IdAst_Bene")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IdDip_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAst_Bene")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Ast_BeneAssegnazione_Aperta")
+                        .HasFilter("\"DataRestituzione\" IS NULL");
+
+                    b.HasIndex("IdDip_Anagrafica");
+
+                    b.HasIndex("IdAst_Bene", "DataConsegna");
+
+                    b.ToTable("Ast_BeneAssegnazione");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Categoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Attivo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Descrizione")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("IdAz_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Ordine")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAz_Anagrafica", "Descrizione")
+                        .IsUnique();
+
+                    b.ToTable("Ast_Categoria");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Cfg", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("GiorniPreavviso")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IdAz_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("NotificheAttive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("PrenotazioneAnticipoMaxGiorni")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PrenotazioneDurataMaxOre")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAz_Anagrafica")
+                        .IsUnique();
+
+                    b.ToTable("Ast_Cfg");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Multa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("DataInfrazione")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataNotifica")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataPagamento")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Descrizione")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("IdAst_Veicolo")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("IdDip_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Importo")
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Luogo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("NumeroVerbale")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("Stato")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdDip_Anagrafica");
+
+                    b.HasIndex("IdAst_Veicolo", "DataInfrazione");
+
+                    b.ToTable("Ast_Multa");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Prenotazione", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataAnnullamento")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("Fine")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("IdAspNetUsers")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("IdAst_Risorsa")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("IdDip_GG_Richiesta")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Inizio")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Stato")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Titolo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAspNetUsers", "Inizio");
+
+                    b.HasIndex("IdAst_Risorsa", "Inizio", "Fine");
+
+                    b.ToTable("Ast_Prenotazione");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Risorsa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Attiva")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("Capienza")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Descrizione")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("IdAst_Veicolo")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IdAz_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("IdAz_Sedi")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("RichiedeApprovazione")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAst_Veicolo");
+
+                    b.HasIndex("IdAz_Sedi");
+
+                    b.HasIndex("IdAz_Anagrafica", "Tipo", "Descrizione")
+                        .IsUnique();
+
+                    b.ToTable("Ast_Risorsa");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Alimentazione")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("CanoneMensile")
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<decimal>("CostoKmAci")
+                        .HasColumnType("numeric(10,4)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataImmatricolazione")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("EmissioniCO2")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Fornitore")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("IdAz_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("IdAz_Sedi")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("KmAttuali")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("KmInclusi")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Marca")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Modello")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("NumeroContratto")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("Possesso")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ScadenzaContratto")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Stato")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Targa")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<int>("Uso")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAz_Sedi");
+
+                    b.HasIndex("IdAz_Anagrafica", "Targa")
+                        .IsUnique();
+
+                    b.ToTable("Ast_Veicolo");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_VeicoloAssegnazione", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataAvvisoCessazione")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataFine")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("DataInizio")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("IdAst_Veicolo")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IdDip_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("IdDip_RapportoAutovetture")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal>("PercentualeFringe")
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("UsoPromiscuo")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdDip_Anagrafica");
+
+                    b.HasIndex("IdDip_RapportoAutovetture");
+
+                    b.HasIndex("IdAst_Veicolo", "DataInizio");
+
+                    b.ToTable("Ast_VeicoloAssegnazione");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_VeicoloCosto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Descrizione")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Documento")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("IdAst_Veicolo")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Importo")
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int?>("Km")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAst_Veicolo", "Data");
+
+                    b.ToTable("Ast_VeicoloCosto");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_VeicoloScadenza", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataEsecuzione")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("DataScadenza")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Descrizione")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("IdAst_Veicolo")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("Importo")
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int?>("Km")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAst_Veicolo", "DataScadenza");
+
+                    b.ToTable("Ast_VeicoloScadenza");
+                });
+
             modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", b =>
                 {
                     b.Property<int>("Id")
@@ -195,728 +848,6 @@ namespace nvxapp.server.data.Migrations.Compliance
                         });
                 });
 
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Cfg", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int>("GiorniPreavviso")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<bool>("NotificheAttive")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("UtentiDatiSanitari")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica")
-                        .IsUnique();
-
-                    b.ToTable("Cmp_Cfg");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_DipendenteMansione", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataFine")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("DataInizio")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdCmp_Mansione")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdDip_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.HasIndex("IdCmp_Mansione");
-
-                    b.HasIndex("IdDip_Anagrafica");
-
-                    b.ToTable("Cmp_DipendenteMansione");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Documento", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("DataRevisione")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataScadenza")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("Riferimento")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Titolo")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("Versione")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.ToTable("Cmp_Documento");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Dpi", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Attivo")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("Categoria")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Descrizione")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Norma")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.ToTable("Cmp_Dpi");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_DpiConsegna", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("DataConsegna")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdCmp_Dpi")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdDip_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<int>("Quantita")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Taglia")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.HasIndex("IdCmp_Dpi");
-
-                    b.HasIndex("IdDip_Anagrafica");
-
-                    b.ToTable("Cmp_DpiConsegna");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Formazione", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Attestato")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("DataCorso")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataScadenza")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Descrizione")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("Ente")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdDip_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<decimal?>("Ore")
-                        .HasPrecision(7, 2)
-                        .HasColumnType("numeric(7,2)");
-
-                    b.Property<int>("TipoCorso")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.HasIndex("IdDip_Anagrafica", "TipoCorso");
-
-                    b.ToTable("Cmp_Formazione");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Mansione", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Attivo")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Descrizione")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<int>("Rischio")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.ToTable("Cmp_Mansione");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_MansioneCorso", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Descrizione")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdCmp_Mansione")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int?>("Ore")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("TipoCorso")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("ValiditaMesi")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.HasIndex("IdCmp_Mansione");
-
-                    b.ToTable("Cmp_MansioneCorso");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Nomina", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataFine")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("DataInizio")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Documento")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("IdAz_Sedi")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("IdDip_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("NominativoEsterno")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.HasIndex("IdAz_Sedi");
-
-                    b.HasIndex("IdDip_Anagrafica");
-
-                    b.ToTable("Cmp_Nomina");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Responsabile", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("CodiceFiscale")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataContratto")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataScadenza")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Denominazione")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("Documento")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("Telefono")
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Trattamenti")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.ToTable("Cmp_Responsabile");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Trattamento", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Attivo")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("BaseGiuridica")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("CategorieDati")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("CategorieInteressati")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<bool>("DatiParticolari")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Denominazione")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("Destinatari")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("Finalita")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("MisureSicurezza")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("TerminiCancellazione")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("Trasferimenti")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.ToTable("Cmp_Trattamento");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Violazione", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("CategorieDati")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("Conseguenze")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataComunicazioneInteressati")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataNotificaGarante")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("DataScoperta")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataViolazione")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("Descrizione")
-                        .IsRequired()
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Misure")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("MotivoRitardo")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<int?>("NumeroInteressati")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Rischio")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.ToTable("Cmp_Violazione");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Visita", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ChangeUser")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DataScadenza")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("DataVisita")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<string>("DatiSanitari")
-                        .HasColumnType("text");
-
-                    b.Property<int>("Esito")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdAz_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("IdDip_Anagrafica")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Limitazioni")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("Medico")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdAz_Anagrafica");
-
-                    b.HasIndex("IdDip_Anagrafica");
-
-                    b.ToTable("Cmp_Visita");
-                });
-
             modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", b =>
                 {
                     b.Property<int>("Id")
@@ -980,6 +911,244 @@ namespace nvxapp.server.data.Migrations.Compliance
                         });
                 });
 
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Dip_RapportoAutovetture", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Descrizione")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("IdDip_Anagrafica")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<decimal>("RimborsoKM")
+                        .HasColumnType("numeric(10,4)");
+
+                    b.Property<string>("Targa")
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdDip_Anagrafica");
+
+                    b.ToTable("Dip_RapportoAutovetture", null, t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Bene", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Categoria", "Ast_CategoriaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAst_Categoria")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Sedi", "Az_SediNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_Sedi")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Ast_CategoriaNavigation");
+
+                    b.Navigation("Az_AnagraficaNavigation");
+
+                    b.Navigation("Az_SediNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_BeneAssegnazione", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Bene", "Ast_BeneNavigation")
+                        .WithMany("Ast_BeneAssegnazione")
+                        .HasForeignKey("IdAst_Bene")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdDip_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ast_BeneNavigation");
+
+                    b.Navigation("Dip_AnagraficaNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Categoria", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Az_AnagraficaNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Cfg", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
+                        .WithOne()
+                        .HasForeignKey("nvxapp.server.data.Entities.Tenant.Assets.Ast_Cfg", "IdAz_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Az_AnagraficaNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Multa", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", "Ast_VeicoloNavigation")
+                        .WithMany("Ast_Multa")
+                        .HasForeignKey("IdAst_Veicolo")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdDip_Anagrafica")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Ast_VeicoloNavigation");
+
+                    b.Navigation("Dip_AnagraficaNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Prenotazione", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Public.ApplicationUser", "AspNetUsersNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAspNetUsers")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Risorsa", "Ast_RisorsaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAst_Risorsa")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AspNetUsersNavigation");
+
+                    b.Navigation("Ast_RisorsaNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Risorsa", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", "Ast_VeicoloNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAst_Veicolo")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Sedi", "Az_SediNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_Sedi")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Ast_VeicoloNavigation");
+
+                    b.Navigation("Az_AnagraficaNavigation");
+
+                    b.Navigation("Az_SediNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Sedi", "Az_SediNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdAz_Sedi")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Az_AnagraficaNavigation");
+
+                    b.Navigation("Az_SediNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_VeicoloAssegnazione", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", "Ast_VeicoloNavigation")
+                        .WithMany("Ast_VeicoloAssegnazione")
+                        .HasForeignKey("IdAst_Veicolo")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdDip_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_RapportoAutovetture", "Dip_RapportoAutovettureNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdDip_RapportoAutovetture")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Ast_VeicoloNavigation");
+
+                    b.Navigation("Dip_AnagraficaNavigation");
+
+                    b.Navigation("Dip_RapportoAutovettureNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_VeicoloCosto", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", "Ast_VeicoloNavigation")
+                        .WithMany("Ast_VeicoloCosto")
+                        .HasForeignKey("IdAst_Veicolo")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ast_VeicoloNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_VeicoloScadenza", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", "Ast_VeicoloNavigation")
+                        .WithMany("Ast_VeicoloScadenza")
+                        .HasForeignKey("IdAst_Veicolo")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ast_VeicoloNavigation");
+                });
+
             modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", b =>
                 {
                     b.HasOne("nvxapp.server.data.Entities.Public.Company", "CompanyNavigation")
@@ -1002,219 +1171,6 @@ namespace nvxapp.server.data.Migrations.Compliance
                     b.Navigation("Az_AnagraficaNavigation");
                 });
 
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Cfg", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithOne()
-                        .HasForeignKey("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Cfg", "IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_DipendenteMansione", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Mansione", "Cmp_MansioneNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdCmp_Mansione")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdDip_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-
-                    b.Navigation("Cmp_MansioneNavigation");
-
-                    b.Navigation("Dip_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Documento", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Dpi", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_DpiConsegna", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Dpi", "Cmp_DpiNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdCmp_Dpi")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdDip_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-
-                    b.Navigation("Cmp_DpiNavigation");
-
-                    b.Navigation("Dip_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Formazione", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdDip_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-
-                    b.Navigation("Dip_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Mansione", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_MansioneCorso", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Mansione", "Cmp_MansioneNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdCmp_Mansione")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-
-                    b.Navigation("Cmp_MansioneNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Nomina", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Sedi", "Az_SediNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Sedi")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdDip_Anagrafica")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Az_AnagraficaNavigation");
-
-                    b.Navigation("Az_SediNavigation");
-
-                    b.Navigation("Dip_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Responsabile", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Trattamento", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Violazione", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-                });
-
-            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Compliance.Cmp_Visita", b =>
-                {
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Az_Anagrafica", "Az_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdAz_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
-                        .WithMany()
-                        .HasForeignKey("IdDip_Anagrafica")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Az_AnagraficaNavigation");
-
-                    b.Navigation("Dip_AnagraficaNavigation");
-                });
-
             modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", b =>
                 {
                     b.HasOne("nvxapp.server.data.Entities.Public.ApplicationUser", "AspNetUsersNavigation")
@@ -1230,6 +1186,33 @@ namespace nvxapp.server.data.Migrations.Compliance
                     b.Navigation("AspNetUsersNavigation");
 
                     b.Navigation("Az_AnagraficaNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Dip_RapportoAutovetture", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Tenant.Dip_Anagrafica", "Dip_AnagraficaNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdDip_Anagrafica")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dip_AnagraficaNavigation");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Bene", b =>
+                {
+                    b.Navigation("Ast_BeneAssegnazione");
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Tenant.Assets.Ast_Veicolo", b =>
+                {
+                    b.Navigation("Ast_Multa");
+
+                    b.Navigation("Ast_VeicoloAssegnazione");
+
+                    b.Navigation("Ast_VeicoloCosto");
+
+                    b.Navigation("Ast_VeicoloScadenza");
                 });
 #pragma warning restore 612, 618
         }

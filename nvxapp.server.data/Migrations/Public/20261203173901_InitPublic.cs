@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -16,6 +16,9 @@ namespace nvxapp.server.data.Migrations.Public
         {
             migrationBuilder.EnsureSchema(
                 name: "public");
+
+            migrationBuilder.EnsureSchema(
+                name: "monitor");
 
             migrationBuilder.CreateTable(
                 name: "AppSetting",
@@ -56,6 +59,8 @@ namespace nvxapp.server.data.Migrations.Public
                     ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    LastAccessAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    LastAccessDevice = table.Column<int>(type: "integer", nullable: true),
                     UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
@@ -77,6 +82,33 @@ namespace nvxapp.server.data.Migrations.Public
                 });
 
             migrationBuilder.CreateTable(
+                name: "BaseConfiguration",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    PlansMode = table.Column<int>(type: "integer", nullable: false),
+                    PromoterName = table.Column<string>(type: "text", nullable: true),
+                    ContactEmail = table.Column<string>(type: "text", nullable: true),
+                    PecEmail = table.Column<string>(type: "text", nullable: true),
+                    PromoterAddress = table.Column<string>(type: "text", nullable: true),
+                    ProjectStartDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ServiceName = table.Column<string>(type: "text", nullable: true),
+                    FreeSignupsClosed = table.Column<bool>(type: "boolean", nullable: false),
+                    DiskAlertThresholdPercent = table.Column<int>(type: "integer", nullable: false, defaultValue: 80),
+                    DiskAlertActive = table.Column<bool>(type: "boolean", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BaseConfiguration", x => x.Id);
+                    table.CheckConstraint("CK_BaseConfiguration_SingleRow", "\"Id\" = 1");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CompanyRegistrationRequest",
                 schema: "public",
                 columns: table => new
@@ -94,6 +126,11 @@ namespace nvxapp.server.data.Migrations.Public
                     IdCompany = table.Column<int>(type: "integer", nullable: true),
                     Tipo = table.Column<int>(type: "integer", nullable: false),
                     IdFinancialAdvisor = table.Column<int>(type: "integer", nullable: true),
+                    AcceptedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    AcceptedIp = table.Column<string>(type: "character varying(45)", maxLength: 45, nullable: true),
+                    TermsVersion = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    PrivacyVersion = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    DpaVersion = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
@@ -181,6 +218,186 @@ namespace nvxapp.server.data.Migrations.Public
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_DeletionLog", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_AccessEvent",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Data = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true),
+                    IdAspNetUsersLogin = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true),
+                    UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Reason = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    Ip = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                    Device = table.Column<int>(type: "integer", nullable: false),
+                    Browser = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: true),
+                    Channel = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_AccessEvent", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_ApiStat",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Hour = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    Endpoint = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    Calls = table.Column<int>(type: "integer", nullable: false),
+                    Errors4xx = table.Column<int>(type: "integer", nullable: false),
+                    Errors5xx = table.Column<int>(type: "integer", nullable: false),
+                    TotalMs = table.Column<long>(type: "bigint", nullable: false),
+                    MaxMs = table.Column<int>(type: "integer", nullable: false),
+                    Slow = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_ApiStat", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_AssistantEvent",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Data = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Intent = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    Understood = table.Column<bool>(type: "boolean", nullable: false),
+                    Success = table.Column<bool>(type: "boolean", nullable: false),
+                    Channel = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    Page = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
+                    DurationMs = table.Column<int>(type: "integer", nullable: false),
+                    Phrase = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    Excluded = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_AssistantEvent", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_AuditEvent",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Data = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    IdAspNetUsersLogin = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true),
+                    UserNameLogin = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true),
+                    UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Operation = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    ObjectType = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: true),
+                    ObjectId = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: true),
+                    Summary = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_AuditEvent", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_ErrorGroup",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Source = table.Column<int>(type: "integer", nullable: false),
+                    Signature = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
+                    Message = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    Page = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
+                    FirstSeen = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    LastSeen = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    Count = table.Column<int>(type: "integer", nullable: false),
+                    LastGuid = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
+                    LastIdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Version = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_ErrorGroup", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_JobRun",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Job = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Start = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    End = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    Success = table.Column<bool>(type: "boolean", nullable: false),
+                    Items = table.Column<int>(type: "integer", nullable: true),
+                    Error = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_JobRun", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_UsageDaily",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Day = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Application = table.Column<int>(type: "integer", nullable: true),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    Code = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    Role = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
+                    Device = table.Column<int>(type: "integer", nullable: false),
+                    Channel = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    Events = table.Column<int>(type: "integer", nullable: false),
+                    Users = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_UsageDaily", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Mon_UsageEvent",
+                schema: "monitor",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Data = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Role = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
+                    Application = table.Column<int>(type: "integer", nullable: true),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    Code = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    Device = table.Column<int>(type: "integer", nullable: false),
+                    Channel = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    Excluded = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Mon_UsageEvent", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -383,6 +600,31 @@ namespace nvxapp.server.data.Migrations.Public
                 });
 
             migrationBuilder.CreateTable(
+                name: "ChatVocePreferenza",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    Modalita = table.Column<int>(type: "integer", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChatVocePreferenza", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ChatVocePreferenza_AspNetUsers_IdAspNetUsers",
+                        column: x => x.IdAspNetUsers,
+                        principalSchema: "public",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "NotificaPreferenza",
                 schema: "public",
                 columns: table => new
@@ -402,6 +644,31 @@ namespace nvxapp.server.data.Migrations.Public
                     table.PrimaryKey("PK_NotificaPreferenza", x => x.Id);
                     table.ForeignKey(
                         name: "FK_NotificaPreferenza_AspNetUsers_IdAspNetUsers",
+                        column: x => x.IdAspNetUsers,
+                        principalSchema: "public",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserDashboard",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    Widgets = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserDashboard", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserDashboard_AspNetUsers_IdAspNetUsers",
                         column: x => x.IdAspNetUsers,
                         principalSchema: "public",
                         principalTable: "AspNetUsers",
@@ -696,6 +963,15 @@ namespace nvxapp.server.data.Migrations.Public
                     MaxUtenti = table.Column<int>(type: "integer", nullable: true),
                     MaxClienti = table.Column<int>(type: "integer", nullable: true),
                     MaxSpazioMB = table.Column<int>(type: "integer", nullable: true),
+                    MaxDomandeAIMese = table.Column<int>(type: "integer", nullable: true),
+                    EmailNotifiche = table.Column<bool>(type: "boolean", nullable: false),
+                    MaxFileMB = table.Column<int>(type: "integer", nullable: true),
+                    MaxVersioni = table.Column<int>(type: "integer", nullable: true),
+                    MaxTokenRisposta = table.Column<int>(type: "integer", nullable: true),
+                    MaxSedi = table.Column<int>(type: "integer", nullable: true),
+                    MaxReparti = table.Column<int>(type: "integer", nullable: true),
+                    MaxDipendentiSenzaAccesso = table.Column<int>(type: "integer", nullable: true),
+                    GiorniExport = table.Column<int>(type: "integer", nullable: true),
                     Attivo = table.Column<bool>(type: "boolean", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
@@ -744,6 +1020,33 @@ namespace nvxapp.server.data.Migrations.Public
                         column: x => x.IdTicket,
                         principalSchema: "public",
                         principalTable: "Ticket",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AiConsumoMensile",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdCompany = table.Column<int>(type: "integer", nullable: false),
+                    Anno = table.Column<int>(type: "integer", nullable: false),
+                    Mese = table.Column<int>(type: "integer", nullable: false),
+                    Domande = table.Column<int>(type: "integer", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AiConsumoMensile", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AiConsumoMensile_Company_IdCompany",
+                        column: x => x.IdCompany,
+                        principalSchema: "public",
+                        principalTable: "Company",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -923,6 +1226,122 @@ namespace nvxapp.server.data.Migrations.Public
                 });
 
             migrationBuilder.CreateTable(
+                name: "LegalAcceptance",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdAspNetUsers = table.Column<string>(type: "text", nullable: false),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Document = table.Column<int>(type: "integer", nullable: false),
+                    Kind = table.Column<int>(type: "integer", nullable: false),
+                    Version = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    AcceptedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    IpAddress = table.Column<string>(type: "character varying(45)", maxLength: 45, nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LegalAcceptance", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_LegalAcceptance_AspNetUsers_IdAspNetUsers",
+                        column: x => x.IdAspNetUsers,
+                        principalSchema: "public",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_LegalAcceptance_Company_IdCompany",
+                        column: x => x.IdCompany,
+                        principalSchema: "public",
+                        principalTable: "Company",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "McpAccessToken",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdAspNetUsersLogin = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    IdDealer = table.Column<int>(type: "integer", nullable: true),
+                    IdFinancialAdvisor = table.Column<int>(type: "integer", nullable: true),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Tenant = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    TokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    TokenPrefix = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    Language = table.Column<string>(type: "character varying(5)", maxLength: 5, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    RevokedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    LastUsedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    HomeIdentity = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    ImpersonationExpiresAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_McpAccessToken", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_McpAccessToken_AspNetUsers_IdAspNetUsers",
+                        column: x => x.IdAspNetUsers,
+                        principalSchema: "public",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_McpAccessToken_AspNetUsers_IdAspNetUsersLogin",
+                        column: x => x.IdAspNetUsersLogin,
+                        principalSchema: "public",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_McpAccessToken_Company_IdCompany",
+                        column: x => x.IdCompany,
+                        principalSchema: "public",
+                        principalTable: "Company",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "McpCompanySetting",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdCompany = table.Column<int>(type: "integer", nullable: false),
+                    Enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    MaxLevel = table.Column<int>(type: "integer", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_McpCompanySetting", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_McpCompanySetting_Company_IdCompany",
+                        column: x => x.IdCompany,
+                        principalSchema: "public",
+                        principalTable: "Company",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Notifica",
                 schema: "public",
                 columns: table => new
@@ -955,6 +1374,76 @@ namespace nvxapp.server.data.Migrations.Public
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Notifica_Company_IdCompany",
+                        column: x => x.IdCompany,
+                        principalSchema: "public",
+                        principalTable: "Company",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OfflineCompanySetting",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdCompany = table.Column<int>(type: "integer", nullable: false),
+                    Enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    PinRequired = table.Column<bool>(type: "boolean", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OfflineCompanySetting", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_OfflineCompanySetting_Company_IdCompany",
+                        column: x => x.IdCompany,
+                        principalSchema: "public",
+                        principalTable: "Company",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OfflineDevice",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    IdCompany = table.Column<int>(type: "integer", nullable: false),
+                    IdDealer = table.Column<int>(type: "integer", nullable: true),
+                    IdFinancialAdvisor = table.Column<int>(type: "integer", nullable: true),
+                    Tenant = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                    DeviceId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    TokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    TokenPrefix = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    StampHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    RevokedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    LastUsedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OfflineDevice", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_OfflineDevice_AspNetUsers_IdAspNetUsers",
+                        column: x => x.IdAspNetUsers,
+                        principalSchema: "public",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_OfflineDevice_Company_IdCompany",
                         column: x => x.IdCompany,
                         principalSchema: "public",
                         principalTable: "Company",
@@ -1189,39 +1678,6 @@ namespace nvxapp.server.data.Migrations.Public
                 });
 
             migrationBuilder.CreateTable(
-                name: "UserDashboard",
-                schema: "public",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
-                    IdCompany = table.Column<int>(type: "integer", nullable: false),
-                    Widgets = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
-                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserDashboard", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_UserDashboard_AspNetUsers_IdAspNetUsers",
-                        column: x => x.IdAspNetUsers,
-                        principalSchema: "public",
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_UserDashboard_Company_IdCompany",
-                        column: x => x.IdCompany,
-                        principalSchema: "public",
-                        principalTable: "Company",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Lic_Abbonamento",
                 schema: "public",
                 columns: table => new
@@ -1241,6 +1697,15 @@ namespace nvxapp.server.data.Migrations.Public
                     MaxUtentiBloccato = table.Column<int>(type: "integer", nullable: true),
                     MaxClientiBloccato = table.Column<int>(type: "integer", nullable: true),
                     MaxSpazioMBBloccato = table.Column<int>(type: "integer", nullable: true),
+                    MaxDomandeAIMeseBloccato = table.Column<int>(type: "integer", nullable: true),
+                    EmailNotificheBloccato = table.Column<bool>(type: "boolean", nullable: false),
+                    MaxFileMBBloccato = table.Column<int>(type: "integer", nullable: true),
+                    MaxVersioniBloccato = table.Column<int>(type: "integer", nullable: true),
+                    MaxTokenRispostaBloccato = table.Column<int>(type: "integer", nullable: true),
+                    MaxSediBloccato = table.Column<int>(type: "integer", nullable: true),
+                    MaxRepartiBloccato = table.Column<int>(type: "integer", nullable: true),
+                    MaxDipendentiSenzaAccessoBloccato = table.Column<int>(type: "integer", nullable: true),
+                    GiorniExportBloccato = table.Column<int>(type: "integer", nullable: true),
                     DisponibileSuCompany = table.Column<bool>(type: "boolean", nullable: false),
                     IdDealerListino = table.Column<int>(type: "integer", nullable: true),
                     DataInizio = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
@@ -1250,6 +1715,10 @@ namespace nvxapp.server.data.Migrations.Public
                     Metodo = table.Column<int>(type: "integer", nullable: false),
                     RiferimentoGateway = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     DataUltimoAvviso = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ForzaturaPro = table.Column<bool>(type: "boolean", nullable: false),
+                    ForzaturaNota = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    ForzaturaDal = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ForzaturaUtente = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
@@ -1382,6 +1851,49 @@ namespace nvxapp.server.data.Migrations.Public
                 });
 
             migrationBuilder.CreateTable(
+                name: "McpCallLog",
+                schema: "public",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Data = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    IdMcpAccessToken = table.Column<int>(type: "integer", nullable: true),
+                    TokenName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    IdAspNetUsersLogin = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    UserNameLogin = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    IdAspNetUsers = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: false),
+                    UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    IdCompany = table.Column<int>(type: "integer", nullable: true),
+                    Tool = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Arguments = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true),
+                    Success = table.Column<bool>(type: "boolean", nullable: false),
+                    Message = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    DurationMs = table.Column<int>(type: "integer", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    CreationDate = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    ChangeUser = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_McpCallLog", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_McpCallLog_Company_IdCompany",
+                        column: x => x.IdCompany,
+                        principalSchema: "public",
+                        principalTable: "Company",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_McpCallLog_McpAccessToken_IdMcpAccessToken",
+                        column: x => x.IdMcpAccessToken,
+                        principalSchema: "public",
+                        principalTable: "McpAccessToken",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Lic_Pagamento",
                 schema: "public",
                 columns: table => new
@@ -1448,22 +1960,62 @@ namespace nvxapp.server.data.Migrations.Public
                 {
                     { "Licenze_Attive", null, "true" },
                     { "Licenze_AvvisoGiorni", null, "10" },
+                    { "Licenze_EmailNotifiche_Free", null, "false" },
+                    { "Licenze_EmailNotifiche_Pro", null, "true" },
+                    { "Licenze_EmailNotifiche_Standard", null, "true" },
+                    { "Licenze_GiorniExport_Free", null, "7" },
+                    { "Licenze_GiorniExport_Pro", null, "90" },
+                    { "Licenze_GiorniExport_Standard", null, "30" },
                     { "Licenze_GraceGiorni", null, "7" },
                     { "Licenze_MaxClienti_Free", null, "100" },
                     { "Licenze_MaxClienti_Pro", null, "" },
                     { "Licenze_MaxClienti_Standard", null, "1000" },
-                    { "Licenze_MaxSpazioMB_Free", null, "1024" },
+                    { "Licenze_MaxDipendentiSenzaAccesso_Free", null, "25" },
+                    { "Licenze_MaxDipendentiSenzaAccesso_Pro", null, "" },
+                    { "Licenze_MaxDipendentiSenzaAccesso_Standard", null, "100" },
+                    { "Licenze_MaxDomandeAI_Free", null, "100" },
+                    { "Licenze_MaxDomandeAI_Pro", null, "2000" },
+                    { "Licenze_MaxDomandeAI_Standard", null, "500" },
+                    { "Licenze_MaxFileMB_Free", null, "5" },
+                    { "Licenze_MaxFileMB_Pro", null, "100" },
+                    { "Licenze_MaxFileMB_Standard", null, "25" },
+                    { "Licenze_MaxReparti_Free", null, "5" },
+                    { "Licenze_MaxReparti_Pro", null, "" },
+                    { "Licenze_MaxReparti_Standard", null, "30" },
+                    { "Licenze_MaxSedi_Free", null, "2" },
+                    { "Licenze_MaxSedi_Pro", null, "" },
+                    { "Licenze_MaxSedi_Standard", null, "10" },
+                    { "Licenze_MaxSpazioMB_Free", null, "250" },
                     { "Licenze_MaxSpazioMB_Pro", null, "20480" },
                     { "Licenze_MaxSpazioMB_Standard", null, "5120" },
-                    { "Licenze_MaxUtenti_Free", null, "10" },
+                    { "Licenze_MaxTokenRisposta_Free", null, "800" },
+                    { "Licenze_MaxTokenRisposta_Pro", null, "" },
+                    { "Licenze_MaxTokenRisposta_Standard", null, "2000" },
+                    { "Licenze_MaxUtenti_Free", null, "25" },
                     { "Licenze_MaxUtenti_Pro", null, "" },
                     { "Licenze_MaxUtenti_Standard", null, "50" },
+                    { "Licenze_MaxVersioni_Free", null, "3" },
+                    { "Licenze_MaxVersioni_Pro", null, "" },
+                    { "Licenze_MaxVersioni_Standard", null, "10" },
                     { "Pagamenti_GiornoInvioMensile", null, "5" },
                     { "Pagamenti_MeseInvioAnnuale", null, "1" },
                     { "Pagamenti_PercentualePiattaforma", null, "0" },
                     { "Pagamenti_RiepilogoAutomatico", null, "false" },
                     { "Storage_WarningPercent", null, "80" }
                 });
+
+            migrationBuilder.InsertData(
+                schema: "public",
+                table: "BaseConfiguration",
+                columns: new[] { "Id", "ChangeUser", "ContactEmail", "CreationDate", "DiskAlertActive", "DiskAlertThresholdPercent", "FreeSignupsClosed", "ModifiedDate", "PecEmail", "PlansMode", "ProjectStartDate", "PromoterAddress", "PromoterName", "ServiceName" },
+                values: new object[] { 1, null, null, null, false, 80, false, null, null, 0, null, null, null, null });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AiConsumoMensile_IdCompany_Anno_Mese",
+                schema: "public",
+                table: "AiConsumoMensile",
+                columns: new[] { "IdCompany", "Anno", "Mese" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -1527,6 +2079,13 @@ namespace nvxapp.server.data.Migrations.Public
                 schema: "public",
                 table: "CalendarioFeed",
                 column: "Token",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChatVocePreferenza_IdAspNetUsers",
+                schema: "public",
+                table: "ChatVocePreferenza",
+                column: "IdAspNetUsers",
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -1654,6 +2213,18 @@ namespace nvxapp.server.data.Migrations.Public
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_LegalAcceptance_IdAspNetUsers_Document_Version",
+                schema: "public",
+                table: "LegalAcceptance",
+                columns: new[] { "IdAspNetUsers", "Document", "Version" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LegalAcceptance_IdCompany_Document_Version",
+                schema: "public",
+                table: "LegalAcceptance",
+                columns: new[] { "IdCompany", "Document", "Version" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Lic_Abbonamento_DataScadenza",
                 schema: "public",
                 table: "Lic_Abbonamento",
@@ -1759,6 +2330,148 @@ namespace nvxapp.server.data.Migrations.Public
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_McpAccessToken_IdAspNetUsers",
+                schema: "public",
+                table: "McpAccessToken",
+                column: "IdAspNetUsers");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpAccessToken_IdAspNetUsersLogin",
+                schema: "public",
+                table: "McpAccessToken",
+                column: "IdAspNetUsersLogin");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpAccessToken_IdCompany",
+                schema: "public",
+                table: "McpAccessToken",
+                column: "IdCompany");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpAccessToken_TokenHash",
+                schema: "public",
+                table: "McpAccessToken",
+                column: "TokenHash",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpCallLog_IdAspNetUsersLogin_Data",
+                schema: "public",
+                table: "McpCallLog",
+                columns: new[] { "IdAspNetUsersLogin", "Data" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpCallLog_IdCompany_Data",
+                schema: "public",
+                table: "McpCallLog",
+                columns: new[] { "IdCompany", "Data" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpCallLog_IdMcpAccessToken",
+                schema: "public",
+                table: "McpCallLog",
+                column: "IdMcpAccessToken");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpCompanySetting_IdCompany",
+                schema: "public",
+                table: "McpCompanySetting",
+                column: "IdCompany",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_AccessEvent_Data",
+                schema: "monitor",
+                table: "Mon_AccessEvent",
+                column: "Data");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_AccessEvent_IdAspNetUsers_Data",
+                schema: "monitor",
+                table: "Mon_AccessEvent",
+                columns: new[] { "IdAspNetUsers", "Data" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_AccessEvent_IdCompany_Data",
+                schema: "monitor",
+                table: "Mon_AccessEvent",
+                columns: new[] { "IdCompany", "Data" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_ApiStat_Hour_Endpoint",
+                schema: "monitor",
+                table: "Mon_ApiStat",
+                columns: new[] { "Hour", "Endpoint" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_AssistantEvent_Data",
+                schema: "monitor",
+                table: "Mon_AssistantEvent",
+                column: "Data");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_AssistantEvent_IdCompany_Data",
+                schema: "monitor",
+                table: "Mon_AssistantEvent",
+                columns: new[] { "IdCompany", "Data" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_AuditEvent_Data",
+                schema: "monitor",
+                table: "Mon_AuditEvent",
+                column: "Data");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_AuditEvent_IdCompany_Data",
+                schema: "monitor",
+                table: "Mon_AuditEvent",
+                columns: new[] { "IdCompany", "Data" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_ErrorGroup_LastSeen",
+                schema: "monitor",
+                table: "Mon_ErrorGroup",
+                column: "LastSeen");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_ErrorGroup_Source_Signature",
+                schema: "monitor",
+                table: "Mon_ErrorGroup",
+                columns: new[] { "Source", "Signature" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_JobRun_Job_Start",
+                schema: "monitor",
+                table: "Mon_JobRun",
+                columns: new[] { "Job", "Start" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_UsageDaily_Day",
+                schema: "monitor",
+                table: "Mon_UsageDaily",
+                column: "Day");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_UsageDaily_IdCompany_Day",
+                schema: "monitor",
+                table: "Mon_UsageDaily",
+                columns: new[] { "IdCompany", "Day" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_UsageEvent_Data",
+                schema: "monitor",
+                table: "Mon_UsageEvent",
+                column: "Data");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Mon_UsageEvent_IdCompany_Data",
+                schema: "monitor",
+                table: "Mon_UsageEvent",
+                columns: new[] { "IdCompany", "Data" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Notifica_IdAspNetUsers_Letta",
                 schema: "public",
                 table: "Notifica",
@@ -1775,6 +2488,40 @@ namespace nvxapp.server.data.Migrations.Public
                 schema: "public",
                 table: "NotificaPreferenza",
                 columns: new[] { "IdAspNetUsers", "Categoria" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OfflineCompanySetting_IdCompany",
+                schema: "public",
+                table: "OfflineCompanySetting",
+                column: "IdCompany",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OfflineDevice_DeviceId",
+                schema: "public",
+                table: "OfflineDevice",
+                column: "DeviceId",
+                unique: true,
+                filter: "\"RevokedAt\" IS NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OfflineDevice_IdAspNetUsers",
+                schema: "public",
+                table: "OfflineDevice",
+                column: "IdAspNetUsers");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OfflineDevice_IdCompany",
+                schema: "public",
+                table: "OfflineDevice",
+                column: "IdCompany");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OfflineDevice_TokenHash",
+                schema: "public",
+                table: "OfflineDevice",
+                column: "TokenHash",
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -2006,17 +2753,11 @@ namespace nvxapp.server.data.Migrations.Public
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserDashboard_IdAspNetUsers_IdCompany",
+                name: "IX_UserDashboard_IdAspNetUsers",
                 schema: "public",
                 table: "UserDashboard",
-                columns: new[] { "IdAspNetUsers", "IdCompany" },
+                column: "IdAspNetUsers",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_UserDashboard_IdCompany",
-                schema: "public",
-                table: "UserDashboard",
-                column: "IdCompany");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserDealer_IdAspNetUsers",
@@ -2047,13 +2788,18 @@ namespace nvxapp.server.data.Migrations.Public
             // dati iniziali: ruoli, utenti base e gerarchia di prova (Dealer/FinancialAdvisor/Company/utenti, piu' DEMO)
             PopolateDB.PopolateDB_InitDB_UP(migrationBuilder);
 
-            // tipi di richiesta iniziali dei ticket di assistenza
+            // tipi di richiesta iniziali dei ticket di assistenza: Generale e Presenze, poi gli altri applicativi
             PopolateTicketType.PopolateTicketType_UP(migrationBuilder);
+            PopolateTicketTypeApplicativi.PopolateTicketTypeApplicativi_UP(migrationBuilder);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "AiConsumoMensile",
+                schema: "public");
+
             migrationBuilder.DropTable(
                 name: "AppSetting",
                 schema: "public");
@@ -2079,7 +2825,15 @@ namespace nvxapp.server.data.Migrations.Public
                 schema: "public");
 
             migrationBuilder.DropTable(
+                name: "BaseConfiguration",
+                schema: "public");
+
+            migrationBuilder.DropTable(
                 name: "CalendarioFeed",
+                schema: "public");
+
+            migrationBuilder.DropTable(
+                name: "ChatVocePreferenza",
                 schema: "public");
 
             migrationBuilder.DropTable(
@@ -2119,8 +2873,52 @@ namespace nvxapp.server.data.Migrations.Public
                 schema: "public");
 
             migrationBuilder.DropTable(
+                name: "LegalAcceptance",
+                schema: "public");
+
+            migrationBuilder.DropTable(
                 name: "Lic_Pagamento",
                 schema: "public");
+
+            migrationBuilder.DropTable(
+                name: "McpCallLog",
+                schema: "public");
+
+            migrationBuilder.DropTable(
+                name: "McpCompanySetting",
+                schema: "public");
+
+            migrationBuilder.DropTable(
+                name: "Mon_AccessEvent",
+                schema: "monitor");
+
+            migrationBuilder.DropTable(
+                name: "Mon_ApiStat",
+                schema: "monitor");
+
+            migrationBuilder.DropTable(
+                name: "Mon_AssistantEvent",
+                schema: "monitor");
+
+            migrationBuilder.DropTable(
+                name: "Mon_AuditEvent",
+                schema: "monitor");
+
+            migrationBuilder.DropTable(
+                name: "Mon_ErrorGroup",
+                schema: "monitor");
+
+            migrationBuilder.DropTable(
+                name: "Mon_JobRun",
+                schema: "monitor");
+
+            migrationBuilder.DropTable(
+                name: "Mon_UsageDaily",
+                schema: "monitor");
+
+            migrationBuilder.DropTable(
+                name: "Mon_UsageEvent",
+                schema: "monitor");
 
             migrationBuilder.DropTable(
                 name: "Notifica",
@@ -2128,6 +2926,14 @@ namespace nvxapp.server.data.Migrations.Public
 
             migrationBuilder.DropTable(
                 name: "NotificaPreferenza",
+                schema: "public");
+
+            migrationBuilder.DropTable(
+                name: "OfflineCompanySetting",
+                schema: "public");
+
+            migrationBuilder.DropTable(
+                name: "OfflineDevice",
                 schema: "public");
 
             migrationBuilder.DropTable(
@@ -2195,6 +3001,10 @@ namespace nvxapp.server.data.Migrations.Public
                 schema: "public");
 
             migrationBuilder.DropTable(
+                name: "McpAccessToken",
+                schema: "public");
+
+            migrationBuilder.DropTable(
                 name: "Document",
                 schema: "public");
 
@@ -2203,11 +3013,11 @@ namespace nvxapp.server.data.Migrations.Public
                 schema: "public");
 
             migrationBuilder.DropTable(
-                name: "AspNetUsers",
+                name: "Lic_Piano",
                 schema: "public");
 
             migrationBuilder.DropTable(
-                name: "Lic_Piano",
+                name: "AspNetUsers",
                 schema: "public");
 
             migrationBuilder.DropTable(
