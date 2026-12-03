@@ -46,6 +46,19 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int? MaxTokenRispostaFree { get; set; }
         public int? MaxTokenRispostaStandard { get; set; }
         public int? MaxTokenRispostaPro { get; set; }
+        // altri limiti dell'azienda per livello (§5.2): sedi, reparti, dipendenti senza accesso, giorni di conservazione degli export
+        public int? MaxSediFree { get; set; }
+        public int? MaxSediStandard { get; set; }
+        public int? MaxSediPro { get; set; }
+        public int? MaxRepartiFree { get; set; }
+        public int? MaxRepartiStandard { get; set; }
+        public int? MaxRepartiPro { get; set; }
+        public int? MaxDipendentiSenzaAccessoFree { get; set; }
+        public int? MaxDipendentiSenzaAccessoStandard { get; set; }
+        public int? MaxDipendentiSenzaAccessoPro { get; set; }
+        public int? GiorniExportFree { get; set; }
+        public int? GiorniExportStandard { get; set; }
+        public int? GiorniExportPro { get; set; }
         public int GraceGiorni { get; set; }
         public int AvvisoGiorni { get; set; }
     }
@@ -101,6 +114,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int? MaxFileMB { get; set; }
         public int? MaxVersioni { get; set; }
         public int? MaxTokenRisposta { get; set; }
+        // altri limiti dell'azienda (§5.2): null = illimitati; GiorniExport null = i file degli export non si cancellano in automatico
+        public int? MaxSedi { get; set; }
+        public int? MaxReparti { get; set; }
+        public int? MaxDipendentiSenzaAccesso { get; set; }
+        public int? GiorniExport { get; set; }
         public bool Attivo { get; set; } = true;
     }
 
@@ -201,6 +219,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int? MaxDomandeAIMese { get; set; }
         public int? MaxTokenRisposta { get; set; }
         public bool EmailNotifiche { get; set; }
+        public int? MaxSedi { get; set; }
+        public int? MaxReparti { get; set; }
+        public int? MaxDipendentiSenzaAccesso { get; set; }
+        public int? GiorniExport { get; set; }
     }
 
     // ---------------------------------------------------------------------------
@@ -223,6 +245,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int? MaxFileMB { get; set; }
         public int? MaxVersioni { get; set; }
         public int? MaxTokenRisposta { get; set; }
+        public int? MaxSedi { get; set; }
+        public int? MaxReparti { get; set; }
+        public int? MaxDipendentiSenzaAccesso { get; set; }
+        public int? GiorniExport { get; set; }
         public DateTime DataInizio { get; set; }
         public DateTime DataScadenza { get; set; }
         public int Stato { get; set; }

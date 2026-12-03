@@ -31,6 +31,14 @@
             <p class="nvx-sc-muted">{{ 'pages.register.sentToPrefix' | transloco }} <strong>{{ mailInviata }}</strong>{{ 'pages.register.sentToSuffix' | transloco: { hours: scadenzaOre } }}</p>
           </div>
         </div>
+      } @else if (iscrizioniChiuse) {
+        <!-- nuove iscrizioni chiuse dal SuperUser (BETA53) -->
+        <div class="nvx-sc-form">
+          <div class="ion-padding">
+            <div class="nvx-sc-card-icon"><ion-icon name="lock-closed-outline"></ion-icon></div>
+            <p>{{ 'pages.register.signupsClosed' | transloco }}</p>
+          </div>
+        </div>
       } @else {
         <form class="nvx-sc-form" [formGroup]="_editForm">
           <!-- cosa si registra: preimpostato da ?tipo=azienda|studio -->
@@ -90,12 +98,23 @@
           @if (passwordDiverse) {
             <ion-note color="danger" class="nvx-nota-disabled">{{ 'pages.register.passwordMismatch' | transloco }}</ion-note>
           }
+          <!-- accettazioni separate (BETA64): il server salva chi, quando e quale versione di ciascun documento -->
           <ion-item lines="none">
             <ion-checkbox formControlName="accettaCondizioni" labelPlacement="end" justify="start">
-              <span class="ion-text-wrap">{{ c.condizioni }}</span>
+              <span class="ion-text-wrap">{{ 'legal.register.acceptTerms' | transloco }}</span>
             </ion-checkbox>
           </ion-item>
-          <!-- documenti a cui si riferisce la casella (BETA62): condizioni d'uso, informativa privacy e accordo sul trattamento dei dati -->
+          <ion-item lines="none">
+            <ion-checkbox formControlName="accettaInformativa" labelPlacement="end" justify="start">
+              <span class="ion-text-wrap">{{ 'legal.register.acceptPrivacy' | transloco }}</span>
+            </ion-checkbox>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-checkbox formControlName="accettaDpa" labelPlacement="end" justify="start">
+              <span class="ion-text-wrap">{{ 'legal.register.acceptDpa' | transloco }}</span>
+            </ion-checkbox>
+          </ion-item>
+          <!-- documenti a cui si riferiscono le caselle (BETA62): condizioni d'uso, informativa privacy e accordo sul trattamento dei dati -->
           <ion-note class="nvx-nota-disabled">
             {{ 'legal.register.read' | transloco }}
             <a class="nvx-legal-link" (click)="vaiLegale('terms')">{{ 'legal.pages.terms' | transloco }}</a>,

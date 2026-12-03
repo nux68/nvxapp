@@ -142,8 +142,10 @@ namespace nvxapp.server.Utility
             builder.Services.AddSingleton<nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.IRouteRegistry,
                                           nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.RouteRegistry>();
 
-            // pulizia dei file prodotti dai job (Export:RetentionHours)
+            // pulizia notturna dei file prodotti dai job: giorni di conservazione del piano dell'azienda, altrimenti Export:RetentionHours
             builder.Services.AddHostedService<JobFileCleanupService>();
+            // avviso al SuperUser con il disco oltre la soglia (BaseConfiguration, predefinita 80%)
+            builder.Services.AddHostedService<DiskSpaceMonitorService>();
             // spazio dei file delle aziende: riallineamento notturno e fotografia mensile
             builder.Services.AddHostedService<StorageMaintenanceService>();
             // licenze: rinnovi automatici, scadenze e avvisi notturni (ANALISI_INFRASTRUCTURE_LICENZE.md §6)
