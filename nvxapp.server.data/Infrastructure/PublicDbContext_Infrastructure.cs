@@ -840,13 +840,11 @@ namespace nvxapp.server.data.Infrastructure
             {
                 entity.ToTable("UserDashboard", Schema);
                 entity.HasKey(e => e.Id);
-                // una dashboard per utente e azienda; senza azienda (SuperUser, Admin, centri e studi) una sola per utente
-                entity.HasIndex(e => new { e.IdAspNetUsers, e.IdCompany }).IsUnique();
-                entity.HasIndex(e => e.IdAspNetUsers).IsUnique().HasFilter("\"IdCompany\" IS NULL").HasDatabaseName("IX_UserDashboard_IdAspNetUsers_SenzaAzienda");
+                // una sola dashboard per utente, per tutti i ruoli (non dipende dall'azienda)
+                entity.HasIndex(e => e.IdAspNetUsers).IsUnique();
 
                 // chiavi esterne senza navigation (vedi CompanyMenuRestriction)
                 entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(e => e.IdAspNetUsers).OnDelete(DeleteBehavior.Cascade);
-                entity.HasOne<Company>().WithMany().HasForeignKey(e => e.IdCompany).OnDelete(DeleteBehavior.Cascade);
             });
         }
 
