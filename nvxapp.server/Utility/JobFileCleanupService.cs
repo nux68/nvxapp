@@ -1,4 +1,5 @@
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Storage;
+using nvxapp.server.service.Helpers;
 using Serilog;
 
 namespace nvxapp.server.Utility
@@ -38,6 +39,7 @@ namespace nvxapp.server.Utility
                 bool primoGiro = _ultimoGiorno == null;
                 if (primoGiro || (_ultimoGiorno < adesso.Date && adesso.Hour >= 4))
                 {
+                    var inizioJob = DateTime.Now;
                     try
                     {
                         using var scope = _scopeFactory.CreateScope();
@@ -45,11 +47,13 @@ namespace nvxapp.server.Utility
                         Log.Information("Pulizia file dei job: {Examined} file esaminati, {Plan} cancellati per il piano dell'azienda, {Fallback} con la conservazione tecnica di {Hours} ore, {Kept} conservati (piano senza limite)",
                                         risultato.Examined, risultato.DeletedByPlan, risultato.DeletedByFallback, _retention.TotalHours, risultato.KeptByPlan);
                         _ultimoGiorno = adesso.Date;
+                        MonitorQueue.Job("JobFileCleanup", inizioJob, true, risultato.DeletedByPlan + risultato.DeletedByFallback);
                     }
                     catch (OperationCanceledException) { return; }
                     catch (Exception ex)
                     {
                         Log.Error(ex, "Pulizia file dei job non riuscita");
+                        MonitorQueue.Job("JobFileCleanup", inizioJob, false, null, ex.Message);
                         _ultimoGiorno ??= DateTime.MinValue;
                     }
                 }

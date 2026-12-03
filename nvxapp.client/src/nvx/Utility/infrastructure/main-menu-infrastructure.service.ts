@@ -192,6 +192,24 @@ export class MainMenuInfrastructureService implements iMainMenuService{
     ];
   }
 
+  /*
+   Sezione "Monitoraggio" (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md): menu dedicato, di primo livello come "Assistenza",
+   per SuperUser, PowerAdmin e Admin (AppComponent la mostra solo a loro; il server ricontrolla il ruolo).
+   Una voce per scheda: la pagina e' una sola, la scheda dipende dalla rotta.
+  */
+  public get Pages4Monitoring(): MainMenuItem[] {
+    return [
+      { menuType: MenuType.MenuHeader, zorder:   0, group: 0, title: 'menu.monitoringTools', component: '', url: '', icon: '' },
+      { menuType: MenuType.MenuItem,   zorder: 100, group: 0, title: 'menu.monitoringSummary', component: "MonitoringPageComponent", url: '/monitoring/summary', icon: 'speedometer', nonConfigurabile: true },
+      { menuType: MenuType.MenuItem,   zorder: 200, group: 0, title: 'menu.monitoringUsage', component: "MonitoringPageComponent", url: '/monitoring/usage', icon: 'bar-chart', nonConfigurabile: true },
+      { menuType: MenuType.MenuItem,   zorder: 300, group: 0, title: 'menu.monitoringAccess', component: "MonitoringPageComponent", url: '/monitoring/access', icon: 'log-in', nonConfigurabile: true },
+      { menuType: MenuType.MenuItem,   zorder: 400, group: 0, title: 'menu.monitoringAssistant', component: "MonitoringPageComponent", url: '/monitoring/assistant', icon: 'chatbubbles', nonConfigurabile: true },
+      { menuType: MenuType.MenuItem,   zorder: 500, group: 0, title: 'menu.monitoringPerformance', component: "MonitoringPageComponent", url: '/monitoring/performance', icon: 'pulse', nonConfigurabile: true },
+      { menuType: MenuType.MenuItem,   zorder: 600, group: 0, title: 'menu.monitoringSystem', component: "MonitoringPageComponent", url: '/monitoring/system', icon: 'hardware-chip', nonConfigurabile: true },
+      { menuType: MenuType.MenuItem,   zorder: 700, group: 0, title: 'menu.monitoringAudit', component: "MonitoringPageComponent", url: '/monitoring/audit', icon: 'shield-checkmark', nonConfigurabile: true }
+    ];
+  }
+
   public get GetWorkingMode(): WorkingMode {    return WorkingMode.Infrastructure;  }
 
 }
