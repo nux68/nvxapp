@@ -146,7 +146,10 @@ export class LicenseManagementPageComponent {
   descrizioneStato(f: LicenseFunctionStatusModel): string {
     if (f.livello == null)
       return this.transloco.translate(f.stato === StatoLicenza.Expired ? 'pages.licenseManagement.expired' : 'pages.licenseManagement.notActive');
-    const livello = f.descrizionePiano || this.transloco.translate('pages.license.level' + f.livello);
+    // forzata a Pro dal SuperUser (§5.4): si mostra Pro (forzato) e il piano reale
+    const livello = f.forzata
+      ? this.transloco.translate('pages.licenseManagement.forcedPlan', { piano: f.descrizionePiano || this.transloco.translate('pages.license.level' + f.livelloReale) })
+      : f.descrizionePiano || this.transloco.translate('pages.license.level' + f.livello);
     const fonte = f.fonte === FonteCopertura.Studio
       ? this.transloco.translate('pages.licenseManagement.coveredByStudio', { studio: f.studio ?? '' })
       : '';
