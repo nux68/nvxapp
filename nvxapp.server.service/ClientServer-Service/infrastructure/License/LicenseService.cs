@@ -503,7 +503,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                         DescrizionePiano = c.DescrizionePiano,
                         Fonte = (int)c.Fonte,
                         Studio = c.Studio,
-                        DataScadenza = c.DataScadenza
+                        DataScadenza = c.DataScadenza,
+                        Forzata = c.Forzata,
+                        LivelloReale = c.Forzata ? (int?)c.LivelloReale : null
                     };
                     switch (ambito)
                     {
@@ -546,7 +548,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     DataScadenza = cum.DataScadenza,
                     MaxUtenti = cum.MaxUtenti,
                     MaxClienti = cum.MaxClienti,
-                    MaxSpazioMB = cum.MaxSpazioMB
+                    MaxSpazioMB = cum.MaxSpazioMB,
+                    Forzata = cum.Forzata,
+                    LivelloReale = cum.Forzata ? (int?)cum.LivelloReale : null
                 };
 
                 // abbonamenti propri (gli annullati non si mostrano)
@@ -614,15 +618,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                         var idAziende = aziende.Select(x => x.Id).ToList();
                         var proprieAziende = await _abbonamentoRepository.FindAll(x => x.IdCompany != null && idAziende.Contains(x.IdCompany.Value)
                                                                                        && x.Stato == StatoAbbonamento.Attivo && x.DataScadenza >= limite)
-                                                                         .Select(x => new { x.IdCompany, x.Ambito, x.Livello })
                                                                          .ToListAsync();
                         foreach (var a in aziende)
                         {
                             var riga = new LicenseCoveredCompanyModel { IdCompany = a.Id, Azienda = a.Descrizione ?? string.Empty };
                             foreach (var ambito in LicenseGuard.Funzioni)
                             {
-                                var studio = condivisi.Where(x => x.Ambito == ambito || x.Ambito == AmbitoLicenza.Cumulativo).Select(x => (int?)x.Livello).Max();
-                                var propria = proprieAziende.Where(x => x.IdCompany == a.Id && (x.Ambito == ambito || x.Ambito == AmbitoLicenza.Cumulativo)).Select(x => (int?)x.Livello).Max();
+                                // livelli effettivi (§5.4): una licenza forzata a Pro vale come Pro
+                                var studio = condivisi.Where(x => x.Ambito == ambito || x.Ambito == AmbitoLicenza.Cumulativo).Select(x => (int?)LicenseGuard.Effettivo(x, settings).Livello).Max();
+                                var propria = proprieAziende.Where(x => x.IdCompany == a.Id && (x.Ambito == ambito || x.Ambito == AmbitoLicenza.Cumulativo)).Select(x => (int?)LicenseGuard.Effettivo(x, settings).Livello).Max();
                                 if (studio != null && propria != null && propria > studio)
                                     riga.AmbitoSuperiore.Add((int)ambito);
                             }
@@ -1088,7 +1092,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 Metodo = (int)x.Metodo,
                 DisponibileSuCompany = x.DisponibileSuCompany,
                 InGrace = x.Stato == StatoAbbonamento.Attivo && oggi > x.DataScadenza.Date && oggi <= LicenseGuard.FineValidita(x.DataScadenza, settings.GraceGiorni),
-                InScadenza = x.Stato == StatoAbbonamento.Attivo && oggi <= x.DataScadenza.Date && x.DataScadenza.Date <= oggi.AddDays(settings.AvvisoGiorni)
+                InScadenza = x.Stato == StatoAbbonamento.Attivo && oggi <= x.DataScadenza.Date && x.DataScadenza.Date <= oggi.AddDays(settings.AvvisoGiorni),
+                ForzataPro = x.ForzaturaPro && x.Livello < LivelloLicenza.Pro
             };
         }
 
