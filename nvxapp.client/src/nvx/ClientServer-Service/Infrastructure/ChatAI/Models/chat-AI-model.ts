@@ -56,4 +56,6 @@ export class ChatAIOutModel extends ModelResult {
   public speechText:    string            = '';
   // Azione da eseguire nel client (es. cambio tema o lingua)
   public clientAction:  ClientActionPayload | null = null;
+  // Avviso del piano: domande al mese rimaste quando ne restano poche; vuoto = nessun avviso
+  public aiNotice:      string            = '';
 }

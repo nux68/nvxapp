@@ -301,6 +301,10 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
         if (responce.trim().length > 0) {
           this.pushMessage('Assistant', responce, res.data?.responseType);
         }
+        // domande al mese quasi finite (limite del piano)
+        if (res.data?.aiNotice) {
+          this.pushMessage('Assistant', res.data.aiNotice, 'info');
+        }
 
         // Mostra i chip di suggerimento se presenti
         this.suggestions = res.data?.suggestions ?? [];

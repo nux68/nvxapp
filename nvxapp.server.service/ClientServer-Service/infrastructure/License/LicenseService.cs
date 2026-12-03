@@ -53,6 +53,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         private readonly ICompanyApplicationService _companyApplicationService;
         private readonly IStorageQuotaService _storageQuotaService;
         private readonly INotificationSender _notificationSender;
+        private readonly IAiQuotaService _aiQuotaService;
 
         public LicenseService(IMapper mapper,
                               UserManager<ApplicationUser> userManager,
@@ -74,7 +75,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                               IPaymentGatewayResolver gatewayResolver,
                               ICompanyApplicationService companyApplicationService,
                               IStorageQuotaService storageQuotaService,
-                              INotificationSender notificationSender) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                              INotificationSender notificationSender,
+                              IAiQuotaService aiQuotaService) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _listinoRepository = listinoRepository;
             _pianoRepository = pianoRepository;
@@ -91,6 +93,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             _companyApplicationService = companyApplicationService;
             _storageQuotaService = storageQuotaService;
             _notificationSender = notificationSender;
+            _aiQuotaService = aiQuotaService;
         }
 
         // ---------------------------------------------------------------------------
@@ -117,7 +120,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 await SoloSuperUser();
                 var s = model.Data.Settings;
                 var limiti = new[] { s.MaxUtentiFree, s.MaxUtentiStandard, s.MaxUtentiPro, s.MaxClientiFree, s.MaxClientiStandard, s.MaxClientiPro,
-                                     s.MaxSpazioMBFree, s.MaxSpazioMBStandard, s.MaxSpazioMBPro };
+                                     s.MaxSpazioMBFree, s.MaxSpazioMBStandard, s.MaxSpazioMBPro, s.MaxDomandeAIFree, s.MaxDomandeAIStandard, s.MaxDomandeAIPro, s.MaxFileMBFree, s.MaxFileMBStandard, s.MaxFileMBPro, s.MaxVersioniFree, s.MaxVersioniStandard, s.MaxVersioniPro, s.MaxTokenRispostaFree, s.MaxTokenRispostaStandard, s.MaxTokenRispostaPro };
                 if (limiti.Any(x => x.HasValue && x <= 0) || s.GraceGiorni < 0 || s.GraceGiorni > 365 || s.AvvisoGiorni < 0 || s.AvvisoGiorni > 365)
                     throw new UserMessageException(InfrastructureMessages.Get("LicenseSettingsInvalid"));
 
@@ -133,6 +136,21 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     MaxSpazioMBFree = s.MaxSpazioMBFree,
                     MaxSpazioMBStandard = s.MaxSpazioMBStandard,
                     MaxSpazioMBPro = s.MaxSpazioMBPro,
+                    MaxDomandeAIFree = s.MaxDomandeAIFree,
+                    MaxDomandeAIStandard = s.MaxDomandeAIStandard,
+                    MaxDomandeAIPro = s.MaxDomandeAIPro,
+                    EmailNotificheFree = s.EmailNotificheFree,
+                    EmailNotificheStandard = s.EmailNotificheStandard,
+                    EmailNotifichePro = s.EmailNotifichePro,
+                    MaxFileMBFree = s.MaxFileMBFree,
+                    MaxFileMBStandard = s.MaxFileMBStandard,
+                    MaxFileMBPro = s.MaxFileMBPro,
+                    MaxVersioniFree = s.MaxVersioniFree,
+                    MaxVersioniStandard = s.MaxVersioniStandard,
+                    MaxVersioniPro = s.MaxVersioniPro,
+                    MaxTokenRispostaFree = s.MaxTokenRispostaFree,
+                    MaxTokenRispostaStandard = s.MaxTokenRispostaStandard,
+                    MaxTokenRispostaPro = s.MaxTokenRispostaPro,
                     GraceGiorni = s.GraceGiorni,
                     AvvisoGiorni = s.AvvisoGiorni
                 });
@@ -222,7 +240,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 {
                     if (string.IsNullOrWhiteSpace(p.Codice) || p.Codice.Trim().Length > 20 || (p.Descrizione?.Length ?? 0) > 100
                         || p.PrezzoMensile < 0 || p.PrezzoAnnuale < 0 || (p.MaxUtenti.HasValue && p.MaxUtenti <= 0)
-                        || (p.MaxClienti.HasValue && p.MaxClienti <= 0) || (p.MaxSpazioMB.HasValue && p.MaxSpazioMB <= 0))
+                        || (p.MaxClienti.HasValue && p.MaxClienti <= 0) || (p.MaxSpazioMB.HasValue && p.MaxSpazioMB <= 0)
+                        || (p.MaxDomandeAIMese.HasValue && p.MaxDomandeAIMese <= 0) || (p.MaxFileMB.HasValue && p.MaxFileMB <= 0)
+                        || (p.MaxVersioni.HasValue && p.MaxVersioni <= 0) || (p.MaxTokenRisposta.HasValue && p.MaxTokenRisposta <= 0))
                         throw new UserMessageException(InfrastructureMessages.Get("LicensePlanInvalid", p.Codice));
                     if (p.Livello == (int)LivelloLicenza.Free && (p.PrezzoMensile != 0 || p.PrezzoAnnuale != 0))
                         throw new UserMessageException(InfrastructureMessages.Get("LicenseFreeNotZero"));
@@ -281,6 +301,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                         piano.MaxUtenti = LicenseDefaults.UsaLimite(ambito, AmbitoLicenza.AttendanceTracking) ? p.MaxUtenti : null;
                         piano.MaxClienti = LicenseDefaults.UsaLimite(ambito, AmbitoLicenza.Crm) ? p.MaxClienti : null;
                         piano.MaxSpazioMB = LicenseDefaults.UsaLimite(ambito, AmbitoLicenza.DocumentManagement) ? p.MaxSpazioMB : null;
+                        // limiti dell'azienda: ogni listino li ha; file e versioni sono del Documentale (§5.2)
+                        piano.MaxDomandeAIMese = p.MaxDomandeAIMese;
+                        piano.EmailNotifiche = p.EmailNotifiche;
+                        piano.MaxTokenRisposta = p.MaxTokenRisposta;
+                        piano.MaxFileMB = LicenseDefaults.UsaLimite(ambito, AmbitoLicenza.DocumentManagement) ? p.MaxFileMB : null;
+                        piano.MaxVersioni = LicenseDefaults.UsaLimite(ambito, AmbitoLicenza.DocumentManagement) ? p.MaxVersioni : null;
                         // il piano Free resta sempre disponibile
                         piano.Attivo = p.Livello == (int)LivelloLicenza.Free || p.Attivo;
                         await _pianoRepository.UpsertAsync(piano);
@@ -294,6 +320,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     var idPiano = p.Id;
                     var attivi = _abbonamentoRepository.FindAll(x => x.IdPiano == idPiano && x.Stato == StatoAbbonamento.Attivo);
                     int? utenti = p.MaxUtenti, clienti = p.MaxClienti, spazio = p.MaxSpazioMB;
+                    int? domandeAI = p.MaxDomandeAIMese, fileMB = p.MaxFileMB, versioni = p.MaxVersioni;
+                    bool email = p.EmailNotifiche;
+                    int? tokenRisposta = p.MaxTokenRisposta;
                     if (utenti == null)
                         await attivi.Where(x => x.MaxUtentiBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxUtentiBloccato, (int?)null));
                     else
@@ -306,6 +335,25 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                         await attivi.Where(x => x.MaxSpazioMBBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxSpazioMBBloccato, (int?)null));
                     else
                         await attivi.Where(x => x.MaxSpazioMBBloccato != null && x.MaxSpazioMBBloccato < spazio).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxSpazioMBBloccato, spazio));
+                    if (domandeAI == null)
+                        await attivi.Where(x => x.MaxDomandeAIMeseBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxDomandeAIMeseBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.MaxDomandeAIMeseBloccato != null && x.MaxDomandeAIMeseBloccato < domandeAI).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxDomandeAIMeseBloccato, domandeAI));
+                    if (fileMB == null)
+                        await attivi.Where(x => x.MaxFileMBBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxFileMBBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.MaxFileMBBloccato != null && x.MaxFileMBBloccato < fileMB).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxFileMBBloccato, fileMB));
+                    if (versioni == null)
+                        await attivi.Where(x => x.MaxVersioniBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxVersioniBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.MaxVersioniBloccato != null && x.MaxVersioniBloccato < versioni).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxVersioniBloccato, versioni));
+                    if (tokenRisposta == null)
+                        await attivi.Where(x => x.MaxTokenRispostaBloccato != null).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxTokenRispostaBloccato, (int?)null));
+                    else
+                        await attivi.Where(x => x.MaxTokenRispostaBloccato != null && x.MaxTokenRispostaBloccato < tokenRisposta).ExecuteUpdateAsync(u => u.SetProperty(x => x.MaxTokenRispostaBloccato, tokenRisposta));
+                    // email di notifica accese sul piano: valgono subito; spente: dal rinnovo
+                    if (email)
+                        await attivi.Where(x => !x.EmailNotificheBloccato).ExecuteUpdateAsync(u => u.SetProperty(x => x.EmailNotificheBloccato, true));
                 }
 
                 var salvato = await _listinoRepository.FindAll(x => x.Id == listino.Id).Include(x => x.DealerNavigation).Include(x => x.Lic_Piano).FirstAsync();
@@ -410,6 +458,14 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 // Presenze -> utenti, CRM -> clienti attivi, Documentale -> spazio occupato (solo per le aziende)
                 bool azienda = soggetto.Tipo == TipoSoggettoLicenza.Company;
                 retVal.UtentiAttivi = azienda ? await _licenseGuard.ActiveUsersAsync(soggetto.Id) : await _licenseGuard.StudioActiveUsersAsync(soggetto.Id);
+                if (azienda)
+                {
+                    // chat AI ed email di notifica: valgono per l'azienda, non per funzione (§5.2)
+                    var aiQuota = await _aiQuotaService.StatusAsync(soggetto.Id);
+                    retVal.DomandeAIMese = aiQuota.Usate;
+                    retVal.LimiteDomandeAI = aiQuota.Limite;
+                    retVal.EmailNotifiche = await _licenseGuard.EmailNotificationsAllowedAsync(soggetto.Id);
+                }
                 foreach (var ambito in LicenseGuard.Funzioni)
                 {
                     var c = azienda ? await _licenseGuard.CoverageAsync(soggetto.Id, ambito, reale: true)
@@ -932,6 +988,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     MaxUtenti = settings.MaxUtenti(l),
                     MaxClienti = settings.MaxClienti(l),
                     MaxSpazioMB = settings.MaxSpazioMB(l),
+                    MaxDomandeAIMese = settings.MaxDomandeAI(l),
+                    EmailNotifiche = settings.EmailNotifiche(l),
+                    MaxTokenRisposta = settings.MaxTokenRisposta(l),
+                    MaxFileMB = settings.MaxFileMB(l),
+                    MaxVersioni = settings.MaxVersioni(l),
                     Attivo = true
                 }).ToList()
             };
@@ -965,6 +1026,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             MaxUtenti = p.MaxUtenti,
             MaxClienti = p.MaxClienti,
             MaxSpazioMB = p.MaxSpazioMB,
+            MaxDomandeAIMese = p.MaxDomandeAIMese,
+            EmailNotifiche = p.EmailNotifiche,
+            MaxTokenRisposta = p.MaxTokenRisposta,
+            MaxFileMB = p.MaxFileMB,
+            MaxVersioni = p.MaxVersioni,
             Attivo = p.Attivo
         };
 
@@ -983,6 +1049,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 MaxUtenti = x.MaxUtentiBloccato,
                 MaxClienti = x.MaxClientiBloccato,
                 MaxSpazioMB = x.MaxSpazioMBBloccato,
+                MaxDomandeAIMese = x.MaxDomandeAIMeseBloccato,
+                EmailNotifiche = x.EmailNotificheBloccato,
+                MaxTokenRisposta = x.MaxTokenRispostaBloccato,
+                MaxFileMB = x.MaxFileMBBloccato,
+                MaxVersioni = x.MaxVersioniBloccato,
                 DataInizio = x.DataInizio,
                 DataScadenza = x.DataScadenza,
                 Stato = (int)x.Stato,
@@ -1006,6 +1077,21 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             MaxSpazioMBFree = s.MaxSpazioMBFree,
             MaxSpazioMBStandard = s.MaxSpazioMBStandard,
             MaxSpazioMBPro = s.MaxSpazioMBPro,
+            MaxDomandeAIFree = s.MaxDomandeAIFree,
+            MaxDomandeAIStandard = s.MaxDomandeAIStandard,
+            MaxDomandeAIPro = s.MaxDomandeAIPro,
+            EmailNotificheFree = s.EmailNotificheFree,
+            EmailNotificheStandard = s.EmailNotificheStandard,
+            EmailNotifichePro = s.EmailNotifichePro,
+            MaxFileMBFree = s.MaxFileMBFree,
+            MaxFileMBStandard = s.MaxFileMBStandard,
+            MaxFileMBPro = s.MaxFileMBPro,
+            MaxVersioniFree = s.MaxVersioniFree,
+            MaxVersioniStandard = s.MaxVersioniStandard,
+            MaxVersioniPro = s.MaxVersioniPro,
+            MaxTokenRispostaFree = s.MaxTokenRispostaFree,
+            MaxTokenRispostaStandard = s.MaxTokenRispostaStandard,
+            MaxTokenRispostaPro = s.MaxTokenRispostaPro,
             GraceGiorni = s.GraceGiorni,
             AvvisoGiorni = s.AvvisoGiorni
         };
