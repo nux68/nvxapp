@@ -202,6 +202,8 @@ export class LicenseSubscriptionModel {
   public disponibileSuCompany: boolean = false;
   public inGrace: boolean = false;
   public inScadenza: boolean = false;
+  /** forzata a Pro dal SuperUser (§5.4): livello e' il piano reale, a tutti gli effetti vale Pro */
+  public forzataPro: boolean = false;
 }
 
 export class LicenseFunctionStatusModel {
@@ -219,6 +221,9 @@ export class LicenseFunctionStatusModel {
   public clientiAttivi: number | null = null;
   public spazioUsatoMB: number | null = null;
   public oltreLimite: boolean = false;
+  /** la copertura e' una licenza forzata a Pro (§5.4): livello e' Pro, livelloReale e' il piano sottoscritto */
+  public forzata: boolean = false;
+  public livelloReale: number | null = null;
 }
 
 export class LicenseOfferModel {
