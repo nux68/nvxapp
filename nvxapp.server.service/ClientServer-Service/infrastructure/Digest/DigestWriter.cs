@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Configuration;
 using nvxapp.server.data.Localization;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using Serilog;
 
 namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Digest
@@ -77,7 +78,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Digest
                 int maxTokens = int.TryParse(_configuration["AI:DigestMaxTokens"], out var t) && t > 0 ? t : 1000;
                 var risposta = await _llmClient.CompleteJsonAsync(SystemPrompt(fatti), Serialize(fatti), Schema, "riepilogo",
                                                                   provider: string.IsNullOrEmpty(provider) ? null : provider,
-                                                                  maxTokens: maxTokens);
+                                                                  maxTokens: maxTokens, idCompany: fatti.IdCompany);
                 var testo = LeggiTesto(risposta);
                 if (string.IsNullOrWhiteSpace(testo))
                 {
@@ -85,6 +86,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Digest
                     return semplice;
                 }
                 return new DigestText { Testo = testo.Trim(), GeneratoConAI = true, ProviderAI = usato };
+            }
+            catch (AiQuotaExceededException)
+            {
+                // limite mensile di domande AI dell'azienda raggiunto: il riepilogo parte lo stesso, con il testo generato dai fatti
+                Log.Information("Riepilogo: limite mensile di domande AI raggiunto, si usa il testo senza AI");
+                return semplice;
             }
             catch (Exception ex)
             {
@@ -183,6 +190,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Digest
     {
         public DateTime Dal { get; set; }
         public DateTime Al { get; set; }
+
+        /// <summary>azienda a cui si addebita la domanda AI (riepilogo dell'azienda; null per lo studio); non si salva nei fatti</summary>
+        [JsonIgnore]
+        public int? IdCompany { get; set; }
 
         /// <summary>azienda (riepilogo dell'azienda) o studio</summary>
         public string Soggetto { get; set; } = string.Empty;

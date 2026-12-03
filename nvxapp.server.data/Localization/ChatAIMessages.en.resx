@@ -424,4 +424,12 @@
     <value>Processing period: {0}.</value>
     <comment>{0} = month and year</comment>
   </data>
+  <data name="AiQuotaReached" xml:space="preserve">
+    <value>You have reached your plan's limit of {0} assistant questions per month. You can try again next month, or upgrade to a higher plan.</value>
+    <comment>{0} = questions per month</comment>
+  </data>
+  <data name="AiQuotaRemaining" xml:space="preserve">
+    <value>Questions left this month: {0}.</value>
+    <comment>{0} = questions left</comment>
+  </data>
 </root>
