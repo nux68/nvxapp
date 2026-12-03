@@ -1,0 +1,19 @@
+.nvx-forcing-nota {
+  display: block;
+  padding: 10px 16px 0;
+}
+
+.nvx-forcing-spinner {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+}
+
+.nvx-forcing-row {
+  border-bottom: 1px solid var(--ion-color-step-100, rgba(128, 128, 128, 0.2));
+  padding-bottom: 8px;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}

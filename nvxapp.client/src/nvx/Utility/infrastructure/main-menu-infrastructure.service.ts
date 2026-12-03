@@ -55,6 +55,8 @@ export class MainMenuInfrastructureService implements iMainMenuService{
       { menuType: MenuType.MenuItem,   zorder: 200, group: 0, title: 'menu.dealers', component: "DealerListPageComponent", url: '/dealerlist', icon: 'list-circle' },
       { menuType: MenuType.MenuItem, zorder: 300, group: 0, title: 'menu.users', component: "UserListPageComponent", url: '/userlist', icon: 'people' },
       { menuType: MenuType.MenuItem, zorder: 400, group: 0, title: 'menu.companyMove', component: "CompanyMovePageComponent", url: '/companymove', icon: 'swap-horizontal' },
+      // forzatura del piano delle licenze (ANALISI_INFRASTRUCTURE_LICENZE.md §5.4), subito sotto "Sposta aziende"
+      { menuType: MenuType.MenuItem, zorder: 450, group: 0, title: 'menu.licenseForcing', component: "LicenseForcingPageComponent", url: '/licenseforcing', icon: 'flash' },
       { menuType: MenuType.MenuItem, zorder: 500, group: 0, title: 'menu.storageSettings', component: "StorageSettingsPageComponent", url: '/storagesettings', icon: 'server' },
       { menuType: MenuType.MenuItem, zorder: 600, group: 0, title: 'menu.companyStorage', component: "CompanyStorageListPageComponent", url: '/companystoragelist', icon: 'pie-chart' },
       // listini delle licenze (ANALISI_INFRASTRUCTURE_LICENZE.md §10), sopra i pagamenti

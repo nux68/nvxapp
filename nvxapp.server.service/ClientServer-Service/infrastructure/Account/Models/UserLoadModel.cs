@@ -76,6 +76,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account.Mode
         public ApplicationType Application { get; set; }
         // 1 Free, 2 Standard, 3 Pro; null = nessuna licenza valida
         public int? Livello { get; set; }
+        // la licenza e' forzata a Pro dal SuperUser (ANALISI_INFRASTRUCTURE_LICENZE.md §5.4): Livello e' gia' Pro
+        public bool Forzata { get; set; }
         // 0 NotSubscribed, 1 Licensed, 2 Grace, 3 Expired
         public int Stato { get; set; }
         // limiti della copertura (null = illimitati): utenti (Presenze), clienti (CRM), spazio in MB (Documentale)
