@@ -1992,6 +1992,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                 {
                     Application = (ApplicationType)(int)ambito,
                     Livello = (int?)c.Livello,
+                    Forzata = c.Forzata,
                     Stato = (int)c.Stato,
                     MaxUtenti = c.MaxUtenti,
                     MaxClienti = c.MaxClienti,
