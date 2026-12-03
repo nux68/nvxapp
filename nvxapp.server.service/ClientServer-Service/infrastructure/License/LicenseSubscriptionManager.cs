@@ -179,6 +179,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 MaxDomandeAIMeseBloccato = piano.MaxDomandeAIMese,
                 EmailNotificheBloccato = piano.EmailNotifiche,
                 MaxTokenRispostaBloccato = piano.MaxTokenRisposta,
+                MaxSediBloccato = piano.MaxSedi,
+                MaxRepartiBloccato = piano.MaxReparti,
+                MaxDipendentiSenzaAccessoBloccato = piano.MaxDipendentiSenzaAccesso,
+                GiorniExportBloccato = piano.GiorniExport,
                 MaxFileMBBloccato = piano.MaxFileMB,
                 MaxVersioniBloccato = piano.MaxVersioni,
                 DisponibileSuCompany = listino.TipoSoggetto == TipoSoggettoLicenza.FinancialAdvisor && listino.DisponibileSuCompany,
@@ -259,6 +263,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 abbonamento.MaxDomandeAIMeseBloccato = piano.MaxDomandeAIMese;
                 abbonamento.EmailNotificheBloccato = piano.EmailNotifiche;
                 abbonamento.MaxTokenRispostaBloccato = piano.MaxTokenRisposta;
+                abbonamento.MaxSediBloccato = piano.MaxSedi;
+                abbonamento.MaxRepartiBloccato = piano.MaxReparti;
+                abbonamento.MaxDipendentiSenzaAccessoBloccato = piano.MaxDipendentiSenzaAccesso;
+                abbonamento.GiorniExportBloccato = piano.GiorniExport;
                 abbonamento.MaxFileMBBloccato = piano.MaxFileMB;
                 abbonamento.MaxVersioniBloccato = piano.MaxVersioni;
                 abbonamento.DescrizionePiano = Etichetta(piano);

@@ -12,7 +12,14 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
         public string? RagioneSociale { get; set; } = string.Empty;
         public string? Mail { get; set; } = string.Empty;
         public string? Pw { get; set; } = string.Empty;
+        // accettazioni separate (BETA64): condizioni d'uso, informativa privacy e DPA. Le versioni sono quelle che il client ha mostrato:
+        // il server le confronta con le sue (LegalDocumentCatalog), non le salva mai da qui e rifiuta la richiesta se non coincidono
         public Boolean AccettaCondizioni { get; set; }
+        public Boolean AccettaInformativa { get; set; }
+        public Boolean AccettaDpa { get; set; }
+        public string? VersioneCondizioni { get; set; }
+        public string? VersioneInformativa { get; set; }
+        public string? VersioneDpa { get; set; }
         // nomi scelti per gli amministratori (vuoti = RagioneSociale + "_PowerAdmin" / "_Admin")
         public string? PowerAdminUserName { get; set; } = string.Empty;
         public string? AdminUserName { get; set; } = string.Empty;
