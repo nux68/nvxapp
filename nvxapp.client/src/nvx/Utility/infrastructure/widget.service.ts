@@ -292,11 +292,20 @@ export class WidgetService {
       }));
   }
 
-  /** pagina in cui l'utente corrente configura la dashboard (la pagina del suo ruolo), null se non puo' */
+  /** pagina in cui l'utente corrente configura la dashboard (la pagina del suo ruolo), null se non puo'.
+   *  Ruoli d'azienda: dashboard dell'azienda; SuperUser, Admin, centri e studi: dashboard personale (senza azienda) */
   public get PaginaConfigurazione(): string | null {
-    if (this.authService.IsCompanyPowerAdmin) return '/companypoweradmin';
-    if (this.authService.IsCompanyAdmin) return '/companyadmin';
-    if (this.authService.IsUser) return '/user';
+    const a = this.authService;
+    if (a.IsCompanyPowerAdmin) return '/companypoweradmin';
+    if (a.IsCompanyAdmin) return '/companyadmin';
+    if (a.IsUser) return '/user';
+    if (a.IsSuperUser) return '/superuser';
+    if (a.IsPowerAdmin) return '/poweradmin';
+    if (a.IsAdmin) return '/admin';
+    if (a.IsDealerPowerAdmin) return '/dealerpoweradmin';
+    if (a.IsDealerAdmin) return '/dealeradmin';
+    if (a.IsFinancialAdvisorPowerAdmin) return '/financialadvisorpoweradmin';
+    if (a.IsFinancialAdvisorAdmin) return '/financialadvisoradmin';
     return null;
   }
 }
