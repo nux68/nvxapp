@@ -1,0 +1,986 @@
+{
+  "about": {
+    "intro": "{servizio} is an online service that helps a small or medium-sized company and its consultant organise their work: attendance, documents, human resources, customers, compliance tasks and company assets, with an assistant that understands requests written or spoken aloud.",
+    "sections": [
+      {
+        "h": "Who is behind it",
+        "p": [
+          "The service is promoted by {promotore}, {indirizzo}. The project started on {dataInizio}.",
+          "Today {servizio} is a free project: there is no commercial activity and no VAT number has been opened. We explain this openly in [Contact and legal notes](/legal/contact)."
+        ]
+      },
+      {
+        "h": "Where we are",
+        "p": [
+          "The service is under development: new features arrive all the time and something may change or not work as it should. This is why the Free plan is offered as is: details in the [Terms of use](/legal/terms) and in [What the Free plan includes](/legal/freePlan)."
+        ]
+      },
+      {
+        "h": "How we work",
+        "ul": [
+          "Plain words: we write what the service does and what it does not do.",
+          "Companies' data stays with the companies: we only use it to run the service.",
+          "We say which external services we use, where data is kept and how it is deleted: see [Sub-processors and external services](/legal/subprocessors) and [Data retention and deletion](/legal/retention).",
+          "We listen: report problems and ideas with the support tickets in the app or by writing to {email}."
+        ]
+      },
+      {
+        "h": "Contact",
+        "p": [
+          "Write to us at {email}. All contact details are in [Contact and legal notes](/legal/contact)."
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "intro": "Here you can find who runs the service and how to contact them.",
+    "sections": [
+      {
+        "h": "Service promoter",
+        "ul": [
+          "Name: {promotore}",
+          "City or address: {indirizzo}",
+          "Email: {email}",
+          "Certified email (PEC): {pec}",
+          "Service name: {servizio}",
+          "Project start: {dataInizio}"
+        ]
+      },
+      {
+        "h": "A free service with no commercial activity",
+        "p": [
+          "Today {servizio} is offered free of charge. We do not sell anything, we do not collect money and we do not issue invoices: there is no commercial activity and no VAT number has been opened.",
+          "For this reason we do not show a VAT number or a business register number. If we ever offered paid services, the company and tax details would be published on this page before asking for any payment."
+        ]
+      },
+      {
+        "h": "Support",
+        "p": [
+          "For problems with the service use the support tickets inside the app. For anything else write to {email}. We reply as soon as we can, with no guaranteed times, because the service is free."
+        ]
+      },
+      {
+        "h": "Applicable law",
+        "p": [
+          "The service is governed by Italian law. For disputes, the court established by law applies. The service is aimed at companies and professionals."
+        ]
+      },
+      {
+        "h": "Privacy",
+        "p": [
+          "For questions about personal data see the [Privacy notice](/legal/privacy)."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "intro": "This notice explains how {promotore} processes the personal data of people who visit the {servizio} website and of people who register, pursuant to articles 13 and 14 of Regulation (EU) 2016/679 (GDPR).",
+    "sections": [
+      {
+        "h": "Who is the controller",
+        "p": [
+          "The data controller is {promotore}, {indirizzo}. Contacts: email {email}, PEC {pec}. For any request about personal data write to the email address above.",
+          "Please note: the data of employees and other people that a company enters in the service is processed by the company, which is the controller. {servizio} processes it only on the company's behalf, as processor: see the [Data processing agreement](/legal/dpa) and [Rights of employees and data subjects](/legal/rights)."
+        ]
+      },
+      {
+        "h": "What data we process",
+        "ul": [
+          "Website visitors: technical connection data (for example IP address, date and time, type of request and browser), which may appear in the server's technical logs.",
+          "People who register: name of the company or firm, user names, email address and password (stored in encrypted form, never in clear).",
+          "People who use the service: account data (user name, email, roles), preferences (for example language and theme) and access data.",
+          "People who write to us or open a support ticket: the data and attachments they send.",
+          "People who use the AI assistant: the texts written or dictated and the answers received (see [How we use artificial intelligence](/legal/ai))."
+        ]
+      },
+      {
+        "h": "Why we process it and on what basis",
+        "p": [
+          "We do not do profiling or marketing, we do not sell data and we do not show advertising."
+        ],
+        "table": {
+          "head": [
+            "Purpose",
+            "Legal basis (GDPR)"
+          ],
+          "rows": [
+            [
+              "Creating and managing the account and providing the service",
+              "Performance of a contract or of pre-contractual steps requested by the person registering (art. 6.1.b)"
+            ],
+            [
+              "Security of the service, abuse prevention, technical logs",
+              "Legitimate interest in protecting the service (art. 6.1.f)"
+            ],
+            [
+              "Support and replies to requests",
+              "Performance of a contract (art. 6.1.b) or legitimate interest in replying (art. 6.1.f)"
+            ],
+            [
+              "Legal obligations, for example requests from authorities",
+              "Legal obligation (art. 6.1.c)"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Providing your data",
+        "p": [
+          "To register we need name, email and password: without them we cannot create the account. Other data is optional or technical."
+        ]
+      },
+      {
+        "h": "How long we keep it",
+        "ul": [
+          "Account and service data: as long as the account or the company exists. On deletion the data is erased: see [Data retention and deletion](/legal/retention).",
+          "Support tickets: as long as the company they refer to exists; they are erased with it.",
+          "Technical logs: for the time needed for security and for running the service. Period: to be defined."
+        ]
+      },
+      {
+        "h": "Who we share data with",
+        "p": [
+          "Data is seen only by those who run the service and by the suppliers who help us run it, appointed as processors: hosting, email sending, AI assistant. The current list is in [Sub-processors and external services](/legal/subprocessors). We do not sell data."
+        ]
+      },
+      {
+        "h": "Transfers outside the European Union",
+        "p": [
+          "The servers that host the data are in the European Union. The exception is the AI assistant: the current provider, DeepSeek, processes the texts it receives on servers outside the EU (China). The safeguards for this transfer are being defined: for this reason we advise you not to write personal data in requests to the assistant, which each user can switch off.",
+          "Other cases involve your browser: OpenStreetMap maps in site-based clock-in and speech recognition (in Chrome the audio is processed by Google). Details in [Sub-processors and external services](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Cookies and browser storage",
+        "p": [
+          "We do not use cookies and there is no banner. What is saved in the browser is explained in [Cookies and browser storage](/legal/cookies)."
+        ]
+      },
+      {
+        "h": "Your rights",
+        "p": [
+          "You can ask us for:"
+        ],
+        "ul": [
+          "access to your data and a copy;",
+          "correction of inaccurate data;",
+          "erasure, in the cases provided by law;",
+          "restriction of processing;",
+          "receiving it in a commonly used format (portability);",
+          "objecting to processing based on legitimate interest."
+        ]
+      },
+      {
+        "p": [
+          "To exercise your rights write to {email}: we reply within one month. You also have the right to lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali, www.garanteprivacy.it)."
+        ]
+      },
+      {
+        "h": "Changes to this notice",
+        "p": [
+          "If this notice changes, we update the version and date at the top of the page."
+        ]
+      }
+    ]
+  },
+  "cookies": {
+    "intro": "We do not use cookies. The site does save some information in your browser (localStorage and IndexedDB) to remember your choices and to make offline work possible. These are technical or preference tools: under the Italian Data Protection Authority's cookie guidelines (2021) they do not require consent, so there is no banner.",
+    "sections": [
+      {
+        "h": "Cookies",
+        "p": [
+          "No cookies, no statistics, no advertising pixels, no third-party fonts or services loaded by the site's pages. The access token stays only in the page's memory and disappears when you close it."
+        ]
+      },
+      {
+        "h": "What is saved in the browser",
+        "p": [
+          "These are the items, all technical or preference-related:"
+        ],
+        "table": {
+          "head": [
+            "Item",
+            "What it is for",
+            "Where"
+          ],
+          "rows": [
+            [
+              "Language",
+              "Remembers the language you chose",
+              "localStorage"
+            ],
+            [
+              "Theme",
+              "Remembers whether you prefer the light or dark theme",
+              "localStorage"
+            ],
+            [
+              "Menu open or closed",
+              "Remembers how you prefer the side menu",
+              "localStorage"
+            ],
+            [
+              "Voice",
+              "Remembers whether you want spoken answers and how to send dictated commands",
+              "localStorage"
+            ],
+            [
+              "Assistant position",
+              "Remembers where you moved the assistant button",
+              "localStorage"
+            ],
+            [
+              "Processing period, CRM activity view, management control parameters",
+              "Remember the last period or filter chosen",
+              "localStorage"
+            ],
+            [
+              "Already signed in",
+              "A marker (no password) that you have already logged in on this browser: it is used to offer you the sign-in page",
+              "localStorage"
+            ],
+            [
+              "Offline work: device code, identity, offline PIN",
+              "Make it possible to open offline work on the device",
+              "localStorage"
+            ],
+            [
+              "Offline work: clock-in queue, kiosk and workstation, attendance data",
+              "Keep the operations made offline until they can be sent",
+              "localStorage and IndexedDB"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Shared devices",
+        "p": [
+          "If you use a shared device, for example a clock-in kiosk, the data for offline work stays on the device until it is sent or deleted. Always use the Sign out function when you finish."
+        ]
+      },
+      {
+        "h": "How to delete it",
+        "p": [
+          "You can delete this data from your browser settings (site data). Preferences will return to their initial values. Note: operations made offline and not yet sent would be lost."
+        ]
+      },
+      {
+        "h": "External services used by your browser",
+        "p": [
+          "Some features make your browser communicate directly with external services (maps, voice). They are not cookies of the site, but you should know: see [Sub-processors and external services](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "If something changes",
+        "p": [
+          "If in the future we added statistics or non-technical services, we would first ask for consent with a banner and update this page."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "intro": "These terms govern the use of {servizio}. By using the service, or by registering a company, you accept them.",
+    "sections": [
+      {
+        "h": "Who offers the service",
+        "p": [
+          "{servizio} is offered by {promotore}, hereinafter «the operator». The service is aimed at companies, firms and professionals."
+        ]
+      },
+      {
+        "h": "Free and «as is»",
+        "ul": [
+          "The Free plan is free of charge: we do not ask for payments or credit cards.",
+          "The service is under development and is provided «as is», with no guarantee of continuity, of absence of errors or of service levels.",
+          "It may be interrupted for maintenance, faults or other reasons.",
+          "We do not promise backups: keep your important data yourself, for example with the exports."
+        ]
+      },
+      {
+        "h": "Free plan limits",
+        "p": [
+          "The Free plan has limits (for example users, document space, questions to the AI assistant). The values in force are in [What the Free plan includes](/legal/freePlan). When you reach a limit, the operation that would exceed it may be refused."
+        ]
+      },
+      {
+        "h": "Data stays with the company",
+        "p": [
+          "The data entered by the company stays with the company. The operator uses it only to run the service, for support and for security: never for advertising, never to sell it, and it does not use it to train artificial intelligence models.",
+          "For the personal data of employees and other people the company is the controller and the operator is the processor: the [Data processing agreement](/legal/dpa) applies."
+        ]
+      },
+      {
+        "h": "Always check the results",
+        "p": [
+          "Calculations (attendance, hours, payroll exports, deadlines) and the AI assistant's answers may contain errors. The company must check them before using them for payroll, legal obligations or decisions. The operator is not liable for errors in data used for payroll or legal obligations, within the limits allowed by law."
+        ]
+      },
+      {
+        "h": "Permitted use",
+        "ul": [
+          "Use the service only for lawful activities and with data you have the right to process.",
+          "Do not try to access other companies' data, to get around the limits or to overload the service.",
+          "Keep your credentials safe: you are responsible for what happens with your account.",
+          "Inform your employees about the use of the service: see the [Employee information notice template](/legal/employeeNotice).",
+          "If you use features that may monitor workers (for example clock-in with location), comply with the rules on remote monitoring."
+        ]
+      },
+      {
+        "h": "Suspension and closure",
+        "p": [
+          "The operator may suspend or close an account in case of misuse, security risks or at the request of authorities, giving notice when possible. You can close your account at any time by writing to {email}. On closure the data is deleted: see [Data retention and deletion](/legal/retention)."
+        ]
+      },
+      {
+        "h": "Changes: 90 days' notice",
+        "p": [
+          "If we change the Free plan unfavourably (limits, features, being free of charge) or these terms, we will tell you at least 90 days in advance and give you time to export your data. Favourable changes, or those required by law or for security, may take effect immediately."
+        ]
+      },
+      {
+        "h": "Liability",
+        "p": [
+          "Within the limits allowed by law, the operator is not liable for indirect damages, loss of profit or loss of data arising from the use of a free service. Liabilities that the law does not allow to be excluded remain unaffected."
+        ]
+      },
+      {
+        "h": "Applicable law and contact",
+        "p": [
+          "Italian law applies. For disputes, the court established by law applies. For any question write to {email}."
+        ]
+      },
+      {
+        "h": "Acceptance",
+        "p": [
+          "You accept these terms, the [Privacy notice](/legal/privacy) and the [Data processing agreement](/legal/dpa) by ticking the box at registration. If the texts change, we update the version and date at the top of the pages and notify you with the notice stated above."
+        ]
+      }
+    ]
+  },
+  "dpa": {
+    "intro": "This agreement is the appointment of {promotore} («processor») by the company that uses {servizio} («controller») pursuant to art. 28 of the GDPR. It governs how {servizio} processes, on the company's behalf, the personal data that the company enters in the service. It is concluded when the company registers and accepts the terms; on request (write to {email}) we provide the version to sign.",
+    "sections": [
+      {
+        "h": "Subject matter and duration",
+        "p": [
+          "The processor provides the online service and processes data on the controller's behalf for as long as the controller uses the service."
+        ]
+      },
+      {
+        "h": "People and data",
+        "ul": [
+          "Data subjects: employees and collaborators of the company, users of the service, customers and contacts of the company, other people whose data the company enters.",
+          "Data: identification and contact data; attendance, working hours and shifts; absences and justifications, which may reveal health data (special categories, art. 9 GDPR); contracts, payslips and documents; training and workplace safety; access data; location, if the company uses clock-in with location.",
+          "Nature and purpose: storing, consulting, processing and displaying data to provide the features of the service chosen by the company."
+        ]
+      },
+      {
+        "h": "Processor's obligations",
+        "ul": [
+          "Processes data only on the controller's documented instructions: this agreement, the use of the service and further instructions sent by email.",
+          "Ensures the confidentiality of those who access the data.",
+          "Adopts appropriate security measures (art. 32 GDPR), described in [Security and data](/legal/security).",
+          "Does not use the data for its own purposes.",
+          "Informs the controller if it believes an instruction infringes the law."
+        ]
+      },
+      {
+        "h": "Sub-processors",
+        "p": [
+          "The controller gives general authorisation for the sub-processors listed in [Sub-processors and external services](/legal/subprocessors). The processor imposes equivalent obligations on them and notifies any addition or replacement at least 30 days in advance, during which the controller may object on legitimate grounds; if no alternative is found, the controller may close the account and have the data deleted."
+        ]
+      },
+      {
+        "h": "Transfers outside the European Union",
+        "p": [
+          "Data is hosted in the European Union. Transfers outside the EU take place only through the declared sub-processors: today the AI assistant, when a user uses it (see [How we use artificial intelligence](/legal/ai)). The safeguards for this transfer (art. 46 GDPR) are being defined; the controller decides whether to allow the use of the assistant with personal data."
+        ]
+      },
+      {
+        "h": "Assistance to the controller",
+        "p": [
+          "The processor helps the controller, as far as it is responsible for, to reply to data subjects' requests, to ensure security, to handle breaches and to carry out impact assessments (arts. 32-36 GDPR). Data subjects' requests it receives are forwarded without delay to the controller, without replying in its place."
+        ]
+      },
+      {
+        "h": "Data breaches",
+        "p": [
+          "The processor informs the controller without undue delay and in any case within 48 hours of becoming aware of it, with the information available, so that the controller can assess notification to the supervisory authority within 72 hours (art. 33 GDPR)."
+        ]
+      },
+      {
+        "h": "Deletion at the end of the relationship",
+        "p": [
+          "On closure of the company or account, or at the controller's request, the processor deletes the data: see [Data retention and deletion](/legal/retention). If the controller asks before deletion, the processor helps it obtain the data in a commonly used format. Any legal retention obligations remain."
+        ]
+      },
+      {
+        "h": "Audits",
+        "p": [
+          "The processor provides the information needed to demonstrate compliance with this agreement and allows reasonable audits, agreed in advance and without compromising the security of other users of the service."
+        ]
+      },
+      {
+        "h": "Controller's obligations",
+        "ul": [
+          "Has a legal basis for the data it enters and informs data subjects: see the [Employee information notice template](/legal/employeeNotice).",
+          "Decides who can access the service and with which role.",
+          "Enters only necessary data.",
+          "Complies with the rules on remote monitoring of workers if it uses features such as clock-in with location."
+        ]
+      },
+      {
+        "h": "Contact",
+        "p": [
+          "For questions about this agreement: email {email}, PEC {pec}."
+        ]
+      }
+    ]
+  },
+  "subprocessors": {
+    "intro": "These are the suppliers that process data to run {servizio} and the external services your browser contacts directly. If the list changes, we update the version and date and notify it with the notice provided by the [Data processing agreement](/legal/dpa).",
+    "sections": [
+      {
+        "h": "Suppliers that process data on our behalf (sub-processors)",
+        "table": {
+          "head": [
+            "Supplier",
+            "Service",
+            "Data processed",
+            "Country",
+            "Safeguards"
+          ],
+          "rows": [
+            [
+              "Hosting (VPS): supplier to be defined",
+              "Servers and database where the service's data is kept",
+              "All the service's data",
+              "European Union",
+              "Servers in the EU; agreement with the supplier to be defined"
+            ],
+            [
+              "Brevo",
+              "Sending account emails: registration confirmation, invitations, password recovery (and notifications, if provided by the plan)",
+              "Email address and message text",
+              "France (EU)",
+              "Supplier based in the EU; the supplier's data processing agreement"
+            ],
+            [
+              "DeepSeek",
+              "AI assistant: interprets written or dictated texts and turns them into answers, searches or actions",
+              "Text of requests and conversation context; for some features, texts or documents provided by the user",
+              "China (outside the EU)",
+              "No adequacy decision by the European Commission; safeguards being defined. The assistant can be switched off"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "External services used by your browser",
+        "p": [
+          "They do not process data on our behalf: your browser contacts them directly when you use certain features."
+        ],
+        "table": {
+          "head": [
+            "Service",
+            "When",
+            "What it receives",
+            "Run by"
+          ],
+          "rows": [
+            [
+              "OpenStreetMap: maps (tile.openstreetmap.org) and address lookup from coordinates (Nominatim)",
+              "Only in the site-based clock-in page, when you use it",
+              "Your IP address and the position (coordinates) of the requested map",
+              "OpenStreetMap Foundation (United Kingdom)"
+            ],
+            [
+              "Browser speech recognition",
+              "When you give voice commands or use the voice chat",
+              "The audio, processed by the browser's maker: in Chrome on Google's servers",
+              "The browser's maker (Google for Chrome)"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "What we do not use",
+        "p": [
+          "We do not use third-party statistics, advertising or font services, nor external scripts, in the site's pages.",
+          "The Free plan does not need any payment service.",
+          "If we use a supplier for external backups, we will add it to this list."
+        ]
+      }
+    ]
+  },
+  "ai": {
+    "intro": "In {servizio} artificial intelligence (AI) is a helper: it understands what you write or say aloud and turns it into a search, an answer or an action in the app. Here we explain how it works, with which data and with which limits. It is also the transparency information required by European AI regulation.",
+    "sections": [
+      {
+        "h": "What it is for",
+        "ul": [
+          "Interpreting written or dictated texts (chat and voice commands) and turning them into searches, answers or actions in the app. Actions that change data ask for confirmation before being carried out.",
+          "Where available: writing the text of some summaries from the app's data, proposing replies to support tickets based on support documents, reading files or photos to extract data (for example to import employees) and interpreting payroll export formats."
+        ]
+      },
+      {
+        "h": "What it does not do",
+        "p": [
+          "AI does not make decisions about employees in place of people: every action starts from a person's request, those that change data ask for confirmation and decisions remain with whoever uses the service."
+        ]
+      },
+      {
+        "h": "What data goes to the provider",
+        "ul": [
+          "The text you write or dictate and the context of the current conversation, exactly as you wrote it (for example the name of an employee you mention).",
+          "The list of commands your role can use.",
+          "For features that read files, photos or documents: the content of that file, photo or document.",
+          "For summaries: the summary data of the app on which the text is based.",
+          "Passwords and access tokens are never sent."
+        ]
+      },
+      {
+        "p": [
+          "Avoid writing unnecessary personal data in requests, in particular health data."
+        ]
+      },
+      {
+        "h": "Provider and country",
+        "p": [
+          "Today the provider is DeepSeek: texts are processed on servers outside the European Union (China). The safeguards for the transfer are being defined. The operator may change provider: in that case we update this page and the [list of sub-processors](/legal/subprocessors) with the notice provided."
+        ]
+      },
+      {
+        "h": "Model training",
+        "p": [
+          "The operator does not use the company's data to train models. We have not yet definitively verified the provider's terms on the use of the texts received (for example to improve its models): until we do, we do not guarantee it. For this reason it is better not to write personal data in requests."
+        ]
+      },
+      {
+        "h": "You can switch it off",
+        "p": [
+          "Each user can switch off chat and voice from the «Chat and voice» preferences. The other features that use AI are those described above and start only when you use them: if you do not want some content to go to the provider, do not use them or write to us."
+        ]
+      },
+      {
+        "h": "Monthly question limit",
+        "p": [
+          "Each company has a maximum number of questions to the AI assistant per month. Free plan limit: {domandeAI}. Each request sent to the provider counts as one question. When the limit is reached the AI stops; the rest of the service keeps working."
+        ]
+      },
+      {
+        "h": "Check the answers",
+        "p": [
+          "AI can make mistakes: misunderstand a name or a date, or give an inaccurate answer. Always check the summary before confirming and verify the results before using them for payroll or legal obligations."
+        ]
+      },
+      {
+        "h": "Voice",
+        "p": [
+          "Voice commands and voice chat use your browser's speech recognition. In Chrome the audio is processed on Google's servers; with other browsers it depends on the maker. The operator does not receive the audio: it receives only the recognised text, which goes to the AI provider like any other text. If you do not want to use voice, type instead or switch it off in the preferences."
+        ]
+      },
+      {
+        "h": "Questions or requests",
+        "p": [
+          "Write to {email}. See also [Sub-processors and external services](/legal/subprocessors) and the [Privacy notice](/legal/privacy)."
+        ]
+      }
+    ]
+  },
+  "retention": {
+    "intro": "What happens to your data and how long it stays.",
+    "sections": [
+      {
+        "h": "While you use the service",
+        "p": [
+          "Data stays in the service as long as the company exists. We do not delete data on our own initiative to push you to change."
+        ]
+      },
+      {
+        "h": "If the company is deleted",
+        "p": [
+          "When a company is deleted its data is erased physically and permanently, not just hidden. The following are deleted:"
+        ],
+        "ul": [
+          "the data of all the company's modules;",
+          "users linked only to that company;",
+          "support tickets originated by the company, with history and attachments;",
+          "the support documents and settings and the other settings of the company."
+        ]
+      },
+      {
+        "h": "If you cancel a licence",
+        "p": [
+          "Cancelling the licence of a feature (the Cancel button in Licence management, which asks for confirmation) also immediately and permanently deletes that feature's data, if it is not covered by another licence."
+        ]
+      },
+      {
+        "h": "How to ask",
+        "p": [
+          "Today deletion is carried out by the operator: write to {email} from the address of a company administrator. Before carrying it out we check with you what will be deleted. Deletion is immediate and cannot be undone.",
+          "A function to delete the company yourself from the app settings does not exist yet."
+        ]
+      },
+      {
+        "h": "Before deleting",
+        "p": [
+          "Export what you need: after deletion the data cannot be recovered and the service does not promise backups. Many pages of the app have an export; the complete export of all data in a single step is being verified: if you need it, write to us."
+        ]
+      },
+      {
+        "h": "What remains after deletion",
+        "p": [
+          "A technical deletion record remains: type of item deleted, name, date, who carried it out and number of records deleted, without the content of the data. It serves to show that the deletion took place.",
+          "The operator's internal backups, if any, may still contain the data for a limited period. Period: to be defined."
+        ]
+      },
+      {
+        "h": "Users",
+        "p": [
+          "If a user is removed from a company, the link is removed; if the user has no other links, their account is also deleted."
+        ]
+      },
+      {
+        "h": "Technical logs",
+        "p": [
+          "The server's technical logs are kept for the time needed for security and operation. Period: to be defined."
+        ]
+      },
+      {
+        "h": "Contact",
+        "p": [
+          "For requests about data: {email}. See also [Rights of employees and data subjects](/legal/rights)."
+        ]
+      }
+    ]
+  },
+  "rights": {
+    "intro": "The data of employees and other people that a company enters in {servizio} belongs to the company: it is the data controller. {servizio} processes it on its behalf, as processor.",
+    "sections": [
+      {
+        "h": "If you are an employee or another data subject",
+        "p": [
+          "To access your data, correct it, delete it, restrict its use, receive it in a commonly used format or object to processing (arts. 15-22 GDPR) contact your company: the notice it gave you says whom to write to.",
+          "If you write to us, we forward the request to the company, because we cannot decide in its place."
+        ]
+      },
+      {
+        "h": "How {servizio} helps the company reply",
+        "ul": [
+          "The app's pages make it possible to consult, export and correct data.",
+          "Deletion is described in [Data retention and deletion](/legal/retention).",
+          "The operator forwards the requests received and cooperates with the company, as provided by the [Data processing agreement](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Health data and other special categories",
+        "p": [
+          "Some data, for example sick leave, may reveal health information. It is processed by the company under employment rules and access is limited by role."
+        ]
+      },
+      {
+        "h": "Complaints",
+        "p": [
+          "You have the right to lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali, www.garanteprivacy.it)."
+        ]
+      },
+      {
+        "h": "If you visit the site or register",
+        "p": [
+          "The rights regarding the data of people who visit the site or register are described in the [Privacy notice](/legal/privacy)."
+        ]
+      }
+    ]
+  },
+  "employeeNotice": {
+    "intro": "A starting text that the company can adapt and hand to its employees. It must be completed with the company's details (the parts in square brackets) and checked by your own consultant or DPO: it is not a substitute for legal advice.",
+    "sections": [
+      {
+        "h": "Information on the processing of employees' personal data (art. 13 GDPR)",
+        "p": [
+          "Data controller: [company name], [address], [contact email or PEC], [data protection officer, if any]."
+        ]
+      },
+      {
+        "h": "The tool we use",
+        "p": [
+          "The company uses the online service {servizio} to [say what is managed: attendance and working hours, documents, human resources, ...]. {servizio}, run by {promotore}, processes the data on the company's behalf as processor."
+        ]
+      },
+      {
+        "h": "What data we process",
+        "ul": [
+          "identification and contact data;",
+          "attendance, working hours, shifts, leave and holidays;",
+          "justifications and absences (also for illness, limited to what is needed);",
+          "contracts, payslips and documents of the employment relationship;",
+          "training and workplace safety;",
+          "access data for the service;",
+          "[only if clock-in with location is used: the location at the time of clocking in]."
+        ]
+      },
+      {
+        "h": "Why and on what basis",
+        "p": [
+          "We do not ask for consent for attendance: in an employment relationship it would not be freely given."
+        ],
+        "table": {
+          "head": [
+            "Purpose",
+            "Legal basis"
+          ],
+          "rows": [
+            [
+              "Managing the employment relationship, attendance, payroll",
+              "Performance of a contract (art. 6.1.b GDPR)"
+            ],
+            [
+              "Legal obligations (social security, tax, workplace safety)",
+              "Legal obligation (art. 6.1.c)"
+            ],
+            [
+              "Health data needed for the employment relationship",
+              "Obligations in employment law (art. 9.2.b)"
+            ],
+            [
+              "IT security",
+              "Legitimate interest (art. 6.1.f)"
+            ]
+          ]
+        }
+      },
+      {
+        "h": "Remote monitoring (art. 4 of the Italian Workers' Statute)",
+        "p": [
+          "[Complete only if features that may lead to remote monitoring are used, for example clock-in with location.]",
+          "Before using them, check with your consultant whether a trade union agreement (RSU or RSA) or authorisation from the Labour Inspectorate is needed, as provided by art. 4 of Law 300/1970: tools that only record access and attendance are treated differently by law, but detecting location requires a specific check.",
+          "Workers must be given adequate information on how the tools are used and on the monitoring. Text to adapt: «The company detects the location at the time of clocking in only for [purpose], in the following way [describe]. The data is used for [purpose] and kept for [duration]»."
+        ]
+      },
+      {
+        "h": "Who we share data with",
+        "p": [
+          "[Payroll consultant and other professionals], public bodies where provided by law and the service provider, as processor. The service's sub-processors are listed in [Sub-processors and external services](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Transfers outside the European Union",
+        "p": [
+          "[If the company uses the AI assistant: the texts sent to the assistant are processed by a provider outside the EU; consider whether to use it with employees' data.] See [How we use artificial intelligence](/legal/ai)."
+        ]
+      },
+      {
+        "h": "How long we keep the data",
+        "p": [
+          "[State the times: for example for the duration of the employment relationship and for the legal terms that follow.]"
+        ]
+      },
+      {
+        "h": "Your rights",
+        "p": [
+          "You can ask for access to the data, correction, deletion in the cases provided, restriction, portability and object to processing based on legitimate interest, by writing to [company contact]. You can lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali, www.garanteprivacy.it)."
+        ]
+      },
+      {
+        "h": "Acknowledgement",
+        "p": [
+          "The employee declares to have received this notice on [date]. Signature: [____]. Acknowledgement is not consent."
+        ]
+      }
+    ]
+  },
+  "security": {
+    "intro": "We explain in plain words how we protect data, saying only what is true today.",
+    "sections": [
+      {
+        "h": "Where the data is",
+        "p": [
+          "On the servers (VPS) of the hosting provider, located in the European Union. The provider is indicated in [Sub-processors and external services](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "Who can see what",
+        "p": [
+          "Each person signs in with their own credentials. Roles (for example administrator and user) decide what can be seen and done: pages and operations not allowed to a role are blocked by the server, not just hidden."
+        ]
+      },
+      {
+        "h": "Separate companies",
+        "p": [
+          "Each company's data is kept separate from other companies' data, in a dedicated area of the database. A company's users do not see other companies' data."
+        ]
+      },
+      {
+        "h": "Connections and passwords",
+        "p": [
+          "The site is designed to be used over an encrypted connection (HTTPS) and redirects unencrypted requests. Passwords are not stored in clear."
+        ]
+      },
+      {
+        "h": "AI assistant and external assistants",
+        "p": [
+          "The assistant's chat requires a login. Access by external AI assistants (for example Claude) to the company's data stays off until a company administrator switches it on."
+        ]
+      },
+      {
+        "h": "The operator's technical access",
+        "p": [
+          "The operator may have technical access to data for support and maintenance, only when needed and in compliance with the [Data processing agreement](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "What we do not promise",
+        "p": [
+          "The service is under development and free: we do not promise daily backups or guaranteed availability. Keep copies of your important data."
+        ]
+      },
+      {
+        "h": "In case of a data breach",
+        "p": [
+          "If a personal data breach occurs we notify the companies concerned without delay; they are the controllers and must assess notification to the authority within 72 hours: see the [Data processing agreement](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Reports",
+        "p": [
+          "If you find a security problem write to {email} and give us time to fix it before making it public."
+        ]
+      }
+    ]
+  },
+  "freePlan": {
+    "intro": "The Free plan is free of charge and has no expiry, with clear limits. The numbers below are read from the service: they are always the ones in force.",
+    "sections": [
+      {
+        "h": "What is included",
+        "ul": [
+          "All the features of the modules available in the service: the list is on the [Features](/features) page.",
+          "For all modules: in-app notifications, deadlines calendar, AI assistant within the limit, use from computer, tablet and smartphone.",
+          "Support with the app's tickets, with no guaranteed times."
+        ]
+      },
+      {
+        "h": "Limits",
+        "p": [
+          "These limits apply to each company:"
+        ],
+        "block": "limits"
+      },
+      {
+        "h": "When you reach a limit",
+        "p": [
+          "The operation that would exceed the limit may be refused: free up space, reduce users or write to us to work out how to proceed. Data already entered is not deleted."
+        ]
+      },
+      {
+        "h": "What is not included",
+        "ul": [
+          "Guaranteed support response times.",
+          "Promised backups and guaranteed availability of the service.",
+          "Notification emails, except as shown in the limits table."
+        ]
+      },
+      {
+        "h": "Our promise on notice",
+        "p": [
+          "The Free plan stays free. If anything changed in the future (limits, features, being free of charge) we will tell you at least 90 days in advance, and your data can always be exported. See also the [Terms of use](/legal/terms)."
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "intro": "Short answers to the most frequent questions. For details, follow the links.",
+    "sections": [
+      {
+        "h": "How much does it cost?",
+        "p": [
+          "The Free plan is free of charge: no payment and no credit card. Today there is no commercial activity: see [Contact and legal notes](/legal/contact)."
+        ]
+      },
+      {
+        "h": "Are there limits?",
+        "p": [
+          "Yes: for example users, document space and questions to the AI assistant. The values in force are in [What the Free plan includes](/legal/freePlan)."
+        ]
+      },
+      {
+        "h": "Whose is the data I enter?",
+        "p": [
+          "It stays with the company. For personal data the company is the controller and {servizio} is the processor: see the [Data processing agreement](/legal/dpa)."
+        ]
+      },
+      {
+        "h": "Where is the data kept?",
+        "p": [
+          "On servers in the European Union. The exception is the AI assistant, whose provider processes the texts outside the EU: see [Sub-processors and external services](/legal/subprocessors)."
+        ]
+      },
+      {
+        "h": "How do you use artificial intelligence? Can I switch it off?",
+        "p": [
+          "AI is used to interpret what you write or say and turn it into searches, answers or actions in the app, and it does not decide about employees. Each user can switch it off from the «Chat and voice» preferences. Details in [How we use artificial intelligence](/legal/ai)."
+        ]
+      },
+      {
+        "h": "Can I export my data?",
+        "p": [
+          "Many pages of the app have an export. The complete export of all the company's data in a single step is being verified: if you need it, write to us at {email}."
+        ]
+      },
+      {
+        "h": "How do I delete my data?",
+        "p": [
+          "Write to {email} from the address of a company administrator: deletion is physical and permanent. See [Data retention and deletion](/legal/retention)."
+        ]
+      },
+      {
+        "h": "Do I have to inform my employees?",
+        "p": [
+          "Yes. The company, as controller, must give them a notice: you can find a starting text in the [Employee information notice template](/legal/employeeNotice)."
+        ]
+      },
+      {
+        "h": "Do you use cookies?",
+        "p": [
+          "No: we do not use cookies and there is no banner. See [Cookies and browser storage](/legal/cookies)."
+        ]
+      },
+      {
+        "h": "How do I get support?",
+        "p": [
+          "With the support tickets inside the app, or by writing to {email}. There are no guaranteed response times."
+        ]
+      },
+      {
+        "h": "Can the service change or close?",
+        "p": [
+          "It is under development and may change. For changes unfavourable to the Free plan or to the terms we give at least 90 days' notice: see the [Terms of use](/legal/terms)."
+        ]
+      }
+    ]
+  },
+  "accessibility": {
+    "intro": "We want {servizio} to be usable by everyone, and anyone who finds an obstacle to be able to tell us easily.",
+    "sections": [
+      {
+        "h": "Our commitment",
+        "p": [
+          "Making the site and the app accessible is one of our goals. We have not yet carried out a formal accessibility check: some parts may not be fully accessible."
+        ]
+      },
+      {
+        "h": "Accessibility statement",
+        "p": [
+          "We are checking whether a formal accessibility statement is due for a small free service like this (European Accessibility Act, EU Directive 2019/882, which provides exemptions for micro-enterprises). Until the check is complete, we still say how to report problems."
+        ]
+      },
+      {
+        "h": "How to report a problem",
+        "p": [
+          "Write to {email} saying the page, what you wanted to do, the device, the browser and any assistive tools you use. We reply as soon as we can. You can also open a ticket from the app."
+        ]
+      }
+    ]
+  }
+}

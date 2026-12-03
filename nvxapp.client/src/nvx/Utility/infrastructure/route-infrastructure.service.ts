@@ -34,6 +34,10 @@ export class RouteInfrastructureService {
       { path: '', redirectTo: paginaIngresso, pathMatch: 'full' },
       // 'home' e le altre pagine pubbliche sono dello showcase (ShowcaseService); dopo il login si parte dalla dashboard
       { path: 'dashboard', loadChildren: () => import('../../pages/infrastructure/dashboard-page/dashboard-page.module').then(m => m.DashboardPageModule), canActivate: [authenticatedGuard] },
+      // pagine legali e informative pubbliche (privacy, cookie, condizioni, DPA, sub-responsabili, AI, ...): visibili con e senza login
+      // (non sono dello showcase: niente guardia che porta alla dashboard). Elenco e versioni: legal-documents.ts
+      { path: 'legal', loadChildren: () => import('../../pages/infrastructure/legal-page/legal-page.module').then(m => m.LegalPageModule) },
+      { path: 'legal/:page', loadChildren: () => import('../../pages/infrastructure/legal-page/legal-page.module').then(m => m.LegalPageModule) },
       { path: 'login', loadChildren: () => import('../../pages/infrastructure/login-page/login-page.module').then(m => m.LoginPageModule) },
       { path: 'logout', loadChildren: () => import('../../pages/infrastructure/logout-page/logout-page.module').then(m => m.LogoutPageModule) },
       { path: 'userimpersonate', loadChildren: () => import('../../pages/infrastructure/user-impersonate-page/user-impersonate-page.module').then(m => m.UserImpersonatePageModule), canActivate: [RoleGuard4UserImpersonate] },

@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { GenericRequest } from '../../ModelsBase/generic-request';
 import { GenericResult } from '../../ModelsBase/generic-result';
 import {
-  LicenseAutoRenewPutInModel, LicenseAutoRenewPutOutModel, LicenseCancelInModel, LicenseCancelOutModel, LicenseCatalogDeleteInModel, LicenseCatalogDeleteOutModel,
+  FreePlanLimitsGetInModel, FreePlanLimitsGetOutModel, LicenseAutoRenewPutInModel, LicenseAutoRenewPutOutModel, LicenseCancelInModel, LicenseCancelOutModel, LicenseCatalogDeleteInModel, LicenseCatalogDeleteOutModel,
   LicenseCatalogGetInModel, LicenseCatalogGetOutModel, LicenseCatalogListInModel, LicenseCatalogListOutModel,
   LicenseCatalogPutInModel, LicenseCatalogPutOutModel, LicensePaymentConfirmInModel, LicensePaymentConfirmOutModel, LicensePublicPriceListInModel, LicensePublicPriceListOutModel, LicenseRenewInModel, LicenseRenewOutModel,
   LicenseSettingsGetInModel, LicenseSettingsGetOutModel, LicenseSettingsPutInModel, LicenseSettingsPutOutModel,
@@ -32,6 +32,8 @@ export class LicenseService {
   LicenseCatalogDelete(model: GenericRequest<LicenseCatalogDeleteInModel>) { return this.post<LicenseCatalogDeleteInModel, LicenseCatalogDeleteOutModel>('LicenseCatalogDelete', model); }
   // pagina prezzi dello showcase, senza login
   LicensePublicPriceList(model: GenericRequest<LicensePublicPriceListInModel>) { return this.post<LicensePublicPriceListInModel, LicensePublicPriceListOutModel>('LicensePublicPriceList', model); }
+  // limiti del piano Free per le pagine legali, senza login
+  FreePlanLimitsGet(model: GenericRequest<FreePlanLimitsGetInModel>) { return this.post<FreePlanLimitsGetInModel, FreePlanLimitsGetOutModel>('FreePlanLimitsGet', model); }
   LicenseStatusGet(model: GenericRequest<LicenseStatusGetInModel>) { return this.post<LicenseStatusGetInModel, LicenseStatusGetOutModel>('LicenseStatusGet', model); }
   LicenseSubscribe(model: GenericRequest<LicenseSubscribeInModel>) { return this.post<LicenseSubscribeInModel, LicenseSubscribeOutModel>('LicenseSubscribe', model); }
   LicenseRenew(model: GenericRequest<LicenseRenewInModel>) { return this.post<LicenseRenewInModel, LicenseRenewOutModel>('LicenseRenew', model); }
