@@ -98,7 +98,7 @@
   "menu": {
     "richiedeLicenza": "Disponibile con il piano {{livello}}",
     "superUser": "SuperUser",
-    "superUserPage": "SuperUser Page",
+    "superUserPage": "Configurazione di base",
     "dealers": "Centri",
     "users": "Utenti",
     "companyMove": "Sposta azienda",
@@ -171,6 +171,7 @@
       "home": "Home",
       "features": "Funzionalità",
       "pricing": "Prezzi",
+      "plans": "Piani",
       "about": "Chi siamo",
       "contact": "Contatti",
       "reservedArea": "Area riservata",
@@ -251,6 +252,24 @@
           "title": "Su ogni dispositivo",
           "text": "Interfaccia unica per computer, tablet e smartphone, con tema chiaro e scuro."
         }
+      }
+    },
+    "soloFree": {
+      "registrati": "Registrati",
+      "vediPiani": "Vedi i piani",
+      "titoloPiani": "Piani",
+      "sottotitoloRegistrazione": "Crea l’account della tua azienda con il piano Free e inizia subito a usare la piattaforma.",
+      "vantaggi": {
+        "pianoFree": "Piano Free gratuito",
+        "attiva": "Attiva in un minuto",
+        "ruoli": "Utenti con ruoli e permessi per ogni azienda"
+      },
+      "pricing": {
+        "sottotitolo": "Il piano Free, gratuito e senza vincoli.",
+        "nota": "Puoi disdire in qualsiasi momento.",
+        "carta": { "domanda": "Serve una carta di credito per iniziare?", "risposta": "No: il piano Free è gratuito." },
+        "utenti": { "domanda": "Posso aggiungere utenti in seguito?", "risposta": "Sì, in qualsiasi momento, entro i limiti del piano Free." },
+        "dati": { "domanda": "Dove sono conservati i miei dati?", "risposta": "Separati per ogni azienda, sui server della piattaforma." }
       }
     },
     "pricing": {
@@ -789,6 +808,15 @@
       "defaultOwnDocuments": "solo documentazione del nodo",
       "infoParentDocuments": "\"Usa la documentazione dei livelli superiori\": l'assistente usa anche i documenti dei livelli sopra (e del SuperUser) pubblicati per i livelli sotto; spento, usa solo quelli del nodo."
     },
+    "superUser": {
+      "title": "Configurazione di base",
+      "info": "Piani delle licenze",
+      "plansMode": "Come mostrare i piani",
+      "plansModeAll": "Tutti i piani (Free, Standard, Pro)",
+      "plansModeFree": "Solo Free",
+      "plansModeNote": "Con \"Solo Free\" Standard e Pro non si mostrano nel sito, nella registrazione e nella sottoscrizione, non si possono sottoscrivere e il rinnovo automatico non si propone; nelle pagine pubbliche \"Prova gratis\" diventa \"Registrati\" e \"Prezzi\" diventa \"Piani\". Le licenze già sottoscritte non cambiano.",
+      "saved": "Configurazione salvata."
+    },
     "storageSettings": {
       "title": "Impostazioni dello spazio documenti",
       "info": "Valori predefiniti",
@@ -1029,6 +1057,7 @@
       "coveredCompaniesNote": "Le licenze dello studio coprono tutte le sue aziende, anche quelle create dopo la sottoscrizione.",
       "ownHigherPlan": "Ha un piano proprio superiore per: {{funzioni}}",
       "payments": "Pagamenti",
+      "paymentsFreeOnly": "Storico licenze",
       "period": "dal {{dal}} al {{al}}",
       "inGrace": "in tolleranza",
       "expiring": "in scadenza",
@@ -1052,6 +1081,8 @@
       "copyFailed": "Copia non riuscita: seleziona il testo a mano",
       "heading": "Scegli il piano per {{funzione}}",
       "subheading": "Prezzi al mese. Puoi cambiare piano quando vuoi.",
+      "nothingToSubscribe": "Non ci sono altri piani da sottoscrivere: hai già il piano disponibile.",
+      "subheadingFreeOnly": "Per ora è disponibile il piano Free.",
       "saveUpTo": "risparmi fino al {{pct}}%",
       "recommended": "Consigliato",
       "current": "Piano attuale",

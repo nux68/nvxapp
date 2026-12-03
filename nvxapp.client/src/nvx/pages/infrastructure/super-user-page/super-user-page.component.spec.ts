@@ -1,8 +1,16 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonContent, provideIonicAngular } from '@ionic/angular';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { provideIonicAngular } from '@ionic/angular';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { SuperUserPageComponent } from './super-user-page.component';
+import { PlansMode } from '../../../ClientServer-Service/Infrastructure/BaseConfiguration/Models/base-configuration-model';
 
+// Configurazione di base del SuperUser: pagina con un solo form (modalita' piani), Conferma e Annulla standard
 describe('SuperUserPageComponent', () => {
   let component: SuperUserPageComponent;
   let fixture: ComponentFixture<SuperUserPageComponent>;
@@ -10,8 +18,15 @@ describe('SuperUserPageComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SuperUserPageComponent ],
-      providers: [provideIonicAngular()],
-      imports: [IonContent]
+      imports: [ReactiveFormsModule],
+      providers: [
+        provideIonicAngular(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: TranslocoService, useValue: { translate: (k: string) => k } }
+      ],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SuperUserPageComponent);
@@ -21,5 +36,9 @@ describe('SuperUserPageComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('parte da "Tutti i piani"', () => {
+    expect(component._editForm.get('plansMode')?.value).toBe(PlansMode.AllPlans);
   });
 });
