@@ -232,6 +232,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         // nella grace (scaduta da poco: vale ancora)
         public bool InGrace { get; set; }
         public bool InScadenza { get; set; }
+        // la licenza e' forzata a Pro dal SuperUser (§5.4): Livello resta il piano reale, a tutti gli effetti vale Pro
+        public bool ForzataPro { get; set; }
     }
 
     public class LicenseFunctionStatusModel
@@ -252,6 +254,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public long? SpazioUsatoMB { get; set; }
         // uso oltre il limite della funzione
         public bool OltreLimite { get; set; }
+        // la copertura e' una licenza forzata a Pro (§5.4): Livello e' Pro, LivelloReale e' il piano sottoscritto
+        public bool Forzata { get; set; }
+        public int? LivelloReale { get; set; }
     }
 
     public class LicenseOfferModel
