@@ -8,7 +8,8 @@ import { AuthService } from '../infrastructure/auth.service';
  Festivita' del calendario dell'azienda (Par_Festivita) per evidenziarle nei calendari delle presenze
  (cartellino dell'utente, dell'amministratore e calendario HR): stesse regole del server
  (GestionePresenzeFestivita.IsFestivita): data ricorrente (giorno e mese), data singola, Pasquetta.
- Le festivita' si leggono una volta e restano in memoria finche' non cambia il token (login, "lavora come").
+ Le festivita' si leggono una volta e restano in memoria finche' non cambiano utente o azienda (login, "lavora come"):
+ il token si rinnova a ogni risposta del server, quindi si confrontano utente e azienda scritti nel token, non il token.
 */
 @Injectable({
   providedIn: 'root'
@@ -18,13 +19,13 @@ export class FestivitaCalendarioService {
   private festivita: Par_FestivitaModel[] = [];
   private caricate = false;
   private inCaricamento = false;
-  private tokenCaricato: string | null = null;
+  private chiaveCaricata: string | null = null;
 
   constructor(private parFestivitaService: ParFestivitaService,
               private authService: AuthService) {
     this.authService.Token$.subscribe(token => {
-      // altra persona o altra azienda: si rileggono
-      if (token !== this.tokenCaricato) {
+      // altra persona o altra azienda (o uscita): si rileggono
+      if (FestivitaCalendarioService.Chiave(token) !== this.chiaveCaricata) {
         this.caricate = false;
         this.festivita = [];
       }
@@ -38,17 +39,29 @@ export class FestivitaCalendarioService {
       return;
     }
     this.inCaricamento = true;
-    const token = this.authService.Token;
+    const chiave = FestivitaCalendarioService.Chiave(this.authService.Token);
     this.parFestivitaService.GetAll(new GenericRequest<Par_Festivita_GetAllInModel>(Par_Festivita_GetAllInModel)).subscribe({
       next: res => {
         this.festivita = res.success && res.data ? res.data.par_Festivita ?? [] : [];
         this.caricate = true;
-        this.tokenCaricato = token;
+        this.chiaveCaricata = chiave;
         this.inCaricamento = false;
         dopo?.();
       },
       error: () => { this.inCaricamento = false; }
     });
+  }
+
+  /** utente e azienda del token (JWT: claim "sub" e "company"); null senza token */
+  private static Chiave(token: string | null): string | null {
+    if (!token) return null;
+    try {
+      const parte = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const dati = JSON.parse(atob(parte + '='.repeat((4 - parte.length % 4) % 4)));
+      return `${dati.sub ?? ''}|${dati.company ?? ''}`;
+    } catch {
+      return token;
+    }
   }
 
   /** il giorno e' festivo per il calendario dell'azienda */
