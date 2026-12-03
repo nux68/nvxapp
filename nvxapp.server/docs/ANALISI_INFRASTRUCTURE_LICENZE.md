@@ -282,6 +282,34 @@ Standard e Pro sono proposte iniziali: sono parametri.
 
 **Pagine**: Impostazioni licenze (SuperUser) con i predefiniti per livello; modifica del piano di listino con i nuovi limiti (file e versioni solo per Documentale e Cumulativo); Gestione licenze mostra domande AI del mese ed email di notifica dell'azienda.
 
+### 5.3 Configurazione di base e modalità piani (03/12/2026)
+
+L'app parte con il solo piano Free (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter, BETA50 e BETA51), ma Standard e Pro restano nel codice. Un campo del SuperUser decide come si mostrano i piani; la scelta non cancella nulla e si può invertire in qualsiasi momento.
+
+**Dati**: tabella `public."BaseConfiguration"` (entità `BaseConfiguration`, `Entities/Public/BaseConfiguration.cs`), **una sola riga** (`Id = 1`: la crea la migration `AddBaseConfiguration` e un vincolo di tabella impedisce altre righe). Ogni nuova configurazione del SuperUser sarà una nuova **colonna tipizzata** con un valore predefinito che lascia il comportamento com'è. Non si usa `AppSetting` (chiave/valore testuale dei parametri tecnici). Prima colonna: `PlansMode` (enum `PlansMode`: `AllPlans = 0` predefinito, `FreeOnly = 1`). Accesso solo con `IBaseConfigurationRepository` (`GetAsync`, `GetPlansModeAsync`, `SetPlansModeAsync`); senza riga vale `AllPlans`.
+
+**API** (`BaseConfigurationController`, servizio `BaseConfigurationService`, modelli in `Infrastructure/BaseConfiguration/Models`, mapper AutoMapper `BaseConfigurationMapper`):
+- `BaseConfigurationGet` e `BaseConfigurationPut`: solo SuperUser (controllo nel servizio dal ruolo del token, mai dal client; messaggio `BaseConfigurationNotAllowed`); il valore deve essere un `PlansMode` definito.
+- `PlansModeGet`: **anonimo**, sola lettura, restituisce solo il numero della modalità (nessun altro campo della configurazione). Lo usano la vetrina, la registrazione e, dopo il login, le pagine delle licenze.
+
+**Controlli sul server** (non basta nascondere nel client): con `FreeOnly`
+- `LicenseSubscriptionManager.SubscribeAsync` (unico punto di sottoscrizione, vale anche per la manutenzione e per chi chiama il servizio) rifiuta un piano non Free con `PlansFreeOnly` e ignora il rinnovo automatico richiesto;
+- `LicenseService.LicenseAutoRenewPut` rifiuta l'attivazione del rinnovo automatico (spegnerlo si può sempre);
+- le licenze già sottoscritte, il loro rinnovo e la disdetta non cambiano; l'elenco pubblico dei listini (`LicensePublicPriceList`) resta com'è: i piani li nasconde il client.
+
+**Client**: `BaseConfigurationService` (root) legge la modalità senza login alla prima iniezione e la espone come signal (`freeOnly()`, `loaded()`, `whenLoaded()`); finché la lettura non arriva, o se fallisce, vale "Tutti i piani". `ShowcaseService.FreeOnly` e `TitoloVoce` la rendono disponibile alle pagine pubbliche e alle voci di menu.
+
+| Pagina | Con "Solo Free" |
+|---|---|
+| Configurazione di base (`/superuser`, SuperUser) | campo "Come mostrare i piani"; un solo Conferma e un solo Annulla (`BasePageConfirmCancelComponent`): la pagina era un segnaposto con un solo oggetto da modificare, quindi segue lo standard delle pagine di modifica; nuovi campi della configurazione = nuovi controlli nello stesso form, salvati insieme |
+| Sottoscrivi licenza | solo i piani Free, senza "risparmi fino al…" e senza rinnovo automatico |
+| Gestione licenze | senza il rinnovo automatico; la sezione dei pagamenti diventa "Storico licenze" con solo data e nome della licenza |
+| Home e Funzionalità (vetrina) | "Prova gratis" diventa "Registrati"; "Vedi i prezzi" diventa "Vedi i piani"; nella sezione dell'integrazione AI scompare la frase sui piani Pro |
+| Prezzi (vetrina) | titolo e voce di menu (e piè di pagina) "Piani"; solo il piano Free, a tutta riga; senza "risparmi fino al…" e senza "Compreso in tutti i piani" |
+| Registrazione | senza "30 giorni gratis" e "nessuna carta di credito"; vantaggi veri per il Free (`showcase.soloFree.vantaggi`, ridefinibili dal ramo con `register.vantaggiSoloFree`) |
+
+I testi di "Solo Free" stanno in `assets/i18n/infrastructure` (`showcase.soloFree`, `showcase.menu.plans`, `pages.superUser`, `pages.licenseSubscribe.subheadingFreeOnly`, `pages.licenseManagement.paymentsFreeOnly`); le pagine sono le stesse in tutti i rami, quindi non servono modifiche ai testi dei rami (nota AllFunction_Dev: opzionale `register.vantaggiSoloFree` con "Tutti e sei gli applicativi").
+
 ---
 
 ## 6. Sottoscrizione e rinnovo (punto 6)
@@ -700,6 +728,17 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Opzione email disabilitata nelle preferenze di notifica per i piani senza email
 - [x] Parametro `MaxTokenRisposta` (Free 800, Standard 2000, Pro illimitata) per livello, su piano e abbonamento, applicato come `max_tokens` nella chat e in `ILlmClient`
 - [ ] (rami dei moduli) verificare che importazione dipendenti ed export paghe con AI conteggino l'azienda (token del job)
+
+### Configurazione di base e modalità piani (§5.3, 03/12/2026)
+- [x] Tabella `BaseConfiguration` (una riga, colonne tipizzate, predefinito "Tutti i piani"), migration `AddBaseConfiguration`, repository
+- [x] Servizio, controller e modelli: lettura e modifica solo SuperUser, lettura anonima della sola modalità piani
+- [x] Server: con "Solo Free" sottoscrizione non Free rifiutata, rinnovo automatico non impostabile
+- [x] Pagina SuperUser (`/superuser`) con il campo, un solo Conferma e un solo Annulla (it, en)
+- [x] Sottoscrivi licenza e Gestione licenze con "Solo Free"
+- [x] Vetrina (Home, Funzionalità, Prezzi, menu e piè di pagina) e Registrazione con "Solo Free"
+- [x] Manuale it ed en; build server e client (exit code 0) e `has-pending-model-changes` Public (nessuna modifica pendente)
+- [ ] Prova in esecuzione nel browser (le due modalità, SuperUser che cambia e pagine pubbliche che seguono) e prova della migration su un database con dati
+- [ ] (AllFunction_Dev, opzionale) `register.vantaggiSoloFree` con "Tutti e sei gli applicativi"
 
 ### Disdetta di una licenza (§15.8)
 - [x] `LicenseSubscriptionManager.CancelAsync`: stato `Annullato`, rinnovo automatico spento
