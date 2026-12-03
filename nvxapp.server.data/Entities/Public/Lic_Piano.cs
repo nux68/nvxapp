@@ -12,6 +12,9 @@ namespace nvxapp.server.data.Entities.Public
           alla chat AI al mese, null = illimitate) ed EmailNotifiche (false = le notifiche non partono via email)
         - limiti del Documentale (§5.2), solo per il Documentale e il Cumulativo: MaxFileMB (dimensione massima di un file) e
           MaxVersioni (versioni massime per documento), null = illimitati
+        - altri limiti dell'azienda (§5.2, offerta Free), ogni listino li ha: MaxSedi, MaxReparti, MaxDipendentiSenzaAccesso (dipendenti in
+          anagrafica senza utente collegato), null = illimitati; GiorniExport = dopo quanti giorni si cancellano i file degli export
+          generati (null = non si cancellano in automatico per questo piano)
     */
     public class Lic_Piano : BaseEntity
     {
@@ -49,6 +52,14 @@ namespace nvxapp.server.data.Entities.Public
 
         // lunghezza massima delle risposte AI in token, per ogni chiamata al fornitore (null = predefinito del fornitore)
         public int? MaxTokenRisposta { get; set; }
+
+        public int? MaxSedi { get; set; }
+
+        public int? MaxReparti { get; set; }
+
+        public int? MaxDipendentiSenzaAccesso { get; set; }
+
+        public int? GiorniExport { get; set; }
 
         public bool Attivo { get; set; } = true;
     }

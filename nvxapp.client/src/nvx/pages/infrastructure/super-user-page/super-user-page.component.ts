@@ -27,6 +27,9 @@ import {
 export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseConfigurationModel> {
 
   public readonly PlansMode = PlansMode;
+  // misurati dal server (sola lettura)
+  public diskUsedPercent: number | null = null;
+  public diskAlertActive = false;
 
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
@@ -48,12 +51,21 @@ export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseC
       promoterAddress: ['', [Validators.maxLength(300)]],
       projectStartDate: [''],
       serviceName: ['', [Validators.maxLength(100)]],
+      // protezioni del gestore (BETA53): iscrizioni chiuse e soglia di avviso del disco (%)
+      freeSignupsClosed: [false],
+      diskAlertThresholdPercent: [80, [Validators.required, Validators.min(1), Validators.max(99)]],
     });
   }
 
   LoadData = (): Observable<BaseConfigurationModel | null> =>
     this.baseConfigurationService.BaseConfigurationGet(new GenericRequest<BaseConfigurationGetInModel>(BaseConfigurationGetInModel)).pipe(
-      map(res => res.data?.configuration ? this.perForm(res.data.configuration) : null),
+      map(res => {
+        if (!res.data?.configuration)
+          return null;
+        this.diskUsedPercent = res.data.configuration.diskUsedPercent;
+        this.diskAlertActive = res.data.configuration.diskAlertActive;
+        return this.perForm(res.data.configuration);
+      }),
       catchError((error) => {
         console.error('Errore durante la chiamata API:', error);
         return of(null);
@@ -69,13 +81,19 @@ export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseC
       pecEmail: this.testo(editModel.pecEmail),
       promoterAddress: this.testo(editModel.promoterAddress),
       projectStartDate: this.testo(editModel.projectStartDate),
-      serviceName: this.testo(editModel.serviceName)
+      serviceName: this.testo(editModel.serviceName),
+      freeSignupsClosed: !!editModel.freeSignupsClosed,
+      diskAlertThresholdPercent: Number(editModel.diskAlertThresholdPercent),
+      diskUsedPercent: null,
+      diskAlertActive: false
     };
     return this.baseConfigurationService.BaseConfigurationPut(request).pipe(
       map(res => {
         // la modalita' vale subito anche sulle altre pagine, senza ricaricare l'app
-        if (res.success && res.data)
+        if (res.success && res.data) {
           this.baseConfigurationService.apply(res.data.configuration.plansMode);
+          this.baseConfigurationService.applySignupsClosed(res.data.configuration.freeSignupsClosed);
+        }
         return res.success;
       }),
       catchError((error) => {
@@ -84,6 +102,11 @@ export class SuperUserPageComponent extends BasePageConfirmCancelComponent<BaseC
       })
     );
   };
+
+  public get diskText(): string {
+    return this.diskUsedPercent == null ? this.transloco.translate('pages.superUser.diskUnknown')
+                                        : this.transloco.translate('pages.superUser.diskUsed', { percent: this.diskUsedPercent });
+  }
 
   // i campi vuoti del form viaggiano come null; la data come "aaaa-mm-gg"
   private testo(valore: string | null | undefined): string | null {

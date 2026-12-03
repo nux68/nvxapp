@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { LegalService } from './legal.service';
 import { BaseConfigurationService } from '../../ClientServer-Service/Infrastructure/BaseConfiguration/base-configuration.service';
 import { LicenseService } from '../../ClientServer-Service/Infrastructure/License/license.service';
+import { LegalAcceptanceService } from '../../ClientServer-Service/Infrastructure/Legal/legal-acceptance.service';
 import { LanguageService } from './language.service';
 import { LEGAL_DOCUMENTS, legalUpdated, legalUrl, legalVersion, LEGAL_UPDATED, LEGAL_VERSION } from './legal-documents';
 
@@ -17,6 +18,7 @@ describe('LegalService', () => {
         { provide: HttpBackend, useValue: { handle: () => { throw new Error('non usato'); } } },
         { provide: BaseConfigurationService, useValue: {} },
         { provide: LicenseService, useValue: {} },
+        { provide: LegalAcceptanceService, useValue: { versionOf: () => null, loadVersions: () => {} } },
         { provide: LanguageService, useValue: { current: 'it', locale: 'it' } },
         { provide: TranslocoService, useValue: { translate: (k: string) => k } }
       ]
