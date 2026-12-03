@@ -481,14 +481,32 @@ namespace nvxapp.server.data.Migrations.Public
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<string>("ContactEmail")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("CreationDate")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<string>("PecEmail")
+                        .HasColumnType("text");
+
                     b.Property<int>("PlansMode")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ProjectStartDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("PromoterAddress")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PromoterName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ServiceName")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

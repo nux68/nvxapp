@@ -7,7 +7,8 @@ using nvxapp.server.service.ClientServer_Service.ModelsBase;
 namespace nvxapp.server.Controllers.Infrastructure
 {
     // Configurazione di base dell'installazione: lettura e modifica solo SuperUser (controllo nel servizio);
-    // PlansModeGet e' anonimo (vetrina e registrazione) e restituisce solo la modalita' piani.
+    // PlansModeGet e' anonimo (vetrina e registrazione) e restituisce solo la modalita' piani;
+    // PublicInfoGet e' anonimo (pagine legali) e restituisce solo i dati pubblici del promotore.
     [ApiController]
     [Route("api/[controller]")]
     public class BaseConfigurationController : NvxControllerBase
@@ -30,5 +31,9 @@ namespace nvxapp.server.Controllers.Infrastructure
         [AllowAnonymous, HttpPost, Route("PlansModeGet")]
         public async Task<GenericResult<PlansModeGetOutModel>> PlansModeGet(GenericRequest<PlansModeGetInModel> inModel)
             => await _service.PlansModeGet(inModel, false);
+
+        [AllowAnonymous, HttpPost, Route("PublicInfoGet")]
+        public async Task<GenericResult<PublicInfoGetOutModel>> PublicInfoGet(GenericRequest<PublicInfoGetInModel> inModel)
+            => await _service.PublicInfoGet(inModel, false);
     }
 }

@@ -6,12 +6,13 @@ import { GenericRequest } from '../../ModelsBase/generic-request';
 import { GenericResult } from '../../ModelsBase/generic-result';
 import {
   BaseConfigurationGetInModel, BaseConfigurationGetOutModel, BaseConfigurationPutInModel, BaseConfigurationPutOutModel,
-  PlansMode, PlansModeGetInModel, PlansModeGetOutModel
+  PlansMode, PlansModeGetInModel, PlansModeGetOutModel, PublicInfoGetInModel, PublicInfoGetOutModel
 } from './Models/base-configuration-model';
 
 /*
  Configurazione di base dell'installazione (ANALISI_INFRASTRUCTURE_LICENZE.md, "Configurazione di base e modalita' piani").
  - BaseConfigurationGet/Put: solo SuperUser (pagina SuperUser)
+ - PublicInfoGet: dati pubblici del promotore, letti senza login dalle pagine legali (LegalService)
  - plansMode / freeOnly: modalita' piani letta senza login (PlansModeGet) una volta sola, alla prima iniezione del servizio;
    le pagine che cambiano con "Solo Free" (vetrina, registrazione, licenze) leggono freeOnly() nei template.
    Finche' la lettura non e' arrivata, o se fallisce, vale "Tutti i piani" (nulla cambia).
@@ -71,4 +72,6 @@ export class BaseConfigurationService {
   BaseConfigurationPut(model: GenericRequest<BaseConfigurationPutInModel>) { return this.post<BaseConfigurationPutInModel, BaseConfigurationPutOutModel>('BaseConfigurationPut', model); }
   // anonimo
   PlansModeGet(model: GenericRequest<PlansModeGetInModel>) { return this.post<PlansModeGetInModel, PlansModeGetOutModel>('PlansModeGet', model); }
+  // anonimo: dati pubblici del promotore (pagine legali)
+  PublicInfoGet(model: GenericRequest<PublicInfoGetInModel>) { return this.post<PublicInfoGetInModel, PublicInfoGetOutModel>('PublicInfoGet', model); }
 }
