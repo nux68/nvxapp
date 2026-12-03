@@ -20,6 +20,30 @@
           </ion-select>
         </ion-item>
         <ion-note class="nvx-nota-disabled">{{ 'pages.superUser.plansModeNote' | transloco }}</ion-note>
+
+        <!-- dati del promotore: compaiono nelle pagine legali pubbliche (chi siamo, contatti, privacy, condizioni, DPA) -->
+        <ion-item class="nvx-item-4-title">
+          <ion-label>{{ 'pages.superUser.promoterInfo' | transloco }}</ion-label>
+        </ion-item>
+        <ion-note class="nvx-nota-disabled">{{ 'pages.superUser.promoterNote' | transloco }}</ion-note>
+        <ion-item>
+          <ion-input formControlName="promoterName" [label]="'pages.superUser.promoterName' | transloco" labelPlacement="floating" [maxlength]="200"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input formControlName="serviceName" [label]="'pages.superUser.serviceName' | transloco" labelPlacement="floating" [maxlength]="100"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input formControlName="contactEmail" type="email" [label]="'pages.superUser.contactEmail' | transloco" labelPlacement="floating" [maxlength]="200"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input formControlName="pecEmail" type="email" [label]="'pages.superUser.pecEmail' | transloco" labelPlacement="floating" [maxlength]="200"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input formControlName="promoterAddress" [label]="'pages.superUser.promoterAddress' | transloco" labelPlacement="floating" [maxlength]="300"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input formControlName="projectStartDate" type="date" [label]="'pages.superUser.projectStartDate' | transloco" labelPlacement="stacked"></ion-input>
+        </ion-item>
       </form>
 
       <br />
