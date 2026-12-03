@@ -18,6 +18,10 @@ namespace nvxapp.server.data.Entities.Public
           vuoti = le pagine mostrano "in corso di definizione", mai dati inventati:
             PromoterName (nome del promotore/titolare), ContactEmail, PecEmail, PromoterAddress (citta'/indirizzo),
             ProjectStartDate (data di inizio del progetto), ServiceName (nome del servizio; vuoto = nome del sito)
+        - protezioni del gestore (offerta Free, ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter, BETA53):
+            FreeSignupsClosed (true = le nuove iscrizioni dal sito sono chiuse: la registrazione le rifiuta lato server e la pagina lo dice),
+            DiskAlertThresholdPercent (percentuale di disco occupato oltre la quale si avvisa il SuperUser; predefinito 80),
+            DiskAlertActive (stato interno del controllo periodico del disco: avviso gia' mandato per il superamento in corso; non si modifica a mano)
     */
     public class BaseConfiguration : BaseEntity
     {
@@ -29,6 +33,10 @@ namespace nvxapp.server.data.Entities.Public
         public const int PromoterAddressMaxLength = 300;
         public const int ServiceNameMaxLength = 100;
 
+        public const int DiskAlertThresholdDefault = 80;
+        public const int DiskAlertThresholdMin = 1;
+        public const int DiskAlertThresholdMax = 99;
+
         public PlansMode PlansMode { get; set; } = PlansMode.AllPlans;
 
         public string? PromoterName { get; set; }
@@ -37,5 +45,11 @@ namespace nvxapp.server.data.Entities.Public
         public string? PromoterAddress { get; set; }
         public DateTime? ProjectStartDate { get; set; }
         public string? ServiceName { get; set; }
+
+        public bool FreeSignupsClosed { get; set; }
+
+        public int DiskAlertThresholdPercent { get; set; } = DiskAlertThresholdDefault;
+
+        public bool DiskAlertActive { get; set; }
     }
 }

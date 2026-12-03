@@ -17,6 +17,12 @@ export class BaseConfigurationModel {
   /** data di inizio del progetto (ISO) */
   public projectStartDate: string | null = null;
   public serviceName: string | null = null;
+  // protezioni del gestore (BETA53): iscrizioni chiuse e soglia (%) di disco occupato oltre la quale si avvisa il SuperUser
+  public freeSignupsClosed: boolean = false;
+  public diskAlertThresholdPercent: number = 80;
+  // sola lettura (misurati dal server, mai salvati dal client): disco occupato in % (null = non misurabile) e avviso gia' mandato
+  public diskUsedPercent: number | null = null;
+  public diskAlertActive: boolean = false;
 }
 
 export class BaseConfigurationGetInModel { }
@@ -35,6 +41,12 @@ export class BaseConfigurationPutOutModel extends ModelResult {
 export class PlansModeGetInModel { }
 export class PlansModeGetOutModel extends ModelResult {
   public plansMode: number = PlansMode.AllPlans;
+}
+
+// lettura anonima (registrazione): solo se le nuove iscrizioni sono chiuse
+export class SignupStatusGetInModel { }
+export class SignupStatusGetOutModel extends ModelResult {
+  public closed: boolean = false;
 }
 
 // lettura anonima (pagine legali): solo i dati pubblici del promotore

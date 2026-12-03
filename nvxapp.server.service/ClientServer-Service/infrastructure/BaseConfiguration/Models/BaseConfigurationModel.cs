@@ -17,6 +17,13 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
         public string? PromoterAddress { get; set; }
         public DateTime? ProjectStartDate { get; set; }
         public string? ServiceName { get; set; }
+        // protezioni del gestore (BETA53): iscrizioni chiuse e soglia (%) di disco occupato oltre la quale si avvisa il SuperUser
+        public bool FreeSignupsClosed { get; set; }
+        public int DiskAlertThresholdPercent { get; set; } = 80;
+        // sola lettura (misurati al momento della richiesta, mai salvati dal client): disco occupato in % sul volume piu' pieno tra file ed export
+        // (null = non misurabile) e avviso gia' mandato per il superamento in corso
+        public int? DiskUsedPercent { get; set; }
+        public bool DiskAlertActive { get; set; }
     }
 
     public class BaseConfigurationGetInModel { }
@@ -42,6 +49,14 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
     public class PlansModeGetOutModel : ModelResult
     {
         public int PlansMode { get; set; }
+    }
+
+    // lettura anonima (registrazione): SOLO se le nuove iscrizioni sono chiuse
+    public class SignupStatusGetInModel { }
+
+    public class SignupStatusGetOutModel : ModelResult
+    {
+        public bool Closed { get; set; }
     }
 
     // lettura anonima per le pagine legali: SOLO i dati pubblici del promotore (mai la modalita' piani ne' altro della configurazione)
