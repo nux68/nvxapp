@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Http;
+using nvxapp.server.Base;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Models;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.Helpers;
 using System.Net;
 
@@ -18,20 +21,60 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
      Facoltativi: provider diverso da AI:UseLLM per una funzione (es. l'export usa AI:ExportLLM, se impostato),
      maxTokens (lunghezza massima della risposta; senza, decide il provider) e AI:TimeoutSeconds (attesa
      massima di ogni richiesta; senza, 100 secondi): oltre si ha LlmTimeoutException.
+     Limiti del piano (ANALISI_INFRASTRUCTURE_LICENZE.md §5.2): ogni richiesta conta una domanda nel limite mensile dell'azienda
+     (stessa quota della chat, IAiQuotaService) e la risposta e' lunga al massimo MaxTokenRisposta del piano. L'azienda e' idCompany,
+     se chi chiama la passa (job senza utente), altrimenti quella dell'utente della richiesta o del job (token di background).
+     Senza azienda (centro, studio, SuperUser) non c'e' limite. Al limite raggiunto: AiQuotaExceededException (messaggio per l'utente),
+     senza chiamare il fornitore; se la chiamata fallisce la domanda si restituisce.
     */
     public class LlmClient : ILlmClient
     {
         private readonly IWebApiService _webApiService;
         private readonly IConfiguration _configuration;
+        private readonly IAiQuotaService _aiQuotaService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public LlmClient(IWebApiService webApiService, IConfiguration configuration)
+        public LlmClient(IWebApiService webApiService, IConfiguration configuration, IAiQuotaService aiQuotaService, IHttpContextAccessor httpContextAccessor)
         {
             _webApiService = webApiService;
             _configuration = configuration;
+            _aiQuotaService = aiQuotaService;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<string> CompleteJsonAsync(string systemPrompt, string userMessage, object schema, string schemaName, LlmImage? image = null,
-                                                    string? provider = null, int? maxTokens = null)
+                                                    string? provider = null, int? maxTokens = null, int? idCompany = null)
+        {
+            int company = idCompany ?? CompanyDellaRichiesta();
+            if (company <= 0)
+                return await CompleteCoreAsync(systemPrompt, userMessage, schema, schemaName, image, provider, maxTokens);
+
+            var ticket = await _aiQuotaService.TryConsumeAsync(company);
+            if (!ticket.Consumata)
+                throw new AiQuotaExceededException(ChatAIMessages.Get("AiQuotaReached", ticket.Limite));
+            try
+            {
+                return await CompleteCoreAsync(systemPrompt, userMessage, schema, schemaName, image, provider,
+                                               AiQuotaService.TokenEffettivi(maxTokens, ticket.MaxTokenRisposta));
+            }
+            catch
+            {
+                await _aiQuotaService.ReleaseAsync(company, ticket);
+                throw;
+            }
+        }
+
+        // azienda dell'utente della richiesta (claim "company") o del job in background; 0 = nessuna
+        private int CompanyDellaRichiesta()
+        {
+            var claim = _httpContextAccessor.HttpContext?.User?.FindFirst("company")?.Value;
+            if (!int.TryParse(claim, out var id) || id <= 0)
+                int.TryParse(ServiceBase.BackgroundCompany, out id);
+            return id > 0 ? id : 0;
+        }
+
+        private async Task<string> CompleteCoreAsync(string systemPrompt, string userMessage, object schema, string schemaName, LlmImage? image,
+                                                     string? provider, int? maxTokens)
         {
             // provider indicato da chi chiama > VisionLLM (solo con immagine) > UseLLM
             var useLLM = !string.IsNullOrWhiteSpace(provider) ? provider.Trim() : Config("UseLLM");
@@ -211,7 +254,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
         /// <paramref name="provider"/>: provider da usare al posto di AI:UseLLM (es. AI_groq); <paramref name="maxTokens"/>:
         /// lunghezza massima della risposta.
         /// </summary>
+        /// <paramref name="idCompany"/>: azienda a cui si addebita la domanda (job senza utente); senza, quella della richiesta o del job.
         Task<string> CompleteJsonAsync(string systemPrompt, string userMessage, object schema, string schemaName, LlmImage? image = null,
-                                       string? provider = null, int? maxTokens = null);
+                                       string? provider = null, int? maxTokens = null, int? idCompany = null);
     }
 }
