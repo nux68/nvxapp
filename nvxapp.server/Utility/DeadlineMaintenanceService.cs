@@ -1,4 +1,5 @@
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Deadline;
+using nvxapp.server.service.Helpers;
 using Serilog;
 
 namespace nvxapp.server.Utility
@@ -32,17 +33,20 @@ namespace nvxapp.server.Utility
                 bool primoGiro = _ultimoGiorno == null;
                 if (primoGiro || (_ultimoGiorno < adesso.Date && adesso.Hour >= 6))
                 {
+                    var inizioJob = DateTime.Now;
                     try
                     {
                         using var scope = _scopeFactory.CreateScope();
                         int avvisi = await scope.ServiceProvider.GetRequiredService<IDeadlineReminder>().SendRemindersAsync(adesso.Date);
                         Log.Information("Scadenzario: {Avvisi} promemoria inviati", avvisi);
                         _ultimoGiorno = adesso.Date;
+                        MonitorQueue.Job("DeadlineReminder", inizioJob, true, avvisi);
                     }
                     catch (OperationCanceledException) { return; }
                     catch (Exception ex)
                     {
                         Log.Error(ex, "Promemoria dello scadenzario non riuscito");
+                        MonitorQueue.Job("DeadlineReminder", inizioJob, false, null, ex.Message);
                         _ultimoGiorno ??= DateTime.MinValue;
                     }
                 }
