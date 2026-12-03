@@ -98,7 +98,7 @@
   "menu": {
     "richiedeLicenza": "Available with the {{livello}} plan",
     "superUser": "SuperUser",
-    "superUserPage": "SuperUser Page",
+    "superUserPage": "Basic configuration",
     "dealers": "Dealers",
     "users": "Users",
     "companyMove": "Move company",
@@ -171,6 +171,7 @@
       "home": "Home",
       "features": "Features",
       "pricing": "Pricing",
+      "plans": "Plans",
       "about": "About us",
       "contact": "Contact",
       "reservedArea": "Members area",
@@ -251,6 +252,24 @@
           "title": "On every device",
           "text": "One interface for computers, tablets and smartphones, with light and dark themes."
         }
+      }
+    },
+    "soloFree": {
+      "registrati": "Sign up",
+      "vediPiani": "See the plans",
+      "titoloPiani": "Plans",
+      "sottotitoloRegistrazione": "Create your company account with the Free plan and start using the platform right away.",
+      "vantaggi": {
+        "pianoFree": "Free plan at no cost",
+        "attiva": "Ready in one minute",
+        "ruoli": "Users with roles and permissions for each company"
+      },
+      "pricing": {
+        "sottotitolo": "The Free plan, at no cost and with no strings attached.",
+        "nota": "You can cancel at any time.",
+        "carta": { "domanda": "Do I need a credit card to start?", "risposta": "No: the Free plan is free." },
+        "utenti": { "domanda": "Can I add users later?", "risposta": "Yes, at any time, within the limits of the Free plan." },
+        "dati": { "domanda": "Where is my data stored?", "risposta": "Kept separate for each company, on the platform’s servers." }
       }
     },
     "pricing": {
@@ -789,6 +808,15 @@
       "defaultOwnDocuments": "node documentation only",
       "infoParentDocuments": "\"Use the documentation of the upper levels\": the assistant also uses the documents of the upper levels (and of the SuperUser) published for the lower levels; off, it uses only the node's own documents."
     },
+    "superUser": {
+      "title": "Basic configuration",
+      "info": "Licence plans",
+      "plansMode": "How to show the plans",
+      "plansModeAll": "All plans (Free, Standard, Pro)",
+      "plansModeFree": "Free only",
+      "plansModeNote": "With \"Free only\" Standard and Pro are not shown on the site, in the registration and in the subscription, they cannot be subscribed and automatic renewal is not offered; on the public pages \"Try for free\" becomes \"Sign up\" and \"Pricing\" becomes \"Plans\". Licences already subscribed do not change.",
+      "saved": "Configuration saved."
+    },
     "storageSettings": {
       "title": "Document storage settings",
       "info": "Default values",
@@ -1029,6 +1057,7 @@
       "coveredCompaniesNote": "The firm's licences cover all its companies, including those created after the subscription.",
       "ownHigherPlan": "Has its own higher plan for: {{funzioni}}",
       "payments": "Payments",
+      "paymentsFreeOnly": "Licence history",
       "period": "from {{dal}} to {{al}}",
       "inGrace": "in grace period",
       "expiring": "expiring",
@@ -1052,6 +1081,8 @@
       "copyFailed": "Copy failed: select the text manually",
       "heading": "Choose your plan for {{funzione}}",
       "subheading": "Monthly prices. You can change plan at any time.",
+      "nothingToSubscribe": "There are no other plans to subscribe to: you already have the available plan.",
+      "subheadingFreeOnly": "Only the Free plan is available for now.",
       "saveUpTo": "save up to {{pct}}%",
       "recommended": "Recommended",
       "current": "Current plan",
