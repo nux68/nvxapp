@@ -3,6 +3,7 @@ import { AccountService } from '../../ClientServer-Service/Infrastructure/Accoun
 import { BehaviorSubject, Observable } from 'rxjs';
 import { RolesModel } from '../../ClientServer-Service/Infrastructure/Account/Models/user-roles-model';
 import { ApplicationType, LivelloLicenza, UserLicenseModel } from '../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
+import { LegalPendingMode, LegalPendingModel } from '../../ClientServer-Service/Infrastructure/Legal/Models/legal-acceptance-model';
 
 @Injectable({
   providedIn: 'root'
@@ -67,6 +68,23 @@ export class AuthService {
 
   public setLicense(license: UserLicenseModel | null | undefined): void {
     this.licenseSubject.next(license ?? null);
+  }
+
+  // documenti legali che l'utente deve ancora accettare o di cui deve prendere visione prima di usare l'app (BETA64, BETA65).
+  // Da UserLoad; vuoto per chi non ha obblighi e durante l'impersonificazione. Lo applica legalAcceptanceGuard (solo aiuto all'interfaccia).
+  private legalPendingSubject = new BehaviorSubject<LegalPendingModel | null>(null);
+
+  public get LegalPending(): LegalPendingModel | null {
+    const pending = this.legalPendingSubject.getValue();
+    return pending && pending.mode !== LegalPendingMode.None && pending.documents.length > 0 ? pending : null;
+  }
+
+  public get LegalPending$(): Observable<LegalPendingModel | null> {
+    return this.legalPendingSubject.asObservable();
+  }
+
+  public setLegalPending(pending: LegalPendingModel | null | undefined): void {
+    this.legalPendingSubject.next(pending ?? null);
   }
 
   /** Livello di licenza della funzione; null = nessuna licenza valida. Funzioni non soggette a licenza (Common, Moke): Pro. */
@@ -271,6 +289,7 @@ export class AuthService {
     this.setActiveApplications([]);
     this.setMenuRestrictions([]);
     this.setLicense(null);
+    this.setLegalPending(null);
   }
 
 }

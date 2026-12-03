@@ -18,6 +18,7 @@ using nvxapp.server.service.ClientServer_Service.Infrastructure.FinancialAdvisor
 using nvxapp.server.service.ClientServer_Service.Infrastructure.CompanyApplication.Models;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Initializer.CompanyInit;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Initializer.User;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.Legal;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Payments;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
@@ -64,6 +65,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
         private readonly IPaymentSettlementManager _paymentSettlementManager;
         private readonly IApplicationActivationAuthorizer _authorizer;
         private readonly IOfflineDeviceRepository _offlineDeviceRepository;
+        private readonly ILegalAcceptanceManager _legalAcceptanceManager;
 
 
         public AccountService(IMapper mapper,
@@ -98,6 +100,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                               IApplicationActivationAuthorizer authorizer,
                               ICommonDipendenteUtility commonDipendenteUtility,
                               IOfflineDeviceRepository offlineDeviceRepository,
+                              ILegalAcceptanceManager legalAcceptanceManager,
 
                               SignInManager<ApplicationUser> signInManager
                               ) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
@@ -127,6 +130,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
             _authorizer = authorizer;
             _hubContext = hubContext;
             _offlineDeviceRepository = offlineDeviceRepository;
+            _legalAcceptanceManager = legalAcceptanceManager;
         }
 
 
@@ -670,6 +674,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account
                                 int.TryParse(company, out var idCompanyLic) ? idCompanyLic : null,
                                 company.Length == 0 && int.TryParse(financialAdvisor, out var idStudioLic) ? idStudioLic : null);
 
+
+                            // documenti legali da accettare (BETA64, BETA65): solo con il proprio login, non quando si lavora come un altro utente
+                            if (string.Equals(applicationUser.Id, userIdFirstConnection, StringComparison.Ordinal))
+                                retVal.UserData.LegalPending = await _legalAcceptanceManager.PendingAsync(applicationUser.Id, roles);
 
                             var aspNetRoles = _aspNetRolesRepository.FindAll(x => x.Name != null && roles.Contains(x.Name)).ToList();
 
