@@ -14,11 +14,28 @@ namespace nvxapp.server.data.Entities.Public
      UNA SOLA riga (Id = 1, vincolo sulla tabella e riga creata dalla migration): ogni nuova configurazione e' una nuova colonna tipizzata,
      con un valore predefinito che lascia il comportamento com'e'. Diversa da AppSetting (chiave/valore testuale dei parametri tecnici).
         - PlansMode: modalita' piani (AllPlans / FreeOnly)
+        - dati del promotore, mostrati nelle pagine legali pubbliche (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-quater);
+          vuoti = le pagine mostrano "in corso di definizione", mai dati inventati:
+            PromoterName (nome del promotore/titolare), ContactEmail, PecEmail, PromoterAddress (citta'/indirizzo),
+            ProjectStartDate (data di inizio del progetto), ServiceName (nome del servizio; vuoto = nome del sito)
     */
     public class BaseConfiguration : BaseEntity
     {
         public const int SingleId = 1;
 
+        public const int PromoterNameMaxLength = 200;
+        public const int ContactEmailMaxLength = 200;
+        public const int PecEmailMaxLength = 200;
+        public const int PromoterAddressMaxLength = 300;
+        public const int ServiceNameMaxLength = 100;
+
         public PlansMode PlansMode { get; set; } = PlansMode.AllPlans;
+
+        public string? PromoterName { get; set; }
+        public string? ContactEmail { get; set; }
+        public string? PecEmail { get; set; }
+        public string? PromoterAddress { get; set; }
+        public DateTime? ProjectStartDate { get; set; }
+        public string? ServiceName { get; set; }
     }
 }

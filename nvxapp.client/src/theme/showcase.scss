@@ -688,3 +688,103 @@ ion-modal.nvx-sc-detail-modal {
     color: var(--ion-color-primary);
   }
 }
+
+// collegamenti alle pagine legali nel pie' di pagina (BETA62)
+.nvx-sc-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 12px 0 14px 0;
+  font-size: 13px;
+
+  a {
+    color: var(--nvx-text-muted);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}
+
+// pagine legali e informative: testo lungo, leggibile, con tabelle che scorrono in orizzontale su schermi stretti
+.nvx-legal-meta {
+  margin-top: 4px;
+}
+
+.nvx-legal {
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.6;
+
+  h2 {
+    margin: 28px 0 8px 0;
+    font-size: 20px;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 0 0 12px 0;
+  }
+
+  ul {
+    margin: 0 0 12px 0;
+    padding-left: 22px;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  a {
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}
+
+.nvx-legal-intro {
+  font-size: 17px;
+}
+
+.nvx-legal-review {
+  padding: 10px 14px;
+  border: 1px solid var(--nvx-border);
+  border-radius: 8px;
+  color: var(--nvx-text-muted);
+  font-size: 14px;
+}
+
+.nvx-legal-link {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.nvx-legal-index {
+  list-style: none;
+  padding-left: 0;
+}
+
+.nvx-legal-table-wrap {
+  margin: 0 0 14px 0;
+  overflow-x: auto;
+}
+
+.nvx-legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+
+  th, td {
+    padding: 8px 10px;
+    border: 1px solid var(--nvx-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-weight: 650;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+}

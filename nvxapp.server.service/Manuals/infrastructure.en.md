@@ -105,7 +105,9 @@ Here the CompanyPowerAdmin decides whether the company's users can work offline.
 > The PIN never reaches the server: after 5 wrong attempts the offline access of the device is deleted and the user must log in again with the network; data waiting to be sent is not lost.
 
 @@ /superuser
-The basic configuration of the installation, reserved to the SuperUser. At the moment it holds **How to show the plans**: with **All plans** (default) the site and the subscription offer Free, Standard and Pro; with **Free only** Standard and Pro are not shown and cannot be subscribed, automatic renewal is not offered and the site changes ("Try for free" becomes "Sign up", "Pricing" becomes "Plans", the registration no longer mentions the 30 free days or the credit card). Licences already subscribed do not change. Confirm to save, Cancel to leave.
+The basic configuration of the installation, reserved to the SuperUser. At the moment it holds **How to show the plans** and the **Promoter details**. How to show the plans: with **All plans** (default) the site and the subscription offer Free, Standard and Pro; with **Free only** Standard and Pro are not shown and cannot be subscribed, automatic renewal is not offered and the site changes ("Try for free" becomes "Sign up", "Pricing" becomes "Plans", the registration no longer mentions the 30 free days or the credit card). Licences already subscribed do not change.
+
+**Promoter details** (promoter or controller name, service name, contact email, optional certified email (PEC), city or address, project start date): they appear in the public legal pages (About us, Contact and legal notes, Privacy notice, Terms of use, Data processing agreement, ...). An empty field is shown as "to be defined"; the service name, if empty, is the site name. Emails must be valid. Confirm to save, Cancel to leave.
 
 @@ /dealerlist
 The dealers. With **+** you create a new one with its first administrator; with **Edit** you change its data; with **Impersonate** you enter the dealer as its administrator.
@@ -161,6 +163,9 @@ The companies followed by the advisor.
 
 @@ /ticketlist
 Support requests (tickets). With **+** you open a new one choosing the request type, describe the problem and attach files if needed. In the detail you follow the answers, reply or close the ticket. The counter next to the item shows the tickets assigned to you.
+
+@@ /legal
+The public legal information and documents of the service (privacy, cookies, terms of use, data processing agreement, sub-processors, use of artificial intelligence, retention and deletion, security, Free plan, FAQ, accessibility). They are visible to everyone, even without login, and from the site footer; each shows its version and last update date at the top. The Free plan limits shown there are read from the service and never get out of date.
 
 @@ /tickettypelist
 The ticket request types, with the support levels that handle them.
