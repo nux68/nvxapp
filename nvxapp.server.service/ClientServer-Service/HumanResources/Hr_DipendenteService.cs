@@ -18,6 +18,7 @@ using nvxapp.server.service.ClientServer_Service.Infrastructure.Account.Models;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
 using nvxapp.server.service.ServerModels;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using Serilog;
 using System.Text.RegularExpressions;
 
@@ -42,6 +43,7 @@ namespace nvxapp.server.service.ClientServer_Service.HumanResources
         private readonly IAccountService _accountService;
         private readonly IAspNetRolesRepository _aspNetRoles;
         private readonly IAspNetUserRolesRepository _aspNetUserRoles;
+        private readonly ILicenseGuard _licenseGuard;
 
         public Hr_DipendenteService(IMapper mapper,
                                     UserManager<ApplicationUser> userManager,
@@ -56,7 +58,8 @@ namespace nvxapp.server.service.ClientServer_Service.HumanResources
                                     IUserCompanyRepository userCompanyRepository,
                                     IAccountService accountService,
                                     IAspNetRolesRepository aspNetRoles,
-                                    IAspNetUserRolesRepository aspNetUserRoles) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                    IAspNetUserRolesRepository aspNetUserRoles,
+                                    ILicenseGuard licenseGuard) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _utility = utility;
             _onboarding = onboarding;
@@ -66,6 +69,7 @@ namespace nvxapp.server.service.ClientServer_Service.HumanResources
             _accountService = accountService;
             _aspNetRoles = aspNetRoles;
             _aspNetUserRoles = aspNetUserRoles;
+            _licenseGuard = licenseGuard;
         }
 
         public virtual async Task<GenericResult<Hr_DipendenteListOutModel>> Hr_DipendenteList(GenericRequest<Hr_DipendenteListInModel> model, Boolean isSubProcess)
@@ -115,6 +119,8 @@ namespace nvxapp.server.service.ClientServer_Service.HumanResources
                           ?? throw new UserMessageException(HumanResourcesMessages.Get("EmployeeNotFound"));
                 else
                 {
+                    // limite di dipendenti senza accesso del piano (ANALISI_INFRASTRUCTURE_LICENZE.md §5.5): il nuovo dipendente nasce senza account
+                    await _licenseGuard.EnsureCanAddEmployeeWithoutAccessAsync(ctx.IdCompany);
                     dip = new Dip_Anagrafica { IdAz_Anagrafica = ctx.IdAz_Anagrafica };
                     await _Dip_AnagraficaCommon.CreateAsync(dip, false);
                 }
