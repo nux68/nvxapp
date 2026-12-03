@@ -111,7 +111,7 @@
 .nvx-widget-row {
   @media (max-width: 991px) {
     .nvx-home-link-cella {
-      flex-basis: calc(50% - 8px);
+      flex-basis: calc(50% - 8.5px);
     }
 
     .nvx-home-link-cella[data-taglia='medium'],
@@ -120,14 +120,21 @@
     }
   }
 
-  // telefono: stesso spazio e stessa larghezza dei widget (2 per riga, XS/S/M), cosi' widget e collegamenti
-  // si comportano allo stesso modo (prima i collegamenti a 50% - 4px con 8px di spazio andavano a capo per arrotondamento)
+  // telefono: stessa larghezza dei widget (2 per riga, XS/S); lo spazio fra le celle e' quello di .nvx-widget-rows
+  // (le righe del PC qui sono "display: contents"); 50% - 8px con 8px di spazio lascia margine agli arrotondamenti
   @media (max-width: 575.98px) {
     gap: 8px;
 
     .nvx-home-link-cella {
       flex-basis: calc(50% - 8px);
     }
+  }
+}
+
+// telefono: spazio fra le celle della griglia unica (le righe del PC sono "display: contents")
+@media (max-width: 575.98px) {
+  .nvx-widget-rows {
+    gap: 8px;
   }
 }
 
@@ -204,10 +211,24 @@ $gap: 16px;
   }
 }
 
-// tablet e telefono: al massimo 2 widget per riga (ANALISI_INFRASTRUCTURE_DASHBOARD.md): XS e S meta' riga, M e L tutta la riga
+// tablet e telefono: al massimo 2 elementi per riga (ANALISI_INFRASTRUCTURE_DASHBOARD.md): XS e S meta' riga, M e L tutta la riga.
+// Le righe calcolate per il PC (12 colonne) qui non valgono: le celle di tutte le righe scorrono in un'unica griglia,
+// cosi' due elementi S che sul PC stanno in righe diverse (es. il terzo S di una riga e il primo della successiva) si affiancano
 @media (max-width: 991px) {
+  .nvx-widget-rows {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .nvx-widget-row {
+    display: contents;
+  }
+
+  // mezzo pixel in meno: due celle + spazio non fanno esattamente il 100% (gli arrotondamenti manderebbero a capo)
   .nvx-widget {
-    flex-basis: calc(50% - #{$gap} / 2);
+    flex-basis: calc(50% - #{$gap} / 2 - 0.5px);
   }
 
   .nvx-widget[data-taglia='medium'],

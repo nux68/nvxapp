@@ -36,7 +36,8 @@ Dashboard larga al massimo 1180 px, 12 colonne: **XS** 2 (un sesto), **S** 4 (un
 1. I widget riempiono le righe nell'ordine; quello che non ci sta va a capo.
 2. Riga incompleta con piu' widget: si allargano in proporzione (es. Piccolo + Medio = 40% e 60%).
 3. Widget da solo nella riga: largo almeno meta', centrato.
-4. Tablet e telefono (< 992 px): al massimo 2 per riga: XS e S a meta' riga, M e L a tutta la riga.
+4. Tablet e telefono (< 992 px): al massimo 2 per riga: XS e S a meta' riga, M e L a tutta la riga. Le righe del PC qui non contano:
+   tutti gli elementi scorrono in un'unica griglia (es. il terzo S di una riga e il primo S della successiva si affiancano).
 
 | Taglie scelte | PC | Tablet e telefono |
 |---|---|---|
@@ -126,5 +127,6 @@ Le pagine restano: ruoli d'azienda dalla pagina del ruolo (Preferenze), gli altr
 - [x] 15. Widget e collegamenti sulla stessa riga: un unico blocco disposto con le taglie (il widget "in cima" resta da solo)
 - [x] 16. Personalizzazione anche per SuperUser, Admin, centri e studi (dashboard personale senza azienda)
 - [x] 17. Una sola dashboard per utente anche per le aziende (non dipende piu' dall'azienda)
+- [x] 18. Tablet e telefono: griglia unica di 2 per riga, indipendente dalle righe del PC (due S di righe diverse si affiancano)
 - [ ] 11. Trascinamento (drag and drop) in modalita' modifica, in aggiunta alle frecce
 - [ ] 12. Prova sul telefono reale
