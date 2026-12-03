@@ -34,7 +34,7 @@
     <value>Invalid email address.</value>
   </data>
   <data name="RegistrationTermsNotAccepted" xml:space="preserve">
-    <value>To sign up you must accept the terms of service.</value>
+    <value>To sign up you must accept the terms of use, the privacy notice and the data processing agreement (DPA).</value>
   </data>
   <data name="RegistrationUnavailable" xml:space="preserve">
     <value>Sign-up is not available at the moment.</value>
@@ -1664,5 +1664,45 @@ The statement is attached.</value>
   <data name="LicenseForcingAlreadyPro" xml:space="preserve">
     <value>The licence is already Pro: no override needed.</value>
     <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="RegistrationLegalVersionChanged" xml:space="preserve">
+    <value>The terms of use, privacy notice or DPA were updated while you were filling in the page: reload the page, read the texts and accept them again.</value>
+    <comment>registrazione, documenti legali</comment>
+  </data>
+  <data name="LegalAcceptNotAllowed" xml:space="preserve">
+    <value>Legal documents must be accepted with your own login, not while working as another user.</value>
+    <comment>documenti legali</comment>
+  </data>
+  <data name="LegalAcceptIncomplete" xml:space="preserve">
+    <value>To continue you must confirm all the documents listed.</value>
+    <comment>documenti legali</comment>
+  </data>
+  <data name="LegalVersionChanged" xml:space="preserve">
+    <value>One of the documents was updated while you were reading it: reload the page, read the texts and confirm again.</value>
+    <comment>documenti legali</comment>
+  </data>
+  <data name="LicenseLocationLimitReached" xml:space="preserve">
+    <value>The plan limit of {0} locations has been reached: upgrade the plan or delete a location.</value>
+    <comment>licenze, limite delle sedi</comment>
+  </data>
+  <data name="LicenseDepartmentLimitReached" xml:space="preserve">
+    <value>The plan limit of {0} departments has been reached: upgrade the plan or delete a department.</value>
+    <comment>licenze, limite dei reparti</comment>
+  </data>
+  <data name="LicenseEmployeeWithoutAccessLimitReached" xml:space="preserve">
+    <value>The plan limit of {0} employees without access has been reached: upgrade the plan, give an employee access or delete one.</value>
+    <comment>licenze, limite dei dipendenti senza accesso</comment>
+  </data>
+  <data name="DiskAlertTitle" xml:space="preserve">
+    <value>Disk almost full</value>
+    <comment>avviso al gestore, disco</comment>
+  </data>
+  <data name="DiskAlertText" xml:space="preserve">
+    <value>The server disk is {0}% full (alert threshold {1}%, about {2} GB free). Free up space or consider closing new sign-ups from the Base configuration.</value>
+    <comment>avviso al gestore, disco</comment>
+  </data>
+  <data name="RegistrationClosed" xml:space="preserve">
+    <value>New sign-ups are temporarily closed. Please try again later.</value>
+    <comment>registrazione chiusa dal SuperUser</comment>
   </data>
 </root>

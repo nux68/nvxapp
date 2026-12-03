@@ -11,6 +11,7 @@ using nvxapp.server.data.Localization;
 using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfiguration.Models;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.CompanyApplication;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.Storage;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
 using nvxapp.server.service.ServerModels;
@@ -22,6 +23,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
      Configurazione di base dell'installazione (ANALISI_INFRASTRUCTURE_LICENZE.md, "Configurazione di base e modalita' piani").
         - lettura e modifica: solo SuperUser (ruolo letto dal token, mai dal client)
         - PlansModeGet: lettura ANONIMA della sola modalita' piani, per le pagine pubbliche (vetrina, registrazione)
+        - SignupStatusGet: lettura ANONIMA del solo stato delle iscrizioni (chiuse o aperte), per la pagina di registrazione (BETA53)
         - PublicInfoGet: lettura ANONIMA dei soli dati pubblici del promotore, per le pagine legali (privacy, condizioni, DPA, contatti...)
      Il rifiuto delle sottoscrizioni non Free con la modalita' "solo Free" sta in LicenseSubscriptionManager.
     */
@@ -29,6 +31,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
     {
         private readonly IBaseConfigurationRepository _baseConfigurationRepository;
         private readonly IApplicationActivationAuthorizer _authorizer;
+        private readonly IDiskSpaceMonitor _diskSpaceMonitor;
 
         public BaseConfigurationService(IMapper mapper,
                                         UserManager<ApplicationUser> userManager,
@@ -37,10 +40,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
                                         IHttpContextAccessor httpContextAccessor,
                                         IConfiguration configuration,
                                         IBaseConfigurationRepository baseConfigurationRepository,
-                                        IApplicationActivationAuthorizer authorizer) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                        IApplicationActivationAuthorizer authorizer,
+                                        IDiskSpaceMonitor diskSpaceMonitor) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _baseConfigurationRepository = baseConfigurationRepository;
             _authorizer = authorizer;
+            _diskSpaceMonitor = diskSpaceMonitor;
         }
 
         public virtual async Task<GenericResult<BaseConfigurationGetOutModel>> BaseConfigurationGet(GenericRequest<BaseConfigurationGetInModel> model, Boolean isSubProcess)
@@ -69,8 +74,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
                     PecEmail = Email(dati.PecEmail, BaseConfigurationEntity.PecEmailMaxLength),
                     PromoterAddress = Testo(dati.PromoterAddress, BaseConfigurationEntity.PromoterAddressMaxLength),
                     ProjectStartDate = dati.ProjectStartDate?.Date,
-                    ServiceName = Testo(dati.ServiceName, BaseConfigurationEntity.ServiceNameMaxLength)
+                    ServiceName = Testo(dati.ServiceName, BaseConfigurationEntity.ServiceNameMaxLength),
+                    FreeSignupsClosed = dati.FreeSignupsClosed,
+                    DiskAlertThresholdPercent = dati.DiskAlertThresholdPercent
                 };
+                if (valori.DiskAlertThresholdPercent < BaseConfigurationEntity.DiskAlertThresholdMin || valori.DiskAlertThresholdPercent > BaseConfigurationEntity.DiskAlertThresholdMax)
+                    throw new UserMessageException(InfrastructureMessages.Get("BaseConfigurationInvalid"));
                 await _baseConfigurationRepository.SetAsync(valori);
                 return new BaseConfigurationPutOutModel { Configuration = await ConfigurationAsync() };
             }, isSubProcess);
@@ -81,6 +90,13 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
         {
             return await ExecuteAction(model, async () =>
                 new PlansModeGetOutModel { PlansMode = (int)await _baseConfigurationRepository.GetPlansModeAsync() }, isSubProcess);
+        }
+
+        // anonimo: restituisce solo se le nuove iscrizioni sono chiuse
+        public virtual async Task<GenericResult<SignupStatusGetOutModel>> SignupStatusGet(GenericRequest<SignupStatusGetInModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+                new SignupStatusGetOutModel { Closed = await _baseConfigurationRepository.GetFreeSignupsClosedAsync() }, isSubProcess);
         }
 
         // anonimo: restituisce solo i dati pubblici del promotore (vuoti se non ancora inseriti)
@@ -121,7 +137,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
         }
 
         private async Task<BaseConfigurationModel> ConfigurationAsync()
-            => _mapper.Map<BaseConfigurationModel>(await _baseConfigurationRepository.GetAsync() ?? new BaseConfigurationEntity());
+        {
+            var model = _mapper.Map<BaseConfigurationModel>(await _baseConfigurationRepository.GetAsync() ?? new BaseConfigurationEntity());
+            // disco misurato ora (sola lettura): se non si riesce a misurare resta vuoto
+            model.DiskUsedPercent = _diskSpaceMonitor.Worst() is { } volume ? (int)Math.Round(volume.UsedPercent) : null;
+            return model;
+        }
 
         private async Task SoloSuperUser()
         {
@@ -135,6 +156,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfigur
         Task<GenericResult<BaseConfigurationGetOutModel>> BaseConfigurationGet(GenericRequest<BaseConfigurationGetInModel> model, Boolean isSubProcess);
         Task<GenericResult<BaseConfigurationPutOutModel>> BaseConfigurationPut(GenericRequest<BaseConfigurationPutInModel> model, Boolean isSubProcess);
         Task<GenericResult<PlansModeGetOutModel>> PlansModeGet(GenericRequest<PlansModeGetInModel> model, Boolean isSubProcess);
+        Task<GenericResult<SignupStatusGetOutModel>> SignupStatusGet(GenericRequest<SignupStatusGetInModel> model, Boolean isSubProcess);
         Task<GenericResult<PublicInfoGetOutModel>> PublicInfoGet(GenericRequest<PublicInfoGetInModel> model, Boolean isSubProcess);
     }
 }

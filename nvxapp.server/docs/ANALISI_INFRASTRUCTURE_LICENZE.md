@@ -327,6 +327,7 @@ Il SuperUser può **forzare a Pro** una singola licenza: con la forzatura attiva
 | livello (`CoverageAsync`, `LevelAsync`, `HasAtLeastAsync`, `IsProAsync`, versioni `Studio*`) | Pro; le funzioni riservate a Pro (es. formule personalizzate delle Presenze) si sbloccano senza toccare i moduli |
 | utenti (Presenze), clienti (CRM), spazio, dimensione file, versioni (Documentale) | limiti Pro delle impostazioni (`MaxUtentiPro`, `MaxClientiPro`, `MaxSpazioMBPro`, `MaxFileMBPro`, `MaxVersioniPro`) |
 | domande alla chat AI, email di notifica, lunghezza delle risposte AI | limiti Pro delle impostazioni (`MaxDomandeAIPro`, `EmailNotifichePro`, `MaxTokenRispostaPro`) via `CompanyLimitsAsync` |
+| sedi, reparti, dipendenti senza accesso, giorni di conservazione degli export (§5.5) | limiti Pro delle impostazioni (`MaxSediPro`, `MaxRepartiPro`, `MaxDipendentiSenzaAccessoPro`, `GiorniExportPro`) via `CompanyLimitsAsync` |
 | più coperture valide | vince il livello effettivo più alto (come prima, ma con il livello effettivo) |
 | azienda coperta da una licenza dello studio forzata | il livello effettivo dello studio vale per le sue aziende (`DisponibileSuCompany`); l'azienda vede solo i piani superiori a quello effettivo (`StudioCoverageLevelAsync`, `AmbitoSuperiore`) |
 | client | `UserLoad` restituisce già il livello effettivo (Pro) più `forzata`: menu, lucchetti e pulsanti si comportano da Pro |
@@ -340,6 +341,35 @@ Il SuperUser può **forzare a Pro** una singola licenza: con la forzatura attiva
 **API** (`LicenseForcingController`, servizio `LicenseForcingService`, modelli in `License/Models/LicenseForcingModel.cs`): `LicenseForcingGet` (per `IdCompany` o `IdFinancialAdvisor`, mai entrambi) e `LicenseForcingPut` (elenco di `IdAbbonamento`, `ForzaturaPro`, `Nota`). Solo SuperUser, controllo nel servizio sul login (`IsSuperUserAsync`, vale anche mentre impersona). `Put` rifiuta una licenza inesistente, annullata o già Pro, note oltre 300 caratteri; togliendo la forzatura si azzerano nota, data e utente; non riscrive le righe invariate.
 
 **Letture di livello e limiti fuori dal punto centrale** (verifica con grep su server e client): in Infrastructure_Dev solo `StudioCoverageLevelAsync` e il calcolo di `AmbitoSuperiore` in `LicenseStatusGet` leggevano `Lic_Abbonamento.Livello` direttamente: ora usano il livello effettivo. Restano sul livello reale per scelta: l'elenco delle licenze del soggetto (si mostra il piano sottoscritto), il blocco "già sottoscritto questo livello", i pagamenti. Nei rami dei moduli (verificato su AllFunction) nessuna lettura diretta di abbonamenti o `Max*Bloccato`: usano `ILicenseGuard` (es. `FormuleAccesso`, `FormuleRunner`); i `*LicenseCatalogSeed` leggono solo i valori dei listini iniziali.
+
+### 5.5 Altri limiti Free, pulizia degli export, avviso disco e interruttore iscrizioni (03/12/2026)
+
+Completano l'offerta Free (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter, BETA45, BETA48, BETA53). Stesso schema degli altri limiti del §5.2: parametri `AppSetting` per livello, colonne su `Lic_Piano` e `Lic_Abbonamento` (`*Bloccato`), `LicenseSettingsProvider`, `LicenseDefaults`, `LicenseGuard.Effettivo` (con la forzatura Pro), pagine Impostazioni licenze e piano di listino, `License/FreePlanLimitsGet` e quindi la pagina legale del piano Free. Sono limiti **dell'azienda, non di una funzione**: ogni listino li porta e vale il piano di livello più alto tra tutte le coperture valide (`CompanyLimitsAsync`, come domande AI ed email); senza coperture valide valgono i valori Free delle impostazioni; con `Licenze_Attive` spento nessun limite.
+
+| Limite | Parametro `AppSetting` | Colonna del piano / dell'abbonamento | Free | Standard | Pro |
+|---|---|---|---|---|---|
+| Sedi dell'azienda | `Licenze_MaxSedi_*` | `MaxSedi` / `MaxSediBloccato` | **2** | 10 | illimitate |
+| Reparti dell'azienda (di tutte le sedi) | `Licenze_MaxReparti_*` | `MaxReparti` / `MaxRepartiBloccato` | **5** | 30 | illimitati |
+| Dipendenti attivi senza accesso (senza utente collegato) | `Licenze_MaxDipendentiSenzaAccesso_*` | `MaxDipendentiSenzaAccesso` / `...Bloccato` | **25** | 100 | illimitati |
+| Giorni di conservazione dei file degli export | `Licenze_GiorniExport_*` | `GiorniExport` / `GiorniExportBloccato` | **7** | 30 | 90 |
+
+Standard e Pro sono proposte iniziali (parametri). Vuoto o 0 = illimitato; per i giorni degli export vuoto = i file di quell'azienda non si cancellano in automatico. Regola "alzato vale subito, abbassato dal rinnovo" come per gli altri limiti (per i giorni: più giorni è il caso favorevole). Migration `AddFreeCompanyLimitsAndSignupSwitch` (separata da `LegalAcceptances`): nuove colonne, nuovi `AppSetting` e valori del livello sui piani e sugli abbonamenti già presenti (nessuna licenza perde niente).
+
+**Dove si applicano i limiti.** Sedi, reparti e dipendenti **si creano solo nei rami dei moduli** (in Infrastructure `CommonOrganizzazioneService` legge soltanto, e gli utenti creati da `CommonDipendenteUtility` hanno sempre un accesso): per questo Infrastructure predispone in `ILicenseGuard` i metodi e **non** li chiama; il collegamento va fatto nel modulo, chiamando il metodo con l'`idCompany` della richiesta **prima** di creare la riga nuova (id 0):
+
+| Cosa | Metodo del guard | Punto da collegare (verificato su AllFunction) |
+|---|---|---|
+| Sede nuova | `EnsureCanAddLocationAsync(idCompany)` | AttendanceTracking: `GestionePresenze/Az_SediService/Az_SediService.cs`, `AzSediPut` (ramo di inserimento) |
+| Reparto nuovo | `EnsureCanAddDepartmentAsync(idCompany)` | AttendanceTracking: `GestionePresenze/Az_SediRepartoService/Az_SediRepartoService.cs`, `Az_SediRepartoPut` (ramo di inserimento) |
+| Dipendente senza accesso | `EnsureCanAddEmployeeWithoutAccessAsync(idCompany)` | HumanResources: `HumanResources/Hr_DipendenteService.cs`, ramo `d.Id == 0` prima di `_Dip_AnagraficaCommon.CreateAsync` (e, se un giorno si potrà scollegare l'utente da un dipendente, anche lì) |
+
+Gli stessi dati sono leggibili con `MaxLocationsAsync`, `MaxDepartmentsAsync`, `MaxEmployeesWithoutAccessAsync` e gli usi `ActiveLocationsAsync`, `ActiveDepartmentsAsync`, `EmployeesWithoutAccessAsync` (per mostrare "2 su 2" nelle pagine dei moduli). I conteggi leggono le tabelle comuni dell'azienda (`Az_Sedi`, `Az_SediReparto`, `Dip_Anagrafica` con `IdAspNetUsers` vuoto e `Attivo`) con i repository sul contesto Common creato dalla factory, come per i clienti. Superamento (downgrade, limite abbassato): non si cancella né si disattiva niente, si bloccano solo le nuove creazioni, con messaggi dedicati (`LicenseLocationLimitReached`, `LicenseDepartmentLimitReached`, `LicenseEmployeeWithoutAccessLimitReached`, it/en).
+
+**Pulizia automatica degli export (BETA48).** `JobFileCleanupService` (hosted service in `nvxapp.server/Utility`) non gira più ogni ora con una sola conservazione per tutti: è diventato **notturno** (dopo le 4 e al primo giro dopo l'avvio, come le altre manutenzioni) e usa `IExportCleanupService`: per ogni file della cartella `NVXSystem.ExportFolder` legge nel `.meta` l'utente che ha lanciato il job, risale alla sua azienda (`UserCompany`) e cancella il file (e il `.meta`) quando è più vecchio dei **giorni di conservazione del piano** (`ExportRetentionDaysAsync`, Free 7). Senza azienda (centro, studio, SuperUser, anche in impersonificazione, file senza registrazione) o con le licenze spente vale la conservazione tecnica `Export:RetentionHours` (24 ore, come prima); un piano con giorni vuoti non cancella i file di quell'azienda. Un file in uso resta e si riprova la notte dopo. Il log riporta quanti file ha cancellato per piano e per conservazione tecnica. Nota: i file dei dipendenti di un'azienda ora restano fino a 7 giorni invece di 24 ore (è il comportamento richiesto dal piano Free); è un parametro.
+
+**Avviso disco (BETA53).** Job periodico `DiskSpaceMonitorService` (ogni 30 minuti e al primo giro dopo l'avvio) che chiama `IDiskAlertService`: `IDiskSpaceMonitor` misura con `DriveInfo` il volume della cartella dei file degli applicativi (`FileStorage:Root`, come `FileSystemFileStorage`) e quello degli export, un volume condiviso si conta una volta e vale il più occupato. Se supera la soglia (`BaseConfiguration.DiskAlertThresholdPercent`, predefinita 80, valida 1-99) manda **una notifica nell'app** (categoria `generale`, nessuna email) a tutti i SuperUser, con link a `/superuser`, e ricorda il superamento in `BaseConfiguration.DiskAlertActive` (stato interno, non modificabile dal form): finché resta sopra non ne manda altre; si riarma quando il disco scende di almeno 2 punti sotto la soglia (isteresi, per evitare ripetizioni se la percentuale oscilla). Senza SuperUser da avvisare il superamento non si ricorda e si riprova al controllo dopo. La pagina `/superuser` mostra la percentuale misurata adesso (`DiskUsedPercent`, solo lettura).
+
+**Interruttore delle nuove iscrizioni (BETA53).** Colonna `BaseConfiguration.FreeSignupsClosed` (predefinito false), nel form di `/superuser` insieme alla soglia del disco (un solo Conferma e un solo Annulla). `RegistrationService.CompanyRegister` rifiuta lato server con il messaggio `RegistrationClosed` ogni nuova richiesta (azienda e studio: la registrazione pubblica crea solo aziende e studi del ramo DEMO, tutti sul piano Free); le richieste già fatte si possono ancora confermare dal link (`CompanyRegisterConfirm` non cambia) e gli utenti esistenti non sono toccati. `BaseConfiguration/SignupStatusGet` (**anonimo**, restituisce solo `closed`) alimenta `BaseConfigurationService.signupsClosed()` del client: la pagina Registrazione mostra un messaggio al posto del modulo e Conferma resta spento.
 
 ---
 
@@ -758,7 +788,7 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Altri usi dell'AI in Infrastructure (riepilogo settimanale, risoluzione ticket) contati nello stesso limite tramite `ILlmClient`; comportamento dei job descritto sopra
 - [x] Opzione email disabilitata nelle preferenze di notifica per i piani senza email
 - [x] Parametro `MaxTokenRisposta` (Free 800, Standard 2000, Pro illimitata) per livello, su piano e abbonamento, applicato come `max_tokens` nella chat e in `ILlmClient`
-- [ ] (rami dei moduli) verificare che importazione dipendenti ed export paghe con AI conteggino l'azienda (token del job)
+- [x] (rami dei moduli) importazione dipendenti, ricetta dell'export paghe, formula con AI e spiegazione delle anomalie passano l'azienda a `ILlmClient` e gestiscono il limite raggiunto (AttendanceTracking_Dev, 03/12/2026; `ANALISI_ATTENDANCETRACKING_EXPORT_AI.md` §14)
 
 ### Configurazione di base e modalità piani (§5.3, 03/12/2026)
 - [x] Tabella `BaseConfiguration` (una riga, colonne tipizzate, predefinito "Tutti i piani"), migration `AddBaseConfiguration`, repository
@@ -771,6 +801,19 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Dati del promotore: colonne e migration `BaseConfigurationPromoter`, validazione nel servizio, campi nel form di `/superuser` (it, en), endpoint anonimi `PublicInfoGet` e `FreePlanLimitsGet`, manuale it ed en
 - [ ] Prova in esecuzione nel browser (le due modalità, SuperUser che cambia e pagine pubbliche che seguono) e prova della migration su un database con dati (anche `BaseConfigurationPromoter`)
 - [ ] (AllFunction_Dev, opzionale) `register.vantaggiSoloFree` con "Tutti e sei gli applicativi"
+
+### Altri limiti Free, pulizia export, avviso disco e interruttore iscrizioni (§5.5, 03/12/2026)
+- [x] Parametri `Licenze_MaxSedi_*`, `Licenze_MaxReparti_*`, `Licenze_MaxDipendentiSenzaAccesso_*`, `Licenze_GiorniExport_*`; colonne su `Lic_Piano` e `Lic_Abbonamento` (`*Bloccato`); `LicenseSettingsProvider`, `LicenseDefaults`, `Effettivo` con la forzatura Pro, modelli e `FreePlanLimitsGet`
+- [x] `ILicenseGuard`: `MaxLocationsAsync`, `MaxDepartmentsAsync`, `MaxEmployeesWithoutAccessAsync`, conteggi, `EnsureCanAddLocationAsync`, `EnsureCanAddDepartmentAsync`, `EnsureCanAddEmployeeWithoutAccessAsync`, `ExportRetentionDaysAsync`
+- [x] Pagine SuperUser: Impostazioni licenze e piano di listino con i nuovi limiti; pagina legale del piano Free con le nuove righe (it, en)
+- [x] Pulizia notturna degli export per piano (`JobFileCleanupService` + `IExportCleanupService`), conservazione tecnica per chi non ha azienda
+- [x] Avviso disco (`DiskSpaceMonitorService`, `IDiskAlertService`, `IDiskSpaceMonitor`), soglia e stato in `BaseConfiguration`
+- [x] Interruttore iscrizioni: rifiuto in `RegistrationService`, `SignupStatusGet` anonimo, messaggio nella pagina Registrazione, campi in `/superuser`
+- [x] Migration `AddFreeCompanyLimitsAndSignupSwitch` (nuove colonne, `AppSetting`, valori dei piani e degli abbonamenti già presenti); build server e client (exit code 0) e `has-pending-model-changes` Public (nessuna modifica pendente)
+- [x] Manuale it ed en (`/superuser`, `/legal`, `/licensecataloglist`)
+- [x] (AttendanceTracking_Dev, 03/12/2026) collegati `EnsureCanAddLocationAsync` in `Az_SediService.AzSediPut` e `EnsureCanAddDepartmentAsync` in `Az_SediRepartoService.Az_SediRepartoPut`
+- [x] (HumanResources_Dev, 03/12/2026) collegato `EnsureCanAddEmployeeWithoutAccessAsync` in `Hr_DipendenteService` (inserimento di un dipendente)
+- [ ] Prova in esecuzione (limite raggiunto nei moduli, job notturno su file veri, notifica del disco con una soglia bassa, interruttore e messaggio nella Registrazione) e prova della migration su un database con dati
 
 ### Disdetta di una licenza (§15.8)
 - [x] `LicenseSubscriptionManager.CancelAsync`: stato `Annullato`, rinnovo automatico spento

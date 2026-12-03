@@ -199,6 +199,9 @@ export class DocSetupGetOutModel extends ModelResult {
   public tipi: DocTipoModel[] = [];
   public cartelle: DocCartellaModel[] = [];
   public dipendenti: DocDipendenteModel[] = [];
+  // limiti del piano (null = illimitati): dimensione massima del file in MB e versioni per documento
+  public maxFileMB: number | null = null;
+  public maxVersioni: number | null = null;
 }
 export class DocCfgPutInModel { public cfg = new DocCfgModel(); }
 export class DocCfgPutOutModel extends ModelResult { public cfg = new DocCfgModel(); }

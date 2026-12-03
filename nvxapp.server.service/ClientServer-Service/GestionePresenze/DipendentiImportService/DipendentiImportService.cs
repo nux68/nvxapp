@@ -122,11 +122,14 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dipendenti
                     ? $"\n<<<FILE\n{testo}\nFILE>>>"
                     : "\nIl file e' l'immagine allegata.");
 
+                // domanda AI attribuita all'azienda dell'amministratore; limite mensile raggiunto: AiQuotaExceededException (UserMessageException, messaggio per l'utente)
+                int.TryParse(this.CurrentCompany, out int idAziendaAI);
                 string risposta;
                 try
                 {
                     risposta = await _llmClient.CompleteJsonAsync(SystemPrompt, richiesta.ToString(), Schema, "dipendenti",
-                                                                  mimeImmagine == null ? null : new LlmImage(dati, mimeImmagine));
+                                                                  mimeImmagine == null ? null : new LlmImage(dati, mimeImmagine),
+                                                                  idCompany: idAziendaAI > 0 ? idAziendaAI : null);
                 }
                 catch (LlmBusyException ex)
                 {

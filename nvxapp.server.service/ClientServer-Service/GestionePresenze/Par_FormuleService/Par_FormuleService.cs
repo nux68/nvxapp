@@ -13,6 +13,7 @@ using nvxapp.server.service.ClientServer_Service.GestionePresenze.FormuleEngine;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Par_FormuleService.Models;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_EngineService;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
 using nvxapp.server.service.ServerModels;
@@ -375,8 +376,20 @@ Rispondi SOLO con un JSON {{ ""codice"": ""<testo della formula>"", ""spiegazion
                 var retVal = new Par_Formule_GeneraAIOutModel();
                 for (int tentativo = 1; tentativo <= 2; tentativo++)
                 {
-                    var risposta = await _llmClient.CompleteJsonAsync(SystemPromptAI(codiciAI), messaggio, SchemaAI, "formula",
-                                                                      provider: string.IsNullOrWhiteSpace(provider) ? null : provider, maxTokens: 3000);
+                    string risposta;
+                    try
+                    {
+                        // domanda AI attribuita all'azienda della formula; limite mensile raggiunto: AiQuotaExceededException (messaggio per l'utente)
+                        risposta = await _llmClient.CompleteJsonAsync(SystemPromptAI(codiciAI), messaggio, SchemaAI, "formula",
+                                                                      provider: string.IsNullOrWhiteSpace(provider) ? null : provider, maxTokens: 3000,
+                                                                      idCompany: idAzienda > 0 ? idAzienda : null);
+                    }
+                    catch (AiQuotaExceededException) when (tentativo > 1)
+                    {
+                        // limite raggiunto al secondo tentativo: si restituisce la prima proposta, con i suoi errori
+                        Serilog.Log.Information("Formula AI: limite mensile di domande raggiunto al tentativo {Tentativo}, si restituisce la prima proposta", tentativo);
+                        break;
+                    }
                     var (codice, spiegazione) = LeggiRispostaAI(risposta);
                     if (codice == null)
                         throw new UserMessageException(T("FormulaAIRispostaNonValida", "risposta non leggibile"));

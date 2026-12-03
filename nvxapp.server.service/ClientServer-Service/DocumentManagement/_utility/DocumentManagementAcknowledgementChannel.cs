@@ -7,6 +7,7 @@ using nvxapp.server.data.Localization;
 using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.data.Repositories.Tenant.DocumentManagement;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Acknowledgement;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Storage;
 using nvxapp.server.service.Helpers;
 using Serilog;
@@ -46,6 +47,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement._utility
         private readonly IPresaVisioneRepository _presaVisioneRepository;
         private readonly IFileStorage _fileStorage;
         private readonly IStorageQuotaService _quota;
+        private readonly ILicenseGuard _licenseGuard;
 
         public DocumentManagementAcknowledgementChannel(TenancySettings tenancy,
                                                         IApplicationDbContextFactory factory,
@@ -57,7 +59,8 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement._utility
                                                         IAspNetUsersRepository usersRepository,
                                                         IPresaVisioneRepository presaVisioneRepository,
                                                         IFileStorage fileStorage,
-                                                        IStorageQuotaService quota)
+                                                        IStorageQuotaService quota,
+                                                        ILicenseGuard licenseGuard)
         {
             _tenancy = tenancy;
             _factory = factory;
@@ -70,6 +73,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement._utility
             _presaVisioneRepository = presaVisioneRepository;
             _fileStorage = fileStorage;
             _quota = quota;
+            _licenseGuard = licenseGuard;
         }
 
         public string Code => CodeFes;
@@ -179,6 +183,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement._utility
                 testo = testo[..200_000];
             var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
+            await _licenseGuard.EnsureFileSizeAsync(idCompany, bytes.Length);
             await _quota.ReserveAsync(idCompany, bytes.Length);
             string? key = null;
             bool confermato = false;

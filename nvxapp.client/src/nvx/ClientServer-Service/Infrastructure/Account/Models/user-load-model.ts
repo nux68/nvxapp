@@ -1,5 +1,6 @@
 import { ModelResult } from "../../../ModelsBase/model-result";
 import { RolesModel } from "./user-roles-model";
+import { LegalPendingModel } from "../../Legal/Models/legal-acceptance-model";
 
 
 export class UserLoadInModel {
@@ -34,6 +35,10 @@ export class UserDataModel  {
 
   // licenze dell'azienda (o dello studio) dell'utente (ANALISI_INFRASTRUCTURE_LICENZE.md §8.1.1, §8.1.2)
   public license: UserLicenseModel | null = null;
+
+  // documenti legali da accettare prima di usare l'app (BETA64, BETA65); mode 0 = niente. Il server lo calcola solo per chi accede
+  // con il proprio login, mai durante l'impersonificazione
+  public legalPending: LegalPendingModel | null = null;
 
 }
 
