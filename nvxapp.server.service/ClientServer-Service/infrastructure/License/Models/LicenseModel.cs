@@ -30,6 +30,22 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int? MaxSpazioMBFree { get; set; }
         public int? MaxSpazioMBStandard { get; set; }
         public int? MaxSpazioMBPro { get; set; }
+        // limiti dell'azienda (domande AI al mese, email di notifica) e del Documentale (file, versioni), per livello (§5.2)
+        public int? MaxDomandeAIFree { get; set; }
+        public int? MaxDomandeAIStandard { get; set; }
+        public int? MaxDomandeAIPro { get; set; }
+        public bool EmailNotificheFree { get; set; }
+        public bool EmailNotificheStandard { get; set; }
+        public bool EmailNotifichePro { get; set; }
+        public int? MaxFileMBFree { get; set; }
+        public int? MaxFileMBStandard { get; set; }
+        public int? MaxFileMBPro { get; set; }
+        public int? MaxVersioniFree { get; set; }
+        public int? MaxVersioniStandard { get; set; }
+        public int? MaxVersioniPro { get; set; }
+        public int? MaxTokenRispostaFree { get; set; }
+        public int? MaxTokenRispostaStandard { get; set; }
+        public int? MaxTokenRispostaPro { get; set; }
         public int GraceGiorni { get; set; }
         public int AvvisoGiorni { get; set; }
     }
@@ -79,6 +95,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int? MaxUtenti { get; set; }
         public int? MaxClienti { get; set; }
         public int? MaxSpazioMB { get; set; }
+        // limiti dell'azienda: ogni listino li ha (domande AI al mese, email di notifica); file e versioni solo Documentale e Cumulativo (§5.2)
+        public int? MaxDomandeAIMese { get; set; }
+        public bool EmailNotifiche { get; set; } = true;
+        public int? MaxFileMB { get; set; }
+        public int? MaxVersioni { get; set; }
+        public int? MaxTokenRisposta { get; set; }
         public bool Attivo { get; set; } = true;
     }
 
@@ -179,6 +201,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int? MaxUtenti { get; set; }
         public int? MaxClienti { get; set; }
         public int? MaxSpazioMB { get; set; }
+        public int? MaxDomandeAIMese { get; set; }
+        public bool EmailNotifiche { get; set; } = true;
+        public int? MaxFileMB { get; set; }
+        public int? MaxVersioni { get; set; }
+        public int? MaxTokenRisposta { get; set; }
         public DateTime DataInizio { get; set; }
         public DateTime DataScadenza { get; set; }
         public int Stato { get; set; }
@@ -265,6 +292,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License.Mode
         public int GraceGiorni { get; set; }
         public int UtentiAttivi { get; set; }
         public int? LimiteUtenti { get; set; }
+        // chat AI (solo azienda, §5.2): domande fatte nel mese e limite del piano (null = illimitate); email di notifica consentite
+        public int DomandeAIMese { get; set; }
+        public int? LimiteDomandeAI { get; set; }
+        public bool EmailNotifiche { get; set; } = true;
         public List<LicenseFunctionStatusModel> Funzione { get; set; } = new List<LicenseFunctionStatusModel>();
         // stato della licenza Cumulativo (propria o dello studio), come per le singole funzioni
         public LicenseFunctionStatusModel Cumulativo { get; set; } = new LicenseFunctionStatusModel { Ambito = 100 };

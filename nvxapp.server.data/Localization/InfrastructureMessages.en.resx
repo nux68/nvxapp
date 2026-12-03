@@ -1625,4 +1625,12 @@ The statement is attached.</value>
     <value>Invalid Chat and voice mode</value>
     <comment>preferenze chat e voce</comment>
   </data>
+  <data name="LicenseFileTooLarge" xml:space="preserve">
+    <value>The file exceeds the maximum size of {0} MB allowed by the plan: upgrade the plan or reduce the file.</value>
+    <comment>licenze, limite del file</comment>
+  </data>
+  <data name="LicenseVersionLimitReached" xml:space="preserve">
+    <value>The plan limit of {0} versions per document has been reached: upgrade the plan or delete a version.</value>
+    <comment>licenze, versioni del documento</comment>
+  </data>
 </root>

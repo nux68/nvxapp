@@ -102,7 +102,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Digest
                 if (sezioni.Count == 0)
                     continue;
 
-                var fatti = new DigestFacts { Dal = dal, Al = al, Soggetto = azienda, Sezioni = sezioni };
+                var fatti = new DigestFacts { Dal = dal, Al = al, Soggetto = azienda, Sezioni = sezioni, IdCompany = idCompany };
                 var riepilogo = await SalvaAsync(new Riepilogo
                 {
                     Tipo = TipoRiepilogo.Azienda,

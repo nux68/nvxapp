@@ -13,6 +13,8 @@ import { NotificationService } from '../../../ClientServer-Service/Infrastructur
 export class NotificationPreferenceEditModel {
   public preference: NotificationPreferenceModel[] = [];
   public emailConfigured = false;
+  // il piano dell'azienda prevede le email di notifica
+  public emailPlanAllowed = true;
 }
 
 /*
@@ -61,6 +63,7 @@ export class NotificationPreferencePageComponent extends BasePageConfirmCancelCo
         const model = new NotificationPreferenceEditModel();
         model.preference = res.data.preference ?? [];
         model.emailConfigured = res.data.emailConfigured;
+        model.emailPlanAllowed = res.data.emailPlanAllowed !== false;
         this.categorie = [...model.preference];
         this.costruisciRighe(model);
         return model;
@@ -79,7 +82,7 @@ export class NotificationPreferencePageComponent extends BasePageConfirmCancelCo
       this.preferenceArray.push(this.fb.group({
         categoria: [p.categoria],
         app: [p.app],
-        email: [{ value: p.email, disabled: !p.emailAllowed || !model.emailConfigured }],
+        email: [{ value: p.email, disabled: !p.emailAllowed || !model.emailConfigured || !model.emailPlanAllowed }],
       }));
     }
   }
