@@ -9,6 +9,7 @@ using nvxapp.server.data.Entities.Public;
 using nvxapp.server.data.Infrastructure.Tenancy;
 using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Email;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Notification.Models;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
@@ -30,6 +31,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
         private readonly ICompanyApplicationRepository _companyApplicationRepository;
         private readonly INotificationCategories _categories;
         private readonly IEmailService _emailService;
+        private readonly ILicenseGuard _licenseGuard;
 
         public NotificationService(IMapper mapper,
                                    UserManager<ApplicationUser> userManager,
@@ -42,13 +44,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
                                    INotificaPreferenzaRepository preferenzaRepository,
                                    ICompanyApplicationRepository companyApplicationRepository,
                                    INotificationCategories categories,
-                                   IEmailService emailService) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                   IEmailService emailService,
+                                   ILicenseGuard licenseGuard) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _notificaRepository = notificaRepository;
             _preferenzaRepository = preferenzaRepository;
             _companyApplicationRepository = companyApplicationRepository;
             _categories = categories;
             _emailService = emailService;
+            _licenseGuard = licenseGuard;
         }
 
         public virtual async Task<GenericResult<NotificationListOutModel>> NotificationList(GenericRequest<NotificationListInModel> model, Boolean isSubProcess)
@@ -121,7 +125,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
             return await ExecuteAction(model, async () => new NotificationPreferenceGetOutModel
             {
                 Preference = await Preferenze(),
-                EmailConfigured = _emailService.Configured
+                EmailConfigured = _emailService.Configured,
+                EmailPlanAllowed = await EmailPlanAllowed()
             }, isSubProcess);
         }
 
@@ -150,11 +155,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
                     }
                 }
 
-                return new NotificationPreferencePutOutModel { Preference = await Preferenze(), EmailConfigured = _emailService.Configured };
+                return new NotificationPreferencePutOutModel { Preference = await Preferenze(), EmailConfigured = _emailService.Configured, EmailPlanAllowed = await EmailPlanAllowed() };
             }, isSubProcess);
         }
 
         // ---------------------------------------------------------------------------
+
+        // il piano dell'azienda dell'utente prevede le email di notifica (ANALISI_INFRASTRUCTURE_LICENZE.md §5.2); senza azienda si'
+        private async Task<bool> EmailPlanAllowed()
+            => !int.TryParse(CurrentCompany, out var idCompany) || idCompany <= 0 || await _licenseGuard.EmailNotificationsAllowedAsync(idCompany);
 
         private Task<int> NonLette()
         {

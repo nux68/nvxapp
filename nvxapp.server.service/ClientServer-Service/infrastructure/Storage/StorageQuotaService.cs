@@ -222,6 +222,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Storage
 
             if (!_emailService.Configured || company == null)
                 return;
+            // piano senza email di notifica (ANALISI_INFRASTRUCTURE_LICENZE.md §5.2): resta il log, l'email non parte
+            if (!await _licenseGuard.EmailNotificationsAllowedAsync(idCompany))
+                return;
 
             var destinatari = await EmailRuoloAsync(nameof(RoleCode.CompanyPowerAdmin),
                                                     _userCompanyRepository.FindAll(x => x.IdCompany == idCompany && !x.Disabled).Select(x => x.IdAspNetUsers), cancellationToken);
