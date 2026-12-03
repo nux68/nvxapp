@@ -6,6 +6,7 @@ import { NVX_SENZA_DIALOG_ERRORI } from '../../http/http-interceptor';
 import { GenericRequest } from '../../ClientServer-Service/ModelsBase/generic-request';
 import { GenericResult } from '../../ClientServer-Service/ModelsBase/generic-result';
 import { TimbraturaEvolutaService } from '../../ClientServer-Service/GestionePresenze/TimbraturaEvoluta/timbratura-evoluta.service';
+import { ApplicationType } from '../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { TimbraturaEvoluta_OfflineDatiInModel, TimbraturaEvoluta_OfflineDatiOutModel } from '../../ClientServer-Service/GestionePresenze/TimbraturaEvoluta/Models/timbratura-evoluta-model';
 import { Par_TipoSpesaInModel, Par_TipoSpesaModel, Par_TipoSpesaOutModel } from '../../ClientServer-Service/GestionePresenze/Par_TipoSpesa/Models/par-tipo-spesa-model';
 import { Dip_RapportoAutovetture_GetAll4User_InModel, Dip_RapportoAutovetture_GetAll4User_OutModel, Dip_RapportoAutovettureModel } from '../../ClientServer-Service/GestionePresenze/Dip_RapportoAutovetture/Models/dip-rapporto-autovetture-model';
@@ -118,6 +119,9 @@ export class PresenzeOfflineDatiService {
     if (this.inCorso)
       return this.inCorso;
     if (this.authService.Token == null || (typeof navigator !== 'undefined' && !navigator.onLine))
+      return Promise.resolve(false);
+    // solo chi lavora in un'azienda con le Presenze attive: SuperUser, centro e studio non hanno dati da copiare
+    if (!this.authService.hasApplication(ApplicationType.AttendanceTracking))
       return Promise.resolve(false);
     if (!forza && Date.now() - this.ultimoTentativo < PresenzeOfflineDatiService.IntervalloMinimoMs && this.Copia())
       return Promise.resolve(false);
