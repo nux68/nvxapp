@@ -342,6 +342,37 @@ ion-menu-button {
   font-size: 0.85em;
 }
 
+// piu' spazio tra l'etichetta e il campo (in questa pagina)
+ion-item > ion-label[position='stacked'] {
+  margin-bottom: 14px !important;
+}
+
+ion-item > ion-datetime-button {
+  margin-top: 12px !important;
+}
+
+// Ore e Dalle nello stesso riquadro, affiancati (vanno a capo se manca spazio)
+.nvx-orario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  width: 100%;
+  padding: 8px 0 10px 0;
+}
+
+.nvx-orario-campo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.nvx-orario-label {
+  font-size: 12px; // come le etichette in alto degli altri campi
+  line-height: 1.3;
+  color: var(--nvx-text-muted);
+}
+
 // giustificativo a ore: accanto al "dalle" l'ora di fine calcolata (dalle + ore)
 .nvx-dalle-riga {
   display: flex;
