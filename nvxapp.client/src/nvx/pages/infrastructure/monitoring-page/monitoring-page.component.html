@@ -1,0 +1,665 @@
+<app-page-toolbar [title]="title"
+  [showFilter]="false"
+  [showBreadcrumbs]="true">
+</app-page-toolbar>
+
+<ion-content [fullscreen]="true" class="nvx-wide">
+
+  <!-- filtri comuni -->
+  @if (scheda !== 'system') {
+    <ion-card class="nvx-mon-filtri">
+      <ion-card-content>
+        <div class="nvx-mon-filtri-riga">
+          <ion-segment [value]="giorni ?? 0" (ionChange)="periodoChanged($event.detail.value)" [scrollable]="true">
+            @for (p of periodi; track p) {
+              <ion-segment-button [value]="p"><ion-label>{{ ('pages.monitoring.period.' + p) | transloco }}</ion-label></ion-segment-button>
+            }
+            <ion-segment-button [value]="0"><ion-label>{{ 'pages.monitoring.period.custom' | transloco }}</ion-label></ion-segment-button>
+          </ion-segment>
+        </div>
+        <div class="nvx-mon-filtri-griglia">
+          <ion-input type="date" fill="outline" labelPlacement="stacked" [label]="'pages.monitoring.from' | transloco"
+            [value]="filtro.from" (ionChange)="dataChanged('from', $event.detail.value)"></ion-input>
+          <ion-input type="date" fill="outline" labelPlacement="stacked" [label]="'pages.monitoring.to' | transloco"
+            [value]="filtro.to" (ionChange)="dataChanged('to', $event.detail.value)"></ion-input>
+          <ion-select fill="outline" labelPlacement="stacked" interface="popover" [label]="'pages.monitoring.dealer' | transloco"
+            [value]="filtro.idDealer ?? ''" (ionChange)="dealerChanged($event.detail.value)">
+            <ion-select-option value="">{{ 'pages.monitoring.all' | transloco }}</ion-select-option>
+            @for (d of lookup?.dealers ?? []; track d.id) { <ion-select-option [value]="d.id">{{ d.name }}</ion-select-option> }
+          </ion-select>
+          <ion-select fill="outline" labelPlacement="stacked" interface="popover" [label]="'pages.monitoring.financialAdvisor' | transloco"
+            [value]="filtro.idFinancialAdvisor ?? ''" (ionChange)="studioChanged($event.detail.value)">
+            <ion-select-option value="">{{ 'pages.monitoring.all' | transloco }}</ion-select-option>
+            @for (s of studi; track s.id) { <ion-select-option [value]="s.id">{{ s.name }}</ion-select-option> }
+          </ion-select>
+          <ion-select fill="outline" labelPlacement="stacked" interface="popover" [label]="'pages.monitoring.company' | transloco"
+            [value]="filtro.idCompany ?? ''" (ionChange)="aziendaChanged($event.detail.value)">
+            <ion-select-option value="">{{ 'pages.monitoring.all' | transloco }}</ion-select-option>
+            @for (a of aziende; track a.id) { <ion-select-option [value]="a.id">{{ a.name }}</ion-select-option> }
+          </ion-select>
+          @if (scheda === 'summary' || scheda === 'usage') {
+            <ion-select fill="outline" labelPlacement="stacked" interface="popover" [label]="'pages.monitoring.application' | transloco"
+              [value]="filtro.application ?? ''" (ionChange)="applicativoChanged($event.detail.value)">
+              <ion-select-option value="">{{ 'pages.monitoring.all' | transloco }}</ion-select-option>
+              @for (a of lookup?.applications ?? []; track a) { <ion-select-option [value]="a">{{ applicativo(a) }}</ion-select-option> }
+            </ion-select>
+          }
+          @if (scheda === 'access') {
+            <ion-select fill="outline" labelPlacement="stacked" interface="popover" [label]="'pages.monitoring.accessTypeLabel' | transloco"
+              [value]="accessType ?? ''" (ionChange)="accessTypeChanged($event.detail.value)">
+              <ion-select-option value="">{{ 'pages.monitoring.all' | transloco }}</ion-select-option>
+              @for (t of tipiAccesso; track t) { <ion-select-option [value]="t">{{ tipoAccesso(t) }}</ion-select-option> }
+            </ion-select>
+          }
+        </div>
+        <div class="nvx-mon-filtri-piede">
+          <ion-note>{{ ('pages.monitoring.note.' + scheda) | transloco }}</ion-note>
+          <ion-button fill="clear" size="small" (click)="azzeraFiltri()">{{ 'pages.monitoring.reset' | transloco }}</ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  @if (loading) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
+
+  <!-- modelli riutilizzati -->
+  <ng-template #kpiTpl let-elenco>
+    <div class="nvx-mon-kpi">
+      @for (k of elenco; track k.key) {
+        <div class="nvx-mon-kpi-box">
+          <div class="nvx-mon-kpi-label">{{ ('pages.monitoring.kpi.' + k.key) | transloco }}</div>
+          <div class="nvx-mon-kpi-value">{{ num(k.value) }}</div>
+          @if (delta(k); as d) {
+            <div class="nvx-mon-kpi-delta" [class.su]="d > 0" [class.giu]="d < 0">{{ d > 0 ? '+' : '' }}{{ d }}% {{ 'pages.monitoring.vsPrevious' | transloco }}</div>
+          } @else if (k.previous === 0 && k.value > 0 && scheda === 'summary') {
+            <div class="nvx-mon-kpi-delta">{{ 'pages.monitoring.noPrevious' | transloco }}</div>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #barreTpl let-elenco let-etichetta="etichetta" let-secondo="secondo">
+    @if ((elenco?.length ?? 0) === 0) {
+      <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+    }
+    <div class="nvx-mon-barre">
+      @for (x of elenco; track x.key) {
+        <div class="nvx-mon-barra-riga">
+          <div class="nvx-mon-barra-nome" [title]="etichetta ? etichetta(x) : (x.label ?? x.key)">{{ etichetta ? etichetta(x) : (x.label ?? x.key) }}</div>
+          <div class="nvx-mon-barra"><span [style.width.%]="barra(x.value, elenco)"></span></div>
+          <div class="nvx-mon-barra-valore">
+            {{ num(x.value) }}@if (x.percent != null) { <small> · {{ num(x.percent, 1) }}%</small> }
+            @if (secondo && x.value2) { <small> · {{ secondo | transloco: { n: num(x.value2) } }}</small> }
+          </div>
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #trendTpl let-elenco let-campo="campo" let-secondo="secondo">
+    <div class="nvx-mon-trend" [class.denso]="elenco.length > 45">
+      @for (d of elenco; track d.day) {
+        <div class="nvx-mon-trend-col" [title]="data(d.day, 'mediumDate') + ': ' + num(d[campo]) + (secondo ? ' / ' + num(d[secondo]) : '')">
+          <span class="nvx-mon-trend-barra" [style.height.%]="altezza(d, elenco, campo)"></span>
+          @if (secondo && d[secondo] > 0) { <span class="nvx-mon-trend-punto" [style.bottom.%]="altezza(d, elenco, secondo)"></span> }
+        </div>
+      }
+    </div>
+    @if (elenco.length > 0) {
+      <div class="nvx-mon-trend-asse"><span>{{ data(elenco[0].day, 'mediumDate') }}</span><span>{{ data(elenco[elenco.length - 1].day, 'mediumDate') }}</span></div>
+    }
+  </ng-template>
+
+  <ng-template #aziendeTpl let-righe let-inattive="inattive">
+    @if ((righe?.length ?? 0) === 0) {
+      <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+    } @else {
+      <div class="nvx-mon-tabella">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'pages.monitoring.col.company' | transloco }}</th>
+              <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.hierarchy' | transloco }}</th>
+              <th class="num">{{ 'pages.monitoring.col.users' | transloco }}</th>
+              <th class="num">{{ 'pages.monitoring.col.events' | transloco }}</th>
+              <th class="num nvx-mon-solo-desktop">{{ 'pages.monitoring.col.logins' | transloco }}</th>
+              <th>{{ 'pages.monitoring.col.lastActivity' | transloco }}</th>
+              <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.applications' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of righe; track r.idCompany) {
+              <tr class="cliccabile" (click)="apriAzienda(r)" [class.inattiva]="inattive">
+                <td>{{ r.company }} @if (r.online > 0) { <ion-badge color="success">{{ r.online }} online</ion-badge> }</td>
+                <td class="nvx-mon-solo-desktop nvx-mon-tenue">{{ r.dealer }}{{ r.financialAdvisor ? ' › ' + r.financialAdvisor : '' }}</td>
+                <td class="num">{{ num(r.users) }}</td>
+                <td class="num">{{ num(r.events) }}</td>
+                <td class="num nvx-mon-solo-desktop">{{ num(r.logins) }}</td>
+                <td>
+                  @if (r.lastActivity) { {{ data(r.lastActivity, 'shortDate') }}
+                    @if (r.daysInactive != null && r.daysInactive > 0) { <small class="nvx-mon-tenue">({{ 'pages.monitoring.daysAgo' | transloco: { n: r.daysInactive } }})</small> }
+                  } @else { <span class="nvx-mon-tenue">{{ 'pages.monitoring.never' | transloco }}</span> }
+                </td>
+                <td class="nvx-mon-solo-desktop nvx-mon-tenue">{{ applicativi(r.activeApplications) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </ng-template>
+
+  <!-- ===================================================== RIEPILOGO -->
+  @if (scheda === 'summary' && summary; as s) {
+    <ion-card>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="kpiTpl; context: { $implicit: s.kpi }"></ng-container>
+        <div class="nvx-mon-online"><ion-icon name="radio-button-on" color="success"></ion-icon> {{ 'pages.monitoring.onlineNow' | transloco: { n: s.onlineNow } }}</div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.trend' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="trendTpl; context: { $implicit: s.trend, campo: 'users', secondo: null }"></ng-container>
+        <ion-note>{{ 'pages.monitoring.trendNote' | transloco }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.applications' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: s.applications, etichetta: etichettaApplicativo, secondo: 'pages.monitoring.companiesN' }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.topCompanies' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ng-container *ngTemplateOutlet="aziendeTpl; context: { $implicit: s.topCompanies }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ 'pages.monitoring.section.inactiveCompanies' | transloco }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-note>{{ 'pages.monitoring.inactiveNote' | transloco }}</ion-note>
+        <ng-container *ngTemplateOutlet="aziendeTpl; context: { $implicit: s.inactiveCompanies, inattive: true }"></ng-container>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- ===================================================== UTILIZZO -->
+  @if (scheda === 'usage' && usage; as u) {
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.applications' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: u.applications, etichetta: etichettaApplicativo, secondo: 'pages.monitoring.companiesN' }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.devices' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: u.devices, etichetta: etichettaDispositivo }"></ng-container>
+          <h3 class="nvx-mon-sotto">{{ 'pages.monitoring.section.channels' | transloco }}</h3>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: u.channels, etichetta: etichettaCanale }"></ng-container>
+          <h3 class="nvx-mon-sotto">{{ 'pages.monitoring.section.roles' | transloco }}</h3>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: u.roles }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.pages' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: u.pages, secondo: 'pages.monitoring.userDaysN' }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.functions' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ion-note>{{ 'pages.monitoring.functionsNote' | transloco }}</ion-note>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: u.functions, secondo: 'pages.monitoring.userDaysN' }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.hours' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <div class="nvx-mon-ore">
+            @for (h of u.hours; track h.key) {
+              <div class="nvx-mon-ora" [title]="h.key + ':00 — ' + num(h.value)">
+                <span [style.height.%]="barra(h.value, u.hours)"></span>
+                <small>{{ h.key }}</small>
+              </div>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.weekdays' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: u.weekdays, etichetta: etichettaGiorno }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.companies' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="aziendeTpl; context: { $implicit: u.companies }"></ng-container>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.unusedLicenses' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ion-note>{{ 'pages.monitoring.unusedNote' | transloco }}</ion-note>
+        @if (u.unusedLicenses.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.company' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.application' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.activation' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (l of u.unusedLicenses; track l.idCompany + '-' + l.application) {
+                  <tr><td>{{ l.company }}</td><td>{{ applicativo(l.application) }}</td><td>{{ data(l.activationDate, 'shortDate') }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- ===================================================== ACCESSI -->
+  @if (scheda === 'access' && access; as a) {
+    <ion-card>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="kpiTpl; context: { $implicit: a.kpi }"></ng-container>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.accessEvents' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        @if (a.truncated) { <ion-note color="warning">{{ 'pages.monitoring.truncated' | transloco }}</ion-note> }
+        @if (a.events.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.date' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.type' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.user' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.company' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.device' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.ip' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (e of a.events; track e.id) {
+                  <tr [class.errore]="e.type === 1">
+                    <td>{{ data(e.data) }}</td>
+                    <td>{{ tipoAccesso(e.type) }}@if (e.reason) { <small class="nvx-mon-tenue"> · {{ ('pages.monitoring.reason.' + e.reason) | transloco }}</small> }</td>
+                    <td>{{ e.userName }}@if (e.userNameLogin) { <small class="nvx-mon-tenue"> ({{ 'pages.monitoring.via' | transloco: { user: e.userNameLogin } }})</small> }</td>
+                    <td class="nvx-mon-solo-desktop">{{ e.company }}</td>
+                    <td class="nvx-mon-solo-desktop">{{ dispositivo(e.device) }}{{ e.browser ? ' · ' + e.browser : '' }}{{ e.channel === 'app' ? ' · ' + canale('app') : '' }}</td>
+                    <td class="nvx-mon-solo-desktop nvx-mon-tenue">{{ e.ip }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.failedByUser' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content><ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: a.failedByUser }"></ng-container></ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.failedByIp' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content><ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: a.failedByIp }"></ng-container></ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.loginDevices' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content><ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: a.devices, etichetta: etichettaDispositivoBrowser }"></ng-container></ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.neverLogged' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ion-note>{{ 'pages.monitoring.neverLoggedNote' | transloco }}</ion-note>
+          @if (a.neverLogged.length === 0) {
+            <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+          } @else {
+            <div class="nvx-mon-tabella nvx-mon-tabella-bassa">
+              <table>
+                <tbody>
+                  @for (n of a.neverLogged; track n.userName) {
+                    <tr><td>{{ n.userName }}</td><td class="nvx-mon-tenue">{{ n.company }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </ion-card-content>
+      </ion-card>
+    </div>
+  }
+
+  <!-- ===================================================== ASSISTENTE -->
+  @if (scheda === 'assistant' && assistant; as s) {
+    <ion-card>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="kpiTpl; context: { $implicit: s.kpi }"></ng-container>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.intents' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content><ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: s.intents, secondo: 'pages.monitoring.failedN' }"></ng-container></ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.assistantCompanies' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: s.companies }"></ng-container>
+          <h3 class="nvx-mon-sotto">{{ 'pages.monitoring.section.channels' | transloco }}</h3>
+          <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: s.channels, etichetta: etichettaCanale }"></ng-container>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.phrases' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ion-note>{{ 'pages.monitoring.phrasesNote' | transloco }}</ion-note>
+        @if (s.phrases.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.date' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.phrase' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.page' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.company' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (p of s.phrases; track $index) {
+                  <tr>
+                    <td>{{ data(p.data) }}</td>
+                    <td>{{ p.phrase }}@if (p.channel === 'voice') { <ion-icon name="mic-outline" class="nvx-mon-tenue"></ion-icon> }</td>
+                    <td class="nvx-mon-solo-desktop nvx-mon-tenue">{{ p.page }}</td>
+                    <td class="nvx-mon-solo-desktop">{{ p.company }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.quota' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content><ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: s.quotaByCompany }"></ng-container></ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.mcp' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content><ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: s.mcpTools, secondo: 'pages.monitoring.failedN' }"></ng-container></ion-card-content>
+      </ion-card>
+    </div>
+  }
+
+  <!-- ===================================================== PRESTAZIONI ED ERRORI -->
+  @if (scheda === 'performance' && performance; as p) {
+    <ion-card>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="kpiTpl; context: { $implicit: p.kpi }"></ng-container>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.callsTrend' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="trendTpl; context: { $implicit: p.trend, campo: 'events', secondo: 'users' }"></ng-container>
+        <ion-note>{{ 'pages.monitoring.callsTrendNote' | transloco }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.errors' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ion-note>{{ 'pages.monitoring.errorsNote' | transloco }}</ion-note>
+        @if (p.errors.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.noErrors' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.lastSeen' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.source' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.error' | transloco }}</th>
+                <th class="num">{{ 'pages.monitoring.col.count' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.code' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (e of p.errors; track e.id) {
+                  <tr>
+                    <td>{{ data(e.lastSeen) }}</td>
+                    <td>{{ ('pages.monitoring.source.' + e.source) | transloco }}</td>
+                    <td><div class="nvx-mon-firma">{{ firma(e) }}</div><small class="nvx-mon-tenue">{{ e.message }}</small>
+                      @if (e.page || e.company) { <small class="nvx-mon-tenue"><br>{{ e.page }}{{ e.company ? ' · ' + e.company : '' }}</small> }</td>
+                    <td class="num">{{ num(e.count) }}</td>
+                    <td class="nvx-mon-solo-desktop nvx-mon-tenue">{{ e.lastGuid?.substring(0, 8) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.endpoints' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        @if (p.endpoints.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.endpoint' | transloco }}</th>
+                <th class="num">{{ 'pages.monitoring.col.calls' | transloco }}</th>
+                <th class="num">{{ 'pages.monitoring.col.avgMs' | transloco }}</th>
+                <th class="num nvx-mon-solo-desktop">{{ 'pages.monitoring.col.maxMs' | transloco }}</th>
+                <th class="num nvx-mon-solo-desktop">{{ 'pages.monitoring.col.slow' | transloco }}</th>
+                <th class="num">{{ 'pages.monitoring.col.errors' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (e of p.endpoints; track e.endpoint) {
+                  <tr [class.errore]="e.errors5xx > 0">
+                    <td class="nvx-mon-firma">{{ e.endpoint }}</td>
+                    <td class="num">{{ num(e.calls) }}</td>
+                    <td class="num" [class.lento]="e.avgMs > 1000">{{ num(e.avgMs) }}</td>
+                    <td class="num nvx-mon-solo-desktop">{{ num(e.maxMs) }}</td>
+                    <td class="num nvx-mon-solo-desktop">{{ num(e.slow) }}</td>
+                    <td class="num">{{ num(e.errors5xx) }}@if (e.errors4xx) { <small class="nvx-mon-tenue"> / {{ num(e.errors4xx) }}</small> }</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- ===================================================== SISTEMA E JOB -->
+  @if (scheda === 'system' && system; as s) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ 'pages.monitoring.section.health' | transloco }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="nvx-mon-kpi">
+          <div class="nvx-mon-kpi-box" [class.ok]="s.databaseOk" [class.ko]="!s.databaseOk">
+            <div class="nvx-mon-kpi-label">{{ 'pages.monitoring.kpi.database' | transloco }}</div>
+            <div class="nvx-mon-kpi-value">{{ (s.databaseOk ? 'pages.monitoring.ok' : 'pages.monitoring.ko') | transloco }}</div>
+            <div class="nvx-mon-kpi-delta">{{ num(s.databaseMs) }} ms</div>
+          </div>
+          <div class="nvx-mon-kpi-box">
+            <div class="nvx-mon-kpi-label">{{ 'pages.monitoring.kpi.uptime' | transloco }}</div>
+            <div class="nvx-mon-kpi-value">{{ uptime(s) }}</div>
+            <div class="nvx-mon-kpi-delta">{{ data(s.startedAt) }}</div>
+          </div>
+          <div class="nvx-mon-kpi-box">
+            <div class="nvx-mon-kpi-label">{{ 'pages.monitoring.kpi.online' | transloco }}</div>
+            <div class="nvx-mon-kpi-value">{{ num(s.onlineUsers) }}</div>
+          </div>
+          <div class="nvx-mon-kpi-box">
+            <div class="nvx-mon-kpi-label">{{ 'pages.monitoring.kpi.memory' | transloco }}</div>
+            <div class="nvx-mon-kpi-value">{{ num(s.memoryMb) }} MB</div>
+          </div>
+          @if (s.diskTotalMb) {
+            <div class="nvx-mon-kpi-box" [class.ko]="(s.diskFreeMb ?? 0) < s.diskTotalMb * 0.1">
+              <div class="nvx-mon-kpi-label">{{ 'pages.monitoring.kpi.disk' | transloco }}</div>
+              <div class="nvx-mon-kpi-value">{{ num((s.diskFreeMb ?? 0) / 1024, 1) }} GB</div>
+              <div class="nvx-mon-kpi-delta">{{ 'pages.monitoring.ofTotal' | transloco: { n: num(s.diskTotalMb / 1024, 0) } }}</div>
+            </div>
+          }
+          <div class="nvx-mon-kpi-box" [class.ko]="s.queueDropped > 0">
+            <div class="nvx-mon-kpi-label">{{ 'pages.monitoring.kpi.queue' | transloco }}</div>
+            <div class="nvx-mon-kpi-value">{{ num(s.queuePending) }}</div>
+            <div class="nvx-mon-kpi-delta">{{ 'pages.monitoring.dropped' | transloco: { n: num(s.queueDropped) } }}</div>
+          </div>
+        </div>
+        <ion-note>{{ 'pages.monitoring.versionInfo' | transloco: { version: s.version ?? '-', env: s.environment ?? '-' } }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.jobs' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        @if (s.jobs.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.noJobs' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th></th>
+                <th>{{ 'pages.monitoring.col.job' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.lastRun' | transloco }}</th>
+                <th class="num">{{ 'pages.monitoring.col.items' | transloco }}</th>
+                <th class="num nvx-mon-solo-desktop">{{ 'pages.monitoring.col.runs' | transloco }}</th>
+                <th class="num">{{ 'pages.monitoring.col.failures' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (j of s.jobs; track j.job) {
+                  <tr [class.errore]="j.lastSuccess === false">
+                    <td><ion-icon [name]="j.lastSuccess ? 'checkmark-circle' : 'alert-circle'" [color]="j.lastSuccess ? 'success' : 'danger'"></ion-icon></td>
+                    <td>{{ ('pages.monitoring.job.' + j.job) | transloco }}@if (j.lastError) { <small class="nvx-mon-tenue"><br>{{ j.lastError }}</small> }</td>
+                    <td>{{ data(j.lastStart) }}</td>
+                    <td class="num">{{ j.lastItems ?? '' }}</td>
+                    <td class="num nvx-mon-solo-desktop">{{ j.runs }}</td>
+                    <td class="num">{{ j.failures }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <div class="nvx-mon-due">
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.onlineByCompany' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content><ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: s.onlineByCompany, etichetta: etichettaOnline }"></ng-container></ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.storage' | transloco }}</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <div class="nvx-mon-tabella nvx-mon-tabella-bassa">
+            <table>
+              <tbody>
+                @for (t of s.tables; track t.key) { <tr><td>{{ t.key }}</td><td class="num">{{ num(t.value) }}</td></tr> }
+                @for (c of s.settings; track c.key) { <tr><td class="nvx-mon-tenue">{{ c.key }}</td><td class="num">{{ c.label ?? num(c.value) }}</td></tr> }
+              </tbody>
+            </table>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+    <div class="nvx-mon-centro">
+      <ion-button fill="outline" size="small" (click)="load()"><ion-icon slot="start" name="refresh"></ion-icon>{{ 'pages.monitoring.refresh' | transloco }}</ion-button>
+    </div>
+  }
+
+  <!-- ===================================================== OPERAZIONI DELICATE -->
+  @if (scheda === 'audit' && audit; as a) {
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.operations' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ng-container *ngTemplateOutlet="barreTpl; context: { $implicit: a.operations, etichetta: etichettaOperazione }"></ng-container>
+      </ion-card-content>
+    </ion-card>
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.auditEvents' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        @if (a.truncated) { <ion-note color="warning">{{ 'pages.monitoring.truncated' | transloco }}</ion-note> }
+        @if (a.events.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.date' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.operation' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.user' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.company' | transloco }}</th>
+                <th class="nvx-mon-solo-desktop">{{ 'pages.monitoring.col.detail' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (e of a.events; track e.key) {
+                  <tr>
+                    <td>{{ data(e.data) }}</td>
+                    <td>{{ operazione(e.operation) }}</td>
+                    <td>{{ e.userNameLogin ?? e.userName }}@if (e.userNameLogin && e.userName && e.userNameLogin !== e.userName) { <small class="nvx-mon-tenue"> → {{ e.userName }}</small> }</td>
+                    <td class="nvx-mon-solo-desktop">{{ e.company }}</td>
+                    <td class="nvx-mon-solo-desktop nvx-mon-tenue">{{ e.objectType }}{{ e.summary ? ' · ' + e.summary : '' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+</ion-content>

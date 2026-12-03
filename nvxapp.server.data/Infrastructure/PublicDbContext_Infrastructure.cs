@@ -81,6 +81,16 @@ namespace nvxapp.server.data.Infrastructure
         public DbSet<OfflineDevice> OfflineDevice { get; set; }
         public DbSet<OfflineCompanySetting> OfflineCompanySetting { get; set; }
 
+        // monitoraggio dell'utilizzo (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md), schema "monitor"
+        public DbSet<Mon_AccessEvent> Mon_AccessEvent { get; set; }
+        public DbSet<Mon_UsageEvent> Mon_UsageEvent { get; set; }
+        public DbSet<Mon_UsageDaily> Mon_UsageDaily { get; set; }
+        public DbSet<Mon_AssistantEvent> Mon_AssistantEvent { get; set; }
+        public DbSet<Mon_ApiStat> Mon_ApiStat { get; set; }
+        public DbSet<Mon_ErrorGroup> Mon_ErrorGroup { get; set; }
+        public DbSet<Mon_JobRun> Mon_JobRun { get; set; }
+        public DbSet<Mon_AuditEvent> Mon_AuditEvent { get; set; }
+
         private void Define_Table_DbContext_Infrastructure(ModelBuilder modelBuilder)
         {
             //1
@@ -104,6 +114,65 @@ namespace nvxapp.server.data.Infrastructure
             Gen_Payments(modelBuilder);
             Gen_Mcp(modelBuilder);
             Gen_Offline(modelBuilder);
+            Gen_Monitor(modelBuilder);
+        }
+
+        /*
+         Monitoraggio dell'utilizzo (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md): schema separato "monitor", nessuna chiave
+         esterna (gli eventi restano leggibili dopo la cancellazione di utenti e aziende e non rallentano le cancellazioni);
+         indici su data e azienda per le viste e per la pulizia a scadenza.
+        */
+        public const string MonitorSchema = "monitor";
+
+        private void Gen_Monitor(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Mon_AccessEvent>(entity =>
+            {
+                entity.ToTable("Mon_AccessEvent", MonitorSchema);
+                entity.HasIndex(e => e.Data);
+                entity.HasIndex(e => new { e.IdCompany, e.Data });
+                entity.HasIndex(e => new { e.IdAspNetUsers, e.Data });
+            });
+            modelBuilder.Entity<Mon_UsageEvent>(entity =>
+            {
+                entity.ToTable("Mon_UsageEvent", MonitorSchema);
+                entity.HasIndex(e => e.Data);
+                entity.HasIndex(e => new { e.IdCompany, e.Data });
+            });
+            modelBuilder.Entity<Mon_UsageDaily>(entity =>
+            {
+                entity.ToTable("Mon_UsageDaily", MonitorSchema);
+                entity.HasIndex(e => e.Day);
+                entity.HasIndex(e => new { e.IdCompany, e.Day });
+            });
+            modelBuilder.Entity<Mon_AssistantEvent>(entity =>
+            {
+                entity.ToTable("Mon_AssistantEvent", MonitorSchema);
+                entity.HasIndex(e => e.Data);
+                entity.HasIndex(e => new { e.IdCompany, e.Data });
+            });
+            modelBuilder.Entity<Mon_ApiStat>(entity =>
+            {
+                entity.ToTable("Mon_ApiStat", MonitorSchema);
+                entity.HasIndex(e => new { e.Hour, e.Endpoint }).IsUnique();
+            });
+            modelBuilder.Entity<Mon_ErrorGroup>(entity =>
+            {
+                entity.ToTable("Mon_ErrorGroup", MonitorSchema);
+                entity.HasIndex(e => new { e.Source, e.Signature }).IsUnique();
+                entity.HasIndex(e => e.LastSeen);
+            });
+            modelBuilder.Entity<Mon_JobRun>(entity =>
+            {
+                entity.ToTable("Mon_JobRun", MonitorSchema);
+                entity.HasIndex(e => new { e.Job, e.Start });
+            });
+            modelBuilder.Entity<Mon_AuditEvent>(entity =>
+            {
+                entity.ToTable("Mon_AuditEvent", MonitorSchema);
+                entity.HasIndex(e => e.Data);
+                entity.HasIndex(e => new { e.IdCompany, e.Data });
+            });
         }
 
         /*
