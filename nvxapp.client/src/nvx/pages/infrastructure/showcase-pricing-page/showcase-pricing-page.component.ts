@@ -28,7 +28,6 @@ import { LivelloLicenza } from '../../../ClientServer-Service/Infrastructure/Acc
 })
 export class ShowcasePricingPageComponent implements OnInit {
 
-  public readonly title: string;
   public readonly Tipo = TipoSoggettoLicenza;
 
   /** listini delle funzioni della pagina; null = in caricamento */
@@ -41,7 +40,33 @@ export class ShowcasePricingPageComponent implements OnInit {
               private licenseService: LicenseService,
               private navCtrl: NavController,
               private transloco: TranslocoService) {
-    this.title = this.transloco.translate('showcase.menu.pricing');
+  }
+
+  /** titolo della pagina: "Prezzi"; con la modalita' piani "Solo Free" "Piani" (anche nel menu, vedi ShowcaseService.TitoloVoce) */
+  public get title(): string {
+    return this.transloco.translate(this.showcaseService.FreeOnly ? 'showcase.menu.plans' : 'showcase.menu.pricing');
+  }
+
+  public get titolo(): string {
+    return this.showcaseService.FreeOnly ? this.transloco.translate('showcase.soloFree.titoloPiani') : this.c.titolo;
+  }
+
+  /** sottotitolo, nota e domande: con "Solo Free" quelli del ramo per il solo Free (se ci sono), senza riferimenti a piani superiori o a pagamento */
+  public get sottotitolo(): string {
+    return (this.showcaseService.FreeOnly && this.c.sottotitoloSoloFree) || this.c.sottotitolo;
+  }
+
+  public get nota(): string {
+    return (this.showcaseService.FreeOnly && this.c.notaSoloFree) || this.c.nota;
+  }
+
+  public get domande(): ShowcaseContenuti['pricing']['domande'] {
+    return (this.showcaseService.FreeOnly && this.c.domandeSoloFree) || this.c.domande;
+  }
+
+  /** piani da mostrare: con "Solo Free" solo il Free (Standard e Pro non si mostrano e il piano base occupa tutta la riga) */
+  public get pianiVisibili(): LicensePlanModel[] {
+    return (this.listino?.piano ?? []).filter(p => !this.showcaseService.FreeOnly || p.livello === LivelloLicenza.Free);
   }
 
   public get c(): ShowcaseContenuti['pricing'] {
@@ -120,7 +145,7 @@ export class ShowcasePricingPageComponent implements OnInit {
   }
 
   public get risparmioMassimo(): number {
-    return Math.max(0, ...(this.listino?.piano ?? []).map(p => this.risparmio(p)));
+    return this.showcaseService.FreeOnly ? 0 : Math.max(0, ...this.pianiVisibili.map(p => this.risparmio(p)));
   }
 
   public euro(valore: number): string {

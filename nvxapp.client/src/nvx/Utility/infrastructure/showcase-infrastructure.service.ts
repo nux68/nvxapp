@@ -112,7 +112,10 @@ export class ShowcaseInfrastructureService {
           { domanda: t('pricing.domande.carta.domanda'), risposta: t('pricing.domande.carta.risposta') },
           { domanda: t('pricing.domande.utenti.domanda'), risposta: t('pricing.domande.utenti.risposta') },
           { domanda: t('pricing.domande.dati.domanda'), risposta: t('pricing.domande.dati.risposta') }
-        ]
+        ],
+        sottotitoloSoloFree: t('soloFree.pricing.sottotitolo'),
+        notaSoloFree: t('soloFree.pricing.nota'),
+        domandeSoloFree: ['carta', 'utenti', 'dati'].map(k => ({ domanda: t('soloFree.pricing.' + k + '.domanda'), risposta: t('soloFree.pricing.' + k + '.risposta') }))
       },
       about: {
         titolo: t('about.titolo'),
