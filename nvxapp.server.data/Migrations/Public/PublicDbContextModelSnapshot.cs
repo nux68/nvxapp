@@ -148,6 +148,44 @@ namespace nvxapp.server.data.Migrations.Public
                     b.ToTable("AspNetUserTokens", "public");
                 });
 
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.AiConsumoMensile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Anno")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Domande")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IdCompany")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Mese")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCompany", "Anno", "Mese")
+                        .IsUnique();
+
+                    b.ToTable("AiConsumoMensile", "public");
+                });
+
             modelBuilder.Entity("nvxapp.server.data.Entities.Public.AppSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -179,7 +217,7 @@ namespace nvxapp.server.data.Migrations.Public
                         new
                         {
                             Key = "Licenze_MaxUtenti_Free",
-                            Value = "10"
+                            Value = "25"
                         },
                         new
                         {
@@ -209,7 +247,7 @@ namespace nvxapp.server.data.Migrations.Public
                         new
                         {
                             Key = "Licenze_MaxSpazioMB_Free",
-                            Value = "1024"
+                            Value = "250"
                         },
                         new
                         {
@@ -220,6 +258,81 @@ namespace nvxapp.server.data.Migrations.Public
                         {
                             Key = "Licenze_MaxSpazioMB_Pro",
                             Value = "20480"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxDomandeAI_Free",
+                            Value = "100"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxDomandeAI_Standard",
+                            Value = "500"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxDomandeAI_Pro",
+                            Value = "2000"
+                        },
+                        new
+                        {
+                            Key = "Licenze_EmailNotifiche_Free",
+                            Value = "false"
+                        },
+                        new
+                        {
+                            Key = "Licenze_EmailNotifiche_Standard",
+                            Value = "true"
+                        },
+                        new
+                        {
+                            Key = "Licenze_EmailNotifiche_Pro",
+                            Value = "true"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxFileMB_Free",
+                            Value = "5"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxFileMB_Standard",
+                            Value = "25"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxFileMB_Pro",
+                            Value = "100"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxVersioni_Free",
+                            Value = "3"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxVersioni_Standard",
+                            Value = "10"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxVersioni_Pro",
+                            Value = ""
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxTokenRisposta_Free",
+                            Value = "800"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxTokenRisposta_Standard",
+                            Value = "2000"
+                        },
+                        new
+                        {
+                            Key = "Licenze_MaxTokenRisposta_Pro",
+                            Value = ""
                         },
                         new
                         {
@@ -1049,6 +1162,9 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<bool>("DisponibileSuCompany")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("EmailNotificheBloccato")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("IdCompany")
                         .HasColumnType("integer");
 
@@ -1070,10 +1186,22 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<int?>("MaxClientiBloccato")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxDomandeAIMeseBloccato")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxFileMBBloccato")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("MaxSpazioMBBloccato")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxTokenRispostaBloccato")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("MaxUtentiBloccato")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxVersioniBloccato")
                         .HasColumnType("integer");
 
                     b.Property<int>("Metodo")
@@ -1323,6 +1451,9 @@ namespace nvxapp.server.data.Migrations.Public
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<bool>("EmailNotifiche")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("IdListino")
                         .HasColumnType("integer");
 
@@ -1332,10 +1463,22 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<int?>("MaxClienti")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxDomandeAIMese")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxFileMB")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("MaxSpazioMB")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxTokenRisposta")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("MaxUtenti")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxVersioni")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("ModifiedDate")
@@ -2856,6 +2999,15 @@ namespace nvxapp.server.data.Migrations.Public
                     b.HasOne("nvxapp.server.data.Entities.Public.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.AiConsumoMensile", b =>
+                {
+                    b.HasOne("nvxapp.server.data.Entities.Public.Company", null)
+                        .WithMany()
+                        .HasForeignKey("IdCompany")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
