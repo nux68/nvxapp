@@ -22,6 +22,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { provideNvxI18n } from '../nvx/Utility/infrastructure/i18n.providers';
 import { provideServiceWorker } from '@angular/service-worker';
 import { environment } from '../environments/environment';
+import { ErrorHandler } from '@angular/core';
+import { MonitorErrorHandler } from '../nvx/Utility/infrastructure/monitor-error-handler';
 
 @NgModule({
   declarations: [AppComponent,
@@ -47,6 +49,8 @@ import { environment } from '../environments/environment';
               provideHttpClient(withXhr(), withInterceptorsFromDi()),
               { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
               { provide: HTTP_INTERCEPTORS, useClass: NvxHttpInterceptor, multi: true },
+              // errori non gestiti del browser anche nel monitoraggio (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md)
+              { provide: ErrorHandler, useClass: MonitorErrorHandler },
               //importProvidersFrom(GenericFilterPipe)
   ],
   bootstrap: [AppComponent],
