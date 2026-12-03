@@ -102,6 +102,11 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
       maxFileMB: [null, [Validators.min(0)]],
       maxVersioni: [null, [Validators.min(0)]],
       maxTokenRisposta: [null, [Validators.min(0)]],
+      // altri limiti dell'azienda (§5.2): sedi, reparti, dipendenti senza accesso, giorni di conservazione degli export (0 o vuoto = illimitati / mai)
+      maxSedi: [null, [Validators.min(0)]],
+      maxReparti: [null, [Validators.min(0)]],
+      maxDipendentiSenzaAccesso: [null, [Validators.min(0)]],
+      giorniExport: [null, [Validators.min(0)]],
       attivo: [{ value: true, disabled: free }],
     });
   }
@@ -124,7 +129,9 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
                                          ['maxUtenti', 'pages.licenseCatalogEdit.maxUsers'], ['maxClienti', 'pages.licenseCatalogEdit.maxClients'],
                                          ['maxSpazioMB', 'pages.licenseCatalogEdit.maxStorage'], ['maxDomandeAIMese', 'pages.licenseCatalogEdit.maxAiQuestions'],
                                          ['maxFileMB', 'pages.licenseCatalogEdit.maxFileMB'], ['maxVersioni', 'pages.licenseCatalogEdit.maxVersions'],
-                                         ['maxTokenRisposta', 'pages.licenseCatalogEdit.maxTokens']];
+                                         ['maxTokenRisposta', 'pages.licenseCatalogEdit.maxTokens'], ['maxSedi', 'pages.licenseCatalogEdit.maxLocations'],
+                                         ['maxReparti', 'pages.licenseCatalogEdit.maxDepartments'], ['maxDipendentiSenzaAccesso', 'pages.licenseCatalogEdit.maxEmployeesNoAccess'],
+                                         ['giorniExport', 'pages.licenseCatalogEdit.exportDays']];
       for (const [nome, chiave] of campi)
         if (this._editForm.get(l.key + '.' + nome)?.invalid)
           out.push(`${t(chiave)} (${livello})`);
@@ -214,6 +221,10 @@ export class LicenseCatalogEditPageComponent extends BasePageConfirmCancelCompon
         maxFileMB: (numero(p.maxFileMB) ?? 0) > 0 ? numero(p.maxFileMB) : null,
         maxVersioni: (numero(p.maxVersioni) ?? 0) > 0 ? numero(p.maxVersioni) : null,
         maxTokenRisposta: (numero(p.maxTokenRisposta) ?? 0) > 0 ? numero(p.maxTokenRisposta) : null,
+        maxSedi: (numero(p.maxSedi) ?? 0) > 0 ? numero(p.maxSedi) : null,
+        maxReparti: (numero(p.maxReparti) ?? 0) > 0 ? numero(p.maxReparti) : null,
+        maxDipendentiSenzaAccesso: (numero(p.maxDipendentiSenzaAccesso) ?? 0) > 0 ? numero(p.maxDipendentiSenzaAccesso) : null,
+        giorniExport: (numero(p.giorniExport) ?? 0) > 0 ? numero(p.giorniExport) : null,
         attivo: free ? true : !!p.attivo,
       });
     });

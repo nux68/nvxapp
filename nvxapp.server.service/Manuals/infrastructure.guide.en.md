@@ -4,8 +4,9 @@ This chapter walks you through the first operations, according to your role. You
 ### The first login
 1. Open the login page, enter **User Name** and **Password** (at least 3 characters), then press **Login**.
 2. If you received a temporary password, use the **Change password** link on the login page to choose your own (at least 8 characters).
-3. After logging in the **Dashboard** opens: tell the assistant what you want to do or choose an item from the menu.
-4. With the round button at the bottom you can switch between the light and dark theme and between Italian and English.
+3. If the app asks you to, before entering read and confirm the legal documents: the company administrator accepts the terms of use, the data processing agreement (DPA) and the privacy notice, every other user confirms having read the privacy notice (it is not a consent). It is repeated only if a document changes version; with **Sign out** you disconnect.
+4. After logging in the **Dashboard** opens: tell the assistant what you want to do or choose an item from the menu.
+5. With the round button at the bottom you can switch between the light and dark theme and between Italian and English.
 
 > Type the user name exactly as it was given to you; several users can share the same email, which is why login and password recovery always ask for the user name.
 
