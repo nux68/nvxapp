@@ -93,9 +93,9 @@ tutta la riga, con l'icona accanto al testo; sul PC resta affiancato agli altri.
 ## 6b. Dashboard dei ruoli senza azienda (03/12/2026)
 
 SuperUser, PowerAdmin, Admin, centri (DealerPowerAdmin, DealerAdmin) e studi (FinancialAdvisorPowerAdmin,
-FinancialAdvisorAdmin) personalizzano la dashboard come aziende e utenti: "Personalizza" sulla dashboard e il riquadro
-"La tua dashboard" nella pagina del proprio ruolo (`/superuser`, `/poweradmin`, `/admin`, `/dealerpoweradmin`,
-`/dealeradmin`, `/financialadvisorpoweradmin`, `/financialadvisoradmin`).
+FinancialAdvisorAdmin) personalizzano la dashboard come aziende e utenti: "Personalizza" sulla dashboard e, con "Aggiungi…", la **pagina
+dedicata** `/dashboardconfig` ("Personalizza la dashboard"). La personalizzazione della dashboard e le configurazioni dei
+ruoli (es. la Configurazione di base del SuperUser) sono cose distinte e restano in pagine separate (richiesta dell'utente).
 - La loro dashboard e' **personale**: `UserDashboard.IdCompany` nullo, una sola riga per utente (indice univoco filtrato
   `IX_UserDashboard_IdAspNetUsers_SenzaAzienda`, valido anche su PostgreSQL 14); migration `UserDashboardNoCompany`.
 - I ruoli d'azienda hanno la precedenza: chi e' anche utente di un'azienda configura la dashboard di quell'azienda.
