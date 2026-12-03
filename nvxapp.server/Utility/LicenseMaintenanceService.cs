@@ -1,4 +1,5 @@
 using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
+using nvxapp.server.service.Helpers;
 using Serilog;
 
 namespace nvxapp.server.Utility
@@ -34,15 +35,18 @@ namespace nvxapp.server.Utility
                 bool primoGiro = _ultimoGiorno == null;
                 if (primoGiro || (_ultimoGiorno < adesso.Date && adesso.Hour >= 3))
                 {
+                    var inizioJob = DateTime.Now;
                     try
                     {
                         await EseguiAsync();
                         _ultimoGiorno = adesso.Date;
+                        MonitorQueue.Job("LicenseMaintenance", inizioJob, true);
                     }
                     catch (OperationCanceledException) { return; }
                     catch (Exception ex)
                     {
                         Log.Error(ex, "Manutenzione delle licenze non riuscita");
+                        MonitorQueue.Job("LicenseMaintenance", inizioJob, false, null, ex.Message);
                         _ultimoGiorno ??= DateTime.MinValue;
                     }
                 }
