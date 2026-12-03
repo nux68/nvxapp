@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { GenericRequest } from '../../ClientServer-Service/ModelsBase/generic-request';
 import { Par_Festivita_GetAllInModel, Par_FestivitaModel, TipoFestivita } from '../../ClientServer-Service/GestionePresenze/Par_Festivita/Models/par-festivita-model';
 import { ParFestivitaService } from '../../ClientServer-Service/GestionePresenze/Par_Festivita/par-festivita.service';
-import { AuthService } from '../infrastructure/auth.service';
 
 /*
  Festivita' del calendario dell'azienda (Par_Festivita) per evidenziarle nei calendari delle presenze
@@ -20,13 +19,10 @@ export class FestivitaCalendarioService {
   private festivita: Par_FestivitaModel[] = [];
   private richiesta = 0;
 
-  constructor(private parFestivitaService: ParFestivitaService,
-              private authService: AuthService) { }
+  constructor(private parFestivitaService: ParFestivitaService) { }
 
   /** rilegge le festivita' dell'azienda corrente; al termine chiama dopo(), se indicato */
   public Carica(dopo?: () => void): void {
-    if (!this.authService.Token)
-      return;
     const n = ++this.richiesta;
     this.parFestivitaService.GetAll(new GenericRequest<Par_Festivita_GetAllInModel>(Par_Festivita_GetAllInModel)).subscribe({
       next: res => {
