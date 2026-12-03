@@ -2218,6 +2218,7 @@
       "empty": "Nessun widget nella dashboard."
     },
     "config": {
+      "pageTitle": "Personalizza la dashboard",
       "title": "La tua dashboard",
       "note": "Scegli widget e collegamenti alle voci di menu, il loro ordine e la taglia (XS, S, M, L): stanno anche sulla stessa riga.",
       "notConfigurable": "La dashboard si configura lavorando in un'azienda.",
