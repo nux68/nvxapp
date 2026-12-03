@@ -13,7 +13,7 @@
       <div class="nvx-sc-cta">
         <ion-button shape="round" (click)="vai('/register')">
           <ion-icon slot="start" name="person-add-outline"></ion-icon>
-          {{ c.ctaPrimaria }}
+          {{ ctaPrimaria }}
         </ion-button>
         <ion-button shape="round" fill="outline" (click)="vai('/features')">
           {{ c.ctaSecondaria }}
@@ -73,11 +73,14 @@
           }
         </ul>
       </div>
-      <div class="nvx-sc-ai-piani">
-        <ion-icon name="diamond-outline"></ion-icon>
-        <span>{{ 'showcase.ai.piani' | transloco }}</span>
-        <ion-button shape="round" size="small" fill="outline" (click)="vai('/pricing')">{{ 'showcase.ai.vediPrezzi' | transloco }}</ion-button>
-      </div>
+      <!-- l'integrazione AI e' nei piani Pro: con "Solo Free" i piani superiori non si nominano -->
+      @if (!showcaseService.FreeOnly) {
+        <div class="nvx-sc-ai-piani">
+          <ion-icon name="diamond-outline"></ion-icon>
+          <span>{{ 'showcase.ai.piani' | transloco }}</span>
+          <ion-button shape="round" size="small" fill="outline" (click)="vai('/pricing')">{{ 'showcase.ai.vediPrezzi' | transloco }}</ion-button>
+        </div>
+      }
     </section>
 
     <section class="nvx-sc-section">
@@ -96,7 +99,7 @@
     <section class="nvx-sc-band">
       <h2>{{ c.chiusuraTitolo }}</h2>
       <p>{{ c.chiusuraTesto }}</p>
-      <ion-button shape="round" (click)="vai('/register')">{{ c.ctaPrimaria }}</ion-button>
+      <ion-button shape="round" (click)="vai('/register')">{{ ctaPrimaria }}</ion-button>
     </section>
 
   </div>

@@ -26,6 +26,11 @@ export class ShowcaseHomePageComponent {
     return this.showcaseService.Contenuti.home;
   }
 
+  /** "Prova gratis" (testo dei contenuti); con la modalita' piani "Solo Free" e' "Registrati" */
+  public get ctaPrimaria(): string {
+    return this.showcaseService.FreeOnly ? this.transloco.translate('showcase.soloFree.registrati') : this.c.ctaPrimaria;
+  }
+
   public vai(url: string): void {
     this.navCtrl.navigateRoot(url);
   }
