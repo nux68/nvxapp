@@ -163,6 +163,22 @@ export class ShowcasePricingPageComponent implements OnInit {
       : this.transloco.translate('showcase.pricingPage.allFunctions');
   }
 
+  /** applicativi di "Include: ...": ognuno porta alla sua sezione della pagina Funzionalita' (vuoto = "tutte le funzioni") */
+  public get ambitiInclusi(): AmbitoLicenza[] {
+    if (this.ambito !== AmbitoLicenza.Cumulativo)
+      return [this.ambito];
+    return (this.c.ambiti ?? []).filter(a => a !== AmbitoLicenza.Cumulativo);
+  }
+
+  public apriFunzione(ambito: AmbitoLicenza): void {
+    this.navCtrl.navigateRoot('/features', { queryParams: { ambito } });
+  }
+
+  /** riga dell'assistenza nella scheda del piano: nel Free senza tempi di risposta garantiti (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter) */
+  public assistenza(p: LicensePlanModel): string {
+    return p.livello === LivelloLicenza.Free ? 'pages.licenseSubscribe.supportFree' : 'pages.licenseSubscribe.support';
+  }
+
   /** limiti del piano per la funzione: Presenze utenti, CRM clienti, Documentale spazio, Cumulativo tutti */
   public limiti(p: LicensePlanModel): string[] {
     const t = (k: string, par?: Record<string, unknown>) => this.transloco.translate('pages.licenseSubscribe.' + k, par);
