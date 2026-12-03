@@ -17,18 +17,18 @@ using nvxapp.server.service.ServerModels;
 namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboard
 {
     /*
-     Dashboard dell'utente corrente nell'azienda corrente (ANALISI_INFRASTRUCTURE_WIDGET.md).
+     Dashboard dell'utente corrente: una sola per utente, non dipende dall'azienda (ANALISI_INFRASTRUCTURE_DASHBOARD.md §6c).
      Il catalogo dei widget lo dichiara il client di ogni ramo: il server salva solo le chiavi scelte, nell'ordine,
      dopo il controllo del formato. I dati mostrati dai widget arrivano dai servizi di ogni applicativo, che
      ricontrollano i permessi come per le loro pagine.
-     Configurano la propria dashboard gli utenti con ruolo User, CompanyAdmin o CompanyPowerAdmin in un'azienda;
-     SuperUser, Admin, centri e studi configurano una dashboard personale (IdCompany null); gli altri vedono i predefiniti.
+     Configurano la propria dashboard gli utenti con ruolo User, CompanyAdmin o CompanyPowerAdmin (in un'azienda),
+     SuperUser, Admin, centri e studi; gli altri vedono i predefiniti.
     */
     public class UserDashboardService : ServiceBase, IUserDashboardService
     {
         public static readonly string[] RuoliConfigurabili = { "User", "CompanyAdmin", "CompanyPowerAdmin" };
 
-        // ruoli senza azienda con una dashboard personale (una per utente, IdCompany null)
+        // ruoli senza azienda che configurano la dashboard
         public static readonly string[] RuoliSenzaAzienda = { "SuperUser", "PowerAdmin", "Admin", "DealerPowerAdmin", "DealerAdmin",
                                                               "FinancialAdvisorPowerAdmin", "FinancialAdvisorAdmin" };
         public const int MaxWidget = 50;
@@ -56,11 +56,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
             {
                 var retVal = new UserDashboardGetOutModel();
 
-                var (configurabile, idCompany) = await AziendaConfigurabile();
+                bool configurabile = await Configurabile();
                 retVal.Configurabile = configurabile;
                 if (configurabile)
                 {
-                    var riga = _userDashboardRepository.Dashboard(this.CurrentUserId, idCompany);
+                    var riga = _userDashboardRepository.Dashboard(this.CurrentUserId);
                     retVal.Configurata = riga != null;
                     retVal.Widgets = riga != null ? Leggi(riga.Widgets) : new List<string>();
                 }
@@ -75,8 +75,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
             {
                 var retVal = new UserDashboardPutOutModel();
 
-                var (configurabile, idCompany) = await AziendaConfigurabile();
-                if (!configurabile)
+                if (!await Configurabile())
                     throw new UserMessageException(InfrastructureMessages.Get("DashboardNotConfigurable"));
 
                 // chiavi richieste: formato valido, senza doppioni, nell'ordine ricevuto
@@ -93,12 +92,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
                         throw new UserMessageException(InfrastructureMessages.Get("DashboardWidgetInvalid", w));
 
                 var json = JsonSerializer.Serialize(widgets);
-                var riga = _userDashboardRepository.Dashboard(this.CurrentUserId, idCompany);
+                var riga = _userDashboardRepository.Dashboard(this.CurrentUserId);
                 if (riga == null)
                     await _userDashboardRepository.CreateAsync(new data.Entities.Public.UserDashboard
                     {
                         IdAspNetUsers = this.CurrentUserId,
-                        IdCompany = idCompany,
                         Widgets = json
                     });
                 else
@@ -115,20 +113,17 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.UserDashboar
             }, isSubProcess);
         }
 
-        // l'utente puo' configurare la dashboard? Con un ruolo d'azienda: quella dell'azienda corrente;
-        // con un ruolo senza azienda (SuperUser, Admin, centri e studi): quella personale (idCompany null)
-        private async Task<(bool Configurabile, int? IdCompany)> AziendaConfigurabile()
+        // l'utente puo' configurare la dashboard? Ruoli d'azienda (lavorando in un'azienda) o ruoli senza azienda
+        private async Task<bool> Configurabile()
         {
             var user = await _userManager.FindByIdAsync(this.CurrentUserId);
             if (user == null)
-                return (false, null);
+                return false;
             var ruoli = await _userManager.GetRolesAsync(user);
 
             if (int.TryParse(this.CurrentCompany, out int idCompany) && idCompany > 0 && ruoli.Any(r => RuoliConfigurabili.Contains(r)))
-                return (true, idCompany);
-            if (ruoli.Any(r => RuoliSenzaAzienda.Contains(r)))
-                return (true, null);
-            return (false, null);
+                return true;
+            return ruoli.Any(r => RuoliSenzaAzienda.Contains(r));
         }
 
         private static List<string> Leggi(string? json)
