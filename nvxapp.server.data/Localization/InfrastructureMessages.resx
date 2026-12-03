@@ -1700,4 +1700,12 @@ In allegato il rendiconto.</value>
     <value>Modalita' Chat e voce non valida</value>
     <comment>preferenze chat e voce</comment>
   </data>
+  <data name="LicenseFileTooLarge" xml:space="preserve">
+    <value>Il file supera la dimensione massima di {0} MB consentita dal piano: passa a un piano superiore o riduci il file.</value>
+    <comment>licenze, limite del file</comment>
+  </data>
+  <data name="LicenseVersionLimitReached" xml:space="preserve">
+    <value>Raggiunto il limite di {0} versioni per documento del piano: passa a un piano superiore o elimina una versione.</value>
+    <comment>licenze, versioni del documento</comment>
+  </data>
 </root>

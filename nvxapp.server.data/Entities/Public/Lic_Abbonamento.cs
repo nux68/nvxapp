@@ -40,6 +40,12 @@ namespace nvxapp.server.data.Entities.Public
         public int? MaxUtentiBloccato { get; set; }
         public int? MaxClientiBloccato { get; set; }
         public int? MaxSpazioMBBloccato { get; set; }
+        // limiti dell'azienda e del Documentale (§5.2), fotografati come gli altri
+        public int? MaxDomandeAIMeseBloccato { get; set; }
+        public bool EmailNotificheBloccato { get; set; } = true;
+        public int? MaxFileMBBloccato { get; set; }
+        public int? MaxVersioniBloccato { get; set; }
+        public int? MaxTokenRispostaBloccato { get; set; }
         public bool DisponibileSuCompany { get; set; }
 
         // centro del listino d'origine (null = listino globale), per i resoconti degli incassi

@@ -208,9 +208,9 @@ Il solo numero di utenti non basta: ogni funzione ha il **suo** limite, che dipe
 
 | Funzione | Limite del piano | Free | Standard | Pro | Si controlla |
 |---|---|---|---|---|---|
-| Presenze | utenti attivi (`MaxUtenti`) | 10 | 50 | illimitati | creazione e riabilitazione degli utenti |
+| Presenze | utenti attivi (`MaxUtenti`) | 25 (03/12/2026, era 10) | 50 | illimitati | creazione e riabilitazione degli utenti |
 | CRM | clienti attivi (`MaxClienti`) | 100 | 1.000 | illimitati | creazione e riattivazione dei clienti |
-| Documentale | spazio dei file in MB (`MaxSpazioMB`) | 1 GB | 5 GB | 20 GB | caricamento dei file (quota dello spazio) |
+| Documentale | spazio dei file in MB (`MaxSpazioMB`) | 250 MB (03/12/2026, era 1 GB) | 5 GB | 20 GB | caricamento dei file (quota dello spazio) |
 | Cumulativo | tutti e tre | come sopra | | | come sopra |
 
 I valori in tabella sono i **predefiniti**; un listino di una sola funzione usa solo il suo limite (gli altri restano vuoti), il Cumulativo li usa tutti.
@@ -244,6 +244,43 @@ Esempio (listino globale SuperUser, TipoSoggetto=Company, Ambito=Presenze):
 | Free | 0 | 0 |
 | Standard | 9,00 | 90,00 |
 | Pro | 19,00 | 190,00 |
+
+---
+
+### 5.2 Limiti del piano Free e altri limiti parametrici (03/12/2026)
+
+Il prodotto parte con il solo piano Free (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter). **Tutti i limiti sono parametri modificabili dal SuperUser** (Impostazioni licenze per i valori predefiniti, Listini per ogni piano) e l'app li rispetta. Valori predefiniti (vuoto = illimitato):
+
+| Limite | Dove si applica | Free | Standard | Pro |
+|---|---|---|---|---|
+| Utenti con accesso (`MaxUtenti`) | Presenze (§5.1) | **25** (era 10) | 50 | illimitati |
+| Clienti CRM (`MaxClienti`) | CRM (§5.1) | 100 | 1.000 | illimitati |
+| Spazio (`MaxSpazioMB`) | Documentale (§5.1) | **250 MB** (era 1 GB) | 5 GB | 20 GB |
+| Domande AI al mese (`MaxDomandeAIMese`) | azienda, tutti i listini | **100** | 500 | 2.000 |
+| Email di notifica (`EmailNotifiche`) | azienda, tutti i listini | **no** | sì | sì |
+| Lunghezza massima delle risposte AI (`MaxTokenRisposta`, token) | azienda, tutti i listini | **800** | 2.000 | illimitata (predefinito del fornitore) |
+| Dimensione massima di un file (`MaxFileMB`) | Documentale | **5 MB** | 25 MB | 100 MB |
+| Versioni per documento (`MaxVersioni`) | Documentale | **3** | 10 | illimitate |
+
+Standard e Pro sono proposte iniziali: sono parametri.
+
+**Parametri**: `AppSetting` `Licenze_MaxDomandeAI_*`, `Licenze_EmailNotifiche_*` (`true`/`false`), `Licenze_MaxTokenRisposta_*`, `Licenze_MaxFileMB_*`, `Licenze_MaxVersioni_*` (Free, Standard, Pro), oltre a quelli del §5.1; colonne `Lic_Piano.MaxDomandeAIMese`, `EmailNotifiche`, `MaxTokenRisposta`, `MaxFileMB`, `MaxVersioni` (null = illimitato); fotografia sull'abbonamento (`...Bloccato`) con la stessa regola del §5.1 (alzato: vale subito; abbassato: dal rinnovo; email accese: subito, spente: dal rinnovo). `LicenseDefaults` assegna i predefiniti ai listini iniziali: domande AI ed email su ogni listino, file e versioni solo sui listini del Documentale e Cumulativo.
+
+**Regola di applicazione**
+- *Domande AI ed email* non dipendono da una funzione: vale il **piano di livello più alto tra tutte le coperture valide dell'azienda** (propria, studio con `DisponibileSuCompany`, cumulativa), a parità la domanda AI più alta (`ILicenseGuard.CompanyLimitsAsync`). Senza nessuna copertura valida (con le licenze accese) valgono i valori del piano Free delle impostazioni. Con `Licenze_Attive` spento: domande illimitate ed email sì.
+- *File e versioni* seguono la regola del Documentale come lo spazio: valgono solo se l'azienda è coperta per il Documentale; licenze spente = illimitati.
+
+**Domande AI**: tabella `AiConsumoMensile` (azienda, anno, mese, domande; sparisce con l'azienda), accesso solo tramite `IAiConsumoMensileRepository` con un incremento atomico condizionato dal limite. `IAiQuotaService.TryConsumeAsync` conta una domanda per ogni turno della chat che arriva davvero al fornitore AI (reset, help, conferme e scelta di un comando non contano; una domanda il cui invio al fornitore fallisce viene restituita). Al raggiungimento il turno si ferma con un messaggio chiaro (it/en) e il contatore riparte il mese dopo; non c'è limite giornaliero. Con 10 domande o meno rimaste la risposta porta l'avviso "Domande rimaste questo mese: N" (campo `AiNotice` di `ChatAIOutModel`, mostrato dal client come messaggio dell'assistente). Gli utenti senza azienda (centro, studio, SuperUser) non sono soggetti al limite. **Altri usi dell'AI** (decisione dell'utente, 03/12/2026): contano nello stesso limite mensile perché passano da `ILlmClient.CompleteJsonAsync`, che ora conta la domanda (`IAiQuotaService`) prima di chiamare il fornitore e la restituisce se fallisce. L'azienda è quella passata da chi chiama (`idCompany`, per i job senza utente), altrimenti quella dell'utente della richiesta o del token del job in background; senza azienda non c'è limite. In Infrastructure gli usi sono due: il **riepilogo AI settimanale** (`DigestWriter`: un job senza utente, passa l'azienda del riepilogo; a limite raggiunto il riepilogo viene generato lo stesso con il testo senza AI, così nessuna notifica salta e nessuno vede un errore; il riepilogo dello studio non ha azienda e non conta) e la **risoluzione AI dei ticket** (`TicketAiResolverService`: conta l'azienda di chi ha aperto il ticket; a limite raggiunto la risposta AI non parte e il ticket resta al suo livello per gli operatori, come per un errore del fornitore). La documentazione AI dei ticket è solo contesto della risoluzione. **Importazione dipendenti con AI ed export paghe con AI** usano lo stesso `ILlmClient` ma stanno solo nei rami dei moduli (Presenze): non toccati, contano se chiamano il client nel contesto di un'azienda (utente o token del job); se il job non porta il token dell'azienda non contano, da verificare nel ramo.
+
+**Lunghezza delle risposte** (`MaxTokenRisposta`): applicata come `max_tokens` (`num_predict` per Ollama) in ogni chiamata al fornitore della chat e di `ILlmClient` (vale il più basso tra il valore di chi chiama e quello del piano). Free 800: i modelli che contano i token di ragionamento nel limite (es. gpt-oss) potrebbero troncare il JSON del piano della chat; da provare con il fornitore in uso.
+
+**Email**: `ILicenseGuard.EmailNotificationsAllowedAsync(idCompany)`. Nelle preferenze di notifica l'opzione email è disabilitata, con una nota, quando il piano dell'azienda non prevede email (`EmailPlanAllowed` nella risposta di `NotificationPreferenceGet`/`Put`). Non partono le email delle **notifiche** (`NotificationSender`, per le notifiche con azienda; quelle senza azienda, per centro o studio, non dipendono da un piano e partono come prima) e gli avvisi di soglia dello spazio (`StorageQuotaService`: resta il log). Le notifiche nell'app restano sempre. **Partono sempre**: conferma della registrazione e riepilogo di attivazione (`RegistrationService`), recupero e reset della password (`PasswordRecoveryService`), avvisi di scadenza della licenza ai PowerAdmin (`LicenseSubscriptionManager.SendWarningsAsync`, riguardano l'account e il pagamento), riepiloghi e rendiconti dei pagamenti ai centri (`PaymentSettlementManager`, `PaymentReportService`, riguardano i centri e non un'azienda con un piano). L'invito di un utente non esiste come email (l'utente si crea con la password): se verrà aggiunto va nell'elenco delle email dell'account.
+
+**File e versioni** (`ILicenseGuard`): `MaxFileMBAsync`, `MaxVersionsAsync`, `EnsureFileSizeAsync(idCompany, bytes)`, `EnsureCanAddVersionAsync(idCompany, versioniAttuali)` (messaggi `LicenseFileTooLarge`, `LicenseVersionLimitReached`). In Infrastructure non esiste codice che carichi documenti o ne crei versioni (`StorageQuotaService.ReserveAsync` lo chiamano solo i moduli): **il collegamento resta da fare nel ramo DocumentManagement** (chiamare `EnsureFileSizeAsync` prima di `ReserveAsync` e `EnsureCanAddVersionAsync` alla creazione di una versione). Questo supera la nota del §15.7 sull'assenza di un limite per singolo file.
+
+**Dati già presenti** (migration `AddFreeLimits`): le `AppSetting` `Licenze_MaxUtenti_Free` e `Licenze_MaxSpazioMB_Free` passano a 25 e 250 solo se valgono ancora i vecchi predefiniti (10 e 1024); nei `Lic_Piano` Free `MaxUtenti` 10 diventa 25 e `MaxSpazioMB` 1024 diventa 250 solo dove è ancora il vecchio predefinito (un valore scelto a mano non si tocca); i nuovi limiti dei piani esistenti prendono i predefiniti del livello; negli abbonamenti il limite utenti Free 10 diventa 25 subito, lo spazio scende dal rinnovo (regola del §5.1) e i nuovi limiti sono copiati dal piano.
+
+**Pagine**: Impostazioni licenze (SuperUser) con i predefiniti per livello; modifica del piano di listino con i nuovi limiti (file e versioni solo per Documentale e Cumulativo); Gestione licenze mostra domande AI del mese ed email di notifica dell'azienda.
 
 ---
 
@@ -648,6 +685,21 @@ Comportamento (`LicenseService.LicenseCancel`):
 ---
 
 ## Checklist
+
+### Limiti del piano Free e parametri (§5.2, 03/12/2026)
+- [x] Valori Free 25 utenti e 250 MB in `LicenseDefaults` e nei dati iniziali di `AppSetting`; migration `AddFreeLimits` con aggiornamento dei valori già presenti solo se ancora ai vecchi predefiniti
+- [x] Nuovi parametri `Licenze_MaxDomandeAI_*`, `Licenze_EmailNotifiche_*`, `Licenze_MaxFileMB_*`, `Licenze_MaxVersioni_*`; colonne su `Lic_Piano` e `Lic_Abbonamento`; `LicenseSettingsProvider`, modelli, seed dei listini
+- [x] `ILicenseGuard`: `CompanyLimitsAsync` (piano più alto tra le coperture), `AiQuestionLimitAsync`, `EmailNotificationsAllowedAsync`, `MaxFileMBAsync`, `MaxVersionsAsync`, `EnsureFileSizeAsync`, `EnsureCanAddVersionAsync`
+- [x] Pagine SuperUser: Impostazioni licenze e modifica del piano di listino (it, en); Gestione licenze mostra domande AI ed email
+- [x] Domande AI: tabella `AiConsumoMensile`, repository con incremento atomico, `AiQuotaService`, blocco con messaggio e avviso delle domande rimaste nella chat
+- [x] Email di notifica spente per i piani senza email (`NotificationSender`, avvisi spazio); email dell'account sempre inviate
+- [x] Build server e client (exit code 0) e `has-pending-model-changes` del contesto Public (nessuna modifica pendente)
+- [ ] Collegamento di `EnsureFileSizeAsync` e `EnsureCanAddVersionAsync` nel caricamento e nelle versioni del Documentale (ramo DocumentManagement_Dev)
+- [ ] Prova in esecuzione (chat AI fino al limite, notifica senza email, pagine SuperUser nel browser) e prova della migration su un database con dati
+- [x] Altri usi dell'AI in Infrastructure (riepilogo settimanale, risoluzione ticket) contati nello stesso limite tramite `ILlmClient`; comportamento dei job descritto sopra
+- [x] Opzione email disabilitata nelle preferenze di notifica per i piani senza email
+- [x] Parametro `MaxTokenRisposta` (Free 800, Standard 2000, Pro illimitata) per livello, su piano e abbonamento, applicato come `max_tokens` nella chat e in `ILlmClient`
+- [ ] (rami dei moduli) verificare che importazione dipendenti ed export paghe con AI conteggino l'azienda (token del job)
 
 ### Disdetta di una licenza (§15.8)
 - [x] `LicenseSubscriptionManager.CancelAsync`: stato `Annullato`, rinnovo automatico spento
