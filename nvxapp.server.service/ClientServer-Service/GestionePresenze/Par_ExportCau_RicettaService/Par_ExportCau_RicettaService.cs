@@ -74,9 +74,9 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Par_Export
         /// <summary>
         /// Ricetta del modello: quella salvata se documenti e note non sono cambiati, altrimenti (o con <paramref name="rigenera"/>)
         /// la chiede all'AI, la controlla e la salva. Null se il modello non ha documentazione.
-        /// Errori: UserMessageException (ricetta non valida), LlmBusyException / LlmTimeoutException (AI non disponibile).
+        /// Errori: UserMessageException (ricetta non valida; AiQuotaExceededException se il limite mensile di domande AI dell'azienda e' raggiunto), LlmBusyException / LlmTimeoutException (AI non disponibile).
         /// </summary>
-        public async Task<ExportRicetta?> OttieniRicetta(int idPar_ExportCau, bool rigenera)
+        public async Task<ExportRicetta?> OttieniRicetta(int idPar_ExportCau, bool rigenera, int? idCompany = null)
         {
             var modello = await _par_ExportCauRepository.FindByIdAsync(idPar_ExportCau)
                           ?? throw new UserMessageException(AttendanceTrackingMessages.Get("ExportLayoutNotFound"));
@@ -114,7 +114,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Par_Export
             var maxTokens = int.TryParse(_configuration["AI:ExportMaxTokens"], out var mt) && mt > 0 ? mt : 4000;
             var provider = _configuration["AI:ExportLLM"];
             var risposta = await _llmClient.CompleteJsonAsync(SystemPrompt(), richiesta.ToString(), Schema, "ricetta",
-                                                              provider: string.IsNullOrWhiteSpace(provider) ? null : provider, maxTokens: maxTokens);
+                                                              provider: string.IsNullOrWhiteSpace(provider) ? null : provider, maxTokens: maxTokens,
+                                                              idCompany: idCompany > 0 ? idCompany : null);
 
             var ricetta = Leggi(risposta)
                           ?? throw new UserMessageException(AttendanceTrackingMessages.Get("ExportRicettaNonValida", "risposta non leggibile"));
@@ -268,6 +269,6 @@ Regole:
     public interface IPar_ExportCau_RicettaService : IServiceBase
     {
         bool HaDocumentazione(int idPar_ExportCau);
-        Task<ExportRicetta?> OttieniRicetta(int idPar_ExportCau, bool rigenera);
+        Task<ExportRicetta?> OttieniRicetta(int idPar_ExportCau, bool rigenera, int? idCompany = null);
     }
 }

@@ -29,6 +29,7 @@ using nvxapp.server.service.ServerModels;
 using Serilog;
 using nvxapp.server.service.ClientServer_Service.GestionePresenze.Par_ExportCau_RicettaService;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -191,6 +192,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                         var nomeFile = $"{metadati.ModelloExport.Codice}_{richiesta.Dal:yyyyMMdd}-{richiesta.Al:yyyyMMdd}";
                         var avvisi = new List<string>();
                         var ripiegoJson = false;
+                        var limiteAI = false; // limite mensile di domande AI raggiunto: il job finisce comunque con il JSON
                         JobFile file;
 
                         var ricettaService = scope.ServiceProvider.GetRequiredService<IPar_ExportCau_RicettaService>();
@@ -201,7 +203,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                             try
                             {
                                 await Notifica(60, new Message { Text = AttendanceTrackingMessages.Get("ExportRicettaInCorso"), MsgType = MessageType.Information });
-                                var ricetta = (await ricettaService.OttieniRicetta(richiesta.IdPar_ExportCau, false))!;
+                                var ricetta = (await ricettaService.OttieniRicetta(richiesta.IdPar_ExportCau, false, idCompany))!;
                                 await Notifica(85, new Message { Text = AttendanceTrackingMessages.Get("ExportScritturaFile"), MsgType = MessageType.Information });
                                 var (contenuto, estensione) = ExportRicettaRenderer.Scrivi(ricetta, metadati);
                                 file = NVXSystem.SalvaFileJob(jobId.ToString(), userId, nomeFile, estensione, contenuto);
@@ -213,6 +215,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                                 Log.Warning(ex, "Export job {JobId}: ricetta non disponibile, si scarica il JSON", jobId);
                                 avvisi.Add(AttendanceTrackingMessages.Get("ExportRicettaNonDisponibile", ex.Message));
                                 ripiegoJson = true;
+                                limiteAI = ex is AiQuotaExceededException;
                                 file = NVXSystem.SalvaFileJob(jobId.ToString(), userId, nomeFile, "json", JsonMetadati(metadati));
                             }
                         }
@@ -230,7 +233,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                             Log.Warning("Export job {JobId}, avvisi: {Avvisi}", jobId, string.Join(" | ", avvisi));
                         await Notifica(100,
                                        ripiegoJson
-                                           ? new Message { Text = AttendanceTrackingMessages.Get("ExportCompletatoJson"), MsgType = MessageType.Warning }
+                                           ? new Message { Text = AttendanceTrackingMessages.Get(limiteAI ? "ExportCompletatoLimiteAI" : "ExportCompletatoJson"), MsgType = MessageType.Warning }
                                            : new Message { Text = AttendanceTrackingMessages.Get("ExportCompletedClickToDownload"), MsgType = MessageType.Information },
                                        file,
                                        isFinished: true);
@@ -272,7 +275,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.TimeSheet_
                 ExportRicetta? ricetta;
                 try
                 {
-                    ricetta = await ricettaService.OttieniRicetta(d.IdPar_ExportCau, d.Rigenera);
+                    ricetta = await ricettaService.OttieniRicetta(d.IdPar_ExportCau, d.Rigenera, idCompany);
                 }
                 catch (Exception ex) when (ex is LlmBusyException or LlmTimeoutException)
                 {

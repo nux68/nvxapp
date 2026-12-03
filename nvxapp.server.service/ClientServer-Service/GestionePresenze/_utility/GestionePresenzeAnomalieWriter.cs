@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Configuration;
 using nvxapp.server.data.Localization;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using Serilog;
 
 namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
@@ -50,7 +51,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
             _configuration = configuration;
         }
 
-        public async Task<AnomalieTesto> WriteAsync(AnomalieRisultato risultato)
+        public async Task<AnomalieTesto> WriteAsync(AnomalieRisultato risultato, int? idCompany = null)
         {
             var semplice = new AnomalieTesto { Testo = TestoSemplice(risultato) };
             if (risultato.Giornate.Count == 0 && risultato.RitardiRicorrenti.Count == 0)
@@ -69,7 +70,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
                 var risposta = await _llmClient.CompleteJsonAsync(SystemPrompt(risultato), JsonSerializer.Serialize(Fatti(risultato), JsonFatti),
                                                                   Schema, "anomalie",
                                                                   provider: string.IsNullOrEmpty(provider) ? null : provider,
-                                                                  maxTokens: maxTokens);
+                                                                  maxTokens: maxTokens, idCompany: idCompany > 0 ? idCompany : null);
                 var testo = LeggiTesto(risposta);
                 if (string.IsNullOrWhiteSpace(testo))
                 {
@@ -77,6 +78,13 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
                     return semplice;
                 }
                 return new AnomalieTesto { Testo = testo.Trim(), GeneratoConAI = true, ProviderAI = usato };
+            }
+            catch (AiQuotaExceededException)
+            {
+                // limite mensile di domande AI dell'azienda raggiunto: la spiegazione c'e' lo stesso, senza AI, con una nota
+                Log.Information("Anomalie presenze: limite mensile di domande AI raggiunto, si usa il testo senza AI");
+                semplice.Testo += "\n\n" + AttendanceTrackingMessages.Get("AnomalieLimiteAI");
+                return semplice;
             }
             catch (Exception ex)
             {
@@ -175,6 +183,6 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
 
     public interface IGestionePresenzeAnomalieWriter
     {
-        Task<AnomalieTesto> WriteAsync(AnomalieRisultato risultato);
+        Task<AnomalieTesto> WriteAsync(AnomalieRisultato risultato, int? idCompany = null);
     }
 }

@@ -2297,4 +2297,10 @@
   <data name="RequestHrCancelNotifyNote" xml:space="preserve">
     <value>Note: {0}</value>
   </data>
+  <data name="ExportCompletatoLimiteAI" xml:space="preserve">
+    <value>Export completed (monthly assistant question limit reached: JSON file), click to download</value>
+  </data>
+  <data name="AnomalieLimiteAI" xml:space="preserve">
+    <value>Note: the monthly assistant question limit of the plan has been reached, this text was generated without AI.</value>
+  </data>
 </root>

@@ -645,3 +645,21 @@ Una riga per ogni lavoro completato, nell'ordine in cui è stato fatto. Il detta
 | 29/10/2026 | 12.4 | 28–32 | AttendanceTracking_Dev → AttendanceTracking | `3b31c50d` | via il tipo file, documentazione per l'AI, note AI, Verso, controlli delle righe; prove API ok |
 | 29/10/2026 | 12.5 | 33–43 | AttendanceTracking_Dev → AttendanceTracking | `6c4d92de` | metadati JSON, ricetta AI, renderer, anteprima, file registrati; prove con AI vera ok |
 | 29/10/2026 | 12.5 (correzioni) | 38, 39 | AttendanceTracking_Dev → AttendanceTracking | `a73f059c` | dalle prove dell'utente: ricetta con **una riga per dipendente** (`rigaPer: "dipendente"`, `campiCausale` ripetuti; prompt `ricetta-v2`, le ricette salvate si rigenerano); notifica di fine export con il testo standard (gli avvisi allungavano la barra: ora nel log e nella prova del formato); avviso dell'anteprima specifico per il dipendente scelto. Provato con l'AI vera sulle specifiche dell'utente: una riga per dipendente. |
+
+---
+
+## 14. Limite mensile di domande AI (Infrastructure, `ILlmClient`)
+
+Ogni chiamata a `ILlmClient` conta una domanda nel limite del piano dell'azienda e la risposta e' limitata a `MaxTokenRisposta` (vedi `ANALISI_INFRASTRUCTURE_LICENZE.md` §5.2). Usi AI del modulo Presenze:
+
+| Uso | Dove | Contesto | Azienda | Limite raggiunto |
+|-----|------|----------|---------|------------------|
+| Importazione dipendenti | `DipendentiImportService` | richiesta | `idCompany` esplicito (`CurrentCompany`) | `AiQuotaExceededException` (UserMessageException): messaggio chiaro, nessun dato perso |
+| Ricetta dell'export paghe | `Par_ExportCau_RicettaService.OttieniRicetta` (1 chiamata, solo se documenti/note cambiano o "rigenera") | job `TimeSheet_Export/Export` e anteprima | `idCompany` esplicito dal chiamante (nel job quello catturato prima di `RunInBackground`) | job: ripiego sul JSON dei dati con avviso e notifica "limite raggiunto"; anteprima: messaggio all'utente |
+| Formula con AI | `Par_FormuleService.GeneraAI` (fino a 2 chiamate) | richiesta | azienda della formula | messaggio all'utente; se il limite arriva al 2° tentativo si restituisce la prima proposta con i suoi errori |
+| Spiega anomalie | `GestionePresenzeAnomalieWriter` | richiesta | `idCompany` esplicito (`CurrentCompany`) | testo senza AI con nota "limite raggiunto" |
+
+Nessun uso chiama l'AI per ogni dipendente: l'export fa al massimo una domanda per job (e zero con la ricetta gia' salvata), quindi non serve un controllo preventivo delle domande rimaste.
+
+- [x] 44. Attribuzione all'azienda e gestione del limite negli usi AI di Presenze
+  — Fatto: `idCompany` esplicito in import, ricetta (job e anteprima), formule, anomalie; limite raggiunto gestito come in tabella; messaggi `ExportCompletatoLimiteAI`, `AnomalieLimiteAI` (it/en). Build server ok; non provato a runtime.
