@@ -874,6 +874,10 @@
           }
         }
       },
+      "freePlan": {
+        "titolo": "Applicativi inclusi",
+        "intro": "Il piano Free comprende tutti gli applicativi qui sotto. Scegline uno per vedere cosa permette di fare."
+      },
       "register": {
         "titolo": "Registra la tua azienda",
         "sottotitolo": "Prova gratis tutti gli applicativi.",
@@ -882,7 +886,7 @@
           "attiva": "Attivazione immediata",
           "nessunaCarta": "Nessuna carta di credito"
         },
-        "condizioni": "Registrandoti accetti le condizioni del servizio.",
+        "condizioni": "Accetto le condizioni d’uso, l’informativa sulla privacy e l’accordo sul trattamento dei dati (DPA)",
         "inviata": "Richiesta inviata: controlla la tua email per confermare.",
         "confermaTitolo": "Conferma dell'email",
         "esito": "La tua azienda è pronta: puoi accedere."
