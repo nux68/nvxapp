@@ -12,7 +12,14 @@ export class CompanyRegisterInModel {
   public ragioneSociale: string | null = null;
   public mail: string | null = null;
   public pw: string | null = null;
+  // accettazioni separate di condizioni d'uso, informativa privacy e DPA (BETA64) con la versione di ciascun documento che il client ha mostrato
+  // (decisa dal server: LegalAcceptanceService.versionOf); il server salva sempre la propria e rifiuta se non coincide
   public accettaCondizioni: boolean = false;
+  public accettaInformativa: boolean = false;
+  public accettaDpa: boolean = false;
+  public versioneCondizioni: string | null = null;
+  public versioneInformativa: string | null = null;
+  public versioneDpa: string | null = null;
   // nomi scelti per gli amministratori (vuoti = ragione sociale + "_PowerAdmin" / "_Admin")
   public powerAdminUserName: string | null = null;
   public adminUserName: string | null = null;

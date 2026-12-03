@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, effect } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { NavController } from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
@@ -8,10 +8,12 @@ import { RegistrationService } from '../../../ClientServer-Service/Infrastructur
 import { CompanyRegisterInModel, CompanyRegisterUserNamesCheckInModel, TipoRegistrazione } from '../../../ClientServer-Service/Infrastructure/Registration/Models/company-register-model';
 import { ButtonItem, UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { ShowcaseService } from '../../../Utility/infrastructure/showcase.service';
+import { BaseConfigurationService } from '../../../ClientServer-Service/Infrastructure/BaseConfiguration/base-configuration.service';
 import { ShowcaseContenuti } from '../../../Utility/infrastructure/showcase.model';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { TranslocoService } from '@jsverse/transloco';
 import { legalUrl } from '../../../Utility/infrastructure/legal-documents';
+import { LegalAcceptanceService } from '../../../ClientServer-Service/Infrastructure/Legal/legal-acceptance.service';
 
 /*
  Showcase: registrazione di una nuova azienda o di un nuovo studio (prima del login).
@@ -60,11 +62,19 @@ export class RegisterPageComponent extends BasePageConfirmCancelComponent<Compan
               protected override userInterfaceService: UserInterfaceService,
               protected override fb: FormBuilder,
               private registrationService: RegistrationService,
+              private legalAcceptanceService: LegalAcceptanceService,
               private route: ActivatedRoute,
               public showcaseService: ShowcaseService,
+              private baseConfigurationService: BaseConfigurationService,
               private transloco: TranslocoService) {
 
     super(navCtrl, userInterfaceService, fb);
+
+    // iscrizioni chiuse dal SuperUser (BETA53): la pagina lo dice e Conferma resta spento; il rifiuto vero lo fa il server
+    effect(() => {
+      this.baseConfigurationService.signupsClosed();
+      this._editForm?.updateValueAndValidity();
+    });
 
     this.btnConfirm.text = this.transloco.translate('pages.register.signUp');
     this.btnConfirm.image = 'person-add-outline';
@@ -81,10 +91,13 @@ export class RegisterPageComponent extends BasePageConfirmCancelComponent<Compan
       mail: ['', [Validators.required, Validators.email]],
       pw: ['', [Validators.required, Validators.minLength(this.passwordMinLength)]],
       conferma: ['', [Validators.required]],
+      // accettazioni separate (BETA64): condizioni d'uso, informativa privacy e DPA
       accettaCondizioni: [false, [Validators.requiredTrue]],
+      accettaInformativa: [false, [Validators.requiredTrue]],
+      accettaDpa: [false, [Validators.requiredTrue]],
       powerAdminUserName: ['', this.userNameValidators],
       adminUserName: ['', this.userNameValidators]
-    }, { validators: RegisterPageComponent.passwordUguali });
+    }, { validators: [RegisterPageComponent.passwordUguali, () => this.iscrizioniChiuse ? { iscrizioniChiuse: true } : null] });
   }
 
   private get userNameValidators() {
@@ -93,6 +106,8 @@ export class RegisterPageComponent extends BasePageConfirmCancelComponent<Compan
 
   override ngOnInit() {
     super.ngOnInit();
+    // versioni dei documenti decise dal server: si rimandano quelle mostrate, il server salva le sue e rifiuta se non coincidono
+    this.legalAcceptanceService.loadVersions();
     const ctrl = this._editForm.controls;
 
     // nomi predefiniti degli amministratori finche' non li si cambia a mano
@@ -206,6 +221,11 @@ export class RegisterPageComponent extends BasePageConfirmCancelComponent<Compan
     request.data.mail = editModel.mail;
     request.data.pw = editModel.pw;
     request.data.accettaCondizioni = editModel.accettaCondizioni === true;
+    request.data.accettaInformativa = editModel.accettaInformativa === true;
+    request.data.accettaDpa = editModel.accettaDpa === true;
+    request.data.versioneCondizioni = this.legalAcceptanceService.versionOf('terms')?.version ?? null;
+    request.data.versioneInformativa = this.legalAcceptanceService.versionOf('privacy')?.version ?? null;
+    request.data.versioneDpa = this.legalAcceptanceService.versionOf('dpa')?.version ?? null;
     request.data.powerAdminUserName = editModel.powerAdminUserName;
     request.data.adminUserName = editModel.adminUserName;
 
@@ -230,6 +250,11 @@ export class RegisterPageComponent extends BasePageConfirmCancelComponent<Compan
   override AfterSave(saved: boolean): void {
     if (saved)
       this.buttonbar = [this.btnHome];
+  }
+
+  /** il SuperUser ha chiuso le nuove iscrizioni: si mostra un messaggio al posto del modulo */
+  public get iscrizioniChiuse(): boolean {
+    return this.baseConfigurationService.signupsClosed();
   }
 
   public get c(): ShowcaseContenuti['register'] {
