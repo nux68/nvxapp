@@ -102,6 +102,7 @@
     "dealers": "Centri",
     "users": "Utenti",
     "companyMove": "Sposta azienda",
+    "licenseForcing": "Forzatura piano",
     "admin": "Admin",
     "powerAdmin": "PowerAdmin",
     "dealer": "Centro",
@@ -590,6 +591,29 @@
       "confirmMove": "Spostare l'azienda \"{{company}}\" da {{from}} a {{to}}? Gli utenti del vecchio studio non vedranno piu' l'azienda.",
       "moved": "Azienda \"{{company}}\" spostata."
     },
+    "licenseForcing": {
+      "title": "Forzatura piano",
+      "subject": "Centro, studio, azienda",
+      "dealer": "Centro",
+      "financialAdvisor": "Studio",
+      "company": "Azienda",
+      "allDealers": "Tutti i centri",
+      "allFinancialAdvisors": "Tutti gli studi",
+      "noCompany": "Nessuna (licenze dello studio)",
+      "hint": "Scegli l'azienda per vedere le sue licenze, oppure fermati allo studio per le licenze dello studio. Con la forzatura attiva la licenza si comporta come Pro in tutta l'applicazione (funzioni e limiti), anche se è scelto «Solo Free»; prezzo, pagamenti, rinnovo e scadenza non cambiano. Vale solo finché la licenza è valida: se scade o viene disdetta, la forzatura non la tiene in vita.",
+      "licenses": "Licenze: {{subject}}",
+      "noLicenses": "Nessuna licenza sottoscritta.",
+      "forcePro": "Forza Pro",
+      "alreadyPro": "Già Pro",
+      "note": "Nota (facoltativa)",
+      "setOn": "Forzata il {{data}} da {{utente}}",
+      "notValid": "La licenza non è valida (scaduta, in attesa o sospesa): la forzatura non ha effetto finché non torna valida.",
+      "studioLicenses": "Licenze dello studio che coprono l'azienda",
+      "studioLicensesNote": "Sola lettura: la forzatura di una licenza dello studio si imposta scegliendo lo studio. Vale per tutte le sue aziende.",
+      "forcedBadge": "Forzata a Pro",
+      "confirmSave": "Salvare la forzatura su {{count}} licenze di {{subject}}? Cambia livello e limiti dell'applicazione per chi usa quelle licenze.",
+      "saved": "Forzatura salvata."
+    },
     "companyMenuRestriction": {
       "title": "Menu utenti",
       "roleAdmin": "Admin",
@@ -1032,6 +1056,8 @@
       "dealersNote": "Un centro abilitato può definire listini propri, che per le sue aziende e i suoi studi sostituiscono quelli globali."
     },
     "licenseManagement": {
+      "forcedPlan": "Pro (forzato) – piano {{piano}}",
+      "forcedBadge": "Pro (forzato)",
       "paymentWaiting": "Completa il pagamento nella finestra di PayPal: al ritorno l'esito comparirà qui. Se hai chiuso la finestra usa «Verifica pagamento».",
       "popupBlocked": "Il browser ha bloccato la finestra di pagamento: usa «Apri la pagina di pagamento» (o consenti i popup per questo sito), poi «Verifica pagamento».",
       "paymentOpen": "Apri la pagina di pagamento",

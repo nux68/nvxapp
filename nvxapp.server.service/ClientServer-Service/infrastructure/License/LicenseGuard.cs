@@ -48,6 +48,28 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         public string? Studio { get; set; }
         /// <summary>true = sistema licenze non attivo, risposta neutra</summary>
         public bool Neutra { get; set; }
+        /// <summary>true = la copertura effettiva e' una licenza con la forzatura Pro del SuperUser (§5.4): Livello e limiti sono quelli del Pro</summary>
+        public bool Forzata { get; set; }
+        /// <summary>piano reale della licenza che copre (diverso da Livello solo se Forzata)</summary>
+        public LivelloLicenza? LivelloReale { get; set; }
+    }
+
+    /// <summary>
+    /// Livello e limiti effettivi di un abbonamento (§5.4): quelli della fotografia del piano, oppure del Pro delle impostazioni se forzato.
+    /// </summary>
+    public class AbbonamentoEffettivo
+    {
+        public LivelloLicenza Livello { get; set; }
+        public LivelloLicenza LivelloReale { get; set; }
+        public bool Forzata { get; set; }
+        public int? MaxUtenti { get; set; }
+        public int? MaxClienti { get; set; }
+        public int? MaxSpazioMB { get; set; }
+        public int? MaxFileMB { get; set; }
+        public int? MaxVersioni { get; set; }
+        public int? MaxDomandeAIMese { get; set; }
+        public bool EmailNotifiche { get; set; }
+        public int? MaxTokenRisposta { get; set; }
     }
 
     /// <summary>
@@ -58,6 +80,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
     {
         /// <summary>livello del piano che vale; null = nessuna copertura valida (valgono i valori del piano Free delle impostazioni) o sistema non attivo</summary>
         public LivelloLicenza? Livello { get; set; }
+        /// <summary>true = vale una licenza forzata a Pro dal SuperUser (§5.4)</summary>
+        public bool Forzata { get; set; }
         /// <summary>domande alla chat AI al mese (null = illimitate)</summary>
         public int? MaxDomandeAIMese { get; set; }
         /// <summary>le notifiche partono anche via email</summary>
@@ -86,6 +110,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         - Presenze    -> utenti attivi (creazione e riabilitazione degli utenti)
         - CRM         -> clienti attivi (Az_Cliente attivi di tipo Cliente o Entrambi)
         - Documentale -> spazio dei file (la quota della licenza sostituisce il pacchetto di spazio)
+     Forzatura Pro (§5.4): un abbonamento con ForzaturaPro vale come Pro (livello e limiti del Pro delle impostazioni) finche' e' valido;
+     la risolve solo LicenseGuard.Effettivo, usato da ogni copertura e da CompanyLimitsAsync: nessun altro codice legge Livello o i limiti *Bloccato.
      Con il sistema licenze non attivo (AppSetting Licenze_Attive) tutte le risposte sono neutre: come Pro, senza limiti.
      Le funzioni non soggette a licenza (Common, Moke) risultano sempre licenziate al livello Pro.
      Le funzioni usano HasAtLeastAsync ("serve almeno Standard"); IsFree/IsStandard/IsPro per il livello esatto.
@@ -366,18 +392,20 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 .ToListAsync();
             var oggi = DateTime.Today;
             var migliore = righe.Where(x => oggi <= FineValidita(x.DataScadenza, settings.GraceGiorni))
+                                .Select(x => Effettivo(x, settings))
                                 .OrderByDescending(x => x.Livello)
-                                .ThenByDescending(x => x.MaxDomandeAIMeseBloccato ?? int.MaxValue)
-                                .ThenByDescending(x => x.EmailNotificheBloccato)
-                                .ThenByDescending(x => x.MaxTokenRispostaBloccato ?? int.MaxValue)
+                                .ThenByDescending(x => x.MaxDomandeAIMese ?? int.MaxValue)
+                                .ThenByDescending(x => x.EmailNotifiche)
+                                .ThenByDescending(x => x.MaxTokenRisposta ?? int.MaxValue)
                                 .FirstOrDefault();
             if (migliore != null)
                 return new LicenseCompanyLimits
                 {
                     Livello = migliore.Livello,
-                    MaxDomandeAIMese = migliore.MaxDomandeAIMeseBloccato,
-                    EmailNotifiche = migliore.EmailNotificheBloccato,
-                    MaxTokenRisposta = migliore.MaxTokenRispostaBloccato
+                    Forzata = migliore.Forzata,
+                    MaxDomandeAIMese = migliore.MaxDomandeAIMese,
+                    EmailNotifiche = migliore.EmailNotifiche,
+                    MaxTokenRisposta = migliore.MaxTokenRisposta
                 };
 
             // nessuna copertura valida: valgono i valori del piano Free delle impostazioni
@@ -450,13 +478,50 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         /// <summary>Ultimo giorno in cui la licenza vale ancora (scadenza + grace).</summary>
         public static DateTime FineValidita(DateTime dataScadenza, int graceGiorni) => dataScadenza.Date.AddDays(graceGiorni);
 
-        /// <summary>Limite di un abbonamento per la funzione (null = illimitati): utenti, clienti o spazio.</summary>
-        public static int? LimiteFunzione(Lic_Abbonamento x, AmbitoLicenza ambito) => ambito switch
+        /// <summary>Limite effettivo di un abbonamento per la funzione (null = illimitati): utenti, clienti o spazio.</summary>
+        public static int? LimiteFunzione(AbbonamentoEffettivo x, AmbitoLicenza ambito) => ambito switch
         {
-            AmbitoLicenza.Crm => x.MaxClientiBloccato,
-            AmbitoLicenza.DocumentManagement => x.MaxSpazioMBBloccato,
-            _ => x.MaxUtentiBloccato
+            AmbitoLicenza.Crm => x.MaxClienti,
+            AmbitoLicenza.DocumentManagement => x.MaxSpazioMB,
+            _ => x.MaxUtenti
         };
+
+        /// <summary>
+        /// Livello e limiti effettivi di un abbonamento (§5.4). Senza forzatura (o con un piano gia' Pro) valgono la fotografia del piano;
+        /// con ForzaturaPro su un piano inferiore al Pro valgono livello Pro e limiti del Pro delle impostazioni (ai Max*Bloccato non si guarda).
+        /// La forzatura non e' un controllo di validita': chi chiama considera solo gli abbonamenti validi.
+        /// </summary>
+        public static AbbonamentoEffettivo Effettivo(Lic_Abbonamento x, LicenseSettings settings)
+        {
+            if (x.ForzaturaPro && x.Livello < LivelloLicenza.Pro)
+                return new AbbonamentoEffettivo
+                {
+                    Livello = LivelloLicenza.Pro,
+                    LivelloReale = x.Livello,
+                    Forzata = true,
+                    MaxUtenti = settings.MaxUtenti(LivelloLicenza.Pro),
+                    MaxClienti = settings.MaxClienti(LivelloLicenza.Pro),
+                    MaxSpazioMB = settings.MaxSpazioMB(LivelloLicenza.Pro),
+                    MaxFileMB = settings.MaxFileMB(LivelloLicenza.Pro),
+                    MaxVersioni = settings.MaxVersioni(LivelloLicenza.Pro),
+                    MaxDomandeAIMese = settings.MaxDomandeAI(LivelloLicenza.Pro),
+                    EmailNotifiche = settings.EmailNotifiche(LivelloLicenza.Pro),
+                    MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Pro)
+                };
+            return new AbbonamentoEffettivo
+            {
+                Livello = x.Livello,
+                LivelloReale = x.Livello,
+                MaxUtenti = x.MaxUtentiBloccato,
+                MaxClienti = x.MaxClientiBloccato,
+                MaxSpazioMB = x.MaxSpazioMBBloccato,
+                MaxFileMB = x.MaxFileMBBloccato,
+                MaxVersioni = x.MaxVersioniBloccato,
+                MaxDomandeAIMese = x.MaxDomandeAIMeseBloccato,
+                EmailNotifiche = x.EmailNotificheBloccato,
+                MaxTokenRisposta = x.MaxTokenRispostaBloccato
+            };
+        }
 
         private static LicenseCoverage Neutra(AmbitoLicenza ambito) => new()
         {
@@ -477,25 +542,30 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             }
 
             // vince il livello piu' alto; a parita' il limite piu' alto della funzione (null = illimitati), poi la scadenza piu' lontana
-            var migliore = valide.OrderByDescending(x => x.Livello)
-                                 .ThenByDescending(x => LimiteFunzione(x, ambito) ?? int.MaxValue)
-                                 .ThenByDescending(x => x.DataScadenza)
+            var migliore = valide.Select(x => (Riga: x, Eff: Effettivo(x, settings)))
+                                 .OrderByDescending(x => x.Eff.Livello)
+                                 .ThenByDescending(x => LimiteFunzione(x.Eff, ambito) ?? int.MaxValue)
+                                 .ThenByDescending(x => x.Riga.DataScadenza)
                                  .First();
+            var eff = migliore.Eff;
+            var riga = migliore.Riga;
             return new LicenseCoverage
             {
                 Ambito = ambito,
-                Stato = oggi > migliore.DataScadenza.Date ? LicenseState.Grace : LicenseState.Licensed,
-                Livello = migliore.Livello,
-                MaxUtenti = migliore.MaxUtentiBloccato,
-                MaxClienti = migliore.MaxClientiBloccato,
-                MaxSpazioMB = migliore.MaxSpazioMBBloccato,
-                MaxFileMB = migliore.MaxFileMBBloccato,
-                MaxVersioni = migliore.MaxVersioniBloccato,
-                Fonte = migliore.IdCompany != null ? FonteCopertura.Propria : FonteCopertura.Studio,
-                DataScadenza = migliore.DataScadenza,
-                IdAbbonamento = migliore.Id,
-                DescrizionePiano = migliore.DescrizionePiano,
-                Studio = migliore.IdCompany == null ? migliore.FinancialAdvisorNavigation?.Descrizione : null
+                Stato = oggi > riga.DataScadenza.Date ? LicenseState.Grace : LicenseState.Licensed,
+                Livello = eff.Livello,
+                Forzata = eff.Forzata,
+                LivelloReale = eff.LivelloReale,
+                MaxUtenti = eff.MaxUtenti,
+                MaxClienti = eff.MaxClienti,
+                MaxSpazioMB = eff.MaxSpazioMB,
+                MaxFileMB = eff.MaxFileMB,
+                MaxVersioni = eff.MaxVersioni,
+                Fonte = riga.IdCompany != null ? FonteCopertura.Propria : FonteCopertura.Studio,
+                DataScadenza = riga.DataScadenza,
+                IdAbbonamento = riga.Id,
+                DescrizionePiano = riga.DescrizionePiano,
+                Studio = riga.IdCompany == null ? riga.FinancialAdvisorNavigation?.Descrizione : null
             };
         }
     }
