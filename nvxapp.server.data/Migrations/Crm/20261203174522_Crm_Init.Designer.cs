@@ -12,7 +12,7 @@ using nvxapp.server.data.Infrastructure;
 namespace nvxapp.server.data.Migrations.Crm
 {
     [DbContext(typeof(CrmDbContext))]
-    [Migration("20261112054507_Crm_Init")]
+    [Migration("20261203174522_Crm_Init")]
     partial class Crm_Init
     {
         /// <inheritdoc />
@@ -48,6 +48,12 @@ namespace nvxapp.server.data.Migrations.Crm
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
