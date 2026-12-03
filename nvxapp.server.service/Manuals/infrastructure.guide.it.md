@@ -4,8 +4,9 @@ Questo capitolo ti accompagna nelle prime operazioni, in base al tuo ruolo. Trov
 ### Il primo accesso
 1. Apri la pagina di login e inserisci **User Name** e **Password** (almeno 3 caratteri), poi premi **Login**.
 2. Se il primo accesso è con una password provvisoria, usa il collegamento **Cambia password** della pagina di login per sceglierne una tua (almeno 8 caratteri).
-3. Dopo il login si apre la **Dashboard**: scrivi all'assistente cosa vuoi fare oppure scegli una voce dal menu.
-4. Dal pulsante rotondo in basso puoi passare dal tema chiaro a quello scuro e dall'italiano all'inglese.
+3. Se l'app te lo chiede, prima di entrare leggi e conferma i documenti legali: l'amministratore dell'azienda accetta condizioni d'uso, accordo sul trattamento dei dati (DPA) e informativa, ogni altro utente conferma di aver preso visione dell'informativa privacy (non è un consenso). Si ripete solo se un documento cambia versione; con **Esci** ti scolleghi.
+4. Dopo il login si apre la **Dashboard**: scrivi all'assistente cosa vuoi fare oppure scegli una voce dal menu.
+5. Dal pulsante rotondo in basso puoi passare dal tema chiaro a quello scuro e dall'italiano all'inglese.
 
 > Il nome utente si scrive esattamente come ti è stato comunicato; più utenti possono avere la stessa email, per questo l'accesso e il recupero della password chiedono sempre il nome utente.
 
