@@ -1,10 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonCard, IonCardContent, IonContent, IonItem, IonLabel } from '@ionic/angular';
+import { IonCard, IonCardContent, IonContent } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { FinancialAdvisorAdminPageComponent } from './financial-advisor-admin-page.component';
-import { WidgetConfigComponent } from '../../../shared/components/infrastructure/widgets/widget-config/widget-config.component';
 import { SharedComponentInfrastructureModule } from '../../../shared/shared-component-infrastructure.module';
 
 
@@ -12,15 +11,14 @@ import { SharedComponentInfrastructureModule } from '../../../shared/shared-comp
   imports: [
     CommonModule,
     FormsModule,
-    IonCard, IonCardContent, IonContent, IonItem, IonLabel,
+    IonCard, IonCardContent, IonContent,
     RouterModule.forChild([
       {
         path: '',
         component: FinancialAdvisorAdminPageComponent
       }
     ]),
-    SharedComponentInfrastructureModule,
-    WidgetConfigComponent
+    SharedComponentInfrastructureModule
   ],
   declarations: [FinancialAdvisorAdminPageComponent]
 })
