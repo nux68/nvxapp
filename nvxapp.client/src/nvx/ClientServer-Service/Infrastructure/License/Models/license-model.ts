@@ -21,15 +21,31 @@ export const AMBITI_LICENZA: AmbitoLicenza[] = [AmbitoLicenza.AttendanceTracking
 
 export class LicenseSettingsModel {
   public attive: boolean = false;
-  public maxUtentiFree: number | null = 10;
+  public maxUtentiFree: number | null = 25;
   public maxUtentiStandard: number | null = 50;
   public maxUtentiPro: number | null = null;
   public maxClientiFree: number | null = 100;
   public maxClientiStandard: number | null = 1000;
   public maxClientiPro: number | null = null;
-  public maxSpazioMBFree: number | null = 1024;
+  public maxSpazioMBFree: number | null = 250;
   public maxSpazioMBStandard: number | null = 5120;
   public maxSpazioMBPro: number | null = 20480;
+  // limiti dell'azienda e del Documentale per livello (§5.2); email di notifica sì/no
+  public maxDomandeAIFree: number | null = 100;
+  public maxDomandeAIStandard: number | null = 500;
+  public maxDomandeAIPro: number | null = 2000;
+  public emailNotificheFree: boolean = false;
+  public emailNotificheStandard: boolean = true;
+  public emailNotifichePro: boolean = true;
+  public maxFileMBFree: number | null = 5;
+  public maxFileMBStandard: number | null = 25;
+  public maxFileMBPro: number | null = 100;
+  public maxVersioniFree: number | null = 3;
+  public maxVersioniStandard: number | null = 10;
+  public maxVersioniPro: number | null = null;
+  public maxTokenRispostaFree: number | null = 800;
+  public maxTokenRispostaStandard: number | null = 2000;
+  public maxTokenRispostaPro: number | null = null;
   public graceGiorni: number = 7;
   public avvisoGiorni: number = 10;
 }
@@ -68,6 +84,13 @@ export class LicensePlanModel {
   public maxUtenti: number | null = null;
   public maxClienti: number | null = null;
   public maxSpazioMB: number | null = null;
+  // limiti dell'azienda (ogni listino): domande AI al mese (null = illimitate) ed email di notifica; file e versioni solo Documentale e Cumulativo (§5.2)
+  public maxDomandeAIMese: number | null = null;
+  public emailNotifiche: boolean = true;
+  public maxFileMB: number | null = null;
+  public maxVersioni: number | null = null;
+  // lunghezza massima delle risposte AI in token (null = predefinito del fornitore)
+  public maxTokenRisposta: number | null = null;
   public attivo: boolean = true;
 }
 
@@ -151,6 +174,11 @@ export class LicenseSubscriptionModel {
   public maxUtenti: number | null = null;
   public maxClienti: number | null = null;
   public maxSpazioMB: number | null = null;
+  public maxDomandeAIMese: number | null = null;
+  public emailNotifiche: boolean = true;
+  public maxFileMB: number | null = null;
+  public maxVersioni: number | null = null;
+  public maxTokenRisposta: number | null = null;
   public dataInizio: string = '';
   public dataScadenza: string = '';
   public stato: StatoAbbonamento = StatoAbbonamento.Attivo;
@@ -228,6 +256,10 @@ export class LicenseStatusGetOutModel extends ModelResult {
   public metodoSandbox: MetodoPagamento[] = [];
   public graceGiorni: number = 0;
   public utentiAttivi: number = 0;
+  // chat AI ed email di notifica (solo azienda, §5.2): domande del mese, limite del piano (null = illimitate), email consentite
+  public domandeAIMese: number = 0;
+  public limiteDomandeAI: number | null = null;
+  public emailNotifiche: boolean = true;
   public limiteUtenti: number | null = null;
   public funzione: LicenseFunctionStatusModel[] = [];
   // stato della licenza Cumulativo (propria o dello studio)

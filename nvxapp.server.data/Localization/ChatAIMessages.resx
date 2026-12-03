@@ -433,4 +433,12 @@
     <value>Periodo di elaborazione: {0}.</value>
     <comment>{0} = mese e anno</comment>
   </data>
+  <data name="AiQuotaReached" xml:space="preserve">
+    <value>Hai raggiunto il limite di {0} domande al mese all'assistente del tuo piano. Potrai riprovare dal mese prossimo, oppure passare a un piano superiore.</value>
+    <comment>{0} = domande al mese</comment>
+  </data>
+  <data name="AiQuotaRemaining" xml:space="preserve">
+    <value>Domande rimaste questo mese: {0}.</value>
+    <comment>{0} = domande rimaste</comment>
+  </data>
 </root>

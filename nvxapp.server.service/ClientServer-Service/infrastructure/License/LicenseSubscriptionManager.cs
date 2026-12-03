@@ -164,6 +164,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 MaxUtentiBloccato = piano.MaxUtenti,
                 MaxClientiBloccato = piano.MaxClienti,
                 MaxSpazioMBBloccato = piano.MaxSpazioMB,
+                MaxDomandeAIMeseBloccato = piano.MaxDomandeAIMese,
+                EmailNotificheBloccato = piano.EmailNotifiche,
+                MaxTokenRispostaBloccato = piano.MaxTokenRisposta,
+                MaxFileMBBloccato = piano.MaxFileMB,
+                MaxVersioniBloccato = piano.MaxVersioni,
                 DisponibileSuCompany = listino.TipoSoggetto == TipoSoggettoLicenza.FinancialAdvisor && listino.DisponibileSuCompany,
                 IdDealerListino = listino.IdDealer,
                 DataInizio = oggi,
@@ -239,6 +244,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 abbonamento.MaxUtentiBloccato = piano.MaxUtenti;
                 abbonamento.MaxClientiBloccato = piano.MaxClienti;
                 abbonamento.MaxSpazioMBBloccato = piano.MaxSpazioMB;
+                abbonamento.MaxDomandeAIMeseBloccato = piano.MaxDomandeAIMese;
+                abbonamento.EmailNotificheBloccato = piano.EmailNotifiche;
+                abbonamento.MaxTokenRispostaBloccato = piano.MaxTokenRisposta;
+                abbonamento.MaxFileMBBloccato = piano.MaxFileMB;
+                abbonamento.MaxVersioniBloccato = piano.MaxVersioni;
                 abbonamento.DescrizionePiano = Etichetta(piano);
                 abbonamento.DisponibileSuCompany = piano.ListinoNavigation!.TipoSoggetto == TipoSoggettoLicenza.FinancialAdvisor && piano.ListinoNavigation.DisponibileSuCompany;
             }
