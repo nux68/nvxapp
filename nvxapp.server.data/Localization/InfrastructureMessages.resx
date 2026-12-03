@@ -1720,4 +1720,24 @@ In allegato il rendiconto.</value>
     <value>In questo momento è disponibile solo il piano Free: non puoi sottoscrivere un altro piano.</value>
     <comment>licenze, modalita piani solo Free</comment>
   </data>
+  <data name="LicenseForcingSubjectRequired" xml:space="preserve">
+    <value>Indicare un'azienda oppure uno studio.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingNotFound" xml:space="preserve">
+    <value>Licenza non trovata.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingNoteTooLong" xml:space="preserve">
+    <value>La nota della forzatura può avere al massimo {0} caratteri.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingCancelled" xml:space="preserve">
+    <value>Una licenza annullata non può essere forzata.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
+  <data name="LicenseForcingAlreadyPro" xml:space="preserve">
+    <value>La licenza è già di livello Pro: la forzatura non serve.</value>
+    <comment>licenze, forzatura piano</comment>
+  </data>
 </root>
