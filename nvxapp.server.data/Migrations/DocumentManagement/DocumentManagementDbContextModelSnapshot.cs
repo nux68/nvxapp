@@ -47,6 +47,12 @@ namespace nvxapp.server.data.Migrations.DocumentManagement
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -271,6 +277,9 @@ namespace nvxapp.server.data.Migrations.DocumentManagement
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DataAssunzione")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("DataCessazione")
