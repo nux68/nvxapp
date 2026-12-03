@@ -70,7 +70,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_Anomal
         {
             return await ExecuteAction(model, async () =>
             {
-                var testo = await _writer.WriteAsync(await Analizza(model.Data));
+                int.TryParse(this.CurrentCompany, out int idAziendaAI);
+                var testo = await _writer.WriteAsync(await Analizza(model.Data), idAziendaAI > 0 ? idAziendaAI : null);
                 return new Dip_Anomalie_SpiegaOutModel { Testo = testo.Testo, GeneratoConAI = testo.GeneratoConAI, ProviderAI = testo.ProviderAI };
             }, isSubProcess);
         }
