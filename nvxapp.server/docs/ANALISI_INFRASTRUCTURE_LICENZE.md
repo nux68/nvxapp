@@ -314,6 +314,33 @@ L'app parte con il solo piano Free (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-t
 
 I testi di "Solo Free" stanno in `assets/i18n/infrastructure` (`showcase.soloFree`, `showcase.menu.plans`, `pages.superUser`, `pages.licenseSubscribe.subheadingFreeOnly`, `pages.licenseManagement.paymentsFreeOnly`); le pagine sono le stesse in tutti i rami, quindi non servono modifiche ai testi dei rami (nota AllFunction_Dev: opzionale `register.vantaggiSoloFree` con "Tutti e sei gli applicativi").
 
+### 5.4 Forzatura piano (03/12/2026)
+
+Il SuperUser può **forzare a Pro** una singola licenza: con la forzatura attiva la licenza si comporta come Pro in tutta l'applicazione. La forzatura **bypassa "Come mostrare i piani"** (§5.3): non dipende dalla modalità, "Solo Free" non la nasconde né la blocca (la modalità limita solo le nuove sottoscrizioni).
+
+**Dato**: quattro colonne su `Lic_Abbonamento` (migration `LicenseForcingPro`): `ForzaturaPro` (bool, predefinito `false`), `ForzaturaNota` (300), `ForzaturaDal`, `ForzaturaUtente` (UserName del SuperUser). Scelta rispetto a una tabella dedicata: la forzatura è 1:1 con l'abbonamento (una licenza ha al più una forzatura), le query di copertura già leggono la riga (nessun join), sparisce con l'abbonamento e con l'azienda/studio (cascata già esistente), e il rinnovo non la tocca perché rifotografa solo piano, prezzo e limiti. Si perde lo storico delle forzature passate: resta la riga di log (`Serilog`, "Forzatura Pro della licenza ... impostata/tolta da ...").
+
+**Regola unica**: `LicenseGuard.Effettivo(abbonamento, settings)` restituisce livello e limiti effettivi. Senza forzatura (o con un piano già Pro) valgono la fotografia del piano (`Max*Bloccato`); con la forzatura su un piano inferiore al Pro valgono **livello Pro e limiti del Pro delle impostazioni** (`Licenze_*_Pro`), mai i `Max*Bloccato` della licenza. È usata da `Risolvi` (coperture di funzione, azienda e studio) e da `CompanyLimitsAsync` (limiti dell'azienda), quindi dal punto centrale passano senza altre modifiche:
+
+| Cosa | Effetto della forzatura |
+|---|---|
+| livello (`CoverageAsync`, `LevelAsync`, `HasAtLeastAsync`, `IsProAsync`, versioni `Studio*`) | Pro; le funzioni riservate a Pro (es. formule personalizzate delle Presenze) si sbloccano senza toccare i moduli |
+| utenti (Presenze), clienti (CRM), spazio, dimensione file, versioni (Documentale) | limiti Pro delle impostazioni (`MaxUtentiPro`, `MaxClientiPro`, `MaxSpazioMBPro`, `MaxFileMBPro`, `MaxVersioniPro`) |
+| domande alla chat AI, email di notifica, lunghezza delle risposte AI | limiti Pro delle impostazioni (`MaxDomandeAIPro`, `EmailNotifichePro`, `MaxTokenRispostaPro`) via `CompanyLimitsAsync` |
+| più coperture valide | vince il livello effettivo più alto (come prima, ma con il livello effettivo) |
+| azienda coperta da una licenza dello studio forzata | il livello effettivo dello studio vale per le sue aziende (`DisponibileSuCompany`); l'azienda vede solo i piani superiori a quello effettivo (`StudioCoverageLevelAsync`, `AmbitoSuperiore`) |
+| client | `UserLoad` restituisce già il livello effettivo (Pro) più `forzata`: menu, lucchetti e pulsanti si comportano da Pro |
+| prezzo, pagamenti, rinnovo, scadenza, rinnovo automatico | **invariati**: la forzatura non li tocca |
+| licenza scaduta oltre la grace, disdetta, sospesa o in attesa | la forzatura **non tiene in vita nulla**: vale solo finché l'abbonamento è valido (stesso criterio di validità delle altre licenze, grace compresa). La riga conserva il flag: se la stessa riga viene rinnovata torna attiva; una nuova sottoscrizione (o il cambio piano, che annulla la precedente e ne crea una nuova) parte senza forzatura |
+
+**Cosa vede l'azienda**: nella Gestione licenze la funzione mostra "Pro (forzato) – piano Standard" (piano reale accanto) e la riga della licenza riporta "Pro (forzato)"; livello, limiti e uso sono quelli Pro. I modelli `LicenseFunctionStatusModel` e `LicenseSubscriptionModel` espongono `Forzata`/`LivelloReale` e `ForzataPro` (il `Livello` della licenza resta quello reale). La nota e l'utente della forzatura li vede solo il SuperUser.
+
+**Pagina "Forzatura piano"** (`/licenseforcing`, SuperUser, voce di menu `menu.licenseForcing` zorder 450, subito sotto "Sposta aziende"): selezione a cascata centro → studio → azienda (stessa gerarchia di `CompanyMoveTree`, sola lettura); ci si ferma allo studio per le licenze dello studio, si sceglie l'azienda per le sue. Per ogni licenza: funzione, piano, stato, scadenza, interruttore **Forza Pro** e nota facoltativa (max 300); le licenze già Pro non hanno interruttore. Per un'azienda si vedono anche le licenze dello studio che la coprono, **in sola lettura** con il badge "Forzata a Pro" se lo sono (la forzatura di una licenza dello studio si imposta scegliendo lo studio e vale per tutte le sue aziende). Salvataggio coerente con le altre pagine di modifica (`BasePageConfirmCancelComponent`): **un solo Conferma e un solo Annulla**; Conferma è abilitato solo se c'è almeno una licenza cambiata, chiede conferma ("cambia livello e limiti...") e salva in una chiamata le sole licenze cambiate; si resta sulla pagina con l'elenco ricaricato. Scelta rispetto all'azione per riga con conferma: più forzature si decidono insieme e il flusso è lo stesso di "Sposta azienda".
+
+**API** (`LicenseForcingController`, servizio `LicenseForcingService`, modelli in `License/Models/LicenseForcingModel.cs`): `LicenseForcingGet` (per `IdCompany` o `IdFinancialAdvisor`, mai entrambi) e `LicenseForcingPut` (elenco di `IdAbbonamento`, `ForzaturaPro`, `Nota`). Solo SuperUser, controllo nel servizio sul login (`IsSuperUserAsync`, vale anche mentre impersona). `Put` rifiuta una licenza inesistente, annullata o già Pro, note oltre 300 caratteri; togliendo la forzatura si azzerano nota, data e utente; non riscrive le righe invariate.
+
+**Letture di livello e limiti fuori dal punto centrale** (verifica con grep su server e client): in Infrastructure_Dev solo `StudioCoverageLevelAsync` e il calcolo di `AmbitoSuperiore` in `LicenseStatusGet` leggevano `Lic_Abbonamento.Livello` direttamente: ora usano il livello effettivo. Restano sul livello reale per scelta: l'elenco delle licenze del soggetto (si mostra il piano sottoscritto), il blocco "già sottoscritto questo livello", i pagamenti. Nei rami dei moduli (verificato su AllFunction) nessuna lettura diretta di abbonamenti o `Max*Bloccato`: usano `ILicenseGuard` (es. `FormuleAccesso`, `FormuleRunner`); i `*LicenseCatalogSeed` leggono solo i valori dei listini iniziali.
+
 ---
 
 ## 6. Sottoscrizione e rinnovo (punto 6)
@@ -779,3 +806,15 @@ Comportamento (`LicenseService.LicenseCancel`):
 - [x] Manuale `/licensemanagement` (it, en): pagamento PayPal nella finestra e "Verifica pagamento"
 - [x] Conto PayPal di prova (`Payments:PayPal:SandboxBuyer`) mostrato con il pulsante Copia agli utenti di prova in sandbox, in Gestione licenze sotto le note dei pagamenti, 17/11/2026
 - [ ] (più avanti) webhook PayPal, rinnovi automatici con le subscription PayPal, gateway carta
+
+### Forzatura piano (§5.4, 03/12/2026)
+- [x] Dato: colonne `ForzaturaPro`, `ForzaturaNota`, `ForzaturaDal`, `ForzaturaUtente` su `Lic_Abbonamento` + migration `LicenseForcingPro`
+- [x] `LicenseGuard.Effettivo`: livello Pro e limiti Pro delle impostazioni (mai i `Max*Bloccato`), usato da `Risolvi` e `CompanyLimitsAsync`; `Forzata`/`LivelloReale` nella copertura
+- [x] Letture dirette corrette: `StudioCoverageLevelAsync` e `AmbitoSuperiore` col livello effettivo; nessuna lettura diretta nei rami dei moduli
+- [x] `LicenseForcingService` + controller (`LicenseForcingGet`/`LicenseForcingPut`), solo SuperUser, messaggi it/en
+- [x] `UserLoad` con `Forzata`; Gestione licenze con "Pro (forzato)" accanto al piano reale
+- [x] Pagina `/licenseforcing` (centro → studio → azienda, interruttore e nota per licenza, un solo Conferma/Annulla), voce di menu sotto "Sposta aziende", testi it/en
+- [x] Manuale `/licenseforcing` e `/licensemanagement` (it, en)
+- [x] Build server e client, `has-pending-model-changes` pulito
+- [ ] Prova nel browser: forzare una licenza Standard, verificare livello Pro, limiti Pro, formule Presenze, "Solo Free", scadenza e disdetta
+- [ ] Merge nella catena (Infrastructure → rami → AllFunction)

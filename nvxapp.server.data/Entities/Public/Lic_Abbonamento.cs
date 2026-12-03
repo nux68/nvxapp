@@ -66,5 +66,18 @@ namespace nvxapp.server.data.Entities.Public
 
         // ultimo avviso di scadenza inviato (per non ripeterlo)
         public DateTime? DataUltimoAvviso { get; set; }
+
+        // forzatura del piano (SuperUser, ANALISI_INFRASTRUCTURE_LICENZE.md §5.4): la licenza si comporta come Pro (livello e limiti
+        // del piano Pro delle impostazioni) finche' l'abbonamento e' valido; prezzo, pagamenti, rinnovo e scadenza non cambiano
+        public bool ForzaturaPro { get; set; }
+
+        [MaxLength(300)]
+        public string? ForzaturaNota { get; set; }
+
+        public DateTime? ForzaturaDal { get; set; }
+
+        // utente SuperUser che ha impostato la forzatura (UserName)
+        [MaxLength(256)]
+        public string? ForzaturaUtente { get; set; }
     }
 }
