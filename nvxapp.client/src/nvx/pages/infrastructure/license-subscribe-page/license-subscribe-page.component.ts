@@ -214,6 +214,11 @@ export class LicenseSubscribePageComponent extends BasePageConfirmCancelComponen
   }
 
   // limiti del piano per la funzione: Presenze utenti, CRM clienti, Documentale spazio, Cumulativo tutti (§5.1)
+  /** riga dell'assistenza nella scheda del piano: nel Free senza tempi di risposta garantiti (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-ter) */
+  assistenza(p: LicensePlanModel): string {
+    return p.livello === LivelloLicenza.Free ? 'pages.licenseSubscribe.supportFree' : 'pages.licenseSubscribe.support';
+  }
+
   limiti(p: LicensePlanModel): string[] {
     const t = (k: string, par?: any) => this.transloco.translate(k, par);
     const ambito = this.offerta?.ambito;
