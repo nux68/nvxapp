@@ -1705,4 +1705,8 @@ The statement is attached.</value>
     <value>New sign-ups are temporarily closed. Please try again later.</value>
     <comment>registrazione chiusa dal SuperUser</comment>
   </data>
+  <data name="MonitoringNotAllowed" xml:space="preserve">
+    <value>Monitoring is reserved to the SuperUser and the platform administrators.</value>
+    <comment>monitoraggio dell'utilizzo</comment>
+  </data>
 </root>

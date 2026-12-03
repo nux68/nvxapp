@@ -53,6 +53,8 @@ namespace nvxapp.server.service.HubAI
             //aggiunge al gruppo
             await Groups.AddToGroupAsync(Context.ConnectionId, UserGroup(userIdFirstConnection ?? string.Empty));
 
+            // monitoraggio: utenti collegati ora, per azienda (solo conteggi, ANALISI_INFRASTRUCTURE_MONITORAGGIO.md M6)
+            MonitorQueue.Connected(Context.ConnectionId, userId, int.TryParse(Context.User?.FindFirst("company")?.Value, out var idCompany) ? idCompany : null);
 
             await base.OnConnectedAsync();
         }
@@ -63,6 +65,7 @@ namespace nvxapp.server.service.HubAI
             var userIdFirstConnection = Context.User?.FindFirst("useridfirstconnection")?.Value;
 
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, UserGroup(userIdFirstConnection ?? string.Empty));
+            MonitorQueue.Disconnected(Context.ConnectionId);
             await base.OnDisconnectedAsync(exception);
         }
 

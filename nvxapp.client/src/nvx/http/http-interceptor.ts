@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { MONITOR_DISPLAY_HEADER, MonitorTrackerService } from '../Utility/infrastructure/monitor-tracker.service';
 import { HttpClient, HttpContextToken, HttpInterceptor, HttpHandler, HttpEvent, HttpRequest, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
@@ -75,7 +76,9 @@ export class NvxHttpInterceptor implements HttpInterceptor {
         //UserName: this.authService.UserName != null ? this.authService.UserName : ``,  //`NVX` //SookaUser
         Authorization: `Bearer ${this.authService.Token}`,
         // lingua dell'interfaccia: il server risponde con i messaggi in questa lingua
-        'Accept-Language': this.languageService.current
+        'Accept-Language': this.languageService.current,
+        // monitoraggio: app installata o browser (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md)
+        [MONITOR_DISPLAY_HEADER]: MonitorTrackerService.Display()
       }
     });
 
