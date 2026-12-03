@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectionStrategy, HostListener, ElementRef, ViewChild, NgZone, inject, AfterViewInit } from '@angular/core';
+import { FestivitaCalendarioService } from '../../../Utility/GestionePresenze/festivita-calendario.service';
 import { SediRepartoUserNavigationComponent } from '../../../shared/components/GestionePresenze/sedi-reparto-user-navigation/sedi-reparto-user-navigation.component';
 import { ImportoEuroPipe } from '../../../shared/pipe/GestionePresenze/importo-euro.pipe';
 import { LanguageService } from '../../../Utility/infrastructure/language.service';
@@ -154,7 +155,8 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
   public calcoloInCorso = false;
   private static readonly AttesaFineCalcoloMs = 15000;
 
-  constructor(private navCtrl: NavController,
+  constructor(private festivitaCalendario: FestivitaCalendarioService, // festivita' dell'azienda evidenziate nel calendario
+              private navCtrl: NavController,
               private refresherService: RefresherService,
               public fabMenuService: FabMenuService,
               public timeSheetService: TimeSheetService,
@@ -194,6 +196,7 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
   }
 
   ionViewWillEnter() {
+    this.festivitaCalendario.Carica();
 
     // Legge i valori iniziali passati da history.state (es. dal ChatAI via NavigatePayload)
     const nav = history.state;
@@ -390,9 +393,10 @@ export class TimeSheetPowerAdminPageComponent implements OnInit, OnDestroy, Afte
     }
   }
 
+  /** fine settimana o festivita' del calendario aziendale (es. 8 dicembre): stesso colore nel calendario */
   isWeekend(date: Date): boolean {
     const day = date.getDay();
-    return day === 0 || day === 6; // 0 = domenica, 6 = sabato
+    return day === 0 || day === 6 || this.festivitaCalendario.IsFestivo(date); // 0 = domenica, 6 = sabato
   }
 
   
