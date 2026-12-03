@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { BasePageConfirmCancelComponent } from '../../_BASE/base-page-confirm-cancel/base-page-confirm-cancel.component';
 import { UserInterfaceService } from '../../../Utility/infrastructure/user-interface.service';
 import { UserNavigationService } from '../../../Utility/infrastructure/user-navigation.service';
@@ -13,6 +13,7 @@ import {
   AmbitoLicenza, LicenseOfferModel, LicensePlanModel, LicenseSubscribeInModel, LicenseSubscriptionModel, MetodoPagamento, PeriodicitaLicenza
 } from '../../../ClientServer-Service/Infrastructure/License/Models/license-model';
 import { LivelloLicenza } from '../../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
+import { BaseConfigurationService } from '../../../ClientServer-Service/Infrastructure/BaseConfiguration/base-configuration.service';
 
 /*
  Sottoscrizione (o cambio piano) di una licenza (ANALISI_INFRASTRUCTURE_LICENZE.md §6, §7), in forma di pagina prezzi:
@@ -22,6 +23,7 @@ import { LivelloLicenza } from '../../../ClientServer-Service/Infrastructure/Acc
     - in fondo il riepilogo della scelta, il metodo di pagamento e il rinnovo automatico
  La conferma resta nella barra dei pulsanti (BasePageConfirmCancelComponent): la scheda sceglie il piano, Conferma lo sottoscrive.
  Il prezzo lo ricalcola sempre il server dal listino. I piani gratuiti non passano dal pagamento.
+ Modalita' piani "Solo Free" (configurazione di base del SuperUser): si vedono solo i piani Free, senza etichetta del risparmio e senza rinnovo automatico.
  Arriva dalla pagina Gestione licenze con l'offerta (listino risolto) nello state della navigazione.
 */
 @Component({
@@ -51,7 +53,8 @@ export class LicenseSubscribePageComponent extends BasePageConfirmCancelComponen
               private licenseService: LicenseService,
               private userNavigationService: UserNavigationService,
               private checkout: ProviderCheckoutService,
-              private transloco: TranslocoService) {
+              private transloco: TranslocoService,
+              public baseConfig: BaseConfigurationService) {
     super(navCtrl, userInterfaceService, fb);
     this.btnConfirm.text = this.transloco.translate('pages.licenseSubscribe.confirm');
   }
@@ -67,7 +70,21 @@ export class LicenseSubscribePageComponent extends BasePageConfirmCancelComponen
     });
   }
 
-  LoadData = (): Observable<LicenseSubscribeInModel | null> => {
+  // piani da mostrare: con "Solo Free" solo quelli Free (Standard e Pro restano sul server ma non si propongono)
+  get pianiVisibili(): LicensePlanModel[] {
+    return (this.offerta?.piano ?? []).filter(p => !this.baseConfig.freeOnly() || p.livello === LivelloLicenza.Free);
+  }
+
+  // tutti i piani visibili sono quello attuale: non c'e' nulla da sottoscrivere
+  get nessunPianoSottoscrivibile(): boolean {
+    return this.pianiVisibili.every(p => this.isAttuale(p));
+  }
+
+  // la modalita' piani va nota prima di scegliere il piano proposto
+  LoadData = (): Observable<LicenseSubscribeInModel | null> =>
+    this.baseConfig.whenLoaded().pipe(switchMap(() => this.caricaOfferta()));
+
+  private caricaOfferta(): Observable<LicenseSubscribeInModel | null> {
     const state = history.state ?? {};
     this.offerta = state.offerta ?? null;
     this.metodi = state.metodo ?? [];
@@ -75,18 +92,20 @@ export class LicenseSubscribePageComponent extends BasePageConfirmCancelComponen
     this.metodiSimulati = state.metodoSimulato ?? [];
     this.metodiSandbox = state.metodoSandbox ?? [];
     this.attuale = state.attuale ?? null;
-    if (!this.offerta || this.offerta.piano.length === 0)
+    if (!this.offerta || this.pianiVisibili.length === 0)
       return of(null);
 
     const model = new LicenseSubscribeInModel();
     model.ambito = this.offerta.ambito;
     // piano proposto: il consigliato (Standard) se non e' quello attuale, altrimenti il primo diverso dall'attuale
-    const scelti = this.offerta.piano.filter(p => p.livello !== this.attuale?.livello);
-    model.livello = (scelti.find(p => p.livello === LivelloLicenza.Standard) ?? scelti[0] ?? this.offerta.piano[0]).livello;
+    const scelti = this.pianiVisibili.filter(p => p.livello !== this.attuale?.livello);
+    // nessun piano sottoscrivibile (es. "Solo Free" con il Free gia' attivo): nessun piano scelto, il form non e' valido e Conferma resta disabilitato
+    model.livello = scelti.length === 0 ? null as unknown as number
+      : (scelti.find(p => p.livello === LivelloLicenza.Standard) ?? scelti[0]).livello;
     model.periodicita = this.attuale?.periodicita ?? PeriodicitaLicenza.Mensile;
     model.metodo = this.metodi[0] ?? MetodoPagamento.Nessuno;
     return of(model);
-  };
+  }
 
   // ---------------------------------------------------------------- scelta del piano
 
@@ -99,7 +118,7 @@ export class LicenseSubscribePageComponent extends BasePageConfirmCancelComponen
   }
 
   get piano(): LicensePlanModel | undefined {
-    return this.offerta?.piano.find(p => p.livello === this.livelloScelto);
+    return this.pianiVisibili.find(p => p.livello === this.livelloScelto);
   }
 
   periodo(valore: PeriodicitaLicenza) {
@@ -153,7 +172,7 @@ export class LicenseSubscribePageComponent extends BasePageConfirmCancelComponen
   }
 
   get risparmioMassimo(): number {
-    return Math.max(0, ...(this.offerta?.piano ?? []).map(p => this.risparmio(p)));
+    return this.baseConfig.freeOnly() ? 0 : Math.max(0, ...this.pianiVisibili.map(p => this.risparmio(p)));
   }
 
   get prezzo(): number {
@@ -229,7 +248,7 @@ export class LicenseSubscribePageComponent extends BasePageConfirmCancelComponen
       livello: Number(editModel.livello),
       periodicita: Number(editModel.periodicita),
       metodo: this.prezzo > 0 ? Number(editModel.metodo) : MetodoPagamento.Nessuno,
-      rinnovoAutomatico: !!editModel.rinnovoAutomatico,
+      rinnovoAutomatico: !this.baseConfig.freeOnly() && !!editModel.rinnovoAutomatico,
       returnUrl: window.location.origin + '/assets/pagamento-ritorno.html'
     };
     return this.licenseService.LicenseSubscribe(request).pipe(
