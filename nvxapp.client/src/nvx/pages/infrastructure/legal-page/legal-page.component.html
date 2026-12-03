@@ -45,6 +45,16 @@
             </p>
           }
 
+          @if (freePlanApps; as fp) {
+            <h2>{{ fp.titolo }}</h2>
+            @if (fp.intro) { <p>{{ fp.intro }}</p> }
+            <ul class="nvx-legal-apps">
+              @for (a of fp.applicativi; track a.ambito) {
+                <li><ion-icon [name]="a.icon"></ion-icon> <a (click)="vaiFunzioni(a.ambito)">{{ a.title }}</a>@if (a.text) { <span class="nvx-sc-muted"> – {{ a.text }}</span> }</li>
+              }
+            </ul>
+          }
+
           @for (sec of text.sections; track $index) {
             @if (sec.h) { <h2>{{ fill(sec.h) }}</h2> }
 
