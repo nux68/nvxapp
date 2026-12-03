@@ -96,11 +96,18 @@ SuperUser, PowerAdmin, Admin, centri (DealerPowerAdmin, DealerAdmin) e studi (Fi
 FinancialAdvisorAdmin) personalizzano la dashboard come aziende e utenti: "Personalizza" sulla dashboard e, con "Aggiungi…", la **pagina
 dedicata** `/dashboardconfig` ("Personalizza la dashboard"). La personalizzazione della dashboard e le configurazioni dei
 ruoli (es. la Configurazione di base del SuperUser) sono cose distinte e restano in pagine separate (richiesta dell'utente).
-- La loro dashboard e' **personale**: `UserDashboard.IdCompany` nullo, una sola riga per utente (indice univoco filtrato
-  `IX_UserDashboard_IdAspNetUsers_SenzaAzienda`, valido anche su PostgreSQL 14); migration `UserDashboardNoCompany`.
+- La loro dashboard e' **personale** (migration `UserDashboardNoCompany`); dal §6c vale per tutti i ruoli.
 - I ruoli d'azienda hanno la precedenza: chi e' anche utente di un'azienda configura la dashboard di quell'azienda.
 - Widget disponibili: quelli senza limiti di ruolo (es. "Chiedi all'assistente"); i widget dei dati d'azienda restano
   ai ruoli d'azienda. Collegamenti: tutte le voci del proprio menu.
+
+## 6c. Una dashboard per utente (03/12/2026)
+
+Richiesta dell'utente: anche per le aziende la personalizzazione e' legata **solo all'utente**. Una sola dashboard per
+utente, per tutti i ruoli: chi lavora in piu' aziende ritrova la stessa dashboard in ognuna; i widget mostrano i dati
+dell'azienda in cui sta lavorando. Tolta la colonna `UserDashboard.IdCompany` (indice univoco su `IdAspNetUsers`);
+la migration `UserDashboardPerUser` tiene, per chi ne aveva piu' d'una, la dashboard modificata piu' di recente.
+Le pagine restano: ruoli d'azienda dalla pagina del ruolo (Preferenze), gli altri da `/dashboardconfig`.
 
 ## 7. Checklist
 
@@ -118,5 +125,6 @@ ruoli (es. la Configurazione di base del SuperUser) sono cose distinte e restano
 - [x] 14. Collegamenti: taglie XS/S/M/L e stesse regole di disposizione dei widget
 - [x] 15. Widget e collegamenti sulla stessa riga: un unico blocco disposto con le taglie (il widget "in cima" resta da solo)
 - [x] 16. Personalizzazione anche per SuperUser, Admin, centri e studi (dashboard personale senza azienda)
+- [x] 17. Una sola dashboard per utente anche per le aziende (non dipende piu' dall'azienda)
 - [ ] 11. Trascinamento (drag and drop) in modalita' modifica, in aggiunta alle frecce
 - [ ] 12. Prova sul telefono reale
