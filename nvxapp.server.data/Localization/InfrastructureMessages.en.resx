@@ -1633,4 +1633,16 @@ The statement is attached.</value>
     <value>The plan limit of {0} versions per document has been reached: upgrade the plan or delete a version.</value>
     <comment>licenze, versioni del documento</comment>
   </data>
+  <data name="BaseConfigurationNotAllowed" xml:space="preserve">
+    <value>Operation not allowed on the basic configuration.</value>
+    <comment>configurazione di base</comment>
+  </data>
+  <data name="BaseConfigurationInvalid" xml:space="preserve">
+    <value>Invalid basic configuration.</value>
+    <comment>configurazione di base</comment>
+  </data>
+  <data name="PlansFreeOnly" xml:space="preserve">
+    <value>Only the Free plan is available at the moment: you cannot subscribe to another plan.</value>
+    <comment>licenze, modalita piani solo Free</comment>
+  </data>
 </root>
