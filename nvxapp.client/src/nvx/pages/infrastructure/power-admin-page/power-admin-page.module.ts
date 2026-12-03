@@ -1,9 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent } from '@ionic/angular';
+import { IonContent, IonCard, IonCardContent, IonItem, IonLabel } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { PowerAdminPageComponent } from './power-admin-page.component';
+import { WidgetConfigComponent } from '../../../shared/components/infrastructure/widgets/widget-config/widget-config.component';
 import { SharedComponentInfrastructureModule } from '../../../shared/shared-component-infrastructure.module';
 
 
@@ -12,14 +13,15 @@ import { SharedComponentInfrastructureModule } from '../../../shared/shared-comp
   imports: [
     CommonModule,
     FormsModule,
-    IonContent,
+    IonContent, IonCard, IonCardContent, IonItem, IonLabel,
     RouterModule.forChild([
       {
         path: '',
         component: PowerAdminPageComponent
       }
     ]),
-    SharedComponentInfrastructureModule
+    SharedComponentInfrastructureModule,
+    WidgetConfigComponent
   ],
   declarations: [PowerAdminPageComponent]
 })

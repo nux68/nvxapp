@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { IonCard, IonCardContent, IonContent, IonInput, IonItem, IonLabel, IonNote, IonSelect, IonSelectOption, IonToggle } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { SuperUserPageComponent } from './super-user-page.component';
+import { WidgetConfigComponent } from '../../../shared/components/infrastructure/widgets/widget-config/widget-config.component';
 import { SharedComponentInfrastructureModule } from '../../../shared/shared-component-infrastructure.module';
 
 @NgModule({
@@ -18,7 +19,8 @@ import { SharedComponentInfrastructureModule } from '../../../shared/shared-comp
         component: SuperUserPageComponent
       }
     ]),
-    SharedComponentInfrastructureModule
+    SharedComponentInfrastructureModule,
+    WidgetConfigComponent
   ],
   declarations: [SuperUserPageComponent]
 })

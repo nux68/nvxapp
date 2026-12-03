@@ -13,13 +13,15 @@ namespace nvxapp.server.data.Repositories.Public
         {
         }
 
-        public UserDashboard? Dashboard(string idAspNetUsers, int idCompany)
-            => FindAll(x => x.IdAspNetUsers == idAspNetUsers && x.IdCompany == idCompany).FirstOrDefault();
+        public UserDashboard? Dashboard(string idAspNetUsers, int? idCompany)
+            => idCompany == null
+               ? FindAll(x => x.IdAspNetUsers == idAspNetUsers && x.IdCompany == null).FirstOrDefault()
+               : FindAll(x => x.IdAspNetUsers == idAspNetUsers && x.IdCompany == idCompany).FirstOrDefault();
     }
 
     public interface IUserDashboardRepository : IRepository<UserDashboard>
     {
-        /// <summary>Dashboard dell'utente nell'azienda (null se non l'ha ancora configurata).</summary>
-        UserDashboard? Dashboard(string idAspNetUsers, int idCompany);
+        /// <summary>Dashboard dell'utente nell'azienda, o personale con idCompany null (null se non l'ha ancora configurata).</summary>
+        UserDashboard? Dashboard(string idAspNetUsers, int? idCompany);
     }
 }
