@@ -9,6 +9,7 @@ using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Account;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Account.Models;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Email;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.Legal;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Registration.Models;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Site;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
@@ -74,6 +75,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
         private readonly IDealerRepository _dealerRepository;
         private readonly IFinancialAdvisorRepository _financialAdvisorRepository;
         private readonly ICompanyRegistrationRequestRepository _companyRegistrationRequestRepository;
+        private readonly ILegalAcceptanceManager _legalAcceptanceManager;
+        private readonly IBaseConfigurationRepository _baseConfigurationRepository;
 
         public RegistrationService(IMapper mapper,
                                    UserManager<ApplicationUser> userManager,
@@ -89,7 +92,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
                                    IUserFinancialAdvisorRepository userFinancialAdvisorRepository,
                                    IDealerRepository dealerRepository,
                                    IFinancialAdvisorRepository financialAdvisorRepository,
-                                   ICompanyRegistrationRequestRepository companyRegistrationRequestRepository) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                   ICompanyRegistrationRequestRepository companyRegistrationRequestRepository,
+                                   ILegalAcceptanceManager legalAcceptanceManager,
+                                   IBaseConfigurationRepository baseConfigurationRepository) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _accountService = accountService;
             _emailService = emailService;
@@ -99,6 +104,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
             _dealerRepository = dealerRepository;
             _financialAdvisorRepository = financialAdvisorRepository;
             _companyRegistrationRequestRepository = companyRegistrationRequestRepository;
+            _legalAcceptanceManager = legalAcceptanceManager;
+            _baseConfigurationRepository = baseConfigurationRepository;
         }
 
         public virtual async Task<GenericResult<CompanyRegisterOutModel>> CompanyRegister(GenericRequest<CompanyRegisterInModel> model, Boolean isSubProcess)
@@ -106,6 +113,14 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
             return await ExecuteAction(model, async () =>
             {
                 CompanyRegisterOutModel retVal = new CompanyRegisterOutModel();
+
+                // iscrizioni chiuse dal SuperUser (BETA53): si rifiuta qui, lato server, qualunque cosa mostri la pagina. Le richieste gia' fatte
+                // prima della chiusura si possono ancora confermare dal link ricevuto
+                if (await _baseConfigurationRepository.GetFreeSignupsClosedAsync())
+                {
+                    retVal.AddMessage(InfrastructureMessages.Get("RegistrationClosed"), MessageType.Error);
+                    return retVal;
+                }
 
                 var data = model.Data ?? new CompanyRegisterInModel();
                 string descrizione = StringHelper.RemoveSpecialCharacters(data.RagioneSociale?.Trim()) ?? string.Empty;
@@ -120,8 +135,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
                     retVal.AddMessage(InfrastructureMessages.Get("RegistrationInvalidEmail"), MessageType.Error);
                 if (pw.Length < PasswordMinLength)
                     retVal.AddMessage(InfrastructureMessages.Get("PasswordTooShort", PasswordMinLength), MessageType.Error);
-                if (!data.AccettaCondizioni)
+                // condizioni, informativa e DPA (BETA64): tutte e tre accettate, con le versioni che il server ha in vigore
+                if (!data.AccettaCondizioni || !data.AccettaInformativa || !data.AccettaDpa)
                     retVal.AddMessage(InfrastructureMessages.Get("RegistrationTermsNotAccepted"), MessageType.Error);
+                else if (!VersioniLegaliCorrenti(data))
+                    retVal.AddMessage(InfrastructureMessages.Get("RegistrationLegalVersionChanged"), MessageType.Error);
                 if (retVal.Messages.Any())
                     return retVal;
 
@@ -175,7 +193,13 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
                     AdminUserName = adminUserName,
                     Tipo = tipo,
                     TokenHash = HashToken(token),
-                    ExpiresAt = DateTime.Now.AddHours(ScadenzaOre)
+                    ExpiresAt = DateTime.Now.AddHours(ScadenzaOre),
+                    // accettazione fatta ora, con le versioni del server (non quelle mandate dal client): alla conferma diventa l'accettazione dell'amministratore
+                    AcceptedAt = DateTime.Now,
+                    AcceptedIp = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString(),
+                    TermsVersion = LegalDocumentCatalog.Get(LegalDocumentType.Terms).Version,
+                    PrivacyVersion = LegalDocumentCatalog.Get(LegalDocumentType.Privacy).Version,
+                    DpaVersion = LegalDocumentCatalog.Get(LegalDocumentType.Dpa).Version
                 });
 
                 try
@@ -278,6 +302,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
                 }
 
                 // password scelta alla registrazione per tutti gli utenti creati
+                var amministratori = new List<string>();
                 foreach (var idAspNetUsers in idUtenti)
                 {
                     var user = await _userManager.FindByIdAsync(idAspNetUsers);
@@ -285,7 +310,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
                         continue;
                     user.PasswordHash = richiesta.PasswordHash;
                     await _userManager.UpdateSecurityStampAsync(user);
+                    if ((await _userManager.GetRolesAsync(user)).Contains(studio ? "FinancialAdvisorPowerAdmin" : "CompanyPowerAdmin"))
+                        amministratori.Add(idAspNetUsers);
                 }
+                await SalvaAccettazioniAsync(richiesta, studio, amministratori);
 
                 // richiesta confermata: la password cifrata non serve piu'
                 richiesta.ConfirmedAt = DateTime.Now;
@@ -311,6 +339,29 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Registration
                 await Task.Delay(DelayAsyncMethod);
                 return retVal;
             }, isSubProcess);
+        }
+
+        // le versioni mostrate dal client sono quelle in vigore sul server (BETA64): il client non decide mai la versione che si salva
+        private static bool VersioniLegaliCorrenti(CompanyRegisterInModel data)
+            => string.Equals(data.VersioneCondizioni, LegalDocumentCatalog.Get(LegalDocumentType.Terms).Version, StringComparison.Ordinal)
+               && string.Equals(data.VersioneInformativa, LegalDocumentCatalog.Get(LegalDocumentType.Privacy).Version, StringComparison.Ordinal)
+               && string.Equals(data.VersioneDpa, LegalDocumentCatalog.Get(LegalDocumentType.Dpa).Version, StringComparison.Ordinal);
+
+        // accettazione fatta alla richiesta -> accettazione dell'amministratore creato (BETA64): chi, quando, quali versioni. Se non si riesce a salvare
+        // (o la richiesta e' precedente a questa funzione) la registrazione resta valida e l'amministratore accettera' al primo accesso (LegalAcceptanceManager)
+        private async Task SalvaAccettazioniAsync(CompanyRegistrationRequest richiesta, bool studio, List<string> amministratori)
+        {
+            if (richiesta.AcceptedAt == null || richiesta.TermsVersion == null || richiesta.PrivacyVersion == null || richiesta.DpaVersion == null)
+                return;
+            try
+            {
+                await _legalAcceptanceManager.RecordAsync(amministratori, studio ? null : richiesta.IdCompany, richiesta.AcceptedAt.Value, richiesta.AcceptedIp,
+                                                          richiesta.TermsVersion, richiesta.PrivacyVersion, richiesta.DpaVersion);
+            }
+            catch (Exception e)
+            {
+                Log.Warning(e, "Registrazione: accettazione dei documenti legali della richiesta {Id} non salvata.", richiesta.Id);
+            }
         }
 
         // azienda nello studio DEMO, come dal menu "Aziende" (0 = non creata)

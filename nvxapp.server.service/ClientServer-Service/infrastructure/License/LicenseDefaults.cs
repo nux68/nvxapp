@@ -8,7 +8,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         - CRM         -> clienti  100 / 1000 / illimitati
         - Documentale -> spazio   250 / 5120 / 20480 MB (250 MB / 5 / 20 GB), file 5 / 25 / 100 MB, versioni 3 / 10 / illimitate
         - Cumulativo  -> tutti quelli delle funzioni
-        - Per l'azienda (ogni listino, §5.2) -> domande AI al mese 100 / 500 / 2000, email di notifica no / si / si
+        - Per l'azienda (ogni listino, §5.2) -> domande AI al mese 100 / 500 / 2000, email di notifica no / si / si,
+          sedi 2 / 10 / illimitate, reparti 5 / 30 / illimitati, dipendenti senza accesso 25 / 100 / illimitati,
+          giorni di conservazione degli export 7 / 30 / 90
      Li usano le impostazioni (se mancano in AppSetting) e i listini iniziali dei rami (LicenseCatalogSeedData.Listino).
      Gli stessi valori sono i dati iniziali di AppSetting in PublicDbContext (Licenze_MaxUtenti_*, Licenze_MaxClienti_*, Licenze_MaxSpazioMB_*,
      Licenze_MaxDomandeAI_*, Licenze_EmailNotifiche_*, Licenze_MaxFileMB_*, Licenze_MaxVersioni_*).
@@ -66,6 +68,35 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             _ => null
         };
 
+        public static int? MaxSedi(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => 2,
+            LivelloLicenza.Standard => 10,
+            _ => null
+        };
+
+        public static int? MaxReparti(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => 5,
+            LivelloLicenza.Standard => 30,
+            _ => null
+        };
+
+        public static int? MaxDipendentiSenzaAccesso(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => 25,
+            LivelloLicenza.Standard => 100,
+            _ => null
+        };
+
+        /// <summary>giorni dopo i quali si cancellano i file degli export generati (null = non si cancellano in automatico)</summary>
+        public static int? GiorniExport(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => 7,
+            LivelloLicenza.Standard => 30,
+            _ => 90
+        };
+
         /// <summary>Il listino della funzione usa il limite della funzione; il Cumulativo li usa tutti.</summary>
         public static bool UsaLimite(AmbitoLicenza listino, AmbitoLicenza funzione) => listino == funzione || listino == AmbitoLicenza.Cumulativo;
 
@@ -79,6 +110,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             piano.MaxDomandeAIMese = MaxDomandeAIMese(piano.Livello);
             piano.EmailNotifiche = EmailNotifiche(piano.Livello);
             piano.MaxTokenRisposta = MaxTokenRisposta(piano.Livello);
+            piano.MaxSedi = MaxSedi(piano.Livello);
+            piano.MaxReparti = MaxReparti(piano.Livello);
+            piano.MaxDipendentiSenzaAccesso = MaxDipendentiSenzaAccesso(piano.Livello);
+            piano.GiorniExport = GiorniExport(piano.Livello);
             piano.MaxFileMB = UsaLimite(ambito, AmbitoLicenza.DocumentManagement) ? MaxFileMB(piano.Livello) : null;
             piano.MaxVersioni = UsaLimite(ambito, AmbitoLicenza.DocumentManagement) ? MaxVersioni(piano.Livello) : null;
         }

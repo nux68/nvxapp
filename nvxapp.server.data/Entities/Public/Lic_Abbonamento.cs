@@ -46,6 +46,11 @@ namespace nvxapp.server.data.Entities.Public
         public int? MaxFileMBBloccato { get; set; }
         public int? MaxVersioniBloccato { get; set; }
         public int? MaxTokenRispostaBloccato { get; set; }
+        // sedi, reparti, dipendenti senza accesso e giorni di conservazione degli export (§5.2), fotografati come gli altri
+        public int? MaxSediBloccato { get; set; }
+        public int? MaxRepartiBloccato { get; set; }
+        public int? MaxDipendentiSenzaAccessoBloccato { get; set; }
+        public int? GiorniExportBloccato { get; set; }
         public bool DisponibileSuCompany { get; set; }
 
         // centro del listino d'origine (null = listino globale), per i resoconti degli incassi

@@ -92,6 +92,67 @@ namespace nvxapp.server.service.Helpers
             }
         }
 
+        /// <summary>File di un job nella cartella degli export: nome su disco, utente che lo ha lanciato (dal .meta, null se manca) e ultima scrittura.</summary>
+        public record JobFileEntry(string FileName, string? Owner, DateTime LastWriteUtc);
+
+        /// <summary>Elenco dei file dei job (senza i .meta), con l'utente che li ha lanciati: serve alla pulizia per piano (JobFileCleanupService).</summary>
+        public static IReadOnlyList<JobFileEntry> ElencoFileJob()
+        {
+            var risultato = new List<JobFileEntry>();
+            foreach (var file in new DirectoryInfo(ExportFolder).EnumerateFiles())
+            {
+                if (file.Name.EndsWith(EstensioneMeta, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                risultato.Add(new JobFileEntry(file.Name, InfoFileJob(file.Name)?.Owner, file.LastWriteTimeUtc));
+            }
+            return risultato;
+        }
+
+        /// <summary>Cancella un file di un job e la sua registrazione; false se non e' stato possibile (in uso: si riprova al giro successivo).</summary>
+        public static bool EliminaFileJob(string fileName)
+        {
+            if (!NomeFileJobValido(fileName))
+                return false;
+            try
+            {
+                var path = Path.Combine(ExportFolder, fileName);
+                if (File.Exists(path))
+                    File.Delete(path);
+                var meta = path + EstensioneMeta;
+                if (File.Exists(meta))
+                    File.Delete(meta);
+                return true;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Cancella i .meta rimasti senza il loro file e piu' vecchi di <paramref name="eta"/>; restituisce quanti ne ha cancellati.</summary>
+        public static int PulisciMetaOrfani(TimeSpan eta)
+        {
+            var limite = DateTime.UtcNow - eta;
+            var cancellati = 0;
+            foreach (var meta in new DirectoryInfo(ExportFolder).EnumerateFiles("*" + EstensioneMeta))
+            {
+                if (meta.LastWriteTimeUtc >= limite || File.Exists(meta.FullName.Substring(0, meta.FullName.Length - EstensioneMeta.Length)))
+                    continue;
+                try
+                {
+                    meta.Delete();
+                    cancellati++;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+            return cancellati;
+        }
+
         /// <summary>Cancella i file (e le registrazioni) piu' vecchi di <paramref name="eta"/>; restituisce quanti file ha cancellato.</summary>
         public static int PulisciFileJob(TimeSpan eta)
         {

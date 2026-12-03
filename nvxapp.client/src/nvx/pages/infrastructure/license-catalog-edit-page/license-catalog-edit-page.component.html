@@ -137,11 +137,25 @@
             <ion-input type="number" formControlName="maxTokenRisposta" [label]="'pages.licenseCatalogEdit.maxTokens' | transloco" labelPlacement="floating" min="0"></ion-input>
           </ion-item>
           <ion-item>
+            <ion-input type="number" formControlName="maxSedi" [label]="'pages.licenseCatalogEdit.maxLocations' | transloco" labelPlacement="floating" min="0"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" formControlName="maxReparti" [label]="'pages.licenseCatalogEdit.maxDepartments' | transloco" labelPlacement="floating" min="0"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" formControlName="maxDipendentiSenzaAccesso" [label]="'pages.licenseCatalogEdit.maxEmployeesNoAccess' | transloco" labelPlacement="floating" min="0"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input type="number" formControlName="giorniExport" [label]="'pages.licenseCatalogEdit.exportDays' | transloco" labelPlacement="floating" min="0"></ion-input>
+          </ion-item>
+          <ion-item>
             <ion-toggle formControlName="emailNotifiche" justify="start">{{ 'pages.licenseCatalogEdit.emailNotifications' | transloco }}</ion-toggle>
           </ion-item>
           <ion-note class="nvx-nota-disabled">{{ 'pages.licenseCatalogEdit.emailNotificationsNote' | transloco }}</ion-note>
           @if (_editForm.get(l.key + '.maxUtenti')?.invalid || _editForm.get(l.key + '.maxClienti')?.invalid || _editForm.get(l.key + '.maxSpazioMB')?.invalid
-               || _editForm.get(l.key + '.maxFileMB')?.invalid || _editForm.get(l.key + '.maxVersioni')?.invalid || _editForm.get(l.key + '.maxDomandeAIMese')?.invalid || _editForm.get(l.key + '.maxTokenRisposta')?.invalid) {
+               || _editForm.get(l.key + '.maxFileMB')?.invalid || _editForm.get(l.key + '.maxVersioni')?.invalid || _editForm.get(l.key + '.maxDomandeAIMese')?.invalid || _editForm.get(l.key + '.maxTokenRisposta')?.invalid
+               || _editForm.get(l.key + '.maxSedi')?.invalid || _editForm.get(l.key + '.maxReparti')?.invalid
+               || _editForm.get(l.key + '.maxDipendentiSenzaAccesso')?.invalid || _editForm.get(l.key + '.giorniExport')?.invalid) {
             <ion-note color="danger">{{ 'pages.licenseCatalogEdit.maxUsersInvalid' | transloco }}</ion-note>
           }
           <ion-note class="nvx-nota-disabled">{{ 'pages.licenseCatalogEdit.maxUsersNote' | transloco }}</ion-note>

@@ -5,6 +5,10 @@
   1. si modifica il testo in src/assets/legal/it.json e en.json (chiave = id del documento qui sotto);
   2. si alza la versione e si cambia la data in LEGAL_DOCUMENTS (solo per quel documento) oppure, per cambiare tutti insieme,
      LEGAL_VERSION / LEGAL_UPDATED qui sotto. Versione e data compaiono in testa alla pagina (BETA40).
+ ECCEZIONE: la versione e la data di condizioni d'uso (terms), informativa privacy (privacy) e DPA (dpa), che si accettano o di cui si prende
+ visione (BETA64, BETA65), le decide il SERVER (LegalDocumentCatalog.cs): qui non si cambiano. LegalService le legge da LegalAcceptance/LegalVersionsGet
+ e le mostra in testa alla pagina; i valori di questo file valgono solo come ripiego finche' non arrivano. Per aggiornare uno di questi tre documenti:
+ testo in assets/legal/*.json e versione/data nel catalogo del server (al primo accesso gli amministratori delle aziende e gli utenti devono confermare).
  I titoli delle pagine (footer, menu, elenco) sono in transloco: chiavi legal.pages.<id>.
  I dati del promotore e i limiti del piano Free non si scrivono nei testi: sono segnaposto che il client riempie leggendoli
  dal server (LegalService), quindi non vanno mai fuori allineamento.

@@ -10,6 +10,7 @@ import { RouteAssetsService } from './route-assets.service';
 import { applicationGuard } from '../../pages/RoleGuard/infrastructure/application-guard';
 import { financialAdvisorApplicationGuard } from '../../pages/RoleGuard/infrastructure/financial-advisor-application-guard';
 import { menuRestrictionGuard } from '../../pages/RoleGuard/infrastructure/menu-restriction-guard';
+import { legalAcceptanceGuard } from '../../pages/RoleGuard/infrastructure/legal-acceptance-guard';
 import { ApplicationType } from '../../ClientServer-Service/Infrastructure/Account/Models/user-load-model';
 import { ShowcaseService } from './showcase.service';
 import { ShowcaseInfrastructureService } from './showcase-infrastructure.service';
@@ -61,12 +62,13 @@ export class RouteService {
     return this.withMenuRestriction(routesShowcase.concat(routesFromService1, routesFromService2, routesDocumentManagement, routesCrm, routesNuoviModuli));
   }
 
-  // A tutte le rotte (di ogni applicativo) si aggiunge menuRestrictionGuard: blocca le voci di menu
-  // nascoste dal CompanyPowerAdmin. Le rotte di solo reindirizzamento non hanno guardie.
+  // A tutte le rotte (di ogni applicativo) si aggiungono: legalAcceptanceGuard, che porta all'accettazione dei documenti legali chi deve ancora
+  // accettare o prendere visione (BETA64, BETA65), e menuRestrictionGuard, che blocca le voci di menu nascoste dal CompanyPowerAdmin.
+  // Le rotte di solo reindirizzamento non hanno guardie.
   private withMenuRestriction(routes: Routes): Routes {
     return routes.map((route: Route) => route.redirectTo != null ? route : ({
       ...route,
-      canActivate: [...(route.canActivate ?? []), menuRestrictionGuard],
+      canActivate: [...(route.canActivate ?? []), legalAcceptanceGuard, menuRestrictionGuard],
     }));
   }
 
