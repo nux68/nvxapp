@@ -133,6 +133,62 @@
         </ion-item>
 
         <ion-item class="nvx-item-4-title">
+          <ion-label>{{ 'pages.licenseSettings.defaultMaxSedi' | transloco }}</ion-label>
+        </ion-item>
+        <ion-note class="nvx-nota-disabled">{{ 'pages.licenseSettings.defaultMaxSediNote' | transloco }}</ion-note>
+        <ion-item>
+          <ion-input type="number" formControlName="maxSediFree" [label]="'pages.license.level1' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="maxSediStandard" [label]="'pages.license.level2' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="maxSediPro" [label]="'pages.license.level3' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+
+        <ion-item class="nvx-item-4-title">
+          <ion-label>{{ 'pages.licenseSettings.defaultMaxReparti' | transloco }}</ion-label>
+        </ion-item>
+        <ion-note class="nvx-nota-disabled">{{ 'pages.licenseSettings.defaultMaxRepartiNote' | transloco }}</ion-note>
+        <ion-item>
+          <ion-input type="number" formControlName="maxRepartiFree" [label]="'pages.license.level1' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="maxRepartiStandard" [label]="'pages.license.level2' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="maxRepartiPro" [label]="'pages.license.level3' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+
+        <ion-item class="nvx-item-4-title">
+          <ion-label>{{ 'pages.licenseSettings.defaultMaxDipendentiSenzaAccesso' | transloco }}</ion-label>
+        </ion-item>
+        <ion-note class="nvx-nota-disabled">{{ 'pages.licenseSettings.defaultMaxDipendentiSenzaAccessoNote' | transloco }}</ion-note>
+        <ion-item>
+          <ion-input type="number" formControlName="maxDipendentiSenzaAccessoFree" [label]="'pages.license.level1' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="maxDipendentiSenzaAccessoStandard" [label]="'pages.license.level2' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="maxDipendentiSenzaAccessoPro" [label]="'pages.license.level3' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+
+        <ion-item class="nvx-item-4-title">
+          <ion-label>{{ 'pages.licenseSettings.defaultGiorniExport' | transloco }}</ion-label>
+        </ion-item>
+        <ion-note class="nvx-nota-disabled">{{ 'pages.licenseSettings.defaultGiorniExportNote' | transloco }}</ion-note>
+        <ion-item>
+          <ion-input type="number" formControlName="giorniExportFree" [label]="'pages.license.level1' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="giorniExportStandard" [label]="'pages.license.level2' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="giorniExportPro" [label]="'pages.license.level3' | transloco" labelPlacement="floating" min="0"></ion-input>
+        </ion-item>
+
+        <ion-item class="nvx-item-4-title">
           <ion-label>{{ 'pages.licenseSettings.expiry' | transloco }}</ion-label>
         </ion-item>
 

@@ -4,7 +4,7 @@ import { NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 import {
-  LEGAL_DOCUMENTS, LEGAL_GROUPS, LEGAL_SHOW_REVIEW_NOTICE, LegalDocument, LegalGroup, legalUpdated, legalUrl, legalVersion
+  LEGAL_DOCUMENTS, LEGAL_GROUPS, LEGAL_SHOW_REVIEW_NOTICE, LegalDocument, LegalGroup, legalUrl
 } from '../../../Utility/infrastructure/legal-documents';
 import { LegalPageText, LegalSegment, LegalService } from '../../../Utility/infrastructure/legal.service';
 import { ShowcaseService } from '../../../Utility/infrastructure/showcase.service';
@@ -70,8 +70,9 @@ export class LegalPageComponent implements OnInit, OnDestroy {
 
   public get isIndex(): boolean { return this.doc == null; }
 
-  public get version(): string { return this.doc ? legalVersion(this.doc) : ''; }
-  public get updated(): string { return this.doc ? this.legalService.formatDate(legalUpdated(this.doc)) : ''; }
+  // versione e data: per condizioni, informativa e DPA le decide il server (BETA64), per le altre pagine legal-documents.ts
+  public get version(): string { return this.doc ? this.legalService.versionOf(this.doc) : ''; }
+  public get updated(): string { return this.doc ? this.legalService.formatDate(this.legalService.updatedOf(this.doc)) : ''; }
   public get showReviewNotice(): boolean { return LEGAL_SHOW_REVIEW_NOTICE && this.doc?.review === true; }
 
   public documentsOf(group: LegalGroup): LegalDocument[] {
@@ -96,6 +97,10 @@ export class LegalPageComponent implements OnInit, OnDestroy {
       { label: t('file'), value: v['file'] },
       { label: t('versions'), value: v['versioni'] },
       { label: t('aiQuestions'), value: v['domandeAI'] },
+      { label: t('locations'), value: v['sedi'] },
+      { label: t('departments'), value: v['reparti'] },
+      { label: t('employeesNoAccess'), value: v['dipendentiSenzaAccesso'] },
+      { label: t('exportDays'), value: v['giorniExport'] },
       { label: t('email'), value: l == null ? this.transloco.translate('legal.common.undefined') : t(l.emailNotifiche ? 'emailYes' : 'emailNo') }
     ];
   }

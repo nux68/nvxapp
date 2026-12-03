@@ -12,6 +12,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         - MaxDomandeAI* : domande alla chat AI al mese per azienda (null = illimitate); EmailNotifiche*: le notifiche partono anche via email (§5.2)
         - MaxTokenRisposta*: lunghezza massima delle risposte AI in token (null = predefinito del fornitore)
         - MaxFileMB*    : dimensione massima di un file in MB, MaxVersioni*: versioni massime per documento (Documentale; null = illimitati)
+        - MaxSedi*, MaxReparti*, MaxDipendentiSenzaAccesso*: sedi, reparti e dipendenti senza utente collegato dell'azienda (null = illimitati);
+          GiorniExport*: giorni dopo i quali si cancellano i file degli export generati (null = mai) (§5.2)
         - GraceGiorni   : giorni dopo la scadenza in cui la licenza vale ancora
         - AvvisoGiorni  : giorni prima della scadenza in cui parte l'avviso
      Letti una volta per richiesta (servizio Scoped).
@@ -43,6 +45,18 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         public int? MaxTokenRispostaFree { get; set; } = LicenseDefaults.MaxTokenRisposta(LivelloLicenza.Free);
         public int? MaxTokenRispostaStandard { get; set; } = LicenseDefaults.MaxTokenRisposta(LivelloLicenza.Standard);
         public int? MaxTokenRispostaPro { get; set; } = LicenseDefaults.MaxTokenRisposta(LivelloLicenza.Pro);
+        public int? MaxSediFree { get; set; } = LicenseDefaults.MaxSedi(LivelloLicenza.Free);
+        public int? MaxSediStandard { get; set; } = LicenseDefaults.MaxSedi(LivelloLicenza.Standard);
+        public int? MaxSediPro { get; set; } = LicenseDefaults.MaxSedi(LivelloLicenza.Pro);
+        public int? MaxRepartiFree { get; set; } = LicenseDefaults.MaxReparti(LivelloLicenza.Free);
+        public int? MaxRepartiStandard { get; set; } = LicenseDefaults.MaxReparti(LivelloLicenza.Standard);
+        public int? MaxRepartiPro { get; set; } = LicenseDefaults.MaxReparti(LivelloLicenza.Pro);
+        public int? MaxDipendentiSenzaAccessoFree { get; set; } = LicenseDefaults.MaxDipendentiSenzaAccesso(LivelloLicenza.Free);
+        public int? MaxDipendentiSenzaAccessoStandard { get; set; } = LicenseDefaults.MaxDipendentiSenzaAccesso(LivelloLicenza.Standard);
+        public int? MaxDipendentiSenzaAccessoPro { get; set; } = LicenseDefaults.MaxDipendentiSenzaAccesso(LivelloLicenza.Pro);
+        public int? GiorniExportFree { get; set; } = LicenseDefaults.GiorniExport(LivelloLicenza.Free);
+        public int? GiorniExportStandard { get; set; } = LicenseDefaults.GiorniExport(LivelloLicenza.Standard);
+        public int? GiorniExportPro { get; set; } = LicenseDefaults.GiorniExport(LivelloLicenza.Pro);
         public int GraceGiorni { get; set; } = 7;
         public int AvvisoGiorni { get; set; } = 10;
 
@@ -100,6 +114,34 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             LivelloLicenza.Free => MaxVersioniFree,
             LivelloLicenza.Standard => MaxVersioniStandard,
             _ => MaxVersioniPro
+        };
+
+        public int? MaxSedi(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => MaxSediFree,
+            LivelloLicenza.Standard => MaxSediStandard,
+            _ => MaxSediPro
+        };
+
+        public int? MaxReparti(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => MaxRepartiFree,
+            LivelloLicenza.Standard => MaxRepartiStandard,
+            _ => MaxRepartiPro
+        };
+
+        public int? MaxDipendentiSenzaAccesso(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => MaxDipendentiSenzaAccessoFree,
+            LivelloLicenza.Standard => MaxDipendentiSenzaAccessoStandard,
+            _ => MaxDipendentiSenzaAccessoPro
+        };
+
+        public int? GiorniExport(LivelloLicenza livello) => livello switch
+        {
+            LivelloLicenza.Free => GiorniExportFree,
+            LivelloLicenza.Standard => GiorniExportStandard,
+            _ => GiorniExportPro
         };
     }
 
@@ -169,6 +211,18 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 MaxTokenRispostaFree = await Utenti(PublicDbContext.Key_LicenzeMaxTokenRispostaFree, LicenseDefaults.MaxTokenRisposta(LivelloLicenza.Free)),
                 MaxTokenRispostaStandard = await Utenti(PublicDbContext.Key_LicenzeMaxTokenRispostaStandard, LicenseDefaults.MaxTokenRisposta(LivelloLicenza.Standard)),
                 MaxTokenRispostaPro = await Utenti(PublicDbContext.Key_LicenzeMaxTokenRispostaPro, LicenseDefaults.MaxTokenRisposta(LivelloLicenza.Pro)),
+                MaxSediFree = await Utenti(PublicDbContext.Key_LicenzeMaxSediFree, LicenseDefaults.MaxSedi(LivelloLicenza.Free)),
+                MaxSediStandard = await Utenti(PublicDbContext.Key_LicenzeMaxSediStandard, LicenseDefaults.MaxSedi(LivelloLicenza.Standard)),
+                MaxSediPro = await Utenti(PublicDbContext.Key_LicenzeMaxSediPro, LicenseDefaults.MaxSedi(LivelloLicenza.Pro)),
+                MaxRepartiFree = await Utenti(PublicDbContext.Key_LicenzeMaxRepartiFree, LicenseDefaults.MaxReparti(LivelloLicenza.Free)),
+                MaxRepartiStandard = await Utenti(PublicDbContext.Key_LicenzeMaxRepartiStandard, LicenseDefaults.MaxReparti(LivelloLicenza.Standard)),
+                MaxRepartiPro = await Utenti(PublicDbContext.Key_LicenzeMaxRepartiPro, LicenseDefaults.MaxReparti(LivelloLicenza.Pro)),
+                MaxDipendentiSenzaAccessoFree = await Utenti(PublicDbContext.Key_LicenzeMaxDipendentiSenzaAccessoFree, LicenseDefaults.MaxDipendentiSenzaAccesso(LivelloLicenza.Free)),
+                MaxDipendentiSenzaAccessoStandard = await Utenti(PublicDbContext.Key_LicenzeMaxDipendentiSenzaAccessoStandard, LicenseDefaults.MaxDipendentiSenzaAccesso(LivelloLicenza.Standard)),
+                MaxDipendentiSenzaAccessoPro = await Utenti(PublicDbContext.Key_LicenzeMaxDipendentiSenzaAccessoPro, LicenseDefaults.MaxDipendentiSenzaAccesso(LivelloLicenza.Pro)),
+                GiorniExportFree = await Utenti(PublicDbContext.Key_LicenzeGiorniExportFree, LicenseDefaults.GiorniExport(LivelloLicenza.Free)),
+                GiorniExportStandard = await Utenti(PublicDbContext.Key_LicenzeGiorniExportStandard, LicenseDefaults.GiorniExport(LivelloLicenza.Standard)),
+                GiorniExportPro = await Utenti(PublicDbContext.Key_LicenzeGiorniExportPro, LicenseDefaults.GiorniExport(LivelloLicenza.Pro)),
                 GraceGiorni = await Giorni(PublicDbContext.Key_LicenzeGraceGiorni, 7),
                 AvvisoGiorni = await Giorni(PublicDbContext.Key_LicenzeAvvisoGiorni, 10)
             };
@@ -204,6 +258,18 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxTokenRispostaFree, Utenti(settings.MaxTokenRispostaFree));
             await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxTokenRispostaStandard, Utenti(settings.MaxTokenRispostaStandard));
             await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxTokenRispostaPro, Utenti(settings.MaxTokenRispostaPro));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxSediFree, Utenti(settings.MaxSediFree));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxSediStandard, Utenti(settings.MaxSediStandard));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxSediPro, Utenti(settings.MaxSediPro));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxRepartiFree, Utenti(settings.MaxRepartiFree));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxRepartiStandard, Utenti(settings.MaxRepartiStandard));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxRepartiPro, Utenti(settings.MaxRepartiPro));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxDipendentiSenzaAccessoFree, Utenti(settings.MaxDipendentiSenzaAccessoFree));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxDipendentiSenzaAccessoStandard, Utenti(settings.MaxDipendentiSenzaAccessoStandard));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeMaxDipendentiSenzaAccessoPro, Utenti(settings.MaxDipendentiSenzaAccessoPro));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeGiorniExportFree, Utenti(settings.GiorniExportFree));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeGiorniExportStandard, Utenti(settings.GiorniExportStandard));
+            await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeGiorniExportPro, Utenti(settings.GiorniExportPro));
             await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeGraceGiorni, settings.GraceGiorni.ToString());
             await _appSettingRepository.SetValueAsync(PublicDbContext.Key_LicenzeAvvisoGiorni, settings.AvvisoGiorni.ToString());
             _cache = null;
