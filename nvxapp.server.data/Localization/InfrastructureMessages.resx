@@ -1708,4 +1708,16 @@ In allegato il rendiconto.</value>
     <value>Raggiunto il limite di {0} versioni per documento del piano: passa a un piano superiore o elimina una versione.</value>
     <comment>licenze, versioni del documento</comment>
   </data>
+  <data name="BaseConfigurationNotAllowed" xml:space="preserve">
+    <value>Operazione non consentita sulla configurazione di base.</value>
+    <comment>configurazione di base</comment>
+  </data>
+  <data name="BaseConfigurationInvalid" xml:space="preserve">
+    <value>Configurazione di base non valida.</value>
+    <comment>configurazione di base</comment>
+  </data>
+  <data name="PlansFreeOnly" xml:space="preserve">
+    <value>In questo momento è disponibile solo il piano Free: non puoi sottoscrivere un altro piano.</value>
+    <comment>licenze, modalita piani solo Free</comment>
+  </data>
 </root>

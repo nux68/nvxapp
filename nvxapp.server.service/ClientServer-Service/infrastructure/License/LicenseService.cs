@@ -54,6 +54,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         private readonly IStorageQuotaService _storageQuotaService;
         private readonly INotificationSender _notificationSender;
         private readonly IAiQuotaService _aiQuotaService;
+        private readonly IBaseConfigurationRepository _baseConfigurationRepository;
 
         public LicenseService(IMapper mapper,
                               UserManager<ApplicationUser> userManager,
@@ -76,7 +77,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                               ICompanyApplicationService companyApplicationService,
                               IStorageQuotaService storageQuotaService,
                               INotificationSender notificationSender,
-                              IAiQuotaService aiQuotaService) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                              IAiQuotaService aiQuotaService,
+                              IBaseConfigurationRepository baseConfigurationRepository) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _listinoRepository = listinoRepository;
             _pianoRepository = pianoRepository;
@@ -94,6 +96,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             _storageQuotaService = storageQuotaService;
             _notificationSender = notificationSender;
             _aiQuotaService = aiQuotaService;
+            _baseConfigurationRepository = baseConfigurationRepository;
         }
 
         // ---------------------------------------------------------------------------
@@ -739,6 +742,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                                   ?? throw new UserMessageException(InfrastructureMessages.Get("LicenseSubscriptionNotFound"));
                 if (abbonamento.Stato != StatoAbbonamento.Attivo)
                     throw new UserMessageException(InfrastructureMessages.Get("LicenseNotRenewable"));
+                // modalita' piani "solo Free": il rinnovo automatico non si attiva (si puo' sempre spegnere)
+                if (model.Data.RinnovoAutomatico && await _baseConfigurationRepository.GetPlansModeAsync() == PlansMode.FreeOnly)
+                    throw new UserMessageException(InfrastructureMessages.Get("PlansFreeOnly"));
                 abbonamento.RinnovoAutomatico = model.Data.RinnovoAutomatico;
                 abbonamento = await _abbonamentoRepository.UpdateAsync(abbonamento);
                 return new LicenseAutoRenewPutOutModel { Abbonamento = SubscriptionModel(abbonamento, await _settingsProvider.GetAsync()) };
