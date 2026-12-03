@@ -38,6 +38,8 @@ export class RouteInfrastructureService {
       // (non sono dello showcase: niente guardia che porta alla dashboard). Elenco e versioni: legal-documents.ts
       { path: 'legal', loadChildren: () => import('../../pages/infrastructure/legal-page/legal-page.module').then(m => m.LegalPageModule) },
       { path: 'legal/:page', loadChildren: () => import('../../pages/infrastructure/legal-page/legal-page.module').then(m => m.LegalPageModule) },
+      // accettazione dei documenti legali al primo accesso (BETA64, BETA65): vi porta legalAcceptanceGuard
+      { path: 'legalaccept', loadChildren: () => import('../../pages/infrastructure/legal-accept-page/legal-accept-page.module').then(m => m.LegalAcceptPageModule), canActivate: [authenticatedGuard] },
       { path: 'login', loadChildren: () => import('../../pages/infrastructure/login-page/login-page.module').then(m => m.LoginPageModule) },
       { path: 'logout', loadChildren: () => import('../../pages/infrastructure/logout-page/logout-page.module').then(m => m.LogoutPageModule) },
       { path: 'userimpersonate', loadChildren: () => import('../../pages/infrastructure/user-impersonate-page/user-impersonate-page.module').then(m => m.UserImpersonatePageModule), canActivate: [RoleGuard4UserImpersonate] },

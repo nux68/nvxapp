@@ -6,7 +6,7 @@ import { GenericRequest } from '../../ModelsBase/generic-request';
 import { GenericResult } from '../../ModelsBase/generic-result';
 import {
   BaseConfigurationGetInModel, BaseConfigurationGetOutModel, BaseConfigurationPutInModel, BaseConfigurationPutOutModel,
-  PlansMode, PlansModeGetInModel, PlansModeGetOutModel, PublicInfoGetInModel, PublicInfoGetOutModel
+  PlansMode, PlansModeGetInModel, PlansModeGetOutModel, PublicInfoGetInModel, PublicInfoGetOutModel, SignupStatusGetInModel, SignupStatusGetOutModel
 } from './Models/base-configuration-model';
 
 /*
@@ -16,6 +16,8 @@ import {
  - plansMode / freeOnly: modalita' piani letta senza login (PlansModeGet) una volta sola, alla prima iniezione del servizio;
    le pagine che cambiano con "Solo Free" (vetrina, registrazione, licenze) leggono freeOnly() nei template.
    Finche' la lettura non e' arrivata, o se fallisce, vale "Tutti i piani" (nulla cambia).
+ - signupsClosed: le nuove iscrizioni sono chiuse dal SuperUser (SignupStatusGet, anonimo, BETA53): la pagina di registrazione mostra un messaggio;
+   il rifiuto vero lo fa il server. Finche' la lettura non arriva, o se fallisce, vale "aperte".
 */
 @Injectable({
   providedIn: 'root'
@@ -24,12 +26,15 @@ export class BaseConfigurationService {
 
   private readonly mode = signal<PlansMode>(PlansMode.AllPlans);
   private readonly isLoaded = signal(false);
+  private readonly closed = signal(false);
   private readonly ready = new ReplaySubject<void>(1);
 
   /** modalita' piani corrente */
   public readonly plansMode = this.mode.asReadonly();
   /** true con la modalita' "Solo Free": Standard e Pro non si mostrano */
   public readonly freeOnly = computed(() => this.mode() === PlansMode.FreeOnly);
+  /** true se le nuove iscrizioni dal sito sono chiuse (scelta del SuperUser) */
+  public readonly signupsClosed = this.closed.asReadonly();
   /** la lettura della modalita' e' terminata (riuscita o no) */
   public readonly loaded = this.isLoaded.asReadonly();
 
@@ -52,6 +57,10 @@ export class BaseConfigurationService {
       },
       error: () => this.fine()
     });
+    this.SignupStatusGet(new GenericRequest<SignupStatusGetInModel>(SignupStatusGetInModel)).subscribe({
+      next: res => { if (res.success && res.data) this.closed.set(res.data.closed === true); },
+      error: () => { }
+    });
   }
 
   private fine(): void {
@@ -64,6 +73,11 @@ export class BaseConfigurationService {
     this.mode.set(plansMode === PlansMode.FreeOnly ? PlansMode.FreeOnly : PlansMode.AllPlans);
   }
 
+  /** dopo il salvataggio del SuperUser: lo stato delle iscrizioni vale subito anche sulle altre pagine */
+  public applySignupsClosed(closed: boolean): void {
+    this.closed.set(closed === true);
+  }
+
   private post<I, O>(action: string, model: GenericRequest<I>): Observable<GenericResult<O>> {
     return this.http.post<GenericResult<O>>(environment.remoteData.apiUri + 'BaseConfiguration/' + action, model);
   }
@@ -72,6 +86,8 @@ export class BaseConfigurationService {
   BaseConfigurationPut(model: GenericRequest<BaseConfigurationPutInModel>) { return this.post<BaseConfigurationPutInModel, BaseConfigurationPutOutModel>('BaseConfigurationPut', model); }
   // anonimo
   PlansModeGet(model: GenericRequest<PlansModeGetInModel>) { return this.post<PlansModeGetInModel, PlansModeGetOutModel>('PlansModeGet', model); }
+  // anonimo: solo se le nuove iscrizioni sono chiuse (registrazione)
+  SignupStatusGet(model: GenericRequest<SignupStatusGetInModel>) { return this.post<SignupStatusGetInModel, SignupStatusGetOutModel>('SignupStatusGet', model); }
   // anonimo: dati pubblici del promotore (pagine legali)
   PublicInfoGet(model: GenericRequest<PublicInfoGetInModel>) { return this.post<PublicInfoGetInModel, PublicInfoGetOutModel>('PublicInfoGet', model); }
 }

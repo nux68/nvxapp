@@ -20,6 +20,13 @@ namespace nvxapp.server.data.Repositories.Public
         public async Task<PlansMode> GetPlansModeAsync(CancellationToken cancellationToken = default)
             => (await GetAsync(cancellationToken))?.PlansMode ?? PlansMode.AllPlans;
 
+        public async Task<bool> GetFreeSignupsClosedAsync(CancellationToken cancellationToken = default)
+            => (await GetAsync(cancellationToken))?.FreeSignupsClosed ?? false;
+
+        public Task<int> SetDiskAlertActiveAsync(bool active, CancellationToken cancellationToken = default)
+            => FindAll(x => x.Id == BaseConfiguration.SingleId && x.DiskAlertActive != active)
+                   .ExecuteUpdateAsync(u => u.SetProperty(x => x.DiskAlertActive, active), cancellationToken);
+
         public async Task<BaseConfiguration> SetAsync(BaseConfiguration values, CancellationToken cancellationToken = default)
         {
             var row = await GetAsync(cancellationToken);
@@ -43,6 +50,9 @@ namespace nvxapp.server.data.Repositories.Public
             to.PromoterAddress = from.PromoterAddress;
             to.ProjectStartDate = from.ProjectStartDate;
             to.ServiceName = from.ServiceName;
+            to.FreeSignupsClosed = from.FreeSignupsClosed;
+            to.DiskAlertThresholdPercent = from.DiskAlertThresholdPercent;
+            // DiskAlertActive non si copia: e' lo stato del controllo periodico del disco, non una scelta del SuperUser
         }
     }
 
@@ -52,7 +62,11 @@ namespace nvxapp.server.data.Repositories.Public
         Task<BaseConfiguration?> GetAsync(CancellationToken cancellationToken = default);
         /// <summary>modalita' piani; senza riga: AllPlans</summary>
         Task<PlansMode> GetPlansModeAsync(CancellationToken cancellationToken = default);
-        /// <summary>salva la configurazione (modalita' piani e dati del promotore): crea la riga se manca</summary>
+        /// <summary>true = le nuove iscrizioni dal sito sono chiuse (BETA53); senza riga: false</summary>
+        Task<bool> GetFreeSignupsClosedAsync(CancellationToken cancellationToken = default);
+        /// <summary>imposta lo stato interno "avviso del disco gia' mandato" (solo il controllo periodico); restituisce le righe cambiate</summary>
+        Task<int> SetDiskAlertActiveAsync(bool active, CancellationToken cancellationToken = default);
+        /// <summary>salva la configurazione (modalita' piani, dati del promotore, iscrizioni e soglia del disco): crea la riga se manca</summary>
         Task<BaseConfiguration> SetAsync(BaseConfiguration values, CancellationToken cancellationToken = default);
     }
 }

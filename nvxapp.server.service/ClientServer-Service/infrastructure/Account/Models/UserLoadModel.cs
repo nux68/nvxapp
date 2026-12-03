@@ -1,5 +1,6 @@
 ﻿using nvxapp.server.data.Infrastructure.Tenancy;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.CompanyMenuRestriction.Models;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.Legal.Models;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using System;
 using System.Collections.Generic;
@@ -48,6 +49,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Account.Mode
 
         // licenze dell'azienda (o dello studio) dell'utente, per menu e pulsanti (ANALISI_INFRASTRUCTURE_LICENZE.md §8.1.1, §8.1.2)
         public UserLicenseModel License { get; set; } = new UserLicenseModel();
+
+        // documenti legali da accettare prima di usare l'app (BETA64, BETA65): Mode 0 = niente; si calcola solo per chi accede con il proprio
+        // login, mai durante l'impersonificazione (ANALISI_INFRASTRUCTURE_LANCIO_BETA.md §10-quinquies)
+        public LegalPendingModel LegalPending { get; set; } = new LegalPendingModel();
 
         public UserDataModel()
         {

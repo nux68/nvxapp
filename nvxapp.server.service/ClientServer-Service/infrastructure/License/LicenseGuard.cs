@@ -70,6 +70,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         public int? MaxDomandeAIMese { get; set; }
         public bool EmailNotifiche { get; set; }
         public int? MaxTokenRisposta { get; set; }
+        public int? MaxSedi { get; set; }
+        public int? MaxReparti { get; set; }
+        public int? MaxDipendentiSenzaAccesso { get; set; }
+        public int? GiorniExport { get; set; }
     }
 
     /// <summary>
@@ -88,6 +92,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         public bool EmailNotifiche { get; set; } = true;
         /// <summary>lunghezza massima delle risposte AI in token per ogni chiamata al fornitore (null = predefinito del fornitore)</summary>
         public int? MaxTokenRisposta { get; set; }
+        /// <summary>sedi, reparti e dipendenti senza utente collegato ammessi per l'azienda (null = illimitati)</summary>
+        public int? MaxSedi { get; set; }
+        public int? MaxReparti { get; set; }
+        public int? MaxDipendentiSenzaAccesso { get; set; }
+        /// <summary>dopo quanti giorni si cancellano i file degli export generati (null = non si cancellano in automatico)</summary>
+        public int? GiorniExport { get; set; }
         /// <summary>true = sistema licenze non attivo: nessun limite, email consentite</summary>
         public bool Neutra { get; set; }
     }
@@ -110,6 +120,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         - Presenze    -> utenti attivi (creazione e riabilitazione degli utenti)
         - CRM         -> clienti attivi (Az_Cliente attivi di tipo Cliente o Entrambi)
         - Documentale -> spazio dei file (la quota della licenza sostituisce il pacchetto di spazio)
+     Limiti dell'azienda non legati a una funzione (§5.2), valgono quelli del piano di livello piu' alto tra le coperture (come domande AI ed email):
+        - sedi, reparti, dipendenti senza accesso: EnsureCanAdd...Async da chiamare PRIMA di creare una sede, un reparto o un dipendente senza utente
+          collegato; il superamento (downgrade) non cancella niente, blocca solo le nuove creazioni
+        - giorni di conservazione degli export: ExportRetentionDaysAsync (lo usa il job notturno che pulisce i file degli export)
      Forzatura Pro (§5.4): un abbonamento con ForzaturaPro vale come Pro (livello e limiti del Pro delle impostazioni) finche' e' valido;
      la risolve solo LicenseGuard.Effettivo, usato da ogni copertura e da CompanyLimitsAsync: nessun altro codice legge Livello o i limiti *Bloccato.
      Con il sistema licenze non attivo (AppSetting Licenze_Attive) tutte le risposte sono neutre: come Pro, senza limiti.
@@ -169,6 +183,25 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         Task<int?> AiQuestionLimitAsync(int idCompany);
         /// <summary>true se le notifiche dell'azienda possono partire anche via email (le email dell'account partono sempre)</summary>
         Task<bool> EmailNotificationsAllowedAsync(int idCompany);
+
+        // sedi, reparti e dipendenti senza accesso (§5.2, offerta Free)
+        /// <summary>sedi ammesse per l'azienda (null = illimitate, o licenze spente)</summary>
+        Task<int?> MaxLocationsAsync(int idCompany);
+        /// <summary>reparti ammessi per l'azienda, di tutte le sedi (null = illimitati, o licenze spente)</summary>
+        Task<int?> MaxDepartmentsAsync(int idCompany);
+        /// <summary>dipendenti attivi in anagrafica senza utente collegato ammessi per l'azienda (null = illimitati, o licenze spente)</summary>
+        Task<int?> MaxEmployeesWithoutAccessAsync(int idCompany);
+        Task<int> ActiveLocationsAsync(int idCompany);
+        Task<int> ActiveDepartmentsAsync(int idCompany);
+        Task<int> EmployeesWithoutAccessAsync(int idCompany);
+        /// <summary>Errore per l'utente (UserMessageException) se una sede in piu' supera il limite del piano. Da chiamare prima di creare una sede nuova (il collegamento sta nel ramo che gestisce le sedi).</summary>
+        Task EnsureCanAddLocationAsync(int idCompany);
+        /// <summary>Errore per l'utente se un reparto in piu' supera il limite del piano. Da chiamare prima di creare un reparto nuovo.</summary>
+        Task EnsureCanAddDepartmentAsync(int idCompany);
+        /// <summary>Errore per l'utente se un dipendente senza utente collegato in piu' supera il limite del piano. Da chiamare prima di creare un dipendente senza accesso (o di scollegarne l'utente).</summary>
+        Task EnsureCanAddEmployeeWithoutAccessAsync(int idCompany);
+        /// <summary>giorni dopo i quali si cancellano i file degli export generati per l'azienda (null = non si cancellano in automatico; licenze spente: null)</summary>
+        Task<int?> ExportRetentionDaysAsync(int idCompany);
 
         Task<LicenseCoverage> StudioCoverageAsync(int idFinancialAdvisor, AmbitoLicenza ambito, bool reale = false);
         Task<LivelloLicenza?> StudioLevelAsync(int idFinancialAdvisor, ApplicationType ambito);
@@ -397,6 +430,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                                 .ThenByDescending(x => x.MaxDomandeAIMese ?? int.MaxValue)
                                 .ThenByDescending(x => x.EmailNotifiche)
                                 .ThenByDescending(x => x.MaxTokenRisposta ?? int.MaxValue)
+                                .ThenByDescending(x => x.MaxSedi ?? int.MaxValue)
+                                .ThenByDescending(x => x.MaxReparti ?? int.MaxValue)
+                                .ThenByDescending(x => x.MaxDipendentiSenzaAccesso ?? int.MaxValue)
+                                .ThenByDescending(x => x.GiorniExport ?? int.MaxValue)
                                 .FirstOrDefault();
             if (migliore != null)
                 return new LicenseCompanyLimits
@@ -405,7 +442,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     Forzata = migliore.Forzata,
                     MaxDomandeAIMese = migliore.MaxDomandeAIMese,
                     EmailNotifiche = migliore.EmailNotifiche,
-                    MaxTokenRisposta = migliore.MaxTokenRisposta
+                    MaxTokenRisposta = migliore.MaxTokenRisposta,
+                    MaxSedi = migliore.MaxSedi,
+                    MaxReparti = migliore.MaxReparti,
+                    MaxDipendentiSenzaAccesso = migliore.MaxDipendentiSenzaAccesso,
+                    GiorniExport = migliore.GiorniExport
                 };
 
             // nessuna copertura valida: valgono i valori del piano Free delle impostazioni
@@ -413,13 +454,73 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
             {
                 MaxDomandeAIMese = settings.MaxDomandeAI(LivelloLicenza.Free),
                 EmailNotifiche = settings.EmailNotifiche(LivelloLicenza.Free),
-                MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Free)
+                MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Free),
+                MaxSedi = settings.MaxSedi(LivelloLicenza.Free),
+                MaxReparti = settings.MaxReparti(LivelloLicenza.Free),
+                MaxDipendentiSenzaAccesso = settings.MaxDipendentiSenzaAccesso(LivelloLicenza.Free),
+                GiorniExport = settings.GiorniExport(LivelloLicenza.Free)
             };
         }
 
         public async Task<int?> AiQuestionLimitAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).MaxDomandeAIMese;
 
         public async Task<bool> EmailNotificationsAllowedAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).EmailNotifiche;
+
+        // --- sedi, reparti, dipendenti senza accesso, giorni degli export (§5.2)
+
+        public async Task<int?> MaxLocationsAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).MaxSedi;
+        public async Task<int?> MaxDepartmentsAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).MaxReparti;
+        public async Task<int?> MaxEmployeesWithoutAccessAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).MaxDipendentiSenzaAccesso;
+        public async Task<int?> ExportRetentionDaysAsync(int idCompany) => (await CompanyLimitsAsync(idCompany)).GiorniExport;
+
+        // le tabelle comuni (schema Common dell'azienda) si leggono con i repository sul contesto Common creato dalla factory,
+        // come per i clienti; azienda senza schema = niente da contare
+        private async Task<int> ContaComuneAsync(int idCompany, Func<CommonDbContext, Task<int>> conta)
+        {
+            string schema = TenantSchemaName.Public;
+            if (_tenancySettings.MultiTenant)
+            {
+                schema = TenantSchemaName.For(idCompany, ApplicationType.Common);
+                if (!(await _tenantProvisioningService.CompanySchemasAsync(idCompany)).Contains(schema))
+                    return 0;
+            }
+            await using var context = (CommonDbContext)_applicationDbContextFactory.Create(ApplicationType.Common, schema);
+            return await conta(context);
+        }
+
+        public Task<int> ActiveLocationsAsync(int idCompany)
+            => ContaComuneAsync(idCompany, context => new Az_SediCommonRepository(context, _serviceProvider, _httpContextAccessor)
+                                                          .FindAll(x => x.Az_AnagraficaNavigation!.IdCompany == idCompany).CountAsync());
+
+        public Task<int> ActiveDepartmentsAsync(int idCompany)
+            => ContaComuneAsync(idCompany, context => new Az_SediRepartoCommonRepository(context, _serviceProvider, _httpContextAccessor)
+                                                          .FindAll(x => x.Az_SediNavigation!.Az_AnagraficaNavigation!.IdCompany == idCompany).CountAsync());
+
+        // dipendenti attivi senza utente collegato (IdAspNetUsers vuoto): chi ha l'accesso conta tra gli utenti, non qui
+        public Task<int> EmployeesWithoutAccessAsync(int idCompany)
+            => ContaComuneAsync(idCompany, context => new Dip_AnagraficaCommonRepository(context, _serviceProvider, _httpContextAccessor)
+                                                          .FindAll(x => x.Az_AnagraficaNavigation!.IdCompany == idCompany && x.IdAspNetUsers == null && x.Attivo).CountAsync());
+
+        public async Task EnsureCanAddLocationAsync(int idCompany)
+        {
+            var max = await MaxLocationsAsync(idCompany);
+            if (max != null && await ActiveLocationsAsync(idCompany) + 1 > max.Value)
+                throw new UserMessageException(InfrastructureMessages.Get("LicenseLocationLimitReached", max));
+        }
+
+        public async Task EnsureCanAddDepartmentAsync(int idCompany)
+        {
+            var max = await MaxDepartmentsAsync(idCompany);
+            if (max != null && await ActiveDepartmentsAsync(idCompany) + 1 > max.Value)
+                throw new UserMessageException(InfrastructureMessages.Get("LicenseDepartmentLimitReached", max));
+        }
+
+        public async Task EnsureCanAddEmployeeWithoutAccessAsync(int idCompany)
+        {
+            var max = await MaxEmployeesWithoutAccessAsync(idCompany);
+            if (max != null && await EmployeesWithoutAccessAsync(idCompany) + 1 > max.Value)
+                throw new UserMessageException(InfrastructureMessages.Get("LicenseEmployeeWithoutAccessLimitReached", max));
+        }
 
         // ---------------------------------------------------------------------------
         // Studio (funzioni lato studio)
@@ -506,7 +607,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                     MaxVersioni = settings.MaxVersioni(LivelloLicenza.Pro),
                     MaxDomandeAIMese = settings.MaxDomandeAI(LivelloLicenza.Pro),
                     EmailNotifiche = settings.EmailNotifiche(LivelloLicenza.Pro),
-                    MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Pro)
+                    MaxTokenRisposta = settings.MaxTokenRisposta(LivelloLicenza.Pro),
+                    MaxSedi = settings.MaxSedi(LivelloLicenza.Pro),
+                    MaxReparti = settings.MaxReparti(LivelloLicenza.Pro),
+                    MaxDipendentiSenzaAccesso = settings.MaxDipendentiSenzaAccesso(LivelloLicenza.Pro),
+                    GiorniExport = settings.GiorniExport(LivelloLicenza.Pro)
                 };
             return new AbbonamentoEffettivo
             {
@@ -519,7 +624,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
                 MaxVersioni = x.MaxVersioniBloccato,
                 MaxDomandeAIMese = x.MaxDomandeAIMeseBloccato,
                 EmailNotifiche = x.EmailNotificheBloccato,
-                MaxTokenRisposta = x.MaxTokenRispostaBloccato
+                MaxTokenRisposta = x.MaxTokenRispostaBloccato,
+                MaxSedi = x.MaxSediBloccato,
+                MaxReparti = x.MaxRepartiBloccato,
+                MaxDipendentiSenzaAccesso = x.MaxDipendentiSenzaAccessoBloccato,
+                GiorniExport = x.GiorniExportBloccato
             };
         }
 
