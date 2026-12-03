@@ -272,6 +272,7 @@ export class FabMenuComponent implements OnInit, AfterViewInit, OnDestroy {
     request.data.sessionId = this.currentSessionId ?? '';  // stringa vuota = nuova sessione
     request.data.currentRoute = this.router.url;            // pagina corrente: help contestuale
     request.data.menuPages = this.menuPages();               // voci del menu: navigazione anche dal titolo
+    request.data.channel = this.lastInputVoice ? 'voice' : 'text'; // monitoraggio: testo o voce
 
     this.isChatLoading = true;
 
