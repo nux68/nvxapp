@@ -17,6 +17,10 @@
           <p class="nvx-nota-disabled">{{ 'pages.licenseManagement.studio' | transloco: { studio: status.studio } }}</p>
         }
         <p>{{ utenti() }}</p>
+        @if (!isStudio) {
+          <p>{{ domandeAI() }}</p>
+          <p>{{ (status.emailNotifiche ? 'pages.licenseManagement.emailOn' : 'pages.licenseManagement.emailOff') | transloco }}</p>
+        }
         @if (!status.attive) {
           <ion-note class="nvx-nota-disabled">{{ 'pages.licenseManagement.systemNotActive' | transloco }}</ion-note>
         }

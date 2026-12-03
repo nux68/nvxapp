@@ -331,12 +331,12 @@ Spunti da aNotepad (§10-bis)
 
 Offerta Free (§10-ter)
 - [ ] **BETA43** (Doc) Confermare l'offerta Free del §10-ter e la decisione D8.
-- [ ] **BETA44** Valori Free nei limiti delle licenze: utenti da 10 a 25, spazio da 1 GB a 250 MB, clienti 100 (`LicenseDefaults` e valori iniziali di `AppSetting`).
+- [x] **BETA44** Valori Free nei limiti delle licenze: utenti da 10 a 25, spazio da 1 GB a 250 MB, clienti 100 (`LicenseDefaults` e valori iniziali di `AppSetting`). Fatto il 03/12/2026 (migration `AddFreeLimits`, aggiorna i valori esistenti solo se ancora ai vecchi predefiniti); tutti i limiti sono parametri del SuperUser, vedi ANALISI_INFRASTRUCTURE_LICENZE.md §5.2.
 - [ ] **BETA45** Limiti Free su dipendenti senza accesso (25), sedi (2), reparti (5) e una sola azienda per account (verificare cosa esiste già).
-- [ ] **BETA46** Contatore mensile delle domande AI (100 per azienda), con avviso prima della fine della quota, messaggio al raggiungimento e risposte di lunghezza limitata.
-- [ ] **BETA47** Documentale Free: file al massimo di 5 MB e al massimo 3 versioni per documento.
+- [x] **BETA46** Contatore mensile delle domande AI (100 per azienda), con avviso prima della fine della quota, messaggio al raggiungimento e risposte di lunghezza limitata. Fatto il 03/12/2026: contatore mensile per azienda (limite parametrico), avviso con 10 domande o meno e blocco con messaggio; contano anche riepilogo settimanale e risoluzione ticket (a limite raggiunto il riepilogo esce senza AI, il ticket resta agli operatori); risposte limitate a `MaxTokenRisposta` (Free 800 token, parametrico). Da provare in esecuzione; import ed export con AI stanno nei rami dei moduli.
+- [ ] **BETA47** Documentale Free: file al massimo di 5 MB e al massimo 3 versioni per documento. Parziale (03/12/2026): parametri, valori Free e metodi di `ILicenseGuard` (`EnsureFileSizeAsync`, `EnsureCanAddVersionAsync`) pronti in Infrastructure; resta il collegamento nel caricamento e nelle versioni del ramo DocumentManagement_Dev.
 - [ ] **BETA48** Pulizia automatica degli export generati dopo 7 giorni.
-- [ ] **BETA49** Email di notifica spente per il piano Free; restano solo conferma della registrazione, invito e recupero della password.
+- [x] **BETA49** Email di notifica spente per il piano Free; restano solo conferma della registrazione, invito e recupero della password. Fatto il 03/12/2026 (parametro `EmailNotifiche` per piano; escluse le email delle notifiche e degli avvisi di spazio; le email dell'account, comprese scadenza licenza e pagamenti ai centri, partono sempre; l'invito via email non esiste ancora). Resta da valutare di nascondere l'opzione email nelle preferenze di notifica.
 - [ ] **BETA50** Standard e Pro nascosti nel sito e nella sottoscrizione; lucchetto "In arrivo" sulle funzioni evolute, con il conteggio dei clic.
 - [ ] **BETA51** Pagina prezzi con il solo piano Free: togliere "piani superiori", "30 giorni gratis" e la frase sui backup giornalieri.
 - [ ] **BETA52** Tetto di spesa mensile sull'account del fornitore AI, con AI fermata per i piani Free al raggiungimento.
