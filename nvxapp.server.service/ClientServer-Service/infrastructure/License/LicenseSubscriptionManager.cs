@@ -447,12 +447,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.License
         {
             var settings = await _settingsProvider.GetAsync();
             var limite = DateTime.Today.AddDays(-settings.GraceGiorni);
-            var livelli = await _abbonamentoRepository
+            var righe = await _abbonamentoRepository
                 .FindAll(x => x.IdFinancialAdvisor == idFinancialAdvisor && x.DisponibileSuCompany && x.Stato == StatoAbbonamento.Attivo
                               && (x.Ambito == ambito || x.Ambito == AmbitoLicenza.Cumulativo) && x.DataScadenza >= limite)
-                .Select(x => x.Livello)
                 .ToListAsync();
-            return livelli.Count == 0 ? null : livelli.Max();
+            // livello effettivo: una licenza dello studio forzata a Pro (§5.4) copre le aziende come Pro
+            return righe.Count == 0 ? null : righe.Max(x => LicenseGuard.Effettivo(x, settings).Livello);
         }
 
         public async Task<int> ExpireAsync()

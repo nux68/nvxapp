@@ -1219,6 +1219,20 @@ namespace nvxapp.server.data.Migrations.Public
                     b.Property<bool>("EmailNotificheBloccato")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("ForzaturaDal")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ForzaturaNota")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("ForzaturaPro")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ForzaturaUtente")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
                     b.Property<int?>("IdCompany")
                         .HasColumnType("integer");
 

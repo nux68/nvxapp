@@ -226,6 +226,7 @@
             @if (a.inGrace) { · <ion-text color="warning">{{ 'pages.licenseManagement.inGrace' | transloco }}</ion-text> }
             @if (a.inScadenza) { · <ion-text color="warning">{{ 'pages.licenseManagement.expiring' | transloco }}</ion-text> }
             @if (a.disponibileSuCompany) { · {{ 'pages.licenseManagement.sharedWithCompanies' | transloco }} }
+            @if (a.forzataPro) { · <ion-text color="warning">{{ 'pages.licenseManagement.forcedBadge' | transloco }}</ion-text> }
           </p>
         </ion-label>
         @if (status?.canManage && a.stato === StatoAbbonamento.InAttesa) {
