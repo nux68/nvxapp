@@ -148,6 +148,7 @@
     "customers": "Customers",
     "manualInfrastructure": "Basic functions manual",
     "manualVoiceCommands": "Voice commands",
+    "legalDocuments": "Legal information and documents",
     "licenseManagement": "Licence management",
     "licenseCatalogs": "Licence price lists",
     "preferences": "Preferences",
@@ -331,7 +332,7 @@
         "nessunaCarta": "No credit card",
         "attiva": "Up and running in a minute"
       },
-      "condizioni": "I accept the terms of service and the privacy policy",
+      "condizioni": "I accept the terms of use, the privacy notice and the data processing agreement (DPA)",
       "inviata": "We have sent you an email with a link to activate your account: open it to complete your registration.",
       "confermaTitolo": "Account activation",
       "esito": "Your company is ready. These are the users created: sign in with the password you chose."
@@ -815,6 +816,14 @@
       "plansModeAll": "All plans (Free, Standard, Pro)",
       "plansModeFree": "Free only",
       "plansModeNote": "With \"Free only\" Standard and Pro are not shown on the site, in the registration and in the subscription, they cannot be subscribed and automatic renewal is not offered; on the public pages \"Try for free\" becomes \"Sign up\" and \"Pricing\" becomes \"Plans\". Licences already subscribed do not change.",
+      "promoterInfo": "Promoter details (public legal pages)",
+      "promoterNote": "They appear in About us, Contact, Privacy notice, Terms of use and Data processing agreement. An empty field is shown as \"to be defined\".",
+      "promoterName": "Promoter / controller name",
+      "serviceName": "Service name (empty = site name)",
+      "contactEmail": "Contact email",
+      "pecEmail": "Certified email (PEC, optional)",
+      "promoterAddress": "City / address",
+      "projectStartDate": "Project start date",
       "saved": "Configuration saved."
     },
     "storageSettings": {
@@ -1946,6 +1955,62 @@
       "none": "No deadlines in the next 30 days.",
       "noData": "Deadlines not available.",
       "openAll": "Open the deadlines"
+    }
+  },
+  "legal": {
+    "common": {
+      "version": "Version {{version}}",
+      "updated": "Last updated: {{date}}",
+      "undefined": "to be defined",
+      "unlimited": "no limit",
+      "reviewNotice": "This text is being reviewed by a consultant and may change. If in doubt, write to us before relying on it.",
+      "textMissing": "The text of this page is not available at the moment. Please try again later.",
+      "seePlans": "See also the available plans"
+    },
+    "index": {
+      "title": "Information and documents",
+      "subtitle": "Who we are, how we handle data and the terms on which we offer the service.",
+      "allDocuments": "All notices and documents"
+    },
+    "groups": {
+      "service": "The service",
+      "privacy": "Privacy and data",
+      "company": "For companies"
+    },
+    "footer": {
+      "label": "Legal information and documents"
+    },
+    "pages": {
+      "about": "About us",
+      "contact": "Contact and legal notes",
+      "privacy": "Privacy notice",
+      "cookies": "Cookies and browser storage",
+      "terms": "Terms of use",
+      "dpa": "Data processing agreement (DPA)",
+      "subprocessors": "Sub-processors and external services",
+      "ai": "How we use artificial intelligence",
+      "retention": "Data retention and deletion",
+      "rights": "Rights of employees and data subjects",
+      "employeeNotice": "Employee information notice template",
+      "security": "Security and data",
+      "freePlan": "What the Free plan includes",
+      "faq": "Frequently asked questions",
+      "accessibility": "Accessibility"
+    },
+    "limits": {
+      "users": "Users with access",
+      "customers": "Customers (CRM)",
+      "space": "Document space, per company",
+      "file": "Maximum size of a file",
+      "versions": "Versions kept per document",
+      "aiQuestions": "Questions to the AI assistant per month, per company",
+      "email": "Notification emails",
+      "emailYes": "Notifications arrive in the app and also by email",
+      "emailNo": "In the app only (emails only concern the account: confirmation, invitations, password)"
+    },
+    "register": {
+      "read": "Read the",
+      "and": "and"
     }
   }
 }
