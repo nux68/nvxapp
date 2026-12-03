@@ -16,6 +16,7 @@ using nvxapp.server.data.Repositories.Tenant.DocumentManagement;
 using nvxapp.server.service.ClientServer_Service.DocumentManagement._utility;
 using nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_ConfigService.Models;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Common;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.License;
 using nvxapp.server.service.ClientServer_Service.ModelsBase;
 using nvxapp.server.service.Interfaces;
 using nvxapp.server.service.ServerModels;
@@ -43,6 +44,7 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Conf
         private readonly IUserCompanyRepository _userCompanyRepository;
         private readonly IDocumentManagementUtility _utility;
         private readonly ICommonDipendenteUtility _commonDipendenteUtility;
+        private readonly ILicenseGuard _licenseGuard;
 
         public Doc_ConfigService(IMapper mapper,
                                  UserManager<ApplicationUser> userManager,
@@ -61,9 +63,11 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Conf
                                  IAspNetUserRolesRepository userRolesRepository,
                                  IUserCompanyRepository userCompanyRepository,
                                  IDocumentManagementUtility utility,
-                                 ICommonDipendenteUtility commonDipendenteUtility) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+                                 ICommonDipendenteUtility commonDipendenteUtility,
+                                 ILicenseGuard licenseGuard) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
         {
             _commonDipendenteUtility = commonDipendenteUtility;
+            _licenseGuard = licenseGuard;
             _cfgRepository = cfgRepository;
             _tipoRepository = tipoRepository;
             _cartellaRepository = cartellaRepository;
@@ -96,7 +100,10 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Conf
                     },
                     Cfg = await CfgAsync(ctx),
                     Tipi = await TipiAsync(ctx),
-                    Cartelle = await CartelleAsync(ctx)
+                    Cartelle = await CartelleAsync(ctx),
+                    // limiti del piano (null = nessun limite): il client avvisa e blocca prima dell'invio, il server li fa rispettare comunque
+                    MaxFileMB = await _licenseGuard.MaxFileMBAsync(ctx.IdCompany),
+                    MaxVersioni = await _licenseGuard.MaxVersionsAsync(ctx.IdCompany)
                 };
 
                 if (ctx.VedePersonale)
