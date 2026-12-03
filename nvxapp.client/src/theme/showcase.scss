@@ -758,6 +758,16 @@ ion-modal.nvx-sc-detail-modal {
   text-decoration: underline;
 }
 
+.nvx-legal-apps {
+  list-style: none;
+  padding-left: 0 !important;
+
+  ion-icon {
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+}
+
 .nvx-legal-index {
   list-style: none;
   padding-left: 0;
