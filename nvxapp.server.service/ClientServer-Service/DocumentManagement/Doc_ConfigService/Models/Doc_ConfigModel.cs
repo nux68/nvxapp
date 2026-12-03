@@ -91,6 +91,9 @@ namespace nvxapp.server.service.ClientServer_Service.DocumentManagement.Doc_Conf
         public Doc_CfgModel Cfg { get; set; } = new Doc_CfgModel();
         public List<Doc_Par_TipoModel> Tipi { get; set; } = new List<Doc_Par_TipoModel>();
         public List<Doc_CartellaModel> Cartelle { get; set; } = new List<Doc_CartellaModel>();
+        // limiti del piano della licenza Documentale: dimensione massima del file in MB e versioni per documento (null = illimitati)
+        public int? MaxFileMB { get; set; }
+        public int? MaxVersioni { get; set; }
         // dipendenti: solo per chi vede i documenti del personale
         public List<Doc_DipendenteModel> Dipendenti { get; set; } = new List<Doc_DipendenteModel>();
     }

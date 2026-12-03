@@ -124,6 +124,11 @@ Nel database restano solo i **metadati**: chiave, nome, tipo, dimensione, **hash
 
 ### 5.2 Limiti
 - dimensione massima per file e **spazio a disposizione per azienda** (§5.3);
+- **limiti del piano** (ANALISI_INFRASTRUCTURE_LICENZE §5.2, valori per livello con forzatura Pro; Free: 5 MB per file, 3 versioni per documento), collegati il 03/12/2026 con `ILicenseGuard`:
+  - dimensione: `EnsureFileSizeAsync` prima di `StorageQuotaService.ReserveAsync` in tutti i punti di caricamento (`Doc_DocumentoService`: documento nuovo, nuova versione e invio multiplo; canale di presa visione/firma `DocumentManagementAcknowledgementChannel`);
+  - versioni: `EnsureCanAddVersionAsync` prima di una nuova versione, con le versioni **presenti oggi** (non il numero progressivo); sul caricamento di un documento nuovo non serve (parte da 1);
+  - **documenti con più versioni del limite** (es. dopo un passaggio a un piano inferiore): nessuna cancellazione e nessuna potatura, si blocca solo l'aggiunta di nuove versioni; per riprendere si eliminano versioni o si passa a un piano superiore. La potatura già esistente (`VersioniDaConservare`) resta quella scelta dall'azienda;
+  - client: `Doc_SetupGet` restituisce `MaxFileMB` e `MaxVersioni` (null = illimitati); la pagina del documento mostra il limite e blocca prima dell'invio i file troppo grandi (nuovo documento, invio multiplo, nuova versione). Il server li fa rispettare comunque, con messaggi it/en di Infrastructure;
 - tipi ammessi (lista bianca: pdf, immagini, office, testo, zip);
 - antivirus facoltativo (ClamAV in Docker) prima della pubblicazione del documento.
 
@@ -346,6 +351,7 @@ Legenda: [x] fatto · [ ] da fare.
 - [x] controllo dello spazio a ogni caricamento (§5.3)
 - [x] `DocumentManagementDataDeleter` (i documenti del personale restano all'uscita del dipendente), `ICommonEntityUsage` (clienti usati da documenti), spazio reale per il riallineamento notturno
 - [x] menu, rotte, multilingua (`DocumentManagementMessages`, i18n `document-management`)
+- [x] (03/12/2026) limiti del piano: dimensione del file e numero di versioni collegati ai punti di caricamento, limite mostrato e controllato nel client (§5.2); build server e client riuscite, da provare nel browser con un'azienda Free
 - [ ] site-name e showcase del documentale
 - [x] (11/11/2026, vedi ANALISI_DOCUMENTMANAGEMENT_VOCALI.md) handler chat che cerca per titolo, tipologia e metadati, **senza leggere i contenuti** (§7.6)
 - [x] prove: API (permessi, caricamento, ricerca, versioni, presa visione, cestino, spazio) e pagine nel browser (CompanyPowerAdmin e dipendente) su database temporaneo
