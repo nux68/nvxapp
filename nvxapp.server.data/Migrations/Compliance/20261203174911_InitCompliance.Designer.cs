@@ -12,7 +12,7 @@ using nvxapp.server.data.Infrastructure;
 namespace nvxapp.server.data.Migrations.Compliance
 {
     [DbContext(typeof(ComplianceDbContext))]
-    [Migration("20261112054615_InitCompliance")]
+    [Migration("20261203174911_InitCompliance")]
     partial class InitCompliance
     {
         /// <inheritdoc />
@@ -48,6 +48,12 @@ namespace nvxapp.server.data.Migrations.Compliance
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("LastAccessDevice")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
