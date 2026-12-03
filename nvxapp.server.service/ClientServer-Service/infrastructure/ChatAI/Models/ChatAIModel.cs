@@ -17,6 +17,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
         public string Request { get; set; } = string.Empty;
         public string SessionId { get; set; } = string.Empty;  // identifica la sessione conversazionale
         public string CurrentRoute { get; set; } = string.Empty; // pagina del client in cui si trova l'utente (help contestuale)
+        // "voice" se il messaggio e' stato dettato, altrimenti testo (solo per il monitoraggio, ANALISI_INFRASTRUCTURE_MONITORAGGIO.md M4)
+        public string? Channel { get; set; }
         // voci del menu che l'utente vede, gia' tradotte dal client: la navigazione trova la pagina anche dal titolo
         // della voce ("vai a tabelle" -> /crmparlist), vedi MenuPageMatcher. Vuoto = client che non le manda
         public List<MenuPageModel> MenuPages { get; set; } = new();
