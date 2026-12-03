@@ -48,6 +48,11 @@ namespace nvxapp.server.Controllers.Infrastructure
         public async Task<GenericResult<LicensePublicPriceListOutModel>> LicensePublicPriceList(GenericRequest<LicensePublicPriceListInModel> inModel)
             => await _service.LicensePublicPriceList(inModel, false);
 
+        // limiti del piano Free per le pagine legali pubbliche: solo i valori Free, senza login
+        [AllowAnonymous, HttpPost, Route("FreePlanLimitsGet")]
+        public async Task<GenericResult<FreePlanLimitsGetOutModel>> FreePlanLimitsGet(GenericRequest<FreePlanLimitsGetInModel> inModel)
+            => await _service.FreePlanLimitsGet(inModel, false);
+
         [Authorize, HttpPost, Route("LicenseStatusGet")]
         public async Task<GenericResult<LicenseStatusGetOutModel>> LicenseStatusGet(GenericRequest<LicenseStatusGetInModel> inModel)
             => await _service.LicenseStatusGet(inModel, false);
