@@ -1,10 +1,9 @@
-<app-page-toolbar [title]="title"
+<app-page-toolbar [title]="title | transloco"
                   [showFilter]="false"
                   [showBreadcrumbs]="true">
 </app-page-toolbar>
 
 <ion-content [fullscreen]="true">
-  
 
   <!-- personalizzazione della propria dashboard (widget e voci di menu), come per le aziende -->
   <ion-card>
@@ -15,4 +14,7 @@
       <app-widget-config></app-widget-config>
     </ion-card-content>
   </ion-card>
+
 </ion-content>
+
+<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>
