@@ -102,6 +102,7 @@
     "dealers": "Dealers",
     "users": "Users",
     "companyMove": "Move company",
+    "licenseForcing": "Plan override",
     "admin": "Admin",
     "powerAdmin": "PowerAdmin",
     "dealer": "Dealer",
@@ -590,6 +591,29 @@
       "confirmMove": "Move the company \"{{company}}\" from {{from}} to {{to}}? Users of the previous financial advisor will no longer see the company.",
       "moved": "Company \"{{company}}\" moved."
     },
+    "licenseForcing": {
+      "title": "Plan override",
+      "subject": "Dealer, firm, company",
+      "dealer": "Dealer",
+      "financialAdvisor": "Firm",
+      "company": "Company",
+      "allDealers": "All dealers",
+      "allFinancialAdvisors": "All firms",
+      "noCompany": "None (firm licences)",
+      "hint": "Choose the company to see its licences, or stop at the firm for the firm's licences. With the override on, the licence behaves as Pro throughout the application (features and limits), even when “Free only” is selected; price, payments, renewal and expiry do not change. It only applies while the licence is valid: if it expires or is cancelled, the override does not keep it alive.",
+      "licenses": "Licences: {{subject}}",
+      "noLicenses": "No licence subscribed.",
+      "forcePro": "Force Pro",
+      "alreadyPro": "Already Pro",
+      "note": "Note (optional)",
+      "setOn": "Overridden on {{data}} by {{utente}}",
+      "notValid": "The licence is not valid (expired, pending or suspended): the override has no effect until it is valid again.",
+      "studioLicenses": "Firm licences covering the company",
+      "studioLicensesNote": "Read only: a firm licence is overridden by choosing the firm. It applies to all its companies.",
+      "forcedBadge": "Forced to Pro",
+      "confirmSave": "Save the override on {{count}} licences of {{subject}}? It changes the level and limits of the application for the people who use those licences.",
+      "saved": "Override saved."
+    },
     "companyMenuRestriction": {
       "title": "User menu",
       "roleAdmin": "Admin",
@@ -1032,6 +1056,8 @@
       "dealersNote": "An enabled centre can define its own price lists, which replace the global ones for its companies and firms."
     },
     "licenseManagement": {
+      "forcedPlan": "Pro (forced) – plan {{piano}}",
+      "forcedBadge": "Pro (forced)",
       "paymentWaiting": "Complete the payment in the PayPal window: the result will appear here. If you closed the window use “Check payment”.",
       "popupBlocked": "The browser blocked the payment window: use “Open payment page” (or allow pop-ups for this site), then “Check payment”.",
       "paymentOpen": "Open payment page",
