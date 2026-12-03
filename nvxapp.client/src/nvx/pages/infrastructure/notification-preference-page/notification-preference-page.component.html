@@ -14,6 +14,10 @@
         <ion-note class="nvx-preference-note" color="warning">{{ 'pages.notificationPreference.emailNotConfigured' | transloco }}</ion-note>
       }
 
+      @if (_editModel && !_editModel.emailPlanAllowed) {
+        <ion-note class="nvx-preference-note" color="warning">{{ 'pages.notificationPreference.emailPlanNotAllowed' | transloco }}</ion-note>
+      }
+
       <form [formGroup]="_editForm">
         <ion-grid class="nvx-preference-grid" formArrayName="preference">
           <ion-row class="nvx-preference-header">

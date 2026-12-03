@@ -80,6 +80,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
         public List<NotificationPreferenceModel> Preference { get; set; } = new List<NotificationPreferenceModel>();
         // l'invio delle email e' configurato sul server
         public bool EmailConfigured { get; set; }
+        // il piano dell'azienda prevede le email di notifica (false = opzione email non disponibile)
+        public bool EmailPlanAllowed { get; set; } = true;
     }
 
     public class NotificationPreferencePutInModel
@@ -91,5 +93,6 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Notification
     {
         public List<NotificationPreferenceModel> Preference { get; set; } = new List<NotificationPreferenceModel>();
         public bool EmailConfigured { get; set; }
+        public bool EmailPlanAllowed { get; set; } = true;
     }
 }

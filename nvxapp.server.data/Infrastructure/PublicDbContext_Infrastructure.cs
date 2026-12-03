@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+﻿﻿using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -65,6 +65,8 @@ namespace nvxapp.server.data.Infrastructure
         public DbSet<Pag_Rendiconto> Pag_Rendiconto { get; set; }
         public DbSet<Pag_DealerConfig> Pag_DealerConfig { get; set; }
         public DbSet<Pag_InvioEmail> Pag_InvioEmail { get; set; }
+        // domande alla chat AI per azienda e mese (limite del piano, §5.2)
+        public DbSet<AiConsumoMensile> AiConsumoMensile { get; set; }
 
         // accesso di un'AI esterna tramite MCP (ANALISI_INFRASTRUCTURE_MCP.md)
         public DbSet<McpAccessToken> McpAccessToken { get; set; }
@@ -172,9 +174,14 @@ namespace nvxapp.server.data.Infrastructure
             - Licenze_Attive          : "true" = le regole delle licenze si applicano; altrimenti ILicenseGuard risponde
                                         in modo neutro (come Pro, utenti illimitati) e nessuno viene bloccato (§8.1.1).
                                         Acceso alla creazione del database (10/11/2026)
-            - Licenze_MaxUtenti_*     : utenti predefiniti dei piani dei nuovi listini (Free 10, Standard 50, Pro illimitati) (§5.1)
+            - Licenze_MaxUtenti_*     : utenti predefiniti dei piani dei nuovi listini (Free 25, Standard 50, Pro illimitati) (§5.1)
             - Licenze_MaxClienti_*    : clienti predefiniti (CRM: Free 100, Standard 1000, Pro illimitati)
-            - Licenze_MaxSpazioMB_*   : spazio predefinito in MB (Documentale: Free 1024, Standard 5120, Pro 20480)
+            - Licenze_MaxSpazioMB_*   : spazio predefinito in MB (Documentale: Free 250, Standard 5120, Pro 20480)
+            - Licenze_MaxDomandeAI_*  : domande alla chat AI al mese per azienda (Free 100, Standard 500, Pro 2000; vuoto = illimitate) (§5.2)
+            - Licenze_EmailNotifiche_*: "true"/"false", le notifiche partono anche via email (Free no, Standard e Pro si) (§5.2)
+            - Licenze_MaxFileMB_*     : dimensione massima di un file in MB (Documentale: Free 5, Standard 25, Pro 100; vuoto = illimitata)
+            - Licenze_MaxTokenRisposta_*: lunghezza massima delle risposte AI in token (Free 800, Standard 2000, Pro illimitata = predefinito del fornitore)
+            - Licenze_MaxVersioni_*   : versioni massime per documento (Documentale: Free 3, Standard 10, Pro illimitate)
             - Licenze_GraceGiorni     : giorni dopo la scadenza in cui la licenza vale ancora (si avvisa ma non si blocca)
             - Licenze_AvvisoGiorni    : giorni prima della scadenza in cui parte l'avviso
          Cancellazioni: gli abbonamenti spariscono con l'azienda o lo studio, i listini con il centro; i pagamenti restano.
@@ -189,6 +196,21 @@ namespace nvxapp.server.data.Infrastructure
         public const string Key_LicenzeMaxSpazioMBFree = "Licenze_MaxSpazioMB_Free";
         public const string Key_LicenzeMaxSpazioMBStandard = "Licenze_MaxSpazioMB_Standard";
         public const string Key_LicenzeMaxSpazioMBPro = "Licenze_MaxSpazioMB_Pro";
+        public const string Key_LicenzeMaxDomandeAIFree = "Licenze_MaxDomandeAI_Free";
+        public const string Key_LicenzeMaxDomandeAIStandard = "Licenze_MaxDomandeAI_Standard";
+        public const string Key_LicenzeMaxDomandeAIPro = "Licenze_MaxDomandeAI_Pro";
+        public const string Key_LicenzeEmailNotificheFree = "Licenze_EmailNotifiche_Free";
+        public const string Key_LicenzeEmailNotificheStandard = "Licenze_EmailNotifiche_Standard";
+        public const string Key_LicenzeEmailNotifichePro = "Licenze_EmailNotifiche_Pro";
+        public const string Key_LicenzeMaxFileMBFree = "Licenze_MaxFileMB_Free";
+        public const string Key_LicenzeMaxFileMBStandard = "Licenze_MaxFileMB_Standard";
+        public const string Key_LicenzeMaxFileMBPro = "Licenze_MaxFileMB_Pro";
+        public const string Key_LicenzeMaxVersioniFree = "Licenze_MaxVersioni_Free";
+        public const string Key_LicenzeMaxVersioniStandard = "Licenze_MaxVersioni_Standard";
+        public const string Key_LicenzeMaxVersioniPro = "Licenze_MaxVersioni_Pro";
+        public const string Key_LicenzeMaxTokenRispostaFree = "Licenze_MaxTokenRisposta_Free";
+        public const string Key_LicenzeMaxTokenRispostaStandard = "Licenze_MaxTokenRisposta_Standard";
+        public const string Key_LicenzeMaxTokenRispostaPro = "Licenze_MaxTokenRisposta_Pro";
         public const string Key_LicenzeGraceGiorni = "Licenze_GraceGiorni";
         public const string Key_LicenzeAvvisoGiorni = "Licenze_AvvisoGiorni";
 
@@ -251,6 +273,15 @@ namespace nvxapp.server.data.Infrastructure
                       .OnDelete(DeleteBehavior.SetNull);
             });
 
+            // domande alla chat AI: una riga per azienda e mese
+            modelBuilder.Entity<AiConsumoMensile>(entity =>
+            {
+                entity.ToTable("AiConsumoMensile", Schema);
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => new { e.IdCompany, e.Anno, e.Mese }).IsUnique();
+                entity.HasOne<Company>().WithMany().HasForeignKey(e => e.IdCompany).OnDelete(DeleteBehavior.Cascade);
+            });
+
             modelBuilder.Entity<Lic_Pagamento>(entity =>
             {
                 entity.ToTable("Lic_Pagamento", Schema);
@@ -281,15 +312,30 @@ namespace nvxapp.server.data.Infrastructure
 
             modelBuilder.Entity<AppSetting>().HasData(
                 new AppSetting { Key = Key_LicenzeAttive, Value = "true" },
-                new AppSetting { Key = Key_LicenzeMaxUtentiFree, Value = "10" },
+                new AppSetting { Key = Key_LicenzeMaxUtentiFree, Value = "25" },
                 new AppSetting { Key = Key_LicenzeMaxUtentiStandard, Value = "50" },
                 new AppSetting { Key = Key_LicenzeMaxUtentiPro, Value = "" },
                 new AppSetting { Key = Key_LicenzeMaxClientiFree, Value = "100" },
                 new AppSetting { Key = Key_LicenzeMaxClientiStandard, Value = "1000" },
                 new AppSetting { Key = Key_LicenzeMaxClientiPro, Value = "" },
-                new AppSetting { Key = Key_LicenzeMaxSpazioMBFree, Value = "1024" },
+                new AppSetting { Key = Key_LicenzeMaxSpazioMBFree, Value = "250" },
                 new AppSetting { Key = Key_LicenzeMaxSpazioMBStandard, Value = "5120" },
                 new AppSetting { Key = Key_LicenzeMaxSpazioMBPro, Value = "20480" },
+                new AppSetting { Key = Key_LicenzeMaxDomandeAIFree, Value = "100" },
+                new AppSetting { Key = Key_LicenzeMaxDomandeAIStandard, Value = "500" },
+                new AppSetting { Key = Key_LicenzeMaxDomandeAIPro, Value = "2000" },
+                new AppSetting { Key = Key_LicenzeEmailNotificheFree, Value = "false" },
+                new AppSetting { Key = Key_LicenzeEmailNotificheStandard, Value = "true" },
+                new AppSetting { Key = Key_LicenzeEmailNotifichePro, Value = "true" },
+                new AppSetting { Key = Key_LicenzeMaxFileMBFree, Value = "5" },
+                new AppSetting { Key = Key_LicenzeMaxFileMBStandard, Value = "25" },
+                new AppSetting { Key = Key_LicenzeMaxFileMBPro, Value = "100" },
+                new AppSetting { Key = Key_LicenzeMaxVersioniFree, Value = "3" },
+                new AppSetting { Key = Key_LicenzeMaxVersioniStandard, Value = "10" },
+                new AppSetting { Key = Key_LicenzeMaxVersioniPro, Value = "" },
+                new AppSetting { Key = Key_LicenzeMaxTokenRispostaFree, Value = "800" },
+                new AppSetting { Key = Key_LicenzeMaxTokenRispostaStandard, Value = "2000" },
+                new AppSetting { Key = Key_LicenzeMaxTokenRispostaPro, Value = "" },
                 new AppSetting { Key = Key_LicenzeGraceGiorni, Value = "7" },
                 new AppSetting { Key = Key_LicenzeAvvisoGiorni, Value = "10" });
         }
