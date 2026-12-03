@@ -95,6 +95,14 @@
               <span class="ion-text-wrap">{{ c.condizioni }}</span>
             </ion-checkbox>
           </ion-item>
+          <!-- documenti a cui si riferisce la casella (BETA62): condizioni d'uso, informativa privacy e accordo sul trattamento dei dati -->
+          <ion-note class="nvx-nota-disabled">
+            {{ 'legal.register.read' | transloco }}
+            <a class="nvx-legal-link" (click)="vaiLegale('terms')">{{ 'legal.pages.terms' | transloco }}</a>,
+            <a class="nvx-legal-link" (click)="vaiLegale('privacy')">{{ 'legal.pages.privacy' | transloco }}</a>
+            {{ 'legal.register.and' | transloco }}
+            <a class="nvx-legal-link" (click)="vaiLegale('dpa')">{{ 'legal.pages.dpa' | transloco }}</a>.
+          </ion-note>
           @if (errori.length > 0) {
             <div class="nvx-sc-error">
               @for (e of errori; track e) {

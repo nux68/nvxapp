@@ -7,8 +7,16 @@ export enum PlansMode {
 }
 
 // configurazione di base dell'installazione, decisa dal SuperUser (una sola riga sul server): nuove configurazioni = nuovi campi
+// dati del promotore (pagine legali pubbliche): vuoti = le pagine mostrano "in corso di definizione"
 export class BaseConfigurationModel {
   public plansMode: number = PlansMode.AllPlans;
+  public promoterName: string | null = null;
+  public contactEmail: string | null = null;
+  public pecEmail: string | null = null;
+  public promoterAddress: string | null = null;
+  /** data di inizio del progetto (ISO) */
+  public projectStartDate: string | null = null;
+  public serviceName: string | null = null;
 }
 
 export class BaseConfigurationGetInModel { }
@@ -27,4 +35,15 @@ export class BaseConfigurationPutOutModel extends ModelResult {
 export class PlansModeGetInModel { }
 export class PlansModeGetOutModel extends ModelResult {
   public plansMode: number = PlansMode.AllPlans;
+}
+
+// lettura anonima (pagine legali): solo i dati pubblici del promotore
+export class PublicInfoGetInModel { }
+export class PublicInfoGetOutModel extends ModelResult {
+  public promoterName: string | null = null;
+  public contactEmail: string | null = null;
+  public pecEmail: string | null = null;
+  public promoterAddress: string | null = null;
+  public projectStartDate: string | null = null;
+  public serviceName: string | null = null;
 }
