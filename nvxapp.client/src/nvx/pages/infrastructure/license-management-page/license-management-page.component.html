@@ -189,18 +189,21 @@
       <ion-card>
         <ion-card-content>
           <ion-item class="nvx-item-4-title">
-            <ion-label>{{ 'pages.licenseManagement.payments' | transloco }}</ion-label>
+            <ion-label>{{ (baseConfig.freeOnly() ? 'pages.licenseManagement.paymentsFreeOnly' : 'pages.licenseManagement.payments') | transloco }}</ion-label>
           </ion-item>
           @for (p of status.pagamento; track p.id) {
             <ion-item lines="none">
               <ion-label>
                 {{ p.data | date:'dd/MM/yyyy' }} – {{ 'pages.license.function' + p.ambito | transloco }} {{ 'pages.license.level' + p.livello | transloco }}
-                <p>
-                  {{ p.importo | number:'1.2-2' }} {{ p.valuta }} ·
-                  {{ 'pages.licenseManagement.period' | transloco: { dal: (p.dataInizioCoperta | date:'dd/MM/yyyy'), al: (p.dataFineCoperta | date:'dd/MM/yyyy') } }} ·
-                  {{ 'pages.license.method' + p.metodo | transloco }} ·
-                  {{ 'pages.license.paymentState' + p.stato | transloco }}
-                </p>
+                <!-- modalita' piani "Solo Free": nessun riferimento al pagamento, restano data e nome della licenza -->
+                @if (!baseConfig.freeOnly()) {
+                  <p>
+                    {{ p.importo | number:'1.2-2' }} {{ p.valuta }} ·
+                    {{ 'pages.licenseManagement.period' | transloco: { dal: (p.dataInizioCoperta | date:'dd/MM/yyyy'), al: (p.dataFineCoperta | date:'dd/MM/yyyy') } }} ·
+                    {{ 'pages.license.method' + p.metodo | transloco }} ·
+                    {{ 'pages.license.paymentState' + p.stato | transloco }}
+                  </p>
+                }
               </ion-label>
             </ion-item>
           }
@@ -258,7 +261,7 @@
           }
         }
       </ion-item>
-      @if (status?.canManage && a.stato === StatoAbbonamento.Attivo) {
+      @if (status?.canManage && a.stato === StatoAbbonamento.Attivo && !baseConfig.freeOnly()) {
         <ion-item lines="none">
           <ion-toggle [checked]="a.rinnovoAutomatico" (ionChange)="rinnovoAutomatico(a, $event.detail.checked)" justify="start">
             {{ 'pages.licenseManagement.autoRenew' | transloco }}

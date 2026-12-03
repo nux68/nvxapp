@@ -104,6 +104,10 @@ export interface ShowcaseContenuti {
     inclusi: string[];
     nota: string;
     domande: ShowcaseDomanda[];
+    /** facoltativi: testi con la modalita' piani "Solo Free" (senza riferimenti a piani superiori o a pagamento); se mancano valgono quelli sopra */
+    sottotitoloSoloFree?: string;
+    notaSoloFree?: string;
+    domandeSoloFree?: ShowcaseDomanda[];
   };
   about: {
     titolo: string;
@@ -124,6 +128,8 @@ export interface ShowcaseContenuti {
     titolo: string;
     sottotitolo: string;
     vantaggi: string[];
+    /** facoltativo: vantaggi con la modalita' piani "Solo Free" (senza prova a tempo e senza carta di credito); se manca valgono quelli generici di showcase.soloFree.vantaggi */
+    vantaggiSoloFree?: string[];
     condizioni: string;
     /** dopo la richiesta: invito ad aprire il link ricevuto per email */
     inviata: string;

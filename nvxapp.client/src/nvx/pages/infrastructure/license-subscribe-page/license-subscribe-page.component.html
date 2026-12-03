@@ -11,8 +11,10 @@
       <!-- intestazione -->
       <header class="nvx-pricing-head">
         <h1>{{ 'pages.licenseSubscribe.heading' | transloco: { funzione: ('pages.license.function' + offerta.ambito | transloco) } }}</h1>
-        <p>{{ 'pages.licenseSubscribe.subheading' | transloco }}</p>
-        @if (attuale) {
+        <p>{{ (baseConfig.freeOnly() ? 'pages.licenseSubscribe.subheadingFreeOnly' : 'pages.licenseSubscribe.subheading') | transloco }}</p>
+        @if (nessunPianoSottoscrivibile) {
+          <p class="nvx-pricing-note">{{ 'pages.licenseSubscribe.nothingToSubscribe' | transloco }}</p>
+        } @else if (attuale) {
           <p class="nvx-pricing-note">{{ 'pages.licenseSubscribe.changeNote' | transloco: { piano: attuale.descrizionePiano ?? '' } }}</p>
         }
       </header>
@@ -32,7 +34,7 @@
 
       <!-- schede dei piani -->
       <div class="nvx-pricing-grid">
-        @for (p of offerta.piano; track p.livello) {
+        @for (p of pianiVisibili; track p.livello) {
           <div class="nvx-plan"
                [class.consigliato]="isConsigliato(p)"
                [class.selezionato]="livelloScelto === p.livello"
@@ -122,9 +124,11 @@
             <ion-note class="nvx-nota-disabled">{{ 'pages.licenseSubscribe.freeNote' | transloco }}</ion-note>
           }
 
-          <ion-item lines="none" class="nvx-pricing-renew">
-            <ion-toggle formControlName="rinnovoAutomatico" justify="start">{{ 'pages.licenseManagement.autoRenew' | transloco }}</ion-toggle>
-          </ion-item>
+          @if (!baseConfig.freeOnly()) {
+            <ion-item lines="none" class="nvx-pricing-renew">
+              <ion-toggle formControlName="rinnovoAutomatico" justify="start">{{ 'pages.licenseManagement.autoRenew' | transloco }}</ion-toggle>
+            </ion-item>
+          }
 
           @if (debugPagamenti && prezzo > 0 && metodoSimulato) {
             <ion-note color="warning">{{ 'pages.license.debugPayments' | transloco }}</ion-note>

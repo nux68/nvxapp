@@ -1,0 +1,90 @@
+using AutoMapper;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using nvxapp.server.Base;
+using nvxapp.server.data.Entities;
+using nvxapp.server.data.Entities.Public;
+using nvxapp.server.data.Localization;
+using nvxapp.server.data.Repositories.Public;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfiguration.Models;
+using nvxapp.server.service.ClientServer_Service.Infrastructure.CompanyApplication;
+using nvxapp.server.service.ClientServer_Service.ModelsBase;
+using nvxapp.server.service.Interfaces;
+using nvxapp.server.service.ServerModels;
+using BaseConfigurationEntity = nvxapp.server.data.Entities.Public.BaseConfiguration;
+
+namespace nvxapp.server.service.ClientServer_Service.Infrastructure.BaseConfiguration
+{
+    /*
+     Configurazione di base dell'installazione (ANALISI_INFRASTRUCTURE_LICENZE.md, "Configurazione di base e modalita' piani").
+        - lettura e modifica: solo SuperUser (ruolo letto dal token, mai dal client)
+        - PlansModeGet: lettura ANONIMA della sola modalita' piani, per le pagine pubbliche (vetrina, registrazione)
+     Il rifiuto delle sottoscrizioni non Free con la modalita' "solo Free" sta in LicenseSubscriptionManager.
+    */
+    public class BaseConfigurationService : ServiceBase, IBaseConfigurationService
+    {
+        private readonly IBaseConfigurationRepository _baseConfigurationRepository;
+        private readonly IApplicationActivationAuthorizer _authorizer;
+
+        public BaseConfigurationService(IMapper mapper,
+                                        UserManager<ApplicationUser> userManager,
+                                        IAspNetUsersRepository aspNetUsersRepository,
+                                        IOptions<JwtParameter> jwtParameter,
+                                        IHttpContextAccessor httpContextAccessor,
+                                        IConfiguration configuration,
+                                        IBaseConfigurationRepository baseConfigurationRepository,
+                                        IApplicationActivationAuthorizer authorizer) : base(mapper, userManager, aspNetUsersRepository, jwtParameter, configuration, httpContextAccessor)
+        {
+            _baseConfigurationRepository = baseConfigurationRepository;
+            _authorizer = authorizer;
+        }
+
+        public virtual async Task<GenericResult<BaseConfigurationGetOutModel>> BaseConfigurationGet(GenericRequest<BaseConfigurationGetInModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                await SoloSuperUser();
+                return new BaseConfigurationGetOutModel { Configuration = await ConfigurationAsync() };
+            }, isSubProcess);
+        }
+
+        public virtual async Task<GenericResult<BaseConfigurationPutOutModel>> BaseConfigurationPut(GenericRequest<BaseConfigurationPutInModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                await SoloSuperUser();
+                var dati = model.Data?.Configuration ?? throw new UserMessageException(InfrastructureMessages.Get("BaseConfigurationInvalid"));
+                if (!Enum.IsDefined(typeof(PlansMode), dati.PlansMode))
+                    throw new UserMessageException(InfrastructureMessages.Get("BaseConfigurationInvalid"));
+
+                await _baseConfigurationRepository.SetPlansModeAsync((PlansMode)dati.PlansMode);
+                return new BaseConfigurationPutOutModel { Configuration = await ConfigurationAsync() };
+            }, isSubProcess);
+        }
+
+        // anonimo: restituisce solo la modalita' piani
+        public virtual async Task<GenericResult<PlansModeGetOutModel>> PlansModeGet(GenericRequest<PlansModeGetInModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+                new PlansModeGetOutModel { PlansMode = (int)await _baseConfigurationRepository.GetPlansModeAsync() }, isSubProcess);
+        }
+
+        private async Task<BaseConfigurationModel> ConfigurationAsync()
+            => _mapper.Map<BaseConfigurationModel>(await _baseConfigurationRepository.GetAsync() ?? new BaseConfigurationEntity());
+
+        private async Task SoloSuperUser()
+        {
+            if (!await _authorizer.IsSuperUserAsync())
+                throw new UserMessageException(InfrastructureMessages.Get("BaseConfigurationNotAllowed"));
+        }
+    }
+
+    public interface IBaseConfigurationService : IServiceBase
+    {
+        Task<GenericResult<BaseConfigurationGetOutModel>> BaseConfigurationGet(GenericRequest<BaseConfigurationGetInModel> model, Boolean isSubProcess);
+        Task<GenericResult<BaseConfigurationPutOutModel>> BaseConfigurationPut(GenericRequest<BaseConfigurationPutInModel> model, Boolean isSubProcess);
+        Task<GenericResult<PlansModeGetOutModel>> PlansModeGet(GenericRequest<PlansModeGetInModel> model, Boolean isSubProcess);
+    }
+}
