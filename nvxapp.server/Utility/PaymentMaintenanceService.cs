@@ -1,4 +1,5 @@
 using nvxapp.server.data.Infrastructure;
+using nvxapp.server.service.Helpers;
 using nvxapp.server.data.Repositories.Public;
 using nvxapp.server.service.ClientServer_Service.Infrastructure.Payments;
 using Serilog;
@@ -37,15 +38,18 @@ namespace nvxapp.server.Utility
                 bool primoGiro = _ultimoGiorno == null;
                 if (primoGiro || (_ultimoGiorno < adesso.Date && adesso.Hour >= 4))
                 {
+                    var inizioJob = DateTime.Now;
                     try
                     {
                         await EseguiAsync(adesso.Date);
                         _ultimoGiorno = adesso.Date;
+                        MonitorQueue.Job("PaymentMaintenance", inizioJob, true);
                     }
                     catch (OperationCanceledException) { return; }
                     catch (Exception ex)
                     {
                         Log.Error(ex, "Manutenzione dei pagamenti ai centri non riuscita");
+                        MonitorQueue.Job("PaymentMaintenance", inizioJob, false, null, ex.Message);
                         _ultimoGiorno ??= DateTime.MinValue;
                     }
                 }

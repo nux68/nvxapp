@@ -6,6 +6,8 @@ export class ChatAIInModel {
   public currentRoute: string = '';  // pagina in cui si trova l'utente (help contestuale)
   // voci del menu che l'utente vede, gia' tradotte: "vai a tabelle" trova la pagina anche dal titolo della voce
   public menuPages: MenuPageModel[] = [];
+  // "voice" se il messaggio e' stato dettato (solo per il monitoraggio dell'assistente)
+  public channel: string = 'text';
 }
 
 // Voce del menu dell'utente per la navigazione della chat

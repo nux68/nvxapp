@@ -95,6 +95,8 @@ export class UserManualPageComponent {
       elenchi.push(conRuoli(this.mainMenuService.Pages4CompanyAdmin, 'company', propri)
         .filter(i => i.component !== 'CompanyPowerAdminPageComponent' || a.IsCompanyPowerAdmin));
     }
+    // menu "Monitoraggio" (SuperUser, PowerAdmin, Admin)
+    if (a.IsSuperUser || a.IsInGroupAdmin) elenchi.push(this.mainMenuService.Pages4Monitoring);
     elenchi.push(this.mainMenuService.Pages4Support.filter(i => !i.roles || i.roles.some(r => ruoli.includes(r))));
     return elenchi;
   }
