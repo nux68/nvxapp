@@ -8,8 +8,9 @@ import { AuthService } from '../infrastructure/auth.service';
  Festivita' del calendario dell'azienda (Par_Festivita) per evidenziarle nei calendari delle presenze
  (cartellino dell'utente, dell'amministratore e calendario HR): stesse regole del server
  (GestionePresenzeFestivita.IsFestivita): data ricorrente (giorno e mese), data singola, Pasquetta.
- Le festivita' si leggono una volta e restano in memoria finche' non cambiano utente o azienda (login, "lavora come"):
- il token si rinnova a ogni risposta del server, quindi si confrontano utente e azienda scritti nel token, non il token.
+ Si rileggono ogni volta che si entra in un calendario (poche righe): niente memoria legata al token, che si rinnova a
+ ogni risposta e cambia con il login e con "lavora come" (una lettura fatta con il token del login, ancora senza
+ azienda, restava vuota per sempre).
 */
 @Injectable({
   providedIn: 'root'
@@ -17,51 +18,24 @@ import { AuthService } from '../infrastructure/auth.service';
 export class FestivitaCalendarioService {
 
   private festivita: Par_FestivitaModel[] = [];
-  private caricate = false;
-  private inCaricamento = false;
-  private chiaveCaricata: string | null = null;
+  private richiesta = 0;
 
   constructor(private parFestivitaService: ParFestivitaService,
-              private authService: AuthService) {
-    this.authService.Token$.subscribe(token => {
-      // altra persona o altra azienda (o uscita): si rileggono
-      if (FestivitaCalendarioService.Chiave(token) !== this.chiaveCaricata) {
-        this.caricate = false;
-        this.festivita = [];
-      }
-    });
-  }
+              private authService: AuthService) { }
 
-  /** legge le festivita' dell'azienda (una volta); al termine chiama dopo(), se indicato */
+  /** rilegge le festivita' dell'azienda corrente; al termine chiama dopo(), se indicato */
   public Carica(dopo?: () => void): void {
-    if (this.caricate || this.inCaricamento || !this.authService.Token) {
-      if (this.caricate) dopo?.();
+    if (!this.authService.Token)
       return;
-    }
-    this.inCaricamento = true;
-    const chiave = FestivitaCalendarioService.Chiave(this.authService.Token);
+    const n = ++this.richiesta;
     this.parFestivitaService.GetAll(new GenericRequest<Par_Festivita_GetAllInModel>(Par_Festivita_GetAllInModel)).subscribe({
       next: res => {
+        // vale solo l'ultima lettura (si puo' entrare e uscire in fretta, o cambiare utente)
+        if (n !== this.richiesta) return;
         this.festivita = res.success && res.data ? res.data.par_Festivita ?? [] : [];
-        this.caricate = true;
-        this.chiaveCaricata = chiave;
-        this.inCaricamento = false;
         dopo?.();
-      },
-      error: () => { this.inCaricamento = false; }
+      }
     });
-  }
-
-  /** utente e azienda del token (JWT: claim "sub" e "company"); null senza token */
-  private static Chiave(token: string | null): string | null {
-    if (!token) return null;
-    try {
-      const parte = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const dati = JSON.parse(atob(parte + '='.repeat((4 - parte.length % 4) % 4)));
-      return `${dati.sub ?? ''}|${dati.company ?? ''}`;
-    } catch {
-      return token;
-    }
   }
 
   /** il giorno e' festivo per il calendario dell'azienda */
