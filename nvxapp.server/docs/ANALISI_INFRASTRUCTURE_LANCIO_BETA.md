@@ -8,7 +8,7 @@
 >
 > Documenti collegati: `ANALISI_INFRASTRUCTURE_PUBBLICAZIONE.md` (VPS, ambienti, backup, sicurezza del server, di seguito **PUBBLICAZIONE**), `ANALISI_INFRASTRUCTURE_SICUREZZA.md` (rilievi `SIC-xx`, di seguito **SICUREZZA**), `ANALISI_INFRASTRUCTURE_DOCKER.md`.
 
-**Stato al 02/12/2026: 0 punti su 42 svolti.** Tabella di stato e checklist in fondo (§12).
+**Stato al 03/12/2026: 0 punti su 63 svolti.** Tabella di stato e checklist in fondo (§12).
 
 ---
 
@@ -126,6 +126,91 @@ Confronto con `https://it.anotepad.com` (blocco note online gratuito, attivo dal
 
 **Da non riprendere** (per nvxapp farebbero perdere fiducia o violerebbero obblighi): anonimato del gestore (nessun nome, paese, indirizzo: per un gestionale con dati di dipendenti serve la pagina "Chi siamo", BETA21); assenza di riferimenti al GDPR e al DPA (§5); "l'uso continuato implica accettazione" (serve un'accettazione esplicita e salvata, BETA13); pubblicità con cookie di terze parti senza banner di consenso (nessuna pubblicità, solo archiviazione tecnica, BETA12); legge e foro esteri (legge italiana); funzioni a pagamento descritte solo nei termini e non sul sito (tutto ciò che si offre va scritto anche sul sito). Il modello Premium a pagamento presuppone un soggetto che fattura: per nvxapp resta escluso fino alla scelta della forma giuridica (§10).
 
+## 10-ter. Offerta Free: piano gratuito permanente (ipotesi del 03/12/2026)
+
+Scenario scelto dall'utente: invece di una sola beta a tempo, un **piano Free gratuito e permanente** con limiti chiari; in futuro si faranno pagare funzioni evolute e lavori su misura (report avanzati, automazioni, ecc.), solo dopo la scelta della forma giuridica (§10). Rapporto con la beta su invito: decisione D8 (§11).
+
+**Forma dell'offerta**
+- Un solo piano visibile, **Free**, con **tutti e sei gli applicativi** (presenze, CRM, documentale, risorse umane, compliance, risorse aziendali) per **una sola azienda**: il vantaggio di nvxapp è che i moduli lavorano sugli stessi dipendenti e clienti, e con un solo modulo non si vedrebbe.
+- I livelli **Standard e Pro restano nel codice** (`LivelloLicenza`, listini dei rami) **ma non si mostrano**, né nel sito né nella sottoscrizione.
+- Le funzioni evolute si vedono con un **lucchetto "In arrivo"**; i clic si contano per misurare l'interesse senza promettere prezzi.
+- Promessa scritta: "il piano Free resta gratuito; eventuali cambi saranno comunicati con almeno 90 giorni di preavviso, e i dati si possono sempre esportare". Mai "gratis per sempre" in senso generale.
+
+**Voci che costano al gestore e relativi limiti**
+
+| Voce | Limite Free | Come si tiene sotto controllo |
+|---|---|---|
+| Domande AI | **100 al mese** per azienda, nessun limite giornaliero | Risposte di lunghezza limitata; documentazione AI ed export AI esclusi; avviso quando la quota sta per finire |
+| Spazio su disco | **250 MB** per azienda | File al massimo di 5 MB, al massimo 3 versioni per documento, export generati cancellati dopo 7 giorni |
+| Email | **Nessuna email di notifica**: le notifiche arrivano **solo nell'app**, senza limiti | Restano solo le email indispensabili all'account (conferma della registrazione, invito di un utente, recupero della password), non presentate come funzione |
+
+**Altre quantità**
+
+| Cosa | Limite Free |
+|---|---|
+| Aziende per account | 1 |
+| Utenti con accesso | 25 |
+| Dipendenti in anagrafica senza accesso | 25 |
+| Clienti CRM | 100 |
+| Sedi / reparti | 2 / 5 |
+| Export | Nessun limite |
+| Storico dei dati | Nessun limite (non si cancellano dati per spingere a pagare) |
+| Assistenza | Ticket, senza tempi garantiti |
+
+Oggi nel codice (`LicenseDefaults`, valori iniziali di `AppSetting`) il Free vale 10 utenti, 100 clienti e 1 GB: vanno portati a 25 utenti e 250 MB. Il backup **non** si cita nel piano Free.
+
+**Funzioni incluse**
+- **Presenze**: timbrature, cartellino, orari e turni, causali, giustificativi, ferie e richieste, anomalie, smart working, export paghe standard.
+- **CRM**: clienti e contatti, lead, opportunità, attività, preventivi.
+- **Documentale**: cartelle, versioni, permessi, presa visione, scadenze.
+- **Risorse umane**: scheda dipendente, contratti, cedolini, formazione, checklist.
+- **Compliance**: registro GDPR, sicurezza sul lavoro, DPI, scadenze.
+- **Risorse aziendali**: flotta, beni assegnati, prenotazioni.
+- **Per tutti i moduli**: notifiche nell'app, scadenzario, chat AI entro il limite, app su computer, tablet e smartphone.
+
+**Funzioni con lucchetto (future versioni evolute)**
+- **Report avanzati**: controllo di gestione e commesse, previsione delle assenze, cruscotti personalizzati.
+- **Automazioni**: formule personalizzate (già riservate a Pro in `FormuleAccesso`), regole automatiche, promemoria a più livelli.
+- **Notifiche via email**: esiti delle richieste, scadenze, riepiloghi.
+- **AI avanzata**: export paghe con AI, documentazione AI, assistenti esterni (MCP), più domande.
+- **Crescita**: oltre i limiti, più aziende, area per studi e consulenti.
+- **Sicurezza dei dati**: backup giornaliero.
+- **Servizi con costi esterni**: firma digitale, se usa un fornitore a pagamento.
+
+**Costo massimo stimato per azienda Free**
+- AI: circa 20–30 centesimi al mese con 100 domande.
+- Disco: circa 400 aziende su metà di un disco da 200 GB: è la prima soglia che si incontra.
+- Email: solo quelle dell'account, il piano gratuito del fornitore basta per migliaia di aziende.
+
+**Protezioni generali**
+- Tetto di spesa mensile sull'account del fornitore AI: al raggiungimento l'AI si ferma per i piani Free.
+- Avviso al gestore quando il disco supera l'80%.
+- Interruttore per chiudere le nuove iscrizioni Free.
+- Copia di sicurezza interna dell'intero server (per esempio settimanale) a tutela del gestore, non promessa ai clienti Free.
+
+## 10-quater. Documentazione di contorno
+
+Tutte le pagine e le informazioni che un'azienda (e il suo consulente o DPO) cerca prima di fidarsi e di inserire dati di dipendenti. Ogni pagina: pubblica, in italiano e inglese, con **data e versione** in testa (BETA40), raggiungibile dal piè di pagina del sito, dall'app e dalla registrazione. Parole semplici, nessuna promessa che l'app non mantenga.
+
+| Pagina | Contenuto | Punto |
+|---|---|---|
+| **Chi siamo** | Chi è il promotore, perché nasce il progetto, data di inizio, stato (beta / piano Free), come contattarlo | BETA21 |
+| **Contatti e note legali** | Nome e recapiti del promotore, email sul dominio ed eventuale PEC, spiegazione trasparente del fatto che oggi il servizio è gratuito e non c'è attività commerciale (nessuna partita IVA), legge italiana | BETA55 |
+| **Informativa privacy** ⚖️ | Per i visitatori del sito e per chi si registra: titolare, dati raccolti, finalità e basi giuridiche, conservazione, destinatari, trasferimenti fuori UE, diritti, reclamo al Garante | BETA11 |
+| **Cookie e archiviazione del browser** | Cosa si salva nel browser e perché; banner solo se ci sono cookie non tecnici (oggi non previsti) | BETA12 |
+| **Condizioni d'uso** ⚖️ | Servizio gratuito "così com'è", limiti del piano Free, i dati restano dell'azienda, uso consentito, sospensione, preavviso di 90 giorni sui cambi, legge italiana; accettazione esplicita salvata con data e versione | BETA13 |
+| **Accordo sul trattamento dei dati (DPA)** ⚖️ | Nomina di nvxapp a responsabile (art. 28 GDPR) da parte dell'azienda titolare; istruzioni, misure di sicurezza, sub-responsabili, assistenza, cancellazione a fine rapporto | BETA14 |
+| **Elenco dei sub-responsabili** | Hosting, email, AI, eventuale backup esterno: nome, servizio, paese, garanzie per i trasferimenti | BETA15 |
+| **Come usiamo l'intelligenza artificiale** ⚖️ | L'AI serve **solo a interpretare i testi** scritti o dettati dall'utente e a trasformarli in ricerche, risposte o azioni dell'app: non prende decisioni sui dipendenti al posto delle persone; quali dati vengono inviati al fornitore e quali no; fornitore e paese; i dati non sono usati per addestrare modelli (da verificare nei termini del fornitore); l'AI si può spegnere; limite di 100 domande nel Free; le risposte vanno controllate. Trasparenza richiesta anche dall'AI Act (il contenuto va confermato dal consulente) | BETA56 |
+| **Conservazione e cancellazione dei dati** | Per quanto tempo si conservano i dati, cosa succede alla disdetta o alla cancellazione dell'azienda (cancellazione fisica già presente), export finali, tempi | BETA57 |
+| **Diritti dei dipendenti e degli interessati** | Il titolare è l'azienda: a chi rivolgersi per accesso, rettifica, cancellazione; come nvxapp aiuta l'azienda a rispondere (export, cancellazione) | BETA58 |
+| **Modello di informativa per i dipendenti** ⚖️ | Testo di partenza che l'azienda può adattare e consegnare ai propri dipendenti sull'uso di nvxapp (presenze, documenti, dati sanitari riservati); avviso sugli obblighi di legge per i controlli a distanza (art. 4 dello Statuto dei lavoratori) se si usano funzioni come le timbrature con posizione | BETA63 |
+| **Sicurezza e dati** | In parole semplici: dove sono i server (UE), cifratura, accessi per ruolo, separazione tra aziende, cosa succede in caso di violazione | BETA31 |
+| **Cosa include il piano Free** | Funzioni incluse, quantità, cosa è "In arrivo", cosa succede ai limiti, promessa di preavviso | BETA42, BETA59 |
+| **Domande frequenti** | Costi, limiti, dati, AI, esportazione, cancellazione, assistenza | BETA60 |
+| **Novità e stato del servizio** | Elenco delle modifiche, lavori in corso, interruzioni | BETA24, BETA26 |
+| **Accessibilità** ⚖️ | Verificare se la dichiarazione di accessibilità è dovuta (European Accessibility Act, esenzioni per le microimprese) e in ogni caso indicare come segnalare problemi | BETA61 |
+
 ## 11. Decisioni aperte per l'utente
 
 | # | Decisione | Proposta |
@@ -137,6 +222,7 @@ Confronto con `https://it.anotepad.com` (blocco note online gratuito, attivo dal
 | D5 | Chi redige privacy, DPA e condizioni | Consulente privacy/legale, partendo da modelli |
 | D6 | Forma giuridica futura | Da decidere con il commercialista |
 | D7 | Nome e marchio | Verifica di disponibilità prima del lancio |
+| D8 | Beta su invito o piano Free aperto (§10-ter) | Prima la beta su invito (D1) con le aziende pilota, poi apertura del piano Free con i limiti del §10-ter; testi del sito (D4) riscritti di conseguenza |
 
 ## 12. Stato e checklist
 
@@ -150,11 +236,13 @@ Confronto con `https://it.anotepad.com` (blocco note online gratuito, attivo dal
 | Avvio della beta | BETA32–BETA36 | 0 |
 | Fine del rodaggio | BETA37–BETA38 | 0 |
 | Spunti da aNotepad (§10-bis) | BETA39–BETA42 | 0 |
+| Offerta Free (§10-ter) | BETA43–BETA54 | 0 |
+| Documentazione di contorno (§10-quater) | BETA55–BETA63 | 0 |
 
 ### CHECKLIST
 
 Decisioni e consulenze
-- [ ] **BETA1** (Doc) Prendere le decisioni D1–D7 del §11 e riportarle qui.
+- [ ] **BETA1** (Doc) Prendere le decisioni D1–D8 del §11 e riportarle qui.
 - [ ] **BETA2** ⚖️ Incontro con il commercialista: beta gratuita senza partita IVA, limiti, forma futura.
 - [ ] **BETA3** ⚖️ Incontro con un consulente privacy/legale: DPA, informative, condizioni d'uso, fornitori.
 - [ ] **BETA4** Verifica disponibilità del nome "HR++" e del dominio (marchi UIBM/EUIPO).
@@ -210,3 +298,28 @@ Spunti da aNotepad (§10-bis)
 - [ ] **BETA40** Data di ultimo aggiornamento e versione in testa a privacy, condizioni della beta e DPA.
 - [ ] **BETA41** Esportazione dei dati e richiesta di cancellazione completa fatte da sé dall'amministratore dell'azienda, nell'app.
 - [ ] **BETA42** Pagina "Cosa include la beta e cosa succede dopo".
+
+Offerta Free (§10-ter)
+- [ ] **BETA43** (Doc) Confermare l'offerta Free del §10-ter e la decisione D8.
+- [ ] **BETA44** Valori Free nei limiti delle licenze: utenti da 10 a 25, spazio da 1 GB a 250 MB, clienti 100 (`LicenseDefaults` e valori iniziali di `AppSetting`).
+- [ ] **BETA45** Limiti Free su dipendenti senza accesso (25), sedi (2), reparti (5) e una sola azienda per account (verificare cosa esiste già).
+- [ ] **BETA46** Contatore mensile delle domande AI (100 per azienda), con avviso prima della fine della quota, messaggio al raggiungimento e risposte di lunghezza limitata.
+- [ ] **BETA47** Documentale Free: file al massimo di 5 MB e al massimo 3 versioni per documento.
+- [ ] **BETA48** Pulizia automatica degli export generati dopo 7 giorni.
+- [ ] **BETA49** Email di notifica spente per il piano Free; restano solo conferma della registrazione, invito e recupero della password.
+- [ ] **BETA50** Standard e Pro nascosti nel sito e nella sottoscrizione; lucchetto "In arrivo" sulle funzioni evolute, con il conteggio dei clic.
+- [ ] **BETA51** Pagina prezzi con il solo piano Free: togliere "piani superiori", "30 giorni gratis" e la frase sui backup giornalieri.
+- [ ] **BETA52** Tetto di spesa mensile sull'account del fornitore AI, con AI fermata per i piani Free al raggiungimento.
+- [ ] **BETA53** Avviso al gestore con il disco oltre l'80% e interruttore per chiudere le nuove iscrizioni Free.
+- [ ] **BETA54** Copia di sicurezza interna dell'intero server, non promessa ai clienti Free.
+
+Documentazione di contorno (§10-quater)
+- [ ] **BETA55** Pagina "Contatti e note legali" con recapiti del promotore e spiegazione del servizio gratuito senza partita IVA.
+- [ ] **BETA56** ⚖️ Pagina "Come usiamo l'intelligenza artificiale": l'AI interpreta solo i testi, dati inviati, fornitore e paese, niente addestramento (verificato sui termini del fornitore), come spegnerla, limiti del Free.
+- [ ] **BETA57** Pagina "Conservazione e cancellazione dei dati".
+- [ ] **BETA58** Pagina "Diritti dei dipendenti e degli interessati".
+- [ ] **BETA59** Pagina o sezione sui limiti del piano Free e su cosa succede quando si raggiungono.
+- [ ] **BETA60** Pagina "Domande frequenti".
+- [ ] **BETA61** ⚖️ Verifica dell'obbligo di dichiarazione di accessibilità e modo per segnalare problemi.
+- [ ] **BETA62** Piè di pagina del sito e dell'app con i collegamenti a tutte le pagine di contorno, anche nella pagina di registrazione.
+- [ ] **BETA63** ⚖️ Modello di informativa per i dipendenti, con l'avviso sui controlli a distanza (art. 4 dello Statuto dei lavoratori).
