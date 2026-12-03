@@ -469,6 +469,42 @@ namespace nvxapp.server.data.Migrations.Public
                     b.ToTable("AspNetUsers", "public");
                 });
 
+            modelBuilder.Entity("nvxapp.server.data.Entities.Public.BaseConfiguration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeUser")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("CreationDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("PlansMode")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BaseConfiguration", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_BaseConfiguration_SingleRow", "\"Id\" = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            PlansMode = 0
+                        });
+                });
+
             modelBuilder.Entity("nvxapp.server.data.Entities.Public.CalendarioFeed", b =>
                 {
                     b.Property<int>("Id")
