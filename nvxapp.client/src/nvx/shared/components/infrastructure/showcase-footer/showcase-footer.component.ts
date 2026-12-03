@@ -2,8 +2,9 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NavController } from '@ionic/angular';
 import { MainMenuItem, MenuType } from '../../../../Utility/infrastructure/main-menu.service';
 import { ShowcaseService } from '../../../../Utility/infrastructure/showcase.service';
+import { LEGAL_DOCUMENTS, legalUrl } from '../../../../Utility/infrastructure/legal-documents';
 
-// Pie' di pagina delle pagine dello showcase: voci del menu dello showcase e nome del prodotto
+// Pie' di pagina delle pagine dello showcase: voci del menu dello showcase, collegamenti alle pagine legali (BETA62) e nome del prodotto
 @Component({
   selector: 'app-showcase-footer',
   templateUrl: './showcase-footer.component.html',
@@ -13,6 +14,8 @@ import { ShowcaseService } from '../../../../Utility/infrastructure/showcase.ser
 export class ShowcaseFooterComponent {
 
   public readonly anno = new Date().getFullYear();
+  public readonly documenti = LEGAL_DOCUMENTS;
+  public readonly urlOf = legalUrl;
 
   constructor(public showcaseService: ShowcaseService,
               private navCtrl: NavController) { }

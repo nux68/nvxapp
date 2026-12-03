@@ -20,13 +20,29 @@ namespace nvxapp.server.data.Repositories.Public
         public async Task<PlansMode> GetPlansModeAsync(CancellationToken cancellationToken = default)
             => (await GetAsync(cancellationToken))?.PlansMode ?? PlansMode.AllPlans;
 
-        public async Task<BaseConfiguration> SetPlansModeAsync(PlansMode plansMode, CancellationToken cancellationToken = default)
+        public async Task<BaseConfiguration> SetAsync(BaseConfiguration values, CancellationToken cancellationToken = default)
         {
             var row = await GetAsync(cancellationToken);
             if (row == null)
-                return await CreateAsync(new BaseConfiguration { Id = BaseConfiguration.SingleId, PlansMode = plansMode });
-            row.PlansMode = plansMode;
+            {
+                row = new BaseConfiguration { Id = BaseConfiguration.SingleId };
+                Copy(values, row);
+                return await CreateAsync(row);
+            }
+            Copy(values, row);
             return await UpdateAsync(row);
+        }
+
+        // campi modificabili dal SuperUser (Id e dati di audit restano della riga)
+        private static void Copy(BaseConfiguration from, BaseConfiguration to)
+        {
+            to.PlansMode = from.PlansMode;
+            to.PromoterName = from.PromoterName;
+            to.ContactEmail = from.ContactEmail;
+            to.PecEmail = from.PecEmail;
+            to.PromoterAddress = from.PromoterAddress;
+            to.ProjectStartDate = from.ProjectStartDate;
+            to.ServiceName = from.ServiceName;
         }
     }
 
@@ -36,6 +52,7 @@ namespace nvxapp.server.data.Repositories.Public
         Task<BaseConfiguration?> GetAsync(CancellationToken cancellationToken = default);
         /// <summary>modalita' piani; senza riga: AllPlans</summary>
         Task<PlansMode> GetPlansModeAsync(CancellationToken cancellationToken = default);
-        Task<BaseConfiguration> SetPlansModeAsync(PlansMode plansMode, CancellationToken cancellationToken = default);
+        /// <summary>salva la configurazione (modalita' piani e dati del promotore): crea la riga se manca</summary>
+        Task<BaseConfiguration> SetAsync(BaseConfiguration values, CancellationToken cancellationToken = default);
     }
 }
