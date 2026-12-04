@@ -47,15 +47,15 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
         {
             int company = idCompany ?? CompanyDellaRichiesta();
             if (company <= 0)
-                return await CompleteCoreAsync(systemPrompt, userMessage, schema, schemaName, image, provider, maxTokens);
+                return await CompleteMonitoredAsync(company, systemPrompt, userMessage, schema, schemaName, image, provider, maxTokens);
 
             var ticket = await _aiQuotaService.TryConsumeAsync(company);
             if (!ticket.Consumata)
                 throw new AiQuotaExceededException(ChatAIMessages.Get("AiQuotaReached", ticket.Limite));
             try
             {
-                return await CompleteCoreAsync(systemPrompt, userMessage, schema, schemaName, image, provider,
-                                               AiQuotaService.TokenEffettivi(maxTokens, ticket.MaxTokenRisposta));
+                return await CompleteMonitoredAsync(company, systemPrompt, userMessage, schema, schemaName, image, provider,
+                                                    AiQuotaService.TokenEffettivi(maxTokens, ticket.MaxTokenRisposta));
             }
             catch
             {
@@ -73,8 +73,37 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
             return id > 0 ? id : 0;
         }
 
+        // registra la chiamata (provider, modello, token, esito, durata) per il monitoraggio dell'utilizzo AI; non cambia il risultato
+        private async Task<string> CompleteMonitoredAsync(int company, string systemPrompt, string userMessage, object schema, string schemaName,
+                                                          LlmImage? image, string? provider, int? maxTokens)
+        {
+            var info = new CallInfo();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            bool ok = false;
+            try
+            {
+                var risposta = await CompleteCoreAsync(systemPrompt, userMessage, schema, schemaName, image, provider, maxTokens, info);
+                ok = true;
+                return risposta;
+            }
+            finally
+            {
+                if (info.Provider != null)
+                    MonitorQueue.AiCall(company, info.Provider, info.Model, image != null, info.TokenIn, info.TokenOut, ok, sw.ElapsedMilliseconds, schemaName);
+            }
+        }
+
+        // provider, modello e token della chiamata in corso (letti dal monitoraggio anche se la chiamata fallisce)
+        private sealed class CallInfo
+        {
+            public string? Provider;
+            public string? Model;
+            public int? TokenIn;
+            public int? TokenOut;
+        }
+
         private async Task<string> CompleteCoreAsync(string systemPrompt, string userMessage, object schema, string schemaName, LlmImage? image,
-                                                     string? provider, int? maxTokens)
+                                                     string? provider, int? maxTokens, CallInfo info)
         {
             // provider indicato da chi chiama > VisionLLM (solo con immagine) > UseLLM
             var useLLM = !string.IsNullOrWhiteSpace(provider) ? provider.Trim() : Config("UseLLM");
@@ -96,6 +125,9 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 if (responseFormat == "json_schema")
                     responseFormat = "json_object";
             }
+            // da qui in poi la chiamata si registra (anche se fallisce)
+            info.Provider = useLLM;
+            info.Model = model;
 
             if (useLLM == "AI_local")
             {
@@ -124,6 +156,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
 
                 if (result?.Data == null)
                     throw new InvalidOperationException($"Ollama ha risposto con status {result?.StatusCode}: {result?.ReasonPhrase}");
+                info.TokenIn = result.Data.PromptEvalCount;
+                info.TokenOut = result.Data.EvalCount;
                 return result.Data.Message?.Content ?? string.Empty;
             }
 
@@ -203,6 +237,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 throw new LlmVisionUnavailableException($"{useLLM}: modello con visione {model} non trovato");
             if (res?.Data == null)
                 throw new InvalidOperationException($"{useLLM} ha risposto con status {res?.StatusCode}: {res?.ReasonPhrase}");
+            info.TokenIn = res.Data.Usage?.PromptTokens;
+            info.TokenOut = res.Data.Usage?.CompletionTokens;
             return res.Data.Choices?.FirstOrDefault()?.Message?.Content ?? string.Empty;
         }
 

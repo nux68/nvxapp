@@ -262,6 +262,79 @@
     </ion-card>
 
     <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.aiModels' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <ion-note>{{ 'pages.monitoring.aiNote' | transloco }}</ion-note>
+        @if (!u.aiUsage || u.aiUsage.models.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.provider' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.model' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.aiKind' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.calls' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.errors' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.tokenIn' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.tokenOut' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.tokenTotal' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (m of u.aiUsage.models; track m.provider + '|' + m.model + '|' + m.kind) {
+                  <tr [class.errore]="m.errors > 0">
+                    <td>{{ m.provider }}</td>
+                    <td>{{ m.model }}</td>
+                    <td>{{ ('pages.monitoring.aiKind.' + m.kind) | transloco }}</td>
+                    <td>{{ num(m.calls) }}</td>
+                    <td>{{ num(m.errors) }}</td>
+                    <td>{{ num(m.tokenIn) }}</td>
+                    <td>{{ num(m.tokenOut) }}</td>
+                    <td>{{ num(m.tokenTotal) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.aiCompanies' | transloco }}</ion-card-title></ion-card-header>
+      <ion-card-content>
+        @if (!u.aiUsage || u.aiUsage.companies.length === 0) {
+          <ion-note class="nvx-mon-vuoto">{{ 'pages.monitoring.empty' | transloco }}</ion-note>
+        } @else {
+          <div class="nvx-mon-tabella">
+            <table>
+              <thead><tr>
+                <th>{{ 'pages.monitoring.col.company' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.chatCalls' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.visionCalls' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.tokenIn' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.tokenOut' | transloco }}</th>
+                <th>{{ 'pages.monitoring.col.tokenTotal' | transloco }}</th>
+              </tr></thead>
+              <tbody>
+                @for (c of u.aiUsage.companies; track c.idCompany ?? 'sistema') {
+                  <tr [class.errore]="c.errors > 0">
+                    <td>{{ c.idCompany == null ? ('pages.monitoring.aiSystem' | transloco) : c.company }}</td>
+                    <td>{{ num(c.chatCalls) }}</td>
+                    <td>{{ num(c.visionCalls) }}</td>
+                    <td>{{ num(c.tokenIn) }}</td>
+                    <td>{{ num(c.tokenOut) }}</td>
+                    <td>{{ num(c.tokenTotal) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
       <ion-card-header><ion-card-title>{{ 'pages.monitoring.section.unusedLicenses' | transloco }}</ion-card-title></ion-card-header>
       <ion-card-content>
         <ion-note>{{ 'pages.monitoring.unusedNote' | transloco }}</ion-note>

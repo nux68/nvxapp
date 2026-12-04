@@ -143,6 +143,7 @@ schede M1–M7, che sono legate ad aziende, licenze e applicativi e restano dent
 | `UsageEvent` | data, IdUser, IdCompany, applicativo, tipo (pagina / funzione), codice (rotta o codice funzione), dispositivo, marcato SuperUser/impersona | 90 giorni |
 | `UsageDaily` | giorno, IdCompany, applicativo, codice, ruolo, dispositivo, eventi, utenti distinti | 24 mesi |
 | `AssistantEvent` | data, IdUser, IdCompany, intento o "non capito", canale, pagina, durata, esito, token in/out, costo stimato, modello | 90 giorni (aggregato in `UsageDaily`) |
+| `AiCallEvent` | data, IdCompany, provider, modello, tipo (chat / visione), token in/out, esito, durata, origine | 90 giorni (aggregato in `AiUsageDaily`, 24 mesi) |
 | `UnrecognizedPhrase` | data, IdCompany, testo mascherato, pagina | 90 giorni |
 | `ApiStatMinute` | minuto, endpoint, chiamate, errori 4xx, errori 5xx, tempo medio, p95 | 30 giorni (poi orario) |
 | `ErrorGroup` | firma, origine (server / client), messaggio, prima e ultima volta, conteggio, ultimo `GuidCall`, versione | 90 giorni |
@@ -224,7 +225,28 @@ l'aggregazione di `UsageDaily`.
 - Le operazioni delicate (M7) sono riconosciute con regole sui nomi di controller e azioni, piu' "lavora come" e il registro
   delle cancellazioni gia' esistente (`DeletionLog`), mostrato nella stessa scheda.
 - I tempi delle API sono di tutta la piattaforma (non per azienda); gli errori si filtrano per azienda.
-- Token e costo dei modelli AI non sono ancora salvati: il client LLM non legge il consumo dalla risposta del fornitore.
+- Token e modello delle chiamate AI: vedi il paragrafo 10b.
+
+### 10b. Utilizzo AI, modelli e token (04/12/2026)
+
+- Entita' `Mon_AiCallEvent` (schema `monitor`): data, azienda (null = sistema o job senza azienda), provider, modello, tipo
+  (chat o visione), token in e out (null se il provider non li comunica: non si stimano), esito, durata in ms, origine
+  (nome dello schema JSON della funzione, oppure `chat`). Nessun utente (D7) e nessun contenuto del prompt.
+- Scrittura in differita come gli altri eventi (`MonitorQueue.AiCall`, interruttore `Monitoring:Ai`). Le chiamate fallite si
+  registrano con esito errore e token null. Il comportamento delle chiamate e la quota non cambiano.
+- Registrate due strade: `LlmClient` (tutti i moduli, tramite `ILlmClient`; il tipo e' visione quando c'e' l'immagine) e il
+  percorso diretto di `ChatAIService` (Groq, DeepSeek, OpenRouter, Ollama), origine `chat`. I token si leggono da `usage`
+  (`prompt_tokens`, `completion_tokens`) e, per Ollama, da `prompt_eval_count` e `eval_count`.
+- Aggregato giornaliero `Mon_AiUsageDaily` (giorno, azienda, provider, modello, tipo, chiamate, errori, token in, token out):
+  stesso job orario di `Mon_UsageDaily`; i totali sopravvivono alla pulizia degli eventi (`Monitoring:Retention:AiCalls`, 90
+  giorni; l'aggregato segue `Daily`, 730).
+- Scheda Utilizzo, due tabelle che rispettano periodo e filtri azienda/studio/centro (non il filtro applicativo): totali per
+  modello e, per azienda, chiamate chat, chiamate visione e token in/out/totali, ordinate per token; le chiamate senza azienda
+  compaiono come "Sistema". Stessa visibilita' della scheda (SuperUser, PowerAdmin, Admin; senza filtro azienda si vedono tutte).
+  Nessun costo stimato.
+- Le tabelle `monitor.*` non si puliscono alla cancellazione di un'azienda (voluto: gli eventi restano leggibili dopo la
+  cancellazione, nessuna chiave esterna); idem per i nuovi log.
+- Migration: `MonitorAiUsage` (PublicDbContext).
 
 ## 11. Checklist
 
@@ -242,7 +264,11 @@ l'aggregazione di `UsageDaily`.
 - [x] 11. Scheda Utilizzo con elenco aziende (clic = utilizzo dell'azienda), licenze attive non usate, aziende ferme
 - [x] 12. M3: Riepilogo con confronto col periodo precedente e filtri comuni
 - [x] 13. M4: comandi dell'assistente, testo/voce, frasi non capite mascherate, quota, strumenti MCP
-- [ ] 13b. M4: token e costo stimato dei modelli AI
+- [x] 13b. M4: token e modello delle chiamate AI (costo stimato escluso per decisione)
+- [x] 13c. `Mon_AiCallEvent` e `Mon_AiUsageDaily`, migration `MonitorAiUsage`, scrittura in differita, aggregato e pulizia
+- [x] 13d. Registrazione in `LlmClient` e nel percorso diretto di `ChatAIService` (tutti i provider), token da `usage`
+- [x] 13e. Scheda Utilizzo: utilizzo AI per modello e per azienda (it/en), manuale
+- [ ] 13f. Prova con chiamate reali per ogni provider (campo `usage` e tempi) e con volumi reali
 - [x] 14. M5: tempi per endpoint, errori del server e del browser raggruppati
 - [x] 15. M6: `/health`, storico job, utenti collegati ora, disco, memoria, coda
 - [x] 16. M7: operazioni delicate (regole sui nomi, lavora come, cancellazioni)
