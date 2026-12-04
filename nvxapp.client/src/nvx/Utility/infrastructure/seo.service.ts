@@ -1,4 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
+import { IS_BROWSER } from './platform';
 import { DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
@@ -19,6 +20,13 @@ export const SEO_PAGINE_PUBBLICHE: Record<string, string> = {
 };
 
 const ID_JSON_LD = 'nvx-seo-jsonld';
+
+/**
+ * segnaposto dell'indirizzo del sito nelle pagine generate alla build (prerender, fase F3): alla build il dominio non si conosce.
+ * Il server lo sostituisce, quando consegna la pagina, con App:PublicUrl (o l'indirizzo della richiesta): vedi Program.cs.
+ * Deve restare uguale a SeoPrerenderOrigin in Program.cs.
+ */
+export const SEO_ORIGINE_PRERENDER = 'https://nvx-origine-pubblica.invalid';
 
 /*
  Indicizzazione nei motori di ricerca (nvxapp.server/docs/ANALISI_INFRASTRUCTURE_SEO.md, fase F1).
@@ -78,7 +86,8 @@ export class SeoService {
     const nomePagina = docLegale ? t(`legal.pages.${docLegale.id}`) : t(`seo.pages.${chiave}.title`);
     const descrizione = docLegale ? t('seo.pages.legalDoc.description') : t(`seo.pages.${chiave}.description`);
     const titolo = chiave === 'home' ? `${SITE_NAME} | ${nomePagina}` : `${nomePagina} | ${SITE_NAME}`;
-    const origine = this.document.location?.origin ?? '';
+    // nel prerender (fase F3) l'origine non si conosce: segnaposto, sostituito dal server con l'indirizzo pubblico
+    const origine = IS_BROWSER ? (this.document.location?.origin ?? '') : SEO_ORIGINE_PRERENDER;
     const canonical = chiave === 'home' ? origine + '/' : origine + percorso;
     const immagine = origine + '/assets/icon/icon-512.png';
 
