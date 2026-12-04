@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { matchMediaSafe } from './platform';
 
 // Menu laterale nella versione desktop: fisso a sinistra (aperto) o nascosto (chiuso).
 // Aperto: ion-split-pane attivo da 'lg' in su (larghezza >= 992px), come prima.
@@ -13,7 +14,7 @@ export class MenuLayoutService {
   private static readonly StorageKey = 'nvx-menu-desktop';
   private static readonly DesktopQuery = '(min-width: 992px)'; // breakpoint 'lg' di ion-split-pane
 
-  private readonly desktopMedia = window.matchMedia(MenuLayoutService.DesktopQuery);
+  private readonly desktopMedia = matchMediaSafe(MenuLayoutService.DesktopQuery);
 
   /** larghezza da desktop (stessa soglia di ion-split-pane) */
   public readonly isDesktop = signal<boolean>(this.desktopMedia.matches);
