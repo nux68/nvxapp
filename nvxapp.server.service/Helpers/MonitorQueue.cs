@@ -31,6 +31,7 @@ namespace nvxapp.server.service.Helpers
         public static bool UsageEnabled { get; set; } = true;
         public static bool AssistantEnabled { get; set; } = true;
         public static bool PerformanceEnabled { get; set; } = true;
+        public static bool AiEnabled { get; set; } = true;
 
         public static DateTime StartedAt { get; } = DateTime.Now;
 
@@ -50,6 +51,33 @@ namespace nvxapp.server.service.Helpers
         public static void Access(Mon_AccessEvent e) { if (AccessEnabled) Push(e); }
         public static void Usage(Mon_UsageEvent e) { if (UsageEnabled) Push(e); }
         public static void Assistant(Mon_AssistantEvent e) { if (AssistantEnabled) Push(e); }
+        public static void AiCall(Mon_AiCallEvent e) { if (AiEnabled) Push(e); }
+
+        /// <summary>
+        /// chiamata al LLM (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md, utilizzo AI). Token null = non comunicati dal provider (non si stimano).
+        /// Non lancia mai: il monitoraggio non deve cambiare l'esito della chiamata.
+        /// </summary>
+        public static void AiCall(int? idCompany, string provider, string? model, bool vision, int? tokenIn, int? tokenOut, bool success, long ms, string? origin)
+        {
+            try
+            {
+                AiCall(new Mon_AiCallEvent
+                {
+                    Data = DateTime.Now,
+                    IdCompany = idCompany > 0 ? idCompany : null,
+                    Provider = Cut(provider, 40)!,
+                    Model = Cut(string.IsNullOrWhiteSpace(model) ? "-" : model, 150)!,
+                    Kind = vision ? MonAiKind.Vision : MonAiKind.Chat,
+                    TokenIn = tokenIn,
+                    TokenOut = tokenOut,
+                    Success = success,
+                    DurationMs = (int)Math.Min(ms, int.MaxValue),
+                    Origin = Cut(origin, 60)
+                });
+            }
+            catch { }
+        }
+
         public static void Error(Mon_ErrorGroup e) { if (PerformanceEnabled) Push(e); }
         public static void Audit(Mon_AuditEvent e) => Push(e);
 

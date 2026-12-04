@@ -206,6 +206,8 @@ Il menu **Monitoraggio** (SuperUser e amministratori della piattaforma) mostra c
 @@ /monitoring/usage
 Applicativi, pagine e operazioni più usati, dispositivi (PC, telefono, tablet), browser o app installata, ore e giorni di utilizzo. In fondo l'elenco delle aziende con utenti attivi e ultima attività e le **licenze non usate** (applicativi attivi ma mai aperti nel periodo). Fai clic su un'azienda per vedere solo i suoi dati.
 
+La sezione **Utilizzo AI** mostra, nel periodo scelto, i totali per **modello** (provider, modello, tipo chat o riconoscimento immagini, chiamate, errori, token in ingresso, in uscita e totali) e una tabella per **azienda** con le chiamate chat, le chiamate sulle immagini e i token, in ordine di consumo; le chiamate senza azienda (job di sistema) sono la voce **Sistema**. I token sono quelli comunicati dal fornitore del modello: se non li comunica restano vuoti (non si stimano) e le chiamate fallite non hanno token. Non c'è il dettaglio per persona né il costo stimato. Il filtro applicativo non si applica a queste tabelle.
+
 @@ /monitoring/access
 Accessi riusciti e falliti, uscite, inizio e fine di "lavora come", con dispositivo e indirizzo. Gli accessi falliti sono raggruppati anche per utente e per indirizzo (utile per riconoscere tentativi ripetuti). L'elenco **Mai entrati** riporta gli utenti delle aziende che non hanno mai fatto l'accesso da quando il monitoraggio è attivo.
 > È la sola scheda, con Operazioni delicate, che mostra le persone: serve a sicurezza e assistenza.

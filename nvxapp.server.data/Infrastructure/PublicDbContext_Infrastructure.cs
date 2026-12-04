@@ -90,6 +90,8 @@ namespace nvxapp.server.data.Infrastructure
         public DbSet<Mon_ErrorGroup> Mon_ErrorGroup { get; set; }
         public DbSet<Mon_JobRun> Mon_JobRun { get; set; }
         public DbSet<Mon_AuditEvent> Mon_AuditEvent { get; set; }
+        public DbSet<Mon_AiCallEvent> Mon_AiCallEvent { get; set; }
+        public DbSet<Mon_AiUsageDaily> Mon_AiUsageDaily { get; set; }
 
         private void Define_Table_DbContext_Infrastructure(ModelBuilder modelBuilder)
         {
@@ -150,6 +152,18 @@ namespace nvxapp.server.data.Infrastructure
                 entity.ToTable("Mon_AssistantEvent", MonitorSchema);
                 entity.HasIndex(e => e.Data);
                 entity.HasIndex(e => new { e.IdCompany, e.Data });
+            });
+            modelBuilder.Entity<Mon_AiCallEvent>(entity =>
+            {
+                entity.ToTable("Mon_AiCallEvent", MonitorSchema);
+                entity.HasIndex(e => e.Data);
+                entity.HasIndex(e => new { e.IdCompany, e.Data });
+            });
+            modelBuilder.Entity<Mon_AiUsageDaily>(entity =>
+            {
+                entity.ToTable("Mon_AiUsageDaily", MonitorSchema);
+                entity.HasIndex(e => e.Day);
+                entity.HasIndex(e => new { e.IdCompany, e.Day });
             });
             modelBuilder.Entity<Mon_ApiStat>(entity =>
             {
