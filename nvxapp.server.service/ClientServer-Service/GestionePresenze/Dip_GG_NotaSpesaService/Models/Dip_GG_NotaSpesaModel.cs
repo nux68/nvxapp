@@ -82,4 +82,26 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
         /// <summary>contenuto del file in base64</summary>
         public string Contenuto { get; set; } = string.Empty;
     }
+    // lettura automatica del documento di una spesa (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md)
+    public class Dip_GG_NotaSpesa_LeggiDocumento_InModel
+    {
+        public string? NomeFile { get; set; }
+        public string? ContentType { get; set; }
+        /// <summary>contenuto del file in base64</summary>
+        public string? Contenuto { get; set; }
+    }
+
+    /// <summary>campi proposti (null = non letti o scartati dai controlli); Fonte: "xml" (fattura elettronica) o "ai"</summary>
+    public class Dip_GG_NotaSpesa_LeggiDocumento_OutModel : ModelResult
+    {
+        public DateTime? Data { get; set; }
+        public decimal? Importo { get; set; }
+        public string? Valuta { get; set; }
+        public string? Descrizione { get; set; }
+        public string? Esercente { get; set; }
+        public string? PartitaIva { get; set; }
+        public string? NumeroDocumento { get; set; }
+        public int? IdPar_TipoSpesa { get; set; }
+        public string Fonte { get; set; } = string.Empty;
+    }
 }

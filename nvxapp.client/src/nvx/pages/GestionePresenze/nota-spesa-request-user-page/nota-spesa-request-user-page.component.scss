@@ -44,3 +44,22 @@
   display: block;
   margin-top: 8px;
 }
+
+// lettura automatica del documento
+.ns-leggi {
+  color: var(--ion-color-primary);
+  cursor: pointer;
+}
+
+.ns-lettura {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+
+  ion-spinner {
+    width: 20px;
+    height: 20px;
+  }
+}

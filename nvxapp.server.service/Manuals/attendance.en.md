@@ -70,6 +70,8 @@ Here you prepare and send a new expense report for a refund.
 2. Add the expenses: date, type, amount and description.
 3. Attach receipts and invoices.
 4. Confirm to send the report for approval.
+> When you attach a photo of the receipt, a PDF or the XML electronic invoice to an expense with no amount yet, the data is read automatically (date, type, amount, description): check it before sending. Press ✨ on the attachment to read it again. Photos and PDFs are read by the AI assistant and count towards the monthly AI questions; XML invoices do not.
+> For a single expense there is also the **Quick expense** dashboard widget: photo of the receipt, check and send.
 
 For mileage refunds enter the km and the car. The attachments allowed are PDF and images, up to 5 MB each and 15 MB in total.
 
