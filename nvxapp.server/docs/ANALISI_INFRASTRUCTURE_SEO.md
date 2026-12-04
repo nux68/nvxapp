@@ -39,7 +39,7 @@ la gente cerca), **fuori dal sito** (directory, recensioni, collegamenti, misura
 | D1 | **Dominio** | un dominio `.it` breve e pronunciabile, coerente col nome (es. `hrplusplus.it`, `hrpp.it`) + reindirizzamento dalle varianti; email `info@` sul dominio | il dominio è il primo segnale di fiducia e serve per Search Console e certificato |
 | D2 | **Nome nei testi** | usare sempre "HR++" **con un complemento descrittivo** nei titoli: "HR++ – presenze, note spese e HR per piccole aziende" | "HR++" da solo non è ricercabile |
 | D3 | **Lingua negli indirizzi** | italiano su `/` (lingua principale), inglese su `/en/...`; `hreflang` tra le due versioni | un indirizzo per lingua è l'unico modo perché le due versioni si trovino |
-| D4 | **Come rendere leggibili le pagine pubbliche** | **prerender** in fase di build delle sole pagine pubbliche (HTML completo già scritto), l'app resta com'è dopo il login | massima resa con il minimo rischio: le pagine dell'app (dopo il login) non devono essere indicizzate |
+| D4 | **Come rendere leggibili le pagine pubbliche** | **rendering ibrido** di `@angular/ssr` (§4.1.1): `RenderMode.Prerender` per le pagine pubbliche, `RenderMode.Client` per tutto il resto; niente SSR a ogni richiesta | massima resa con il minimo rischio: HTML completo per i motori e i social, area riservata invariata e non indicizzata, nessun server Node in produzione |
 | D5 | **Statistiche** | strumento senza cookie e ospitato da noi (Plausible o Umami nel docker compose) | niente banner dei cookie, dati in UE, coerente con l'informativa |
 | D6 | **Chi è il pubblico** | due pubblici: **PMI** (titolari, uffici personale) e **consulenti del lavoro / studi** (che portano molte aziende: la gerarchia centro → studio → azienda lo permette) | servono pagine diverse per i due |
 
@@ -49,10 +49,9 @@ la gente cerca), **fuori dal sito** (directory, recensioni, collegamenti, misura
 
 1. **Titolo e descrizione per pagina**: servizio Angular (`SeoService`) che, a ogni cambio di rotta pubblica, imposta
    `title`, `meta description`, `canonical`, Open Graph e Twitter card dai testi it/en (`seo.<pagina>.*`).
-2. **Prerender delle pagine pubbliche** (D4): build Angular con prerender (`@angular/ssr`, `outputMode: "static"` per le sole
-   rotte pubbliche: `/`, `/features`, `/pricing`, `/legal/*`, le nuove pagine del §4.2), così il server consegna HTML già
-   completo. Va provata la compatibilità dei componenti Ionic con il rendering lato server; **ripiego** se non va: il server
-   .NET riscrive titolo, descrizione, canonical e un testo `<noscript>` dell'`index.html` per ogni rotta pubblica.
+2. **Rendering ibrido delle pagine pubbliche** (D4, dettaglio al §4.1.1): build Angular con `@angular/ssr` e modalità per rotta;
+   il server consegna HTML già completo per le pagine pubbliche. **Ripiego** se Ionic non collabora: il server .NET riscrive
+   titolo, descrizione, canonical e un testo `<noscript>` dell'`index.html` per ogni rotta pubblica.
 3. **`robots.txt`**: permette le pagine pubbliche, esclude le aree riservate (`/dashboard`, pagine dell'app, `/api`), indica la sitemap.
 4. **`sitemap.xml`** generata dal server: pagine pubbliche nelle due lingue, con `hreflang` e data di aggiornamento
    (per le pagine legali dalla data del documento in `legal-documents.ts`).
@@ -66,6 +65,41 @@ la gente cerca), **fuori dal sito** (directory, recensioni, collegamenti, misura
 8. **Immagine di anteprima** (1200×630) per i social, icone e `manifest` già presenti.
 9. **Prestazioni**: misura con Lighthouse/PageSpeed delle pagine pubbliche (obiettivo: LCP < 2,5 s, CLS < 0,1); immagini
    in WebP con dimensioni dichiarate; cache lunga dei file con hash (`Cache-Control` in Caddy).
+
+### 4.1.1 Rendering ibrido (`@angular/ssr`)
+
+Un'app Angular "normale" è una SPA: al browser arriva un HTML quasi vuoto e il contenuto lo genera JavaScript. Google lo esegue
+in differita e non sempre in modo affidabile; altri crawler, le anteprime dei social (WhatsApp, LinkedIn, Facebook) e molti
+assistenti AI spesso non lo eseguono e vedono una pagina vuota. Le possibilità di Angular sono tre:
+
+| Modalità | Come funziona | Quando |
+|---|---|---|
+| SSR (`RenderMode.Server`) | un server Node genera l'HTML a ogni richiesta, poi l'app si "idrata" nel browser | contenuti che cambiano spesso (schede prodotto, articoli) |
+| Prerender / SSG (`RenderMode.Prerender`) | l'HTML delle pagine si genera **alla build** ed è un file statico | pagine che cambiano poco (home, funzionalità, prezzi, pagine legali) |
+| Client (`RenderMode.Client`) | come oggi: HTML vuoto, tutto in JavaScript | aree riservate, che non vanno indicizzate |
+
+**Scelta per HR++ (rendering ibrido, modalità per rotta)**
+
+| Rotte | Modalità | Motivo |
+|---|---|---|
+| `/`, `/features`, `/pricing`, `/legal/*`, `/faq`, pagine per argomento (§4.2), guide; e le stesse sotto `/en` | `RenderMode.Prerender` | cambiano poco: HTML completo alla build, servito da .NET e Caddy come file statici |
+| `/login`, `/register`, recupero e cambio password, conferma email | `RenderMode.Client` | non servono nei motori di ricerca (`noindex`) |
+| Tutta l'app dopo il login (dashboard, presenze, note spese, …) | `RenderMode.Client` | area riservata: resta esattamente com'è oggi |
+
+**Niente SSR a ogni richiesta**: oggi le pagine le serve il server .NET nel container, senza Node. Il prerender produce file
+HTML che .NET e Caddy servono già; l'SSR richiederebbe un server Node in più nel docker compose (da gestire, aggiornare e
+proteggere) senza vantaggi, perché le pagine pubbliche non cambiano a ogni richiesta. Si rigenerano a ogni pubblicazione.
+
+**Da verificare prima di estendere a tutte le pagine** (prova su `/features`):
+
+| # | Verifica | Perché |
+|---|---|---|
+| V1 | Componenti **Ionic** nel rendering lato server e nell'idratazione | non tutti si comportano bene fuori dal browser; se non vanno: ripiego (§4.1 punto 2) |
+| V2 | Aggancio di `@angular/ssr` all'app che parte da un **`AppModule`** con le rotte costruite dai servizi dei rami (`route-infrastructure.service.ts` e simili) | le modalità per rotta presuppongono un elenco di rotte noto alla build: può servire un piccolo adattamento (elenco delle rotte pubbliche in un file) |
+| V3 | Codice che usa il **browser** durante l'avvio: `localStorage`, `window`, `document` (tema, lingua, token, offline, tracker del monitoraggio, service worker) | durante il prerender non esistono: vanno protetti (`isPlatformBrowser`, `afterNextRender`) |
+| V4 | **Lingua**: un indirizzo per lingua (`/` e `/en/...`, D3) | altrimenti si prerenderizza una lingua sola |
+| V5 | Testi dei **segnaposto** (nome del promotore, limiti del piano Free) letti dal server al volo | nel prerender vanno letti alla build o lasciati al browser senza rompere la pagina |
+| V6 | Build nel **Dockerfile** (stadio `web`): tempo e dimensione con il prerender | la build gia' oggi è la parte più lunga della pubblicazione |
 
 ### 4.2 Contenuti (rispondere a ciò che si cerca) — priorità alta
 
@@ -116,13 +150,14 @@ ottimizzati, schermate, video; il sito collega i negozi e viceversa.
 | F0 | Decisioni D1–D6; acquisto del dominio; Search Console e Bing | — |
 | F1 | Titolo/descrizione/OG per pagina, `robots.txt`, `sitemap.xml`, 404 veri, canonical, JSON-LD, immagine di anteprima | M |
 | F2 | Lingua negli indirizzi (`/en`) e `hreflang` | M |
-| F3 | Prerender delle pagine pubbliche (o ripiego lato server) | M-G |
+| F3 | Rendering ibrido: prova su `/features` (V1–V6), poi Prerender di tutte le pagine pubbliche e Client per il resto (o ripiego lato server) | M-G |
 | F4 | Pagine per argomento e per i consulenti, FAQ, guide | G (testi) |
 | F5 | Statistiche senza cookie, directory e recensioni, materiale per i centri, LinkedIn | M |
 
 ## 6. Rischi
 
-- **Prerender e Ionic**: i componenti Ionic non sempre funzionano nel rendering lato server → provare su una pagina prima; c'e' il ripiego (§4.1.2).
+- **Rendering ibrido e Ionic / struttura dell'app**: i componenti Ionic e l'avvio con `AppModule` e rotte dei rami possono non adattarsi subito → prova su una pagina (V1–V6), poi estensione; c'e' il ripiego lato server.
+- **Codice che usa il browser all'avvio** (V3): senza protezioni il prerender si ferma con un errore alla build.
 - **Indicizzazione di aree riservate**: evitarla con `robots.txt`, `noindex` e 404 veri.
 - **Contenuti scarsi o copiati**: penalizzano; meglio poche pagine utili e originali.
 - **Promesse nei testi** (prezzi, AI, GDPR): devono restare allineate alle pagine legali e ai piani reali.
@@ -139,7 +174,8 @@ ottimizzati, schermate, video; il sito collega i negozi e viceversa.
 - [ ] 7. Dati strutturati JSON-LD (Organization, SoftwareApplication, FAQPage, BreadcrumbList)
 - [ ] 8. Immagine di anteprima per i social
 - [ ] 9. Lingua negli indirizzi (`/en/...`), `lang` dal server, `hreflang`
-- [ ] 10. Prerender delle pagine pubbliche (prova con Ionic) o ripiego lato server
+- [ ] 10. Rendering ibrido (`@angular/ssr`): prova su `/features` con le verifiche V1–V6
+- [ ] 10b. Prerender di tutte le pagine pubbliche (it/en), `RenderMode.Client` per login e area riservata; oppure ripiego lato server
 - [ ] 11. Pagine per argomento (§4.2) e pagina per i consulenti del lavoro, it/en
 - [ ] 12. FAQ pubblica con dati strutturati; guide dai manuali
 - [ ] 13. Misura Core Web Vitals e correzioni (immagini, cache in Caddy)
