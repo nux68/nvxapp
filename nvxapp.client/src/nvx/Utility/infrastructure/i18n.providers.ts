@@ -36,7 +36,7 @@ export class NvxTranslocoLoader implements TranslocoLoader {
   }
 }
 
-function deepMerge(target: Translation, source: Translation): Translation {
+export function deepMerge(target: Translation, source: Translation): Translation {
   const result: Translation = { ...target };
   for (const key of Object.keys(source)) {
     const value = source[key];
