@@ -165,14 +165,14 @@ ottimizzati, schermate, video; il sito collega i negozi e viceversa.
 
 ## 7. Checklist
 
-- [ ] 1. Decisioni D1–D6 confermate (dominio, nome nei testi, lingua negli indirizzi, prerender, statistiche, pubblici)
+- [x] 1. Decisioni D1–D6 confermate (dominio, nome nei testi, lingua negli indirizzi, prerender, statistiche, pubblici) — 04/12/2026
 - [ ] 2. Dominio acquistato, `App:PublicUrl`, certificato HTTPS, reindirizzamenti delle varianti
 - [ ] 3. Google Search Console e Bing Webmaster Tools verificati
-- [ ] 4. `SeoService`: titolo, descrizione, canonical, Open Graph e Twitter card per ogni pagina pubblica (it/en)
-- [ ] 5. `robots.txt` e `sitemap.xml` (generata dal server, con `hreflang`)
-- [ ] 6. 404 veri per le pagine inesistenti; `noindex` sulle pagine dell'app
-- [ ] 7. Dati strutturati JSON-LD (Organization, SoftwareApplication, FAQPage, BreadcrumbList)
-- [ ] 8. Immagine di anteprima per i social
+- [x] 4. `SeoService`: titolo, descrizione, canonical, Open Graph e Twitter card per ogni pagina pubblica (it/en) — F1: `seo.service.ts`, testi in `seo.*`; pagine in `SEO_PAGINE_PUBBLICHE` e `/legal/<id>`
+- [ ] 5. `robots.txt` e `sitemap.xml` (generata dal server, con `hreflang`) — F1 fatto senza `hreflang` (`Utility/SeoEndpoint.cs`, `Seo:Indexable` = false negli ambienti di prova); `hreflang` con il punto 9
+- [ ] 6. 404 veri per le pagine inesistenti; `noindex` sulle pagine dell'app — F1: `noindex, nofollow` su tutte le rotte non pubbliche (anche le sconosciute); il 404 vero arriva con il prerender (punto 10b)
+- [ ] 7. Dati strutturati JSON-LD (Organization, SoftwareApplication, FAQPage, BreadcrumbList) — F1: Organization e SoftwareApplication; FAQPage con il punto 12
+- [ ] 8. Immagine di anteprima per i social — F1: provvisoria `assets/icon/icon-512.png`; manca l'immagine 1200×630
 - [ ] 9. Lingua negli indirizzi (`/en/...`), `lang` dal server, `hreflang`
 - [ ] 10. Rendering ibrido (`@angular/ssr`): prova su `/features` con le verifiche V1–V6
 - [ ] 10b. Prerender di tutte le pagine pubbliche (it/en), `RenderMode.Client` per login e area riservata; oppure ripiego lato server
