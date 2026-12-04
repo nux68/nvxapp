@@ -3,7 +3,8 @@
 } @else {
   <!-- come il widget delle richieste: un contatore cliccabile e il link; un clic apre la finestra della spesa veloce -->
   <div class="nvx-w-stats">
-    <div class="nvx-w-stat cliccabile" (click)="apri()">
+    <!-- colore del totale: verde tutte approvate, rosso nessuna approvata, giallo in parte -->
+    <div class="nvx-w-stat cliccabile" [class.success]="stato === 'tutte'" [class.danger]="stato === 'nessuna'" [class.warning]="stato === 'parte'" (click)="apri()">
       <div class="valore">{{ (dati?.totale ?? 0) | currency: 'EUR' : 'symbol' : '1.2-2' }}</div>
       <div class="etichetta">{{ 'attendance.widgets.quickExpense.monthTotal' | transloco: { n: dati?.numero ?? 0 } }}</div>
     </div>
