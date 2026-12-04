@@ -40,6 +40,14 @@ export class QuickExpenseWidgetComponent {
     });
   }
 
+  /** stato di approvazione delle spese del mese: tutte approvate, nessuna, in parte; null senza spese */
+  public get stato(): 'tutte' | 'nessuna' | 'parte' | null {
+    if (!this.dati || this.dati.totale <= 0) return null;
+    if (this.dati.inAttesa <= 0) return 'tutte';
+    if (this.dati.approvato <= 0) return 'nessuna';
+    return 'parte';
+  }
+
   /** mese corrente come data (per il nome del mese) */
   public get meseCorrente(): Date {
     return new Date();
