@@ -239,7 +239,7 @@ Inoltre, per stare nei limiti di token al minuto: parole chiave valide anche com
 
 Il 28/10/2026 è stato collegato DeepSeek (`deepseek-chat`, `AI_deepseek`): le frasi di prova riescono tutte e le prove nell'app sono state fatte (resta la voce).
 
-Prove nell'app: server di prova (porta 5299) sulla copia `nvxapp_chattest` del database di sviluppo, chiamate alle API (login con gli utenti del seed, `UserLoad` per l'azienda, `ChatAI/SendMessage`) ed effetti controllati nel database. Azienda 1 (schema `tenant_1_2`): HR = `CompanyPowerAdmin_1_1_1` (Duck Qui), CompanyAdmin = `CompanyAdmin_1_1_1` (Duck Quo), User = `User_1_1_1_1` (Mouse Topolino).
+Prove nell'app: server di prova (porta 5299) sulla copia `nvxapp_chattest` del database di sviluppo, chiamate alle API (login con gli utenti del seed, `UserLoad` per l'azienda, `ChatAI/SendMessage`) ed effetti controllati nel database. Azienda 1 (schema `tenant_1_2`): HR = `nvx` (Duck Qui; prima del 04/12/2026 `CompanyPowerAdmin_1_1_1`), CompanyAdmin = `nvx2` (prima `CompanyAdmin_1_1_1`) (Duck Quo), User = `User_1_1_1_1` (Mouse Topolino).
 
 Sospese inizialmente il 28/10/2026: con Groq gratuito (`gpt-oss-120b`, 8.000 token al minuto) un turno dell'HR con 34 comandi consuma circa 3.500 token, 6–7 mila se serve la seconda chiamata, e le prove si bloccano su "troppe richieste". Si faranno dopo aver collegato un altro LLM.
 
