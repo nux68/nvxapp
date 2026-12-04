@@ -12,7 +12,7 @@ namespace nvxapp.server.Utility
     */
     public static class SeoEndpoint
     {
-        private static readonly string[] PaginePubbliche = { "/", "/features", "/pricing", "/about", "/contact", "/legal" };
+        private static readonly string[] PaginePubbliche = { "/home", "/features", "/pricing", "/about", "/contact", "/legal" };
 
         private static readonly string[] DocumentiLegali =
         {
@@ -60,7 +60,7 @@ namespace nvxapp.server.Utility
                 sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
                 sb.Append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
                 foreach (var p in PaginePubbliche)
-                    Url(sb, b + p, p == "/" ? "1.0" : "0.8");
+                    Url(sb, b + p, p == "/home" ? "1.0" : "0.8");
                 foreach (var d in DocumentiLegali)
                     Url(sb, b + "/legal/" + d, "0.3");
                 sb.Append("</urlset>\n");
