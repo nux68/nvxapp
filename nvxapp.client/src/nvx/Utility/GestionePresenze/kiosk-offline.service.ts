@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IS_BROWSER } from '../infrastructure/platform';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { GenericRequest } from '../../ClientServer-Service/ModelsBase/generic-request';
 import { GenericResult } from '../../ClientServer-Service/ModelsBase/generic-result';
@@ -74,7 +75,8 @@ export class KioskOfflineService {
   constructor(private timbraturaEvolutaService: TimbraturaEvolutaService,
               private authService: AuthService) {
     // rete tornata: con il login dell'amministratore si invia da qui; senza login ci pensa l'inviatore del registro offline comune
-    window.addEventListener('online', () => { void this.inviaConSessione(); });
+    if (IS_BROWSER) // nel prerender (fase F3 SEO) non c'e' window
+      window.addEventListener('online', () => { void this.inviaConSessione(); });
   }
 
   /** registrazione del kiosk su questo dispositivo; null = il dispositivo non e' un kiosk */
