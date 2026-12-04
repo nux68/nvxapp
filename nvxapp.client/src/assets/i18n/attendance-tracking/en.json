@@ -2195,6 +2195,7 @@
     },
     "widgets": {
       "quickExpense": {
+        "sending": "Sending the request…",
         "pending": "Awaiting approval",
         "monthTotal": "Expenses this month ({{n}})",
         "open": "New quick expense",

@@ -1,6 +1,8 @@
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, DoCheck } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar, ModalController, NavController, ToastController } from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonIcon, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar, ModalController, NavController, ToastController } from '@ionic/angular';
+import { ButtonItem, UserInterfaceService } from '../../../../Utility/infrastructure/user-interface.service';
+import { SharedComponentInfrastructureModule } from '../../../shared-component-infrastructure.module';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { GenericRequest } from '../../../../ClientServer-Service/ModelsBase/generic-request';
 import { ParTipoSpesaService } from '../../../../ClientServer-Service/GestionePresenze/Par_TipoSpesa/par-tipo-spesa.service';
@@ -28,9 +30,13 @@ import { RefresherService } from '../../../../Utility/GestionePresenze/refresher
   templateUrl: './quick-expense-dialog.component.html',
   styleUrls: ['./quick-expense-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar, TranslocoPipe]
+  imports: [FormsModule, IonButton, IonContent, IonHeader, IonIcon, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar, TranslocoPipe, SharedComponentInfrastructureModule]
 })
-export class QuickExpenseDialogComponent {
+export class QuickExpenseDialogComponent implements DoCheck {
+
+  // barra in basso (formato standard dei dialog): Invia (conferma) e Annulla
+  public buttonbar: ButtonItem[];
+  private btnInvia: ButtonItem;
 
   public readonly accept = [...NOTA_SPESA_ALLEGATO_TIPI, '.xml'].join(',');
 
@@ -52,11 +58,26 @@ export class QuickExpenseDialogComponent {
               private toastCtrl: ToastController,
               private modalCtrl: ModalController,
               private transloco: TranslocoService,
-              private cdr: ChangeDetectorRef) {
+              private cdr: ChangeDetectorRef,
+              userInterfaceService: UserInterfaceService) {
+    this.btnInvia = userInterfaceService.Btn_Conferma;
+    this.btnInvia.text = this.transloco.translate('attendance.widgets.quickExpense.send');
+    this.btnInvia.image = 'send-outline';
+    this.btnInvia.disabled = true;
+    this.btnInvia.event = () => this.invia();
+    const btnAnnulla = userInterfaceService.Btn_Annulla;
+    btnAnnulla.event = () => this.chiudi();
+    this.buttonbar = [this.btnInvia, btnAnnulla];
+
     // tipi di spesa dell'azienda (il rimborso km ha i suoi campi: solo dalla pagina)
     this.parTipoSpesaService.GetAll(new GenericRequest<Par_TipoSpesaInModel>(Par_TipoSpesaInModel)).subscribe(res => {
       this.tipiSpesa = res.success && res.data ? res.data.par_TipoSpesa.filter(t => t.tipo !== TipoSpesaTipo.RimborsoKm) : [];
     });
+  }
+
+  ngDoCheck(): void {
+    // Invia abilitato solo con i campi obbligatori e senza letture o invii in corso
+    this.btnInvia.disabled = !this.valida;
   }
 
   public get valida(): boolean {
