@@ -13,6 +13,8 @@ namespace nvxapp.server.data.Entities.Public
         - Mon_ErrorGroup     : errori del server e del browser raggruppati per firma
         - Mon_JobRun         : esecuzioni dei job di manutenzione
         - Mon_AuditEvent     : operazioni delicate
+        - Mon_AiCallEvent    : chiamate al LLM (provider, modello, tipo chat o visione, token in e out, esito, durata), per azienda
+        - Mon_AiUsageDaily   : aggregato giornaliero di Mon_AiCallEvent (resta dopo la scadenza degli eventi)
      Nessun contenuto dei dati di lavoro: solo rotte, codici, esiti e tempi (decisione D3).
      Le righe non derivano da BaseEntity: si scrivono a gruppi dal servizio in background e non si modificano.
     */
@@ -37,6 +39,13 @@ namespace nvxapp.server.data.Entities.Public
     {
         Server = 0,
         Client = 1,
+    }
+
+    /// <summary>tipo di modello usato da una chiamata AI</summary>
+    public enum MonAiKind
+    {
+        Chat = 0,
+        Vision = 1,
     }
 
     /// <summary>tipo di dispositivo ricavato dal user agent</summary>
@@ -313,5 +322,74 @@ namespace nvxapp.server.data.Entities.Public
         /// <summary>riassunto senza dati personali</summary>
         [MaxLength(500)]
         public string? Summary { get; set; }
+    }
+
+    /// <summary>
+    /// Chiamata al LLM (un provider esterno o locale). Nessun utente (D7) e nessun contenuto del prompt: solo azienda, modello,
+    /// token e tempi. IdCompany null = chiamata di sistema o di job senza azienda.
+    /// </summary>
+    public class Mon_AiCallEvent
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+
+        public DateTime Data { get; set; }
+
+        public int? IdCompany { get; set; }
+
+        /// <summary>provider (chiave di configurazione: AI_groq, AI_deepseek, AI_openrouter, AI_local)</summary>
+        [Required]
+        [MaxLength(40)]
+        public string Provider { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(150)]
+        public string Model { get; set; } = string.Empty;
+
+        public MonAiKind Kind { get; set; }
+
+        /// <summary>token del prompt letti dalla risposta del provider; null = non comunicati (non si stimano)</summary>
+        public int? TokenIn { get; set; }
+
+        /// <summary>token della risposta letti dalla risposta del provider; null = non comunicati</summary>
+        public int? TokenOut { get; set; }
+
+        public bool Success { get; set; }
+
+        public int DurationMs { get; set; }
+
+        /// <summary>funzione che ha chiamato (nome dello schema JSON o "chat"), breve</summary>
+        [MaxLength(60)]
+        public string? Origin { get; set; }
+    }
+
+    public class Mon_AiUsageDaily
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+
+        public DateTime Day { get; set; }
+
+        public int? IdCompany { get; set; }
+
+        [Required]
+        [MaxLength(40)]
+        public string Provider { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(150)]
+        public string Model { get; set; } = string.Empty;
+
+        public MonAiKind Kind { get; set; }
+
+        public int Calls { get; set; }
+
+        public int Errors { get; set; }
+
+        public long TokenIn { get; set; }
+
+        public long TokenOut { get; set; }
     }
 }
