@@ -93,6 +93,7 @@ namespace nvxapp.server.Utility
             var errori = gruppo.OfType<Mon_ErrorGroup>().ToList();
             var job = gruppo.OfType<Mon_JobRun>().ToList();
             var audit = gruppo.OfType<Mon_AuditEvent>().ToList();
+            var chiamateAi = gruppo.OfType<Mon_AiCallEvent>().ToList();
 
             // utenti da completare (azienda, ruolo, nome)
             var ids = accessi.Select(a => a.IdAspNetUsers).Concat(usi.Select(u => u.IdAspNetUsers))
@@ -165,6 +166,10 @@ namespace nvxapp.server.Utility
                 }
                 await sp.GetRequiredService<IMonAuditEventRepository>().AddBatchAsync(audit, ct);
             }
+
+            // chiamate AI: l'azienda la indica chi chiama (nessun utente da completare)
+            if (chiamateAi.Count > 0)
+                await sp.GetRequiredService<IMonAiCallEventRepository>().AddBatchAsync(chiamateAi, ct);
 
             if (scaricaApi)
             {
