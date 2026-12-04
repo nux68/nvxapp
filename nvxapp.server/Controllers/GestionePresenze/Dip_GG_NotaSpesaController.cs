@@ -14,13 +14,25 @@ namespace nvxapp.server.Controllers
     public class Dip_GG_NotaSpesaController : NvxControllerBase
     {
         private readonly IDip_GG_NotaSpesaService _dip_GG_NotaSpesaService;
+        private readonly IDip_GG_NotaSpesaLetturaService _dip_GG_NotaSpesaLetturaService;
 
         public Dip_GG_NotaSpesaController(
                                         IHttpContextAccessor httpContextAccessor,
-                                        IDip_GG_NotaSpesaService dip_GG_NotaSpesaService
+                                        IDip_GG_NotaSpesaService dip_GG_NotaSpesaService,
+                                        IDip_GG_NotaSpesaLetturaService dip_GG_NotaSpesaLetturaService
         ) : base(httpContextAccessor)
         {
             _dip_GG_NotaSpesaService = dip_GG_NotaSpesaService;
+            _dip_GG_NotaSpesaLetturaService = dip_GG_NotaSpesaLetturaService;
+        }
+
+        // lettura automatica di scontrini e fatture (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md): propone i campi, non salva
+        [Authorize]
+        [HttpPost]
+        [Route("LeggiDocumento")]
+        public async Task<GenericResult<Dip_GG_NotaSpesa_LeggiDocumento_OutModel>> LeggiDocumento(GenericRequest<Dip_GG_NotaSpesa_LeggiDocumento_InModel> inModel)
+        {
+            return await _dip_GG_NotaSpesaLetturaService.LeggiDocumento(inModel, false);
         }
 
         
