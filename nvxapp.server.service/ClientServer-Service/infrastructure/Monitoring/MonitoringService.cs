@@ -40,6 +40,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring
         private readonly IMonUsageEventRepository _usage;
         private readonly IMonUsageDailyRepository _daily;
         private readonly IMonAssistantEventRepository _assistant;
+        private readonly IMonAiCallEventRepository _aiCalls;
+        private readonly IMonAiUsageDailyRepository _aiDaily;
         private readonly IMonApiStatRepository _api;
         private readonly IMonErrorGroupRepository _errors;
         private readonly IMonJobRunRepository _jobs;
@@ -63,6 +65,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring
                                  IMonUsageEventRepository usage,
                                  IMonUsageDailyRepository daily,
                                  IMonAssistantEventRepository assistant,
+                                 IMonAiCallEventRepository aiCalls,
+                                 IMonAiUsageDailyRepository aiDaily,
                                  IMonApiStatRepository api,
                                  IMonErrorGroupRepository errors,
                                  IMonJobRunRepository jobs,
@@ -81,6 +85,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring
             _usage = usage;
             _daily = daily;
             _assistant = assistant;
+            _aiCalls = aiCalls;
+            _aiDaily = aiDaily;
             _api = api;
             _errors = errors;
             _jobs = jobs;
@@ -274,6 +280,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring
                 retVal.Hours = Enumerable.Range(0, 24).Select(h => new MonitoringCount { Key = h.ToString(), Value = ore.FirstOrDefault(o => o.Ora == h)?.N ?? 0 }).ToList();
 
                 retVal.Companies = (await RigheAziende(f, giorni, login)).OrderByDescending(r => r.Events).ToList();
+                retVal.AiUsage = await UtilizzoAi(f);
 
                 // licenze attive senza utilizzo nel periodo (pagine dell'applicativo)
                 var usati = giorni.Where(g => g.Application != null && g.IdCompany != null)
@@ -522,6 +529,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring
                     retVal.Tables.Add(new MonitoringCount { Key = "Mon_UsageEvent", Value = await _usage.Query(x => true).LongCountAsync() });
                     retVal.Tables.Add(new MonitoringCount { Key = "Mon_UsageDaily", Value = await _daily.Query(x => true).LongCountAsync() });
                     retVal.Tables.Add(new MonitoringCount { Key = "Mon_AssistantEvent", Value = await _assistant.Query(x => true).LongCountAsync() });
+                    retVal.Tables.Add(new MonitoringCount { Key = "Mon_AiCallEvent", Value = await _aiCalls.Query(x => true).LongCountAsync() });
+                    retVal.Tables.Add(new MonitoringCount { Key = "Mon_AiUsageDaily", Value = await _aiDaily.Query(x => true).LongCountAsync() });
                     retVal.Tables.Add(new MonitoringCount { Key = "Mon_ApiStat", Value = await _api.Query(x => true).LongCountAsync() });
                     retVal.Tables.Add(new MonitoringCount { Key = "Mon_ErrorGroup", Value = await _errors.Query(x => true).LongCountAsync() });
                     retVal.Tables.Add(new MonitoringCount { Key = "Mon_JobRun", Value = await _jobs.Query(x => true).LongCountAsync() });
@@ -745,6 +754,77 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring
             return righe;
         }
 
+        /// <summary>
+        /// utilizzo AI del periodo: aggregato giornaliero per i giorni passati, chiamate singole per oggi. Il filtro applicativo
+        /// non si applica (le chiamate AI non sono legate a un applicativo); il filtro azienda si'. Nessun dettaglio per persona (D7).
+        /// </summary>
+        private async Task<MonitoringAiUsage> UtilizzoAi(Filtro f)
+        {
+            var oggi = DateTime.Today;
+            var q = _aiDaily.Query(d => d.Day >= f.From && d.Day < f.ToEx && d.Day < oggi);
+            if (f.Aziende != null)
+            {
+                var aziende = f.Aziende;
+                q = q.Where(d => d.IdCompany != null && aziende.Contains(d.IdCompany.Value));
+            }
+            var righe = await q.ToListAsync();
+
+            if (f.ToEx > oggi)
+            {
+                var dal = oggi > f.From ? oggi : f.From;
+                var al = f.ToEx;
+                var qo = _aiCalls.Query(e => e.Data >= dal && e.Data < al);
+                if (f.Aziende != null)
+                {
+                    var aziende = f.Aziende;
+                    qo = qo.Where(e => e.IdCompany != null && aziende.Contains(e.IdCompany.Value));
+                }
+                var oggiRighe = await qo.GroupBy(e => new { e.IdCompany, e.Provider, e.Model, e.Kind })
+                    .Select(g => new Mon_AiUsageDaily
+                    {
+                        Day = oggi,
+                        IdCompany = g.Key.IdCompany,
+                        Provider = g.Key.Provider,
+                        Model = g.Key.Model,
+                        Kind = g.Key.Kind,
+                        Calls = g.Count(),
+                        Errors = g.Count(x => !x.Success),
+                        TokenIn = g.Sum(x => (long)(x.TokenIn ?? 0)),
+                        TokenOut = g.Sum(x => (long)(x.TokenOut ?? 0))
+                    }).ToListAsync();
+                righe.AddRange(oggiRighe);
+            }
+
+            var retVal = new MonitoringAiUsage
+            {
+                Models = righe.GroupBy(r => (r.Provider, r.Model, r.Kind))
+                    .Select(g => new MonitoringAiModelRow
+                    {
+                        Provider = g.Key.Provider,
+                        Model = g.Key.Model,
+                        Kind = (int)g.Key.Kind,
+                        Calls = g.Sum(x => (long)x.Calls),
+                        Errors = g.Sum(x => (long)x.Errors),
+                        TokenIn = g.Sum(x => x.TokenIn),
+                        TokenOut = g.Sum(x => x.TokenOut)
+                    })
+                    .OrderByDescending(m => m.TokenIn + m.TokenOut).ThenByDescending(m => m.Calls).ToList(),
+                Companies = righe.GroupBy(r => r.IdCompany)
+                    .Select(g => new MonitoringAiCompanyRow
+                    {
+                        IdCompany = g.Key,
+                        Company = g.Key is int c ? f.NomeAzienda(c) : null,
+                        ChatCalls = g.Where(x => x.Kind == MonAiKind.Chat).Sum(x => (long)x.Calls),
+                        VisionCalls = g.Where(x => x.Kind == MonAiKind.Vision).Sum(x => (long)x.Calls),
+                        Errors = g.Sum(x => (long)x.Errors),
+                        TokenIn = g.Sum(x => x.TokenIn),
+                        TokenOut = g.Sum(x => x.TokenOut)
+                    })
+                    .OrderByDescending(c => c.TokenIn + c.TokenOut).ThenByDescending(c => c.ChatCalls + c.VisionCalls).ToList()
+            };
+            return retVal;
+        }
+
         private async Task<List<Mon_AccessEvent>> Login(Filtro f)
         {
             var q = _access.Query(e => e.Data >= f.From && e.Data < f.ToEx);
@@ -884,7 +964,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring
     {
         public static readonly (string Key, int Days)[] Defaults =
         {
-            ("Usage", 90), ("Access", 365), ("Assistant", 90), ("Errors", 90), ("Api", 90), ("Jobs", 90), ("Audit", 730), ("Daily", 730)
+            ("Usage", 90), ("Access", 365), ("Assistant", 90), ("Errors", 90), ("Api", 90), ("Jobs", 90), ("Audit", 730), ("AiCalls", 90), ("Daily", 730)
         };
 
         public static int Days(IConfiguration configuration, string key, int fallback)

@@ -44,6 +44,7 @@ namespace nvxapp.server.Utility
             MonitorQueue.UsageEnabled = Flag("Usage");
             MonitorQueue.AssistantEnabled = Flag("Assistant");
             MonitorQueue.PerformanceEnabled = Flag("Performance");
+            MonitorQueue.AiEnabled = Flag("Ai");
 
             // la scrittura gira sempre (anche i job e le operazioni delicate passano dalla coda); la manutenzione solo se acceso
             builder.Services.AddHostedService<MonitorWriterService>();

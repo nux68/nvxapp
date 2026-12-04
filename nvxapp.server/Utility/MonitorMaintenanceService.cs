@@ -58,6 +58,13 @@ namespace nvxapp.server.Utility
                 int righe = 0;
                 foreach (var giorno in giorni.OrderBy(g => g))
                     righe += await daily.AggregateDayAsync(giorno, ct);
+
+                // chiamate AI: stesso schema (giorni passati senza aggregato e ieri)
+                var dailyAi = scope.ServiceProvider.GetRequiredService<IMonAiUsageDailyRepository>();
+                var giorniAi = await dailyAi.DaysToAggregateAsync(DateTime.Today, ct);
+                if (!giorniAi.Contains(ieri)) giorniAi.Add(ieri);
+                foreach (var giorno in giorniAi.OrderBy(g => g))
+                    righe += await dailyAi.AggregateDayAsync(giorno, ct);
                 MonitorQueue.Job("MonitorAggregate", inizio, true, righe);
             }
             catch (OperationCanceledException) { }
@@ -86,6 +93,7 @@ namespace nvxapp.server.Utility
                 var limiteJob = Limite("Jobs");
                 var limiteAudit = Limite("Audit");
                 var limiteDaily = Limite("Daily");
+                var limiteAi = Limite("AiCalls");
 
                 int n = 0;
                 n += await sp.GetRequiredService<IMonUsageEventRepository>().DeleteWhereAsync(e => e.Data < limiteUso, ct);
@@ -96,6 +104,8 @@ namespace nvxapp.server.Utility
                 n += await sp.GetRequiredService<IMonJobRunRepository>().DeleteWhereAsync(e => e.Start < limiteJob, ct);
                 n += await sp.GetRequiredService<IMonAuditEventRepository>().DeleteWhereAsync(e => e.Data < limiteAudit, ct);
                 n += await sp.GetRequiredService<IMonUsageDailyRepository>().DeleteWhereAsync(e => e.Day < limiteDaily, ct);
+                n += await sp.GetRequiredService<IMonAiCallEventRepository>().DeleteWhereAsync(e => e.Data < limiteAi, ct);
+                n += await sp.GetRequiredService<IMonAiUsageDailyRepository>().DeleteWhereAsync(e => e.Day < limiteDaily, ct);
 
                 _ultimaPulizia = DateTime.Now;
                 if (n > 0)
