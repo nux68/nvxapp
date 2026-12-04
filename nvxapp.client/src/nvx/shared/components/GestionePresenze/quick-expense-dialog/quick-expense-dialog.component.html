@@ -1,11 +1,6 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>{{ 'attendance.widgets.quickExpense.title' | transloco }}</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="chiudi()" [attr.aria-label]="'common.buttons.close' | transloco">
-        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -50,11 +45,11 @@
       [label]="'attendance.pages.notaSpesaRequestUser.descrizione' | transloco" [(ngModel)]="descrizione"></ion-input>
   </div>
 
-  <!-- 3. invio -->
-  <ion-button expand="block" (click)="invia()" [disabled]="!valida">
-    @if (invio) { <ion-spinner name="dots"></ion-spinner> } @else {
-      <ion-icon slot="start" name="send-outline"></ion-icon>{{ 'attendance.widgets.quickExpense.send' | transloco }}
-    }
-  </ion-button>
+  @if (invio) {
+    <div class="nvx-w-muted nvx-qe-stato"><ion-spinner name="dots"></ion-spinner> {{ 'attendance.widgets.quickExpense.sending' | transloco }}</div>
+  }
   <button type="button" class="nvx-w-link" (click)="apriPagina()">{{ 'attendance.widgets.quickExpense.fullPage' | transloco }}</button>
 </ion-content>
+
+<!-- formato standard dei dialog: Invia e Annulla nella barra in basso -->
+<app-page-buttonbar [buttonbar]="buttonbar"></app-page-buttonbar>

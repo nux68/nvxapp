@@ -2195,6 +2195,7 @@
     },
     "widgets": {
       "quickExpense": {
+        "sending": "Invio della richiesta…",
         "pending": "In attesa di approvazione",
         "monthTotal": "Spese del mese ({{n}})",
         "open": "Nuova spesa veloce",

@@ -1,15 +1,11 @@
 @if (caricamento) {
   <div class="nvx-w-loading"><ion-spinner></ion-spinner></div>
 } @else {
-  <!-- come il widget delle richieste: numeri cliccabili, un clic apre la finestra della spesa veloce -->
+  <!-- come il widget delle richieste: un contatore cliccabile e il link; un clic apre la finestra della spesa veloce -->
   <div class="nvx-w-stats">
     <div class="nvx-w-stat cliccabile" (click)="apri()">
       <div class="valore">{{ (dati?.totale ?? 0) | currency: 'EUR' : 'symbol' : '1.2-2' }}</div>
       <div class="etichetta">{{ 'attendance.widgets.quickExpense.monthTotal' | transloco: { n: dati?.numero ?? 0 } }}</div>
-    </div>
-    <div class="nvx-w-stat cliccabile" [class.warning]="(dati?.inAttesa ?? 0) > 0" (click)="apri()">
-      <div class="valore">{{ (dati?.inAttesa ?? 0) | currency: 'EUR' : 'symbol' : '1.2-2' }}</div>
-      <div class="etichetta">{{ 'attendance.widgets.quickExpense.pending' | transloco }}</div>
     </div>
   </div>
   <button type="button" class="nvx-w-link" (click)="apri()">{{ 'attendance.widgets.quickExpense.open' | transloco }}</button>
