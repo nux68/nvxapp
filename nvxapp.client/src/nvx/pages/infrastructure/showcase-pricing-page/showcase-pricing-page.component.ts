@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { IS_BROWSER } from '../../../Utility/infrastructure/platform';
 import { TranslocoService } from '@jsverse/transloco';
 import { NavController } from '@ionic/angular';
 import { ShowcaseService } from '../../../Utility/infrastructure/showcase.service';
@@ -74,6 +75,8 @@ export class ShowcasePricingPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // nel prerender (fase F3 SEO) il listino non si legge: testi e domande escono nella pagina, i prezzi li carica il browser
+    if (!IS_BROWSER) return;
     const request = new GenericRequest<LicensePublicPriceListInModel>(LicensePublicPriceListInModel);
     request.data.ambito = this.c.ambiti ?? [];
     this.licenseService.LicensePublicPriceList(request).subscribe({
