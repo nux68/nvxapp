@@ -36,7 +36,7 @@ la gente cerca), **fuori dal sito** (directory, recensioni, collegamenti, misura
 
 | # | Decisione | Proposta | Motivo |
 |---|---|---|---|
-| D1 | **Dominio** | un dominio `.it` breve e pronunciabile, coerente col nome (es. `hrplusplus.it`, `hrpp.it`) + reindirizzamento dalle varianti; email `info@` sul dominio | il dominio è il primo segnale di fiducia e serve per Search Console e certificato |
+| D1 | **Dominio** | un dominio `.com` breve e pronunciabile, coerente col nome (es. `hrplusplus.com`) — scelto il 04/12/2026 al posto del `.it`; consigliato comprare anche il `.it` con lo stesso nome e reindirizzarlo (301) al `.com`, come `www`; email `info@` sul dominio | il dominio è il primo segnale di fiducia e serve per Search Console e certificato |
 | D2 | **Nome nei testi** | usare sempre "HR++" **con un complemento descrittivo** nei titoli: "HR++ – presenze, note spese e HR per piccole aziende" | "HR++" da solo non è ricercabile |
 | D3 | **Lingua negli indirizzi** | italiano su `/` (lingua principale), inglese su `/en/...`; `hreflang` tra le due versioni | un indirizzo per lingua è l'unico modo perché le due versioni si trovino |
 | D4 | **Come rendere leggibili le pagine pubbliche** | **rendering ibrido** di `@angular/ssr` (§4.1.1): `RenderMode.Prerender` per le pagine pubbliche, `RenderMode.Client` per tutto il resto; niente SSR a ogni richiesta | massima resa con il minimo rischio: HTML completo per i motori e i social, area riservata invariata e non indicizzata, nessun server Node in produzione |
@@ -166,7 +166,7 @@ ottimizzati, schermate, video; il sito collega i negozi e viceversa.
 ## 7. Checklist
 
 - [x] 1. Decisioni D1–D6 confermate (dominio, nome nei testi, lingua negli indirizzi, prerender, statistiche, pubblici) — 04/12/2026
-- [ ] 2. Dominio acquistato, `App:PublicUrl`, certificato HTTPS, reindirizzamenti delle varianti
+- [ ] 2. Dominio acquistato, `App:PublicUrl`, certificato HTTPS, reindirizzamenti delle varianti — pronto lato server: `APP_REDIRECT_DOMAINS` (Caddy, 301 di `www` e `.it` su `APP_DOMAIN`, provato con `caddy adapt`); restano acquisto del `.com` (e del `.it`), record DNS A di `@` e `www`, `APP_DOMAIN`/`APP_PUBLIC_URL` nel `.env` del server
 - [ ] 3. Google Search Console e Bing Webmaster Tools verificati
 - [x] 4. `SeoService`: titolo, descrizione, canonical, Open Graph e Twitter card per ogni pagina pubblica (it/en) — F1: `seo.service.ts`, testi in `seo.*`; pagine in `SEO_PAGINE_PUBBLICHE` e `/legal/<id>`
 - [ ] 5. `robots.txt` e `sitemap.xml` (generata dal server, con `hreflang`) — F1 fatto senza `hreflang` (`Utility/SeoEndpoint.cs`, `Seo:Indexable` = false negli ambienti di prova); `hreflang` con il punto 9
