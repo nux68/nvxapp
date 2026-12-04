@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IS_BROWSER } from './platform';
 import { LanguageService } from './language.service';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
 
@@ -255,7 +256,8 @@ export class SpeechService {
 
   constructor(private languageService: LanguageService) {
     try { this._manualSend = localStorage.getItem(SpeechService.SendModeKey) !== 'auto'; } catch { }
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    // nel prerender (fase F3 SEO) non c'e' window: nessun riconoscimento vocale
+    const SpeechRecognition = IS_BROWSER ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition) : null;
     if (SpeechRecognition) {
       this.recognition = new SpeechRecognition();
       this.recognition.lang = this.languageService.speechLanguage; // lingua dell'interfaccia
