@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ 'attendance.widgets.quickExpense.title' | transloco }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="chiudi()" [attr.aria-label]="'common.buttons.close' | transloco">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- 1. documento: sul telefono si sceglie tra fotocamera, galleria e file (PDF, XML); si legge da solo -->
+  <div class="nvx-qe-doc">
+    <ion-button expand="block" fill="outline" (click)="fileInput.click()" [disabled]="lettura || invio">
+      <ion-icon slot="start" name="camera-outline"></ion-icon>
+      {{ (allegato ? 'attendance.widgets.quickExpense.changeDocument' : 'attendance.widgets.quickExpense.document') | transloco }}
+    </ion-button>
+    <input #fileInput type="file" hidden [accept]="accept" (change)="scegli($event)" />
+    @if (lettura) {
+      <div class="nvx-w-muted nvx-qe-stato"><ion-spinner name="dots"></ion-spinner> {{ 'attendance.pages.notaSpesaRequestUser.letturaInCorso' | transloco }}</div>
+    } @else if (allegato) {
+      <div class="nvx-qe-file">
+        <ion-icon [name]="allegato.contentType.startsWith('image/') ? 'image-outline' : 'document-text-outline'"></ion-icon>
+        <span class="nvx-qe-nome">{{ allegato.nomeFile }}</span>
+        <button type="button" class="nvx-qe-icona" (click)="leggi()" [title]="'attendance.pages.notaSpesaRequestUser.leggi' | transloco">
+          <ion-icon name="sparkles-outline"></ion-icon>
+        </button>
+        <button type="button" class="nvx-qe-icona" (click)="togliAllegato()" [title]="'attendance.widgets.quickExpense.remove' | transloco">
+          <ion-icon name="close-circle-outline"></ion-icon>
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- 2. campi da controllare -->
+  <div class="nvx-qe-campi">
+    <ion-input type="date" fill="outline" labelPlacement="stacked" [label]="'attendance.pages.notaSpesaRequestUser.data' | transloco"
+      [(ngModel)]="data"></ion-input>
+    <ion-input type="number" inputmode="decimal" min="0" step="0.01" fill="outline" labelPlacement="stacked" placeholder="0,00"
+      [label]="'attendance.pages.notaSpesaRequestUser.importo' | transloco" [(ngModel)]="importo"></ion-input>
+    <ion-select class="nvx-qe-largo" fill="outline" labelPlacement="stacked" interface="popover"
+      [label]="'attendance.pages.notaSpesaRequestUser.tipoSpesa' | transloco"
+      [placeholder]="'attendance.pages.notaSpesaRequestUser.scegli' | transloco" [(ngModel)]="idPar_TipoSpesa">
+      @for (tipo of tipiSpesa; track tipo.id) {
+        <ion-select-option [value]="tipo.id">{{ tipo.descrizione }}</ion-select-option>
+      }
+    </ion-select>
+    <ion-input class="nvx-qe-largo" fill="outline" labelPlacement="stacked" maxlength="200"
+      [label]="'attendance.pages.notaSpesaRequestUser.descrizione' | transloco" [(ngModel)]="descrizione"></ion-input>
+  </div>
+
+  <!-- 3. invio -->
+  <ion-button expand="block" (click)="invia()" [disabled]="!valida">
+    @if (invio) { <ion-spinner name="dots"></ion-spinner> } @else {
+      <ion-icon slot="start" name="send-outline"></ion-icon>{{ 'attendance.widgets.quickExpense.send' | transloco }}
+    }
+  </ion-button>
+  <button type="button" class="nvx-w-link" (click)="apriPagina()">{{ 'attendance.widgets.quickExpense.fullPage' | transloco }}</button>
+</ion-content>

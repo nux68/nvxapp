@@ -71,7 +71,8 @@ Da qui prepari e invii una nuova nota spese per il rimborso.
 3. Allega scontrini e fatture.
 4. Conferma per mandare la nota in approvazione.
 > Allegando una foto dello scontrino, un PDF o la fattura elettronica XML a una spesa ancora senza importo, i dati si leggono da soli (data, tipo, importo, descrizione): controllali prima di inviare. Con ✨ sull'allegato si rileggono. Le foto e i PDF sono letti dall'assistente AI e contano nelle domande AI del mese; le fatture XML no.
-> Per una spesa sola c'è anche il widget **Spesa veloce** della dashboard: foto dello scontrino, controllo e invio.
+> Con **Acquisisci scontrino o fattura** il documento diventa una nuova spesa, già compilata con i dati letti.
+> Per una spesa sola c'è anche il widget **Spesa veloce** della dashboard: il bottone apre una finestra con foto dello scontrino, controllo e invio.
 
 Per i rimborsi chilometrici indica i km e l'autovettura. Gli allegati ammessi sono PDF e immagini, fino a 5 MB ciascuno e 15 MB in tutto.
 

@@ -373,6 +373,23 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     this.dipGGNotaSpesaService.ApriAllegato(a);
   }
 
+  /**
+   * Acquisizione di uno scontrino o di una fattura (foto, galleria o file): va nella spesa ancora vuota, se c'e' (l'ultima, senza importo,
+   * descrizione e allegati), altrimenti in una nuova; allegato il documento, la lettura automatica (allega) riempie i campi.
+   */
+  public async acquisisci(event: Event): Promise<void> {
+    if (!(event.target as HTMLInputElement).files?.length)
+      return;
+    let spesa = this.spese[this.spese.length - 1];
+    const vuota = spesa && !spesa.get('importo')?.value && !(spesa.get('descrizione')?.value ?? '').trim()
+                  && this.allegati(spesa).length === 0 && !this.isRimborsoKm(spesa);
+    if (!vuota) {
+      this.aggiungiSpesa();
+      spesa = this.spese[this.spese.length - 1];
+    }
+    await this.allega(spesa, event);
+  }
+
   public aggiungiSpesa(): void {
     // la nuova spesa riparte dalla data dell'ultima (trasferte di piu' giorni), altrimenti oggi
     const ultima = this.spese[this.spese.length - 1];
