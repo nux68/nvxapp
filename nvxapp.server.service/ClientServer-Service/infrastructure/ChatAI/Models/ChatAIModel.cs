@@ -359,6 +359,16 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
         [JsonPropertyName("done")]
         [JsonProperty("done")]
         public bool Done { get; set; }
+
+        /// <summary>token del prompt (monitoraggio AI)</summary>
+        [JsonPropertyName("prompt_eval_count")]
+        [JsonProperty("prompt_eval_count")]
+        public int? PromptEvalCount { get; set; }
+
+        /// <summary>token della risposta (monitoraggio AI)</summary>
+        [JsonPropertyName("eval_count")]
+        [JsonProperty("eval_count")]
+        public int? EvalCount { get; set; }
     }
 
     // ---------------------------------------------------------------------------
@@ -957,6 +967,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
     public class OpenRouterChatResponse
     {
         public List<OpenRouterChoice> Choices { get; set; } = new List<OpenRouterChoice>();
+
+        /// <summary>consumo di token comunicato dal provider (monitoraggio AI); assente = non comunicato</summary>
+        [JsonPropertyName("usage")]
+        [JsonProperty("usage")]
+        public LlmTokenUsage? Usage { get; set; }
     }
 
     public class OpenRouterChoice
@@ -978,6 +993,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
     public class GroqChatResponse
     {
         public List<GroqChoice> Choices { get; set; } = new List<GroqChoice>();
+
+        /// <summary>consumo di token comunicato dal provider (monitoraggio AI); assente = non comunicato</summary>
+        [JsonPropertyName("usage")]
+        [JsonProperty("usage")]
+        public LlmTokenUsage? Usage { get; set; }
     }
 
     public class GroqChoice
@@ -999,6 +1019,11 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
     public class DeepSeekChatResponse
     {
         public List<DeepSeekChoice> Choices { get; set; } = new List<DeepSeekChoice>();
+
+        /// <summary>consumo di token comunicato dal provider (monitoraggio AI); assente = non comunicato</summary>
+        [JsonPropertyName("usage")]
+        [JsonProperty("usage")]
+        public LlmTokenUsage? Usage { get; set; }
     }
 
     public class DeepSeekChoice
@@ -1013,5 +1038,17 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI.Model
     }
 
     #endregion
+
+    /// <summary>campo "usage" delle API compatibili OpenAI (Groq, OpenRouter, DeepSeek)</summary>
+    public class LlmTokenUsage
+    {
+        [JsonPropertyName("prompt_tokens")]
+        [JsonProperty("prompt_tokens")]
+        public int? PromptTokens { get; set; }
+
+        [JsonPropertyName("completion_tokens")]
+        [JsonProperty("completion_tokens")]
+        public int? CompletionTokens { get; set; }
+    }
 
 }

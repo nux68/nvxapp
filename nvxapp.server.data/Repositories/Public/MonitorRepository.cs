@@ -245,4 +245,73 @@ namespace nvxapp.server.data.Repositories.Public
     public interface IMonAuditEventRepository : IMonitorRepositoryBase<Mon_AuditEvent>
     {
     }
+
+    // ---------------------------------------------------------------------------------------------
+
+    public class MonAiCallEventRepository : MonitorRepositoryBase<Mon_AiCallEvent>, IMonAiCallEventRepository
+    {
+        public MonAiCallEventRepository(PublicDbContext dbContext, IServiceProvider provider, IHttpContextAccessor httpContextAccessor)
+            : base(dbContext, provider, httpContextAccessor) { }
+    }
+
+    public interface IMonAiCallEventRepository : IMonitorRepositoryBase<Mon_AiCallEvent>
+    {
+    }
+
+    // ---------------------------------------------------------------------------------------------
+
+    public class MonAiUsageDailyRepository : MonitorRepositoryBase<Mon_AiUsageDaily>, IMonAiUsageDailyRepository
+    {
+        public MonAiUsageDailyRepository(PublicDbContext dbContext, IServiceProvider provider, IHttpContextAccessor httpContextAccessor)
+            : base(dbContext, provider, httpContextAccessor) { }
+
+        /// <summary>ricalcola l'aggregato del giorno dalle chiamate AI; restituisce le righe scritte</summary>
+        public async Task<int> AggregateDayAsync(DateTime day, CancellationToken cancellationToken = default)
+        {
+            var dal = day.Date;
+            var al = dal.AddDays(1);
+
+            var righe = await DbContext.Set<Mon_AiCallEvent>().AsNoTracking()
+                .Where(e => e.Data >= dal && e.Data < al)
+                .GroupBy(e => new { e.IdCompany, e.Provider, e.Model, e.Kind })
+                .Select(g => new Mon_AiUsageDaily
+                {
+                    Day = dal,
+                    IdCompany = g.Key.IdCompany,
+                    Provider = g.Key.Provider,
+                    Model = g.Key.Model,
+                    Kind = g.Key.Kind,
+                    Calls = g.Count(),
+                    Errors = g.Count(x => !x.Success),
+                    TokenIn = g.Sum(x => (long)(x.TokenIn ?? 0)),
+                    TokenOut = g.Sum(x => (long)(x.TokenOut ?? 0))
+                })
+                .ToListAsync(cancellationToken);
+
+            await DbContext.Set<Mon_AiUsageDaily>().Where(d => d.Day == dal).ExecuteDeleteAsync(cancellationToken);
+            if (righe.Count > 0)
+            {
+                DbContext.Set<Mon_AiUsageDaily>().AddRange(righe);
+                await DbContext.SaveChangesAsync(cancellationToken);
+            }
+            return righe.Count;
+        }
+
+        /// <summary>giorni con chiamate ma senza aggregato (prima di oggi)</summary>
+        public async Task<List<DateTime>> DaysToAggregateAsync(DateTime before, CancellationToken cancellationToken = default)
+        {
+            var conEventi = await DbContext.Set<Mon_AiCallEvent>().AsNoTracking()
+                .Where(e => e.Data < before)
+                .Select(e => e.Data.Date).Distinct().ToListAsync(cancellationToken);
+            var aggregati = await DbContext.Set<Mon_AiUsageDaily>().AsNoTracking()
+                .Select(d => d.Day).Distinct().ToListAsync(cancellationToken);
+            return conEventi.Except(aggregati).OrderBy(d => d).ToList();
+        }
+    }
+
+    public interface IMonAiUsageDailyRepository : IMonitorRepositoryBase<Mon_AiUsageDaily>
+    {
+        Task<int> AggregateDayAsync(DateTime day, CancellationToken cancellationToken = default);
+        Task<List<DateTime>> DaysToAggregateAsync(DateTime before, CancellationToken cancellationToken = default);
+    }
 }

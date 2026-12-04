@@ -656,6 +656,33 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
         {
             var schema = _intentCatalog.BuildResponseSchema();
 
+            // monitoraggio dell'utilizzo AI: provider, modello, token (se il provider li comunica), esito e durata di ogni chiamata
+            var uso = new LlmUsageBox();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            bool ok = false;
+            try
+            {
+                var risposta = await PostToLlmCoreAsync(messages, schema, uso);
+                ok = true;
+                return risposta;
+            }
+            finally
+            {
+                var modello = _useLLM switch { "AI_groq" => _groqModel, "AI_openrouter" => _openrouterModel, "AI_deepseek" => _deepseekModel, _ => _ollamaModel };
+                MonitorQueue.AiCall(int.TryParse(CurrentCompany, out var azienda) ? azienda : null, _useLLM, modello, false,
+                                    uso.TokenIn, uso.TokenOut, ok, sw.ElapsedMilliseconds, "chat");
+            }
+        }
+
+        // token della chiamata in corso, compilati dal metodo del provider
+        private sealed class LlmUsageBox
+        {
+            public int? TokenIn;
+            public int? TokenOut;
+        }
+
+        private async Task<string> PostToLlmCoreAsync(List<OllamaChatMessage> messages, object schema, LlmUsageBox uso)
+        {
             return _useLLM switch
             {
                 "AI_local" => await PostToOllamaChatAsync(_ollamaUrl, new OllamaChatRequest
@@ -665,10 +692,10 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                     Stream = false,
                     Format = _responseFormat == "json_schema" ? schema : "json",
                     Options = _maxResponseTokens == null ? null : new Dictionary<string, object> { ["num_predict"] = _maxResponseTokens.Value }
-                }),
-                "AI_openrouter" => await PostToOpenRouterChatAsync(messages, BuildOpenAiResponseFormat(schema)),
-                "AI_groq" => await PostToGroqChatAsync(messages, BuildOpenAiResponseFormat(schema)),
-                "AI_deepseek" => await PostToDeepSeekChatAsync(messages, BuildOpenAiResponseFormat(schema)),
+                }, uso),
+                "AI_openrouter" => await PostToOpenRouterChatAsync(messages, BuildOpenAiResponseFormat(schema), uso),
+                "AI_groq" => await PostToGroqChatAsync(messages, BuildOpenAiResponseFormat(schema), uso),
+                "AI_deepseek" => await PostToDeepSeekChatAsync(messages, BuildOpenAiResponseFormat(schema), uso),
                 _ => throw new InvalidOperationException($"LLM non supportato: {_useLLM}")
             };
         }
@@ -716,7 +743,7 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
             return body;
         }
 
-        private async Task<string> PostToOllamaChatAsync(string baseUrl, OllamaChatRequest requestBody)
+        private async Task<string> PostToOllamaChatAsync(string baseUrl, OllamaChatRequest requestBody, LlmUsageBox uso)
         {
             var result = await _webApiService.Post<OllamaChatRequest, OllamaChatResponse>(
                 serverUrl: baseUrl,
@@ -730,10 +757,12 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 throw new InvalidOperationException(
                     $"Ollama ha risposto con status {result?.StatusCode}: {result?.ReasonPhrase}");
 
+            uso.TokenIn = result.Data.PromptEvalCount;
+            uso.TokenOut = result.Data.EvalCount;
             return result.Data.Message?.Content ?? string.Empty;
         }
 
-        private async Task<string> PostToOpenRouterChatAsync(List<OllamaChatMessage> messages, object? responseFormat)
+        private async Task<string> PostToOpenRouterChatAsync(List<OllamaChatMessage> messages, object? responseFormat, LlmUsageBox uso)
         {
             var openRouterBody = BuildOpenAiBody(_openrouterModel, messages, responseFormat);
 
@@ -757,11 +786,13 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 throw new InvalidOperationException(
                     $"OpenRouter ha risposto con status {result?.StatusCode}: {result?.ReasonPhrase}");
 
+            uso.TokenIn = result.Data.Usage?.PromptTokens;
+            uso.TokenOut = result.Data.Usage?.CompletionTokens;
             return result.Data.Choices?.FirstOrDefault()?.Message?.Content ?? string.Empty;
         }
 
 
-        private async Task<string> PostToGroqChatAsync(List<OllamaChatMessage> messages, object? responseFormat)
+        private async Task<string> PostToGroqChatAsync(List<OllamaChatMessage> messages, object? responseFormat, LlmUsageBox uso)
         {
             var groqBody = BuildOpenAiBody(_groqModel, messages, responseFormat);
 
@@ -784,11 +815,13 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 throw new InvalidOperationException(
                     $"Groq ha risposto con status {result?.StatusCode}: {result?.ReasonPhrase}");
 
+            uso.TokenIn = result.Data.Usage?.PromptTokens;
+            uso.TokenOut = result.Data.Usage?.CompletionTokens;
             return result.Data.Choices?.FirstOrDefault()?.Message?.Content ?? string.Empty;
         }
 
 
-        private async Task<string> PostToDeepSeekChatAsync(List<OllamaChatMessage> messages, object? responseFormat)
+        private async Task<string> PostToDeepSeekChatAsync(List<OllamaChatMessage> messages, object? responseFormat, LlmUsageBox uso)
         {
             var deepseekBody = BuildOpenAiBody(_deepseekModel, messages, responseFormat);
 
@@ -810,6 +843,8 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.ChatAI
                 throw new InvalidOperationException(
                     $"DeepSeek ha risposto con status {result?.StatusCode}: {result?.ReasonPhrase}");
 
+            uso.TokenIn = result.Data.Usage?.PromptTokens;
+            uso.TokenOut = result.Data.Usage?.CompletionTokens;
             return result.Data.Choices?.FirstOrDefault()?.Message?.Content ?? string.Empty;
         }
 
