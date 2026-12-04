@@ -11,6 +11,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
     // RIPOSO: AT-TURNI), profilo settimanale DAY7H8
     // (lun-ven DIURNO8H, sab-dom RIPOSO, festivi RIPOSO, straordinario/supplementare giornaliero),
     // calendario delle festivita' nazionali, export.
+    // Arrotondamento delle coppie: entrata (Dalle) per eccesso, uscita (Alle) per difetto.
     // Gli Id NON sono fissi: le chiavi esterne vengono collegate ai record appena creati,
     // cosi' funziona sia in multi-tenant sia in modalita' singola (tabelle condivise tra aziende).
     // Idempotente: se l'azienda ha gia' delle causali non fa nulla.
@@ -160,7 +161,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
                     Alle_Limite_SX = alle.AddMinutes(-15),
                     Alle_Limite_DX = alle.AddMinutes(15),
                     Alle_Arrotondamento = TimeRoundInterval.Min15,
-                    Alle_Arrotondamento_Verso = RoundDirection.Up,
+                    Alle_Arrotondamento_Verso = RoundDirection.Down,
                     Alle_Use_4_Match = true,
                     IdCausale_HH_Lav = causali["ORD1"].Id
                 });
@@ -204,7 +205,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
                 Alle_Limite_SX = new TimeOnly(17, 15),
                 Alle_Limite_DX = new TimeOnly(17, 45),
                 Alle_Arrotondamento = TimeRoundInterval.Min15,
-                Alle_Arrotondamento_Verso = RoundDirection.Up,
+                Alle_Arrotondamento_Verso = RoundDirection.Down,
                 Alle_Use_4_Match = true,
                 IdCausale_HH_Lav = causali["ORD1"].Id
             });
@@ -261,7 +262,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze._utility
                     Alle_Limite_SX = new TimeOnly(alle - 1, 45),
                     Alle_Limite_DX = new TimeOnly(alle, 15),
                     Alle_Arrotondamento = TimeRoundInterval.Min15,
-                    Alle_Arrotondamento_Verso = RoundDirection.Up,
+                    Alle_Arrotondamento_Verso = RoundDirection.Down,
                     Alle_Use_4_Match = true,
                     IdCausale_HH_Lav = causali["ORD1"].Id
                 });
