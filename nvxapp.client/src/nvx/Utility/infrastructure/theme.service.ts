@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IS_BROWSER, matchMediaSafe } from './platform';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 // Tema chiaro/scuro dell'applicazione.
@@ -16,7 +17,7 @@ export class ThemeService {
   // (--ion-background-color in theme/variables.scss), cosi' in alto e in basso non restano bande di un altro colore
   private static readonly BarColor = { light: '#ffffff', dark: '#212121' };
 
-  private readonly systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  private readonly systemDark = matchMediaSafe('(prefers-color-scheme: dark)');
   private _isDark$: BehaviorSubject<boolean>;
 
   public get isDark$(): Observable<boolean> {
@@ -67,6 +68,7 @@ export class ThemeService {
   }
 
   private apply(dark: boolean): void {
+    if (!IS_BROWSER) return; // prerender (fase F3 SEO): il tema lo applica il browser
     document.documentElement.classList.toggle(ThemeService.DarkClass, dark);
     this.applyBarColor(dark);
   }
