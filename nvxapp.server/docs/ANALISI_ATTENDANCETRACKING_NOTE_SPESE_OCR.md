@@ -77,6 +77,10 @@ spesa** in tre passi: foto o file dello scontrino (sul telefono fotocamera, gall
 data, tipo, importo e descrizione, controllo e **Invia** (stessa richiesta della pagina, con il documento allegato).
 Per piu' spese, rimborsi km o lavoro senza rete il link porta alla pagina "Richiesta rimborso".
 
+**Aggiornamento (04/12/2026, richiesta dell'utente)**: il widget mostra **solo un bottone** che apre la **finestra** di acquisizione
+(`QuickExpenseDialogComponent`) con i campi e l'invio. Nella pagina "Richiesta rimborso" il bottone **Acquisisci scontrino o fattura**
+aggiunge una spesa (o usa quella ancora vuota) con il documento allegato e i dati letti.
+
 ## 8. Checklist
 
 - [x] 1. Analisi (questo documento)
@@ -85,6 +89,7 @@ Per piu' spese, rimborsi km o lavoro senza rete il link porta alla pagina "Richi
 - [x] 4. Server: `LeggiDocumento` (XML FatturaPA, immagine con il modello, PDF come testo), controlli D9, quota D10, messaggi
 - [x] 5. Server: allegati XML ammessi (D13)
 - [x] 6. Client: lettura automatica al primo allegato di una spesa senza importo, pulsante "Leggi" sull'allegato, avviso, testi it/en
-- [x] 9. Widget "Spesa veloce" nella dashboard (§7)
+- [x] 9. Widget "Spesa veloce" nella dashboard (§7): bottone che apre la finestra di acquisizione
+- [x] 10. Pagina "Richiesta rimborso": bottone Acquisisci scontrino o fattura (nuova spesa con i dati letti)
 - [ ] 7. Prova con scontrini veri (foto da telefono, termici sbiaditi, PDF, XML di una fattura) e con la chiave del fornitore configurata
 - [ ] 8. Verifica del consulente privacy sui testi aggiornati dell'informativa
