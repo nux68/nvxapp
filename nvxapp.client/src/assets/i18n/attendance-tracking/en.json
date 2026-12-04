@@ -2191,6 +2191,18 @@
       }
     },
     "widgets": {
+      "quickExpense": {
+        "title": "Quick expense",
+        "shortTitle": "Expense",
+        "description": "Take a photo of the receipt or invoice: the data is read automatically, you check it and send the reimbursement request.",
+        "document": "Photo or file of the receipt",
+        "changeDocument": "Change document",
+        "remove": "Remove the document",
+        "send": "Send request",
+        "sent": "Reimbursement request sent.",
+        "offline": "No connection: use the Reimbursement request page, which saves the report on the device.",
+        "fullPage": "More expenses or mileage: Reimbursement request"
+      },
       "daysToFix": {
         "title": "Days to fix",
         "description": "Days to fix before the payroll export and warnings to check (until yesterday).",

@@ -2191,6 +2191,18 @@
       }
     },
     "widgets": {
+      "quickExpense": {
+        "title": "Spesa veloce",
+        "shortTitle": "Spesa",
+        "description": "Fotografa lo scontrino o la fattura: i dati si leggono da soli, controlli e invii la richiesta di rimborso.",
+        "document": "Foto o file dello scontrino",
+        "changeDocument": "Cambia documento",
+        "remove": "Togli il documento",
+        "send": "Invia richiesta",
+        "sent": "Richiesta di rimborso inviata.",
+        "offline": "Senza rete: usa la pagina Richiesta rimborso, che salva la nota sul dispositivo.",
+        "fullPage": "Più spese o rimborso km: Richiesta rimborso"
+      },
       "daysToFix": {
         "title": "Giornate da sistemare",
         "description": "Giornate da sistemare prima dell'export paghe e avvisi da verificare (fino a ieri).",

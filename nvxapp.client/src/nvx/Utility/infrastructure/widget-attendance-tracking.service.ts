@@ -4,6 +4,7 @@ import { PresentTodayWidgetComponent } from '../../shared/components/GestionePre
 import { DaysToFixWidgetComponent } from '../../shared/components/GestionePresenze/widgets/days-to-fix-widget/days-to-fix-widget.component';
 import { AbsenceForecastWidgetComponent } from '../../shared/components/GestionePresenze/widgets/absence-forecast-widget/absence-forecast-widget.component';
 import { JobHoursWidgetComponent } from '../../shared/components/GestionePresenze/widgets/job-hours-widget/job-hours-widget.component';
+import { QuickExpenseWidgetComponent } from '../../shared/components/GestionePresenze/widgets/quick-expense-widget/quick-expense-widget.component';
 
 /*
  Widget della dashboard delle Presenze (ANALISI_INFRASTRUCTURE_WIDGET.md, dettaglio in ANALISI_ATTENDANCETRACKING_WIDGET.md).
@@ -62,6 +63,20 @@ export class WidgetAttendanceTrackingService implements iWidgetProvider {
         default: false,
         zorder: 200500,
         component: JobHoursWidgetComponent
+      },
+      {
+        // spesa veloce: una nota spese con una spesa, con la lettura automatica dello scontrino (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md §7);
+        // come la voce di menu "Richiesta rimborso", per chi ha il ruolo User
+        key: 'attendance.quickExpense',
+        title: 'attendance.widgets.quickExpense.title',
+        shortTitle: 'attendance.widgets.quickExpense.shortTitle',
+        description: 'attendance.widgets.quickExpense.description',
+        icon: 'receipt-outline',
+        roles: ['User'],
+        size: 'small',
+        default: false,
+        zorder: 200600,
+        component: QuickExpenseWidgetComponent
       }
     ];
   }

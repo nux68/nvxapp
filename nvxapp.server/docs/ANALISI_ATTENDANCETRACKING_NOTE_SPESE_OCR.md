@@ -70,7 +70,14 @@ documento, non l'ora; null se un dato non c'è).
 | PDF senza testo, formato non leggibile | documento non leggibile: inserisci i dati a mano |
 | Nessun dato trovato | nessun dato riconosciuto nel documento |
 
-## 7. Checklist
+## 7. Widget "Spesa veloce"
+
+Widget della dashboard (`attendance.quickExpense`, ruolo User come la voce "Richiesta rimborso"): una nota spese con **una sola
+spesa** in tre passi: foto o file dello scontrino (sul telefono fotocamera, galleria o file), lettura automatica che riempie
+data, tipo, importo e descrizione, controllo e **Invia** (stessa richiesta della pagina, con il documento allegato).
+Per piu' spese, rimborsi km o lavoro senza rete il link porta alla pagina "Richiesta rimborso".
+
+## 8. Checklist
 
 - [x] 1. Analisi (questo documento)
 - [x] 2. Infrastructure: `AI:VisionLLM` impostato esplicitamente (modello con visione), commento della configurazione
@@ -78,5 +85,6 @@ documento, non l'ora; null se un dato non c'è).
 - [x] 4. Server: `LeggiDocumento` (XML FatturaPA, immagine con il modello, PDF come testo), controlli D9, quota D10, messaggi
 - [x] 5. Server: allegati XML ammessi (D13)
 - [x] 6. Client: lettura automatica al primo allegato di una spesa senza importo, pulsante "Leggi" sull'allegato, avviso, testi it/en
+- [x] 9. Widget "Spesa veloce" nella dashboard (§7)
 - [ ] 7. Prova con scontrini veri (foto da telefono, termici sbiaditi, PDF, XML di una fattura) e con la chiave del fornitore configurata
 - [ ] 8. Verifica del consulente privacy sui testi aggiornati dell'informativa
