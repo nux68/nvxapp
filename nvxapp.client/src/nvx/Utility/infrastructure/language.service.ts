@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IS_BROWSER } from './platform';
 
 /** Lingue gestite dall'applicazione; la prima e' quella di riferimento (testi originali). */
 export const SUPPORTED_LANGUAGES = ['it', 'en'] as const;
@@ -29,8 +30,10 @@ export class LanguageService {
   public readonly current: Language;
 
   constructor() {
-    this.current = this.readSaved() ?? this.browserLanguage() ?? DEFAULT_LANGUAGE;
-    document.documentElement.lang = this.current;
+    // nel prerender (fase F3 SEO) la lingua e' quella di riferimento: la scelta dell'utente si legge solo nel browser
+    this.current = IS_BROWSER ? (this.readSaved() ?? this.browserLanguage() ?? DEFAULT_LANGUAGE) : DEFAULT_LANGUAGE;
+    if (IS_BROWSER)
+      document.documentElement.lang = this.current;
   }
 
   /** locale di Angular per date e numeri (LOCALE_ID) */

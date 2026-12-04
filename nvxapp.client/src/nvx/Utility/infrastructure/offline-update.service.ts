@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { IS_BROWSER } from './platform';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
@@ -25,7 +26,7 @@ export class OfflineUpdateService {
   private avvisoAperto = false;
 
   constructor(private toastController: ToastController, private transloco: TranslocoService) {
-    if (!this.swUpdate?.isEnabled)
+    if (!IS_BROWSER || !this.swUpdate?.isEnabled) // prerender (fase F3 SEO) o service worker spento
       return;
 
     this.swUpdate.versionUpdates

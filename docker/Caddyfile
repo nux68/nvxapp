@@ -2,6 +2,10 @@
 # APP_DOMAIN e ACME_EMAIL arrivano dal file .env del server (DockerVps.env).
 # Con un nome di dominio Caddy ottiene e rinnova da solo il certificato Let's Encrypt e reindirizza http -> https.
 # Per una prima prova senza dominio: APP_DOMAIN=:80 (solo http, raggiungibile con l'IP del server).
+# APP_REDIRECT_DOMAINS: altri nomi che portano al dominio principale con un 301 (www, il .it, ...), separati da virgola,
+# es. "www.miodominio.com, miodominio.it, www.miodominio.it": un solo indirizzo per i motori di ricerca
+# (ANALISI_INFRASTRUCTURE_SEO.md). Ogni nome deve avere il suo record DNS verso il server; Caddy fa il certificato anche per loro.
+# Vuoto = nessun reindirizzamento (resta un nome segnaposto, http://www.localhost, che non riceve richieste).
 
 {
 	email {$ACME_EMAIL}
@@ -12,4 +16,8 @@
 	encode zstd gzip
 	# inoltra anche le connessioni WebSocket di SignalR (/chathub)
 	reverse_proxy nvxapp:8080
+}
+
+{$APP_REDIRECT_DOMAINS:http://www.localhost} {
+	redir https://{$APP_DOMAIN}{uri} permanent
 }
