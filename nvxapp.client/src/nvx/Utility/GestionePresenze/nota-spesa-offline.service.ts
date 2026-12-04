@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IS_BROWSER } from '../infrastructure/platform';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -80,7 +81,8 @@ export class NotaSpesaOfflineService {
               private authService: AuthService,
               private dati: PresenzeOfflineDatiService) {
     void this.carica();
-    window.addEventListener('online', () => { void this.inviaCoda(); });
+    if (IS_BROWSER) // nel prerender (fase F3 SEO) non c'e' window
+      window.addEventListener('online', () => { void this.inviaCoda(); });
   }
 
   /** rilegge la coda dall'archivio locale (e toglie le inviate/scartate oltre i 7 giorni) */

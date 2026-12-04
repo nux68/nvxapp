@@ -37,6 +37,8 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?impostare APP_DOMAIN nel .env del server (es. app.miodominio.it)}
       ACME_EMAIL: ${ACME_EMAIL:?impostare ACME_EMAIL nel .env del server (avvisi di Let's Encrypt sui certificati)}
+      # facoltativo: www e altri domini da reindirizzare (301) su APP_DOMAIN, separati da virgola
+      APP_REDIRECT_DOMAINS: ${APP_REDIRECT_DOMAINS:-http://www.localhost}
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

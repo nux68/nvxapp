@@ -1,4 +1,5 @@
 import { Injectable, NgZone } from '@angular/core';
+import { IS_BROWSER } from './platform';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -50,7 +51,7 @@ export class MonitorTrackerService {
 
   /** avvio (una volta, da AppComponent) */
   public Start(): void {
-    if (this.avviato) return;
+    if (this.avviato || !IS_BROWSER) return; // nel prerender (fase F3 SEO) niente monitoraggio
     this.avviato = true;
 
     this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IS_BROWSER } from './platform';
 import { AuthService } from './auth.service';
 import { OfflineQueueSender, OfflineUiAction, iOfflineUiProvider } from './offline-ui.model';
 import { KioskOfflineService } from '../GestionePresenze/kiosk-offline.service';
@@ -30,7 +31,8 @@ export class OfflineUiAttendanceTrackingService implements iOfflineUiProvider {
       if (token)
         setTimeout(() => { void this.datiOffline.Aggiorna(); }, 4000);
     });
-    window.addEventListener('online', () => { void this.datiOffline.Aggiorna(); });
+    if (IS_BROWSER) // nel prerender (fase F3 SEO) non c'e' window
+      window.addEventListener('online', () => { void this.datiOffline.Aggiorna(); });
   }
 
   public get Actions(): OfflineUiAction[] {
