@@ -77,7 +77,8 @@ spesa** in tre passi: foto o file dello scontrino (sul telefono fotocamera, gall
 data, tipo, importo e descrizione, controllo e **Invia** (stessa richiesta della pagina, con il documento allegato).
 Per piu' spese, rimborsi km o lavoro senza rete il link porta alla pagina "Richiesta rimborso".
 
-**Aggiornamento (04/12/2026, richiesta dell'utente)**: il widget mostra **solo un bottone** che apre la **finestra** di acquisizione
+**Aggiornamento (04/12/2026, richiesta dell'utente)**: il widget, nello stile di quello delle richieste, mostra il **totale delle spese
+del mese** e quanto e' **in attesa di approvazione** (`Dip_GG_NotaSpesa/Mese4Widget`, escluse annullate e rifiutate); un clic apre la **finestra** di acquisizione
 (`QuickExpenseDialogComponent`) con i campi e l'invio. Nella pagina "Richiesta rimborso" il bottone **Acquisisci scontrino o fattura**
 aggiunge una spesa (o usa quella ancora vuota) con il documento allegato e i dati letti.
 

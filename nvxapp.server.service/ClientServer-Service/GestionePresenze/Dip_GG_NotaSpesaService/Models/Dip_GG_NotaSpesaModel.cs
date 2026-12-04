@@ -104,4 +104,19 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
         public int? IdPar_TipoSpesa { get; set; }
         public string Fonte { get; set; } = string.Empty;
     }
+
+    // widget "Spesa veloce": spese dell'utente nel mese corrente (escluse annullate e rifiutate)
+    public class Dip_GG_NotaSpesa_Mese4Widget_InModel
+    {
+    }
+
+    public class Dip_GG_NotaSpesa_Mese4Widget_OutModel : ModelResult
+    {
+        public int Anno { get; set; }
+        public int Mese { get; set; }
+        public int Numero { get; set; }
+        public decimal Totale { get; set; }
+        public decimal Approvato { get; set; }
+        public decimal InAttesa { get; set; }
+    }
 }
