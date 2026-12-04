@@ -116,6 +116,13 @@ Lato server: `/features` → `features/index.html` (file generato), tutto il res
 che sostituisce `index.html`); service worker con `index: /index.csr.html`. Canonical, Open Graph e JSON-LD nelle pagine generate:
 alla build il dominio non si conosce, quindi c'è un segnaposto (`SEO_ORIGINE_PRERENDER`) che il server sostituisce quando consegna
 la pagina con `App:PublicUrl` (o l'indirizzo della richiesta): il dominio si imposta solo nel `.env` del server, senza ricompilare.
+**Estensione a tutta la vetrina (04/12/2026)**: `/home`, `/features`, `/pricing`, `/about`, `/contact`, `/legal` e i 15 documenti
+`/legal/<id>` (21 pagine). `/` resta Client (reindirizza a login o home in base al browser): la pagina ufficiale della home è `/home`
+(canonical e sitemap). Nel prerender le chiamate HTTP passano da `src/app/prerender-http-backend.ts`: `assets/` dal disco
+(traduzioni e testi legali), API in errore immediato (nessun dialog, nessuna attesa). Limiti noti: il listino della pagina prezzi lo carica
+il browser; nei documenti legali i dati letti dal server (promotore, email, limiti del Free) nella pagina generata sono "in corso di
+definizione" e li completa il browser (possibile miglioria: sostituirli lato server come l'indirizzo pubblico). Ogni ramo si pubblica anche
+da solo: la build con il prerender va provata su ogni ramo (Infrastructure, moduli, AllFunction).
 Dopo il merge serve `npm install` nella checkout (nuovi pacchetti `@angular/ssr` e `@angular/platform-server`).
 
 ### 4.2 Contenuti (rispondere a ciò che si cerca) — priorità alta
@@ -192,7 +199,7 @@ ottimizzati, schermate, video; il sito collega i negozi e viceversa.
 - [ ] 8. Immagine di anteprima per i social — F1: provvisoria `assets/icon/icon-512.png`; manca l'immagine 1200×630
 - [ ] 9. Lingua negli indirizzi (`/en/...`), `lang` dal server, `hreflang`
 - [x] 10. Rendering ibrido (`@angular/ssr`): prova su `/features` con le verifiche V1–V6 — 04/12/2026, esito in §4.1.1 (V4 con F2)
-- [ ] 10b. Prerender di tutte le pagine pubbliche (it/en), `RenderMode.Client` per login e area riservata; oppure ripiego lato server
+- [ ] 10b. Prerender di tutte le pagine pubbliche (it/en), `RenderMode.Client` per login e area riservata; oppure ripiego lato server — italiano fatto il 04/12/2026 (21 pagine della vetrina e legali, §4.1.1); inglese con F2
 - [ ] 11. Pagine per argomento (§4.2) e pagina per i consulenti del lavoro, it/en
 - [ ] 12. FAQ pubblica con dati strutturati; guide dai manuali
 - [ ] 13. Misura Core Web Vitals e correzioni (immagini, cache in Caddy)
