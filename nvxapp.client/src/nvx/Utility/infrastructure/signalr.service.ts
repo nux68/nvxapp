@@ -95,9 +95,15 @@ export class SignalrService {
     // gli eventi gia' sottoscritti con on() vanno riattaccati, altrimenti le notifiche non arrivano piu'
     this.eventSubjects.forEach((_, eventName) => this.attachHandler(eventName));
 
+    // l'avvio parte dopo 100 ms: se nel frattempo e' stata creata un'altra connessione (due cambi di utente o due
+    // tentativi ravvicinati) parte solo l'ultima. Prima entrambi i timer avviavano la stessa connessione e il secondo
+    // falliva con "Cannot start a HubConnection that is not in the 'Disconnected' state"
+    const daAvviare = this.hubConnection;
     setTimeout(() => {
+      if (daAvviare !== this.hubConnection || daAvviare.state !== signalR.HubConnectionState.Disconnected)
+        return;
 
-      this.hubConnection.start()
+      daAvviare.start()
         .then(res => {
           this.tentativo = 0;
           this.ngZone.run(() => {
