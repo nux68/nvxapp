@@ -468,7 +468,7 @@
             [
               "DeepSeek",
               "AI assistant: interprets written or dictated texts and turns them into answers, searches or actions",
-              "Text of requests and conversation context; for some features, texts or documents provided by the user",
+              "Text of requests and conversation context; for some features, texts or documents provided by the user (for example photos of receipts and the text of invoices attached to expense reports)",
               "China (outside the EU)",
               "No adequacy decision by the European Commission; safeguards being defined. The assistant can be switched off"
             ]
@@ -520,7 +520,7 @@
         "h": "What it is for",
         "ul": [
           "Interpreting written or dictated texts (chat and voice commands) and turning them into searches, answers or actions in the app. Actions that change data ask for confirmation before being carried out.",
-          "Where available: writing the text of some summaries from the app's data, proposing replies to support tickets based on support documents, reading files or photos to extract data (for example to import employees) and interpreting payroll export formats."
+          "Where available: writing the text of some summaries from the app's data, proposing replies to support tickets based on support documents, reading files or photos to extract data (for example to import employees or to prefill the date, amount and type of an expense from the receipt or invoice attached to an expense report) and interpreting payroll export formats."
         ]
       },
       {
@@ -534,7 +534,7 @@
         "ul": [
           "The text you write or dictate and the context of the current conversation, exactly as you wrote it (for example the name of an employee you mention).",
           "The list of commands your role can use.",
-          "For features that read files, photos or documents: the content of that file, photo or document.",
+          "For features that read files, photos or documents: the content of that file, photo or document (for example the photo of a receipt or the text of an invoice PDF attached to an expense report). Electronic invoices in XML format are read without AI and are not sent to the provider.",
           "For summaries: the summary data of the app on which the text is based.",
           "Passwords and access tokens are never sent."
         ]
@@ -559,7 +559,7 @@
       {
         "h": "You can switch it off",
         "p": [
-          "Each user can switch off chat and voice from the «Chat and voice» preferences. The other features that use AI are those described above and start only when you use them: if you do not want some content to go to the provider, do not use them or write to us."
+          "Each user can switch off chat and voice from the «Chat and voice» preferences. The other features that use AI are those described above and start only when you use them: if you do not want some content to go to the provider, do not use them or write to us. Reading the documents of an expense report starts only when you attach a document to an expense that has no amount yet or press «Read»: to avoid sending it, enter the amount first."
         ]
       },
       {
@@ -716,6 +716,7 @@
           "justifications and absences (also for illness, limited to what is needed);",
           "contracts, payslips and documents of the employment relationship;",
           "training and workplace safety;",
+          "expense reports and attached documents (receipts, invoices); if automatic document reading is used, the photo or text of the document is sent to the AI assistant provider to prefill the expense data (see the service's page on artificial intelligence);",
           "access data for the service;",
           "[only if clock-in with location is used: the location at the time of clocking in]."
         ]
