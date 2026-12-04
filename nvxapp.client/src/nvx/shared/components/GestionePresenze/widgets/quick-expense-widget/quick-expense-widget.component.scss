@@ -2,50 +2,6 @@
 
 @include wc.widget-common;
 
-// widget "Spesa veloce": documento, campi in griglia (2 per riga, tipo e descrizione a tutta riga), invio
-.nvx-qe-doc {
-  margin-bottom: 10px;
-}
-
-.nvx-qe-stato,
-.nvx-qe-file {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 13px;
-
-  ion-spinner {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-.nvx-qe-nome {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nvx-qe-icona {
-  background: none;
-  border: 0;
-  padding: 2px;
-  color: var(--ion-color-primary);
-  font-size: 18px;
-  cursor: pointer;
-  display: inline-flex;
-}
-
-.nvx-qe-campi {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
-
-  .nvx-qe-largo {
-    grid-column: 1 / -1;
-  }
+.nvx-qe-apri {
+  margin: 4px 0;
 }

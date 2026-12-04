@@ -27,6 +27,16 @@
           <ion-label>{{ 'attendance.pages.notaSpesaRequestUser.spese' | transloco }}</ion-label>
         </ion-item>
 
+        <!-- acquisizione dello scontrino: nuova spesa (o quella ancora vuota) con il documento allegato e i dati letti -->
+        <div class="ns-acquisisci">
+          <ion-button expand="block" (click)="scontrinoInput.click()" [disabled]="copiaMancante">
+            <ion-icon slot="start" name="camera-outline"></ion-icon>
+            {{ 'attendance.pages.notaSpesaRequestUser.acquisisci' | transloco }}
+          </ion-button>
+          <input #scontrinoInput type="file" hidden [accept]="accept + ',.xml'" (change)="acquisisci($event)" />
+          <ion-note>{{ (senzaRete ? 'attendance.pages.notaSpesaRequestUser.acquisisciSenzaRete' : 'attendance.pages.notaSpesaRequestUser.acquisisciNota') | transloco }}</ion-note>
+        </div>
+
         <div formArrayName="spese">
           @for (spesa of spese; track spesa; let i = $index) {
             <div class="ns-spesa" [formGroupName]="i">
