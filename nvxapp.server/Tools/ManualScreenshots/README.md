@@ -9,7 +9,7 @@ Quando una pagina cambia aspetto, rigenera le schermate con `capture.js`.
 2. Avvia Chrome con il debug remoto:
    `chrome --headless=new --remote-debugging-port=9222 --user-data-dir=%TEMP%\chrome_manuali`
 3. Lancia lo script con gli utenti che vedono le voci da fotografare (più ruoli = più voci):
-   `node capture.js http://localhost:5299 ..\..\..\nvxapp.server.service\Manuals\img SuperUser:1234 CompanyPowerAdmin_1_1_1:1234 User_1_1_1_1:1234`
+   `node capture.js http://localhost:5299 ..\..\..\nvxapp.server.service\Manuals\img SuperUser:1234 nvx:1234 User_1_1_1_1:1234`
 4. Copia ogni schermata nel ramo che possiede la pagina: le pagine di Infrastructure in `Infrastructure_Dev`, quelle delle presenze in `AttendanceTracking_Dev`, del CRM in `CRM_Dev`, del documentale in `DocumentManagement_Dev` (la cartella `Manuals/img` è la stessa in tutti i rami).
 
 Le schermate si fanno in tema chiaro, solo sull'area della pagina (senza il menu laterale), ridotte all'80%.

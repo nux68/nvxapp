@@ -148,9 +148,10 @@ namespace nvxapp.server.data.Migrations.Public
                         string key_Company = key_FinancialAdvisor + "_" + idxComp.ToString();
                         idxCompany++;
 
+                        // azienda di debug _1_1_1: PowerAdmin = nvx, Admin = nvx2 (le altre aziende mantengono i nomi generati)
                         data_AspNetUsers = new List<Data_AspNetUsers>();
-                        data_AspNetUsers.Add(new Data_AspNetUsers() { Id = Guid.NewGuid().ToString(), UserName = "CompanyPowerAdmin" + key_Company, Email = "myMail@myMail.com", Code = RoleCode.CompanyPowerAdmin });
-                        data_AspNetUsers.Add(new Data_AspNetUsers() { Id = Guid.NewGuid().ToString(), UserName = "CompanyAdmin" + key_Company, Email = "myMail@myMail.com", Code = RoleCode.CompanyAdmin });
+                        data_AspNetUsers.Add(new Data_AspNetUsers() { Id = Guid.NewGuid().ToString(), UserName = key_Company == "_1_1_1" ? "nvx" : "CompanyPowerAdmin" + key_Company, Email = "myMail@myMail.com", Code = RoleCode.CompanyPowerAdmin });
+                        data_AspNetUsers.Add(new Data_AspNetUsers() { Id = Guid.NewGuid().ToString(), UserName = key_Company == "_1_1_1" ? "nvx2" : "CompanyAdmin" + key_Company, Email = "myMail@myMail.com", Code = RoleCode.CompanyAdmin });
                         PopolateDB_Save_User(migrationBuilder, data_AspNetRoles_All, data_AspNetUsers);
 
                         migrationBuilder.InsertData(
