@@ -82,6 +82,17 @@ export const NOTA_SPESA_ALLEGATO_TIPI = ['application/pdf', 'image/jpeg', 'image
 /** tipi che la lettura automatica sa leggere (HEIC/HEIF no: i modelli non li accettano) */
 export const NOTA_SPESA_LETTURA_TIPI = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/xml', 'text/xml'];
 
+/** widget "Spesa veloce": spese dell'utente nel mese corrente (escluse annullate e rifiutate) */
+export class Dip_GG_NotaSpesa_Mese4Widget_InModel { }
+export class Dip_GG_NotaSpesa_Mese4Widget_OutModel extends ModelResult {
+  public anno: number = 0;
+  public mese: number = 0;
+  public numero: number = 0;
+  public totale: number = 0;
+  public approvato: number = 0;
+  public inAttesa: number = 0;
+}
+
 /** lettura automatica del documento di una spesa (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md) */
 export class Dip_GG_NotaSpesa_LeggiDocumento_InModel {
   public nomeFile: string = '';
