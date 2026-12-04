@@ -849,6 +849,9 @@
         "confermaCancellazione": "Confermi la cancellazione della causale in export"
       },
       "notaSpesaRequestUser": {
+        "acquisisci": "Acquisisci scontrino o fattura",
+        "acquisisciNota": "Foto, galleria o file (PDF, fattura XML): si aggiunge una spesa con i dati letti dal documento, da controllare.",
+        "acquisisciSenzaRete": "Senza rete il documento si allega ma i dati vanno inseriti a mano.",
         "leggi": "Leggi il documento e compila i campi",
         "letturaInCorso": "Lettura del documento…",
         "letturaFatta": "Dati letti dal documento: controllali prima di inviare.",
@@ -2192,6 +2195,7 @@
     },
     "widgets": {
       "quickExpense": {
+        "open": "Nuova spesa: fotografa lo scontrino",
         "title": "Spesa veloce",
         "shortTitle": "Spesa",
         "description": "Fotografa lo scontrino o la fattura: i dati si leggono da soli, controlli e invii la richiesta di rimborso.",
