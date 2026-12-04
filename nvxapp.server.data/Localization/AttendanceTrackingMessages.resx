@@ -2307,4 +2307,28 @@
   <data name="AnomalieLimiteAI" xml:space="preserve">
     <value>Nota: il limite mensile di domande all'assistente del piano è raggiunto, questo testo è stato generato senza AI.</value>
   </data>
+  <data name="NotaSpesaLetturaNonDisponibile" xml:space="preserve">
+    <value>La lettura automatica dei documenti non è disponibile per questo utente.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaNonLeggibile" xml:space="preserve">
+    <value>Il documento non si può leggere: inserisci i dati a mano.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaFormato" xml:space="preserve">
+    <value>Questo formato non si legge in automatico (si leggono foto JPEG, PNG, WEBP, PDF con testo e fatture elettroniche XML): inserisci i dati a mano.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaNessunDato" xml:space="preserve">
+    <value>Nel documento non è stato riconosciuto nessun dato: inserisci i dati a mano.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaImmaginiNonDisponibili" xml:space="preserve">
+    <value>Le foto non si possono leggere: per l'assistente non è configurato un modello che legge le immagini. Inserisci i dati a mano.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaOccupato" xml:space="preserve">
+    <value>Il servizio di lettura è momentaneamente occupato: riprova tra poco.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
 </root>

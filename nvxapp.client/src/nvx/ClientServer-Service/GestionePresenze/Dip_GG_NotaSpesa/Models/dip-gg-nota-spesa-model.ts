@@ -77,4 +77,28 @@ export function kmTesto(km: number | null | undefined): string {
 export const NOTA_SPESA_ALLEGATO_MAX_BYTE = 5 * 1024 * 1024;
 export const NOTA_SPESA_ALLEGATI_MAX_PER_SPESA = 10;
 export const NOTA_SPESA_ALLEGATI_MAX_BYTE_RICHIESTA = 15 * 1024 * 1024;
-export const NOTA_SPESA_ALLEGATO_TIPI = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+// anche gli XML delle fatture elettroniche (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md, D13)
+export const NOTA_SPESA_ALLEGATO_TIPI = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/xml', 'text/xml'];
+/** tipi che la lettura automatica sa leggere (HEIC/HEIF no: i modelli non li accettano) */
+export const NOTA_SPESA_LETTURA_TIPI = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/xml', 'text/xml'];
+
+/** lettura automatica del documento di una spesa (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md) */
+export class Dip_GG_NotaSpesa_LeggiDocumento_InModel {
+  public nomeFile: string = '';
+  public contentType: string = '';
+  /** contenuto del file in base64 */
+  public contenuto: string = '';
+}
+
+/** campi proposti (null = non letti); fonte: "xml" (fattura elettronica) o "ai" */
+export class Dip_GG_NotaSpesa_LeggiDocumento_OutModel extends ModelResult {
+  public data: string | null = null;
+  public importo: number | null = null;
+  public valuta: string | null = null;
+  public descrizione: string | null = null;
+  public esercente: string | null = null;
+  public partitaIva: string | null = null;
+  public numeroDocumento: string | null = null;
+  public idPar_TipoSpesa: number | null = null;
+  public fonte: string = '';
+}

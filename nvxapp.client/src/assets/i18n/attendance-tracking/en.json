@@ -849,6 +849,11 @@
         "confermaCancellazione": "Do you confirm deletion of the export pay code?"
       },
       "notaSpesaRequestUser": {
+        "leggi": "Read the document and fill in the fields",
+        "letturaInCorso": "Reading the document…",
+        "letturaFatta": "Data read from the document: check it before sending.",
+        "letturaNulla": "No new data came from the document: check the fields.",
+        "letturaErrore": "The document could not be read: enter the data manually.",
         "title": "Expense reimbursement request",
         "titleModifica": "Edit expense report",
         "salva": "Save",

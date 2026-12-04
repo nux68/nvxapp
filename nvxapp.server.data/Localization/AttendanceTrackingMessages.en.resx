@@ -2303,4 +2303,28 @@
   <data name="AnomalieLimiteAI" xml:space="preserve">
     <value>Note: the monthly assistant question limit of the plan has been reached, this text was generated without AI.</value>
   </data>
+  <data name="NotaSpesaLetturaNonDisponibile" xml:space="preserve">
+    <value>Automatic document reading is not available for this user.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaNonLeggibile" xml:space="preserve">
+    <value>The document cannot be read: enter the data manually.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaFormato" xml:space="preserve">
+    <value>This format is not read automatically (JPEG, PNG, WEBP photos, PDFs with text and XML electronic invoices are read): enter the data manually.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaNessunDato" xml:space="preserve">
+    <value>No data was recognised in the document: enter the data manually.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaImmaginiNonDisponibili" xml:space="preserve">
+    <value>Photos cannot be read: no model that reads images is configured for the assistant. Enter the data manually.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
+  <data name="NotaSpesaLetturaOccupato" xml:space="preserve">
+    <value>The reading service is busy right now: try again shortly.</value>
+    <comment>nota spese, lettura automatica dei documenti</comment>
+  </data>
 </root>
