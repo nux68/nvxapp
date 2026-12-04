@@ -10,6 +10,7 @@ import { environment } from '../environments/environment';
 import { MainMenuItem, MainMenuService, MenuType, VoceNavigabile } from '../nvx/Utility/infrastructure/main-menu.service';
 import { GRUPPO_SERVIZI, MainMenuInfrastructureService } from '../nvx/Utility/infrastructure/main-menu-infrastructure.service';
 import { MonitorTrackerService } from '../nvx/Utility/infrastructure/monitor-tracker.service';
+import { SeoService } from '../nvx/Utility/infrastructure/seo.service';
 import { LongJobNotifierService } from '../nvx/Utility/infrastructure/long-job-notifier.service';
 import { JobNotifierService } from '../nvx/Utility/infrastructure/job-notifier.service';
 import { TicketNotifierService } from '../nvx/Utility/infrastructure/ticket-notifier.service';
@@ -107,10 +108,12 @@ export class AppComponent implements OnInit {
               private offlineUi: OfflineUiService, // azioni dei moduli per il menu senza rete
               private router: Router,
               titleService: Title,
-              monitorTracker: MonitorTrackerService // monitoraggio: pagine visitate, fine sessione, errori (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md)
+              monitorTracker: MonitorTrackerService, // monitoraggio: pagine visitate, fine sessione, errori (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md)
+              seoService: SeoService // indicizzazione: titolo, descrizione, canonical, Open Graph, noindex (ANALISI_INFRASTRUCTURE_SEO.md)
               )
   {
     monitorTracker.Start();
+    seoService.Start();
 
     // titolo della scheda del browser: nome del sito del ramo
     titleService.setTitle(SITE_NAME);

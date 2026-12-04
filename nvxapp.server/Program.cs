@@ -220,6 +220,9 @@ if (useMcp)
 // /health per il proxy o un controllo esterno (solo "ok" o 503)
 MonitorEndpoint.MapHealth(app);
 
+// /robots.txt e /sitemap.xml per i motori di ricerca (ANALISI_INFRASTRUCTURE_SEO.md)
+SeoEndpoint.Map(app);
+
 
 if (useSignalR)
     Installers.InstallSignalRHub(app);
