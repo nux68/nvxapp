@@ -2328,5 +2328,36 @@
       "acceptPrivacy": "I have read the privacy notice",
       "acceptDpa": "I accept the data processing agreement (DPA) on behalf of the company"
     }
+  },
+  "seo": {
+    "pages": {
+      "home": {
+        "title": "Cloud HR software for attendance, leave and expenses",
+        "description": "{{siteName}} is cloud HR software for SMEs and payroll consultants: attendance and clock-ins, leave requests, expense reports, documents and human resources, on desktop and mobile."
+      },
+      "features": {
+        "title": "Features",
+        "description": "All {{siteName}} features: time and attendance, leave requests, expense reports with receipt reading, document management, human resources and compliance."
+      },
+      "pricing": {
+        "title": "Pricing and plans",
+        "description": "{{siteName}} plans and pricing for companies and payroll consultants, with a free plan to get started."
+      },
+      "about": {
+        "title": "About us",
+        "description": "Who we are and why we built {{siteName}}, the cloud platform that helps your company work better."
+      },
+      "contact": {
+        "title": "Contact",
+        "description": "Contact the {{siteName}} team for information, a demo or support."
+      },
+      "legal": {
+        "title": "Legal notices and documents",
+        "description": "Privacy notice, cookies, terms of service, DPA and other {{siteName}} legal documents."
+      },
+      "legalDoc": {
+        "description": "{{siteName}} legal document and notice."
+      }
+    }
   }
 }
