@@ -468,7 +468,7 @@
             [
               "DeepSeek",
               "Assistente AI: interpreta i testi scritti o dettati e li trasforma in risposte, ricerche o azioni",
-              "Testo delle richieste e contesto della conversazione; per alcune funzioni, testi o documenti forniti dall'utente",
+              "Testo delle richieste e contesto della conversazione; per alcune funzioni, testi o documenti forniti dall'utente (per esempio foto di scontrini e testo delle fatture allegati alle note spese)",
               "Cina (fuori dall'UE)",
               "Nessuna decisione di adeguatezza della Commissione europea; garanzie in corso di definizione. L'assistente si può spegnere"
             ]
@@ -520,7 +520,7 @@
         "h": "A cosa serve",
         "ul": [
           "Interpretare i testi scritti o dettati (chat e comandi vocali) e trasformarli in ricerche, risposte o azioni dell'app. Le azioni che modificano dati chiedono una conferma prima di essere eseguite.",
-          "Dove disponibile: scrivere il testo di alcuni riepiloghi a partire dai dati dell'app, proporre risposte ai ticket di assistenza basandosi sui documenti di assistenza, leggere file o foto per estrarne dati (per esempio per importare dipendenti) e interpretare i formati di esportazione per le paghe."
+          "Dove disponibile: scrivere il testo di alcuni riepiloghi a partire dai dati dell'app, proporre risposte ai ticket di assistenza basandosi sui documenti di assistenza, leggere file o foto per estrarne dati (per esempio per importare dipendenti o per precompilare data, importo e tipo di una spesa dallo scontrino o dalla fattura allegati a una nota spese) e interpretare i formati di esportazione per le paghe."
         ]
       },
       {
@@ -534,7 +534,7 @@
         "ul": [
           "Il testo che scrivi o detti e il contesto della conversazione in corso, così come lo hai scritto (per esempio il nome di un dipendente che citi).",
           "L'elenco dei comandi che il tuo ruolo può usare.",
-          "Per le funzioni che leggono file, foto o documenti: il contenuto di quel file, foto o documento.",
+          "Per le funzioni che leggono file, foto o documenti: il contenuto di quel file, foto o documento (per esempio la foto di uno scontrino o il testo del PDF di una fattura allegati a una nota spese). Le fatture elettroniche in formato XML si leggono senza AI e non vanno al fornitore.",
           "Per i riepiloghi: i dati riassuntivi dell'app sui quali si basa il testo.",
           "La password e i token di accesso non vengono mai inviati."
         ]
@@ -559,7 +559,7 @@
       {
         "h": "Puoi spegnerla",
         "p": [
-          "Ogni utente può spegnere la chat e la voce dalle preferenze «Chat e voce». Le altre funzioni che usano l'AI sono quelle descritte sopra e partono solo quando le usi: se non vuoi che un contenuto vada al fornitore, non usarle o scrivici."
+          "Ogni utente può spegnere la chat e la voce dalle preferenze «Chat e voce». Le altre funzioni che usano l'AI sono quelle descritte sopra e partono solo quando le usi: se non vuoi che un contenuto vada al fornitore, non usarle o scrivici. La lettura dei documenti della nota spese parte solo quando alleghi un documento a una spesa ancora senza importo o premi «Leggi»: per non inviarlo, scrivi prima l'importo."
         ]
       },
       {
@@ -716,6 +716,7 @@
           "giustificativi e assenze (anche per malattia, limitatamente a ciò che serve);",
           "contratti, cedolini e documenti del rapporto di lavoro;",
           "formazione e sicurezza sul lavoro;",
+          "note spese e documenti allegati (scontrini, fatture); se si usa la lettura automatica dei documenti, la foto o il testo del documento viene inviato al fornitore dell'assistente AI per precompilare i dati della spesa (vedi la pagina sull'intelligenza artificiale del servizio);",
           "dati di accesso al servizio;",
           "[solo se si usano timbrature con posizione: la posizione al momento della timbratura]."
         ]
