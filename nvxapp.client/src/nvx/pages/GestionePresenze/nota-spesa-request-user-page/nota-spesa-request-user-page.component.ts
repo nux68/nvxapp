@@ -1,6 +1,6 @@
 ﻿import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ModalController, NavController } from '@ionic/angular';
+import { ModalController, NavController, ToastController } from '@ionic/angular';
 import { Observable, catchError, firstValueFrom, from, map, of, throwError, timeout } from 'rxjs';
 import { NotaSpesaCodaLimiteError, NotaSpesaOfflineService } from '../../../Utility/GestionePresenze/nota-spesa-offline.service';
 import { PresenzeOfflineDatiService } from '../../../Utility/GestionePresenze/presenze-offline-dati.service';
@@ -12,7 +12,7 @@ import { DipGGRichiestaService } from '../../../ClientServer-Service/GestionePre
 import { Dip_GG_Richiesta_Body_NotaSpesa, Dip_GG_Richiesta_Body_NotaSpesa_Allegato, Dip_GG_Richiesta_Body_NotaSpesa_Spesa, Dip_GG_Richiesta_NotaSpesaUpdate_InModel, Dip_GG_Richiesta_Send_InModel, StatoRichiesta, TipoRichiesta } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_Richiesta/Models/dip-gg-richiesta-model';
 import { ParTipoSpesaService } from '../../../ClientServer-Service/GestionePresenze/Par_TipoSpesa/par-tipo-spesa.service';
 import { Par_TipoSpesaInModel, Par_TipoSpesaModel, TipoSpesaTipo } from '../../../ClientServer-Service/GestionePresenze/Par_TipoSpesa/Models/par-tipo-spesa-model';
-import { Dip_GG_NotaSpesa_AllegatoModel, Dip_GG_NotaSpesa_Get4Richiesta_InModel, kmTesto, NOTA_SPESA_ALLEGATI_MAX_BYTE_RICHIESTA, NOTA_SPESA_ALLEGATI_MAX_PER_SPESA, NOTA_SPESA_ALLEGATO_MAX_BYTE, NOTA_SPESA_ALLEGATO_TIPI } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_NotaSpesa/Models/dip-gg-nota-spesa-model';
+import { Dip_GG_NotaSpesa_LeggiDocumento_InModel, Dip_GG_NotaSpesa_LeggiDocumento_OutModel, NOTA_SPESA_LETTURA_TIPI, Dip_GG_NotaSpesa_AllegatoModel, Dip_GG_NotaSpesa_Get4Richiesta_InModel, kmTesto, NOTA_SPESA_ALLEGATI_MAX_BYTE_RICHIESTA, NOTA_SPESA_ALLEGATI_MAX_PER_SPESA, NOTA_SPESA_ALLEGATO_MAX_BYTE, NOTA_SPESA_ALLEGATO_TIPI } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_NotaSpesa/Models/dip-gg-nota-spesa-model';
 import { DipGGNotaSpesaService } from '../../../ClientServer-Service/GestionePresenze/Dip_GG_NotaSpesa/dip-gg-nota-spesa.service';
 import { CollectionDialogService } from '../../../shared/components/infrastructure/generic-dialog/collection-dialog.service';
 import { RefresherService } from '../../../Utility/GestionePresenze/refresher.service';
@@ -38,6 +38,9 @@ type AllegatoInCompilazione = Dip_GG_Richiesta_Body_NotaSpesa_Allegato & { dimen
  dispositivo (valida 7 giorni) e la nota, con le sue spese e gli allegati, resta in coda sul dispositivo (IndexedDB), legata all'utente: parte
  da sola al ritorno della rete e il server rifa gli stessi controlli (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OFFLINE.md). Le note gia' inviate
  si modificano solo con la rete.
+ Lettura automatica dei documenti (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md): allegando un documento a una spesa ancora senza
+ importo il server lo legge (fattura XML direttamente, foto e PDF con l'assistente AI) e i campi vuoti si riempiono; "Leggi"
+ sull'allegato rilegge e sovrascrive. Non salva nulla: l'utente controlla e invia. Senza rete non c'e'.
 */
 @Component({
   selector: 'app-nota-spesa-request-user-page',
@@ -61,6 +64,8 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
   /** senza rete e senza copia valida dei dati (tipi di spesa): non si puo' compilare */
   public copiaMancante = false;
   private accodata = false;
+  /** spese con una lettura del documento in corso */
+  public letturaInCorso = new Set<FormGroup>();
 
   constructor(protected override navCtrl: NavController,
               protected override userInterfaceService: UserInterfaceService,
@@ -76,6 +81,7 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
               private noteSpeseOffline: NotaSpesaOfflineService,
               private datiOffline: PresenzeOfflineDatiService,
               private attesa: AttesaOfflineService,
+              private toastCtrl: ToastController,
               private cdr: ChangeDetectorRef) {
 
     super(navCtrl, userInterfaceService, fb);
@@ -489,8 +495,10 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
     const allegati = [...this.allegati(spesa)];
     // allegati delle altre spese della nota (il limite e' sull'intera richiesta)
     const byteAltreSpese = this.byteAllegati - this.byteDi(allegati);
+    const nuovi: AllegatoInCompilazione[] = [];
     for (const file of files) {
-      const tipo = (file.type || '').toLowerCase();
+      // fattura elettronica: alcuni sistemi non danno il tipo ai file .xml
+      const tipo = ((file.type || '') || (/\.xml$/i.test(file.name) ? 'application/xml' : '')).toLowerCase();
       if (!NOTA_SPESA_ALLEGATO_TIPI.includes(tipo)) {
         await this.avviso(this.transloco.translate('attendance.pages.notaSpesaRequestUser.erroreTipoFile', { nome: file.name }));
         continue;
@@ -507,9 +515,75 @@ export class NotaSpesaRequestUserPageComponent extends BasePageConfirmCancelComp
         await this.avviso(this.transloco.translate('attendance.pages.notaSpesaRequestUser.erroreDimensioneTotale', { mb: NOTA_SPESA_ALLEGATI_MAX_BYTE_RICHIESTA / (1024 * 1024) }));
         break;
       }
-      allegati.push({ nomeFile: file.name, contentType: tipo, contenuto: await this.base64(file), dimensione: file.size });
+      const nuovo: AllegatoInCompilazione = { nomeFile: file.name, contentType: tipo, contenuto: await this.base64(file), dimensione: file.size };
+      allegati.push(nuovo);
+      nuovi.push(nuovo);
     }
     spesa.get('allegati')?.setValue(allegati);
+
+    // spesa ancora senza importo: si legge il primo documento leggibile appena allegato (riempie solo i campi vuoti)
+    const daLeggere = nuovi.find(a => this.leggibile(a));
+    if (daLeggere && !spesa.get('importo')?.value && !this.isRimborsoKm(spesa))
+      this.leggiDocumento(spesa, daLeggere, false);
+  }
+
+  /** la lettura automatica sa leggere questo allegato (con la rete e con il contenuto sul dispositivo) */
+  public leggibile(allegato: AllegatoInCompilazione): boolean {
+    return !this.senzaRete && !!allegato.contenuto && NOTA_SPESA_LETTURA_TIPI.includes((allegato.contentType || '').toLowerCase());
+  }
+
+  /** legge il documento e riempie i campi della spesa: solo quelli vuoti, oppure tutti (sovrascrivi, pulsante "Leggi") */
+  public leggiDocumento(spesa: FormGroup, allegato: AllegatoInCompilazione, sovrascrivi: boolean): void {
+    if (this.letturaInCorso.has(spesa) || !allegato.contenuto)
+      return;
+    const request = new GenericRequest<Dip_GG_NotaSpesa_LeggiDocumento_InModel>(Dip_GG_NotaSpesa_LeggiDocumento_InModel);
+    request.data.nomeFile = allegato.nomeFile;
+    request.data.contentType = allegato.contentType;
+    request.data.contenuto = allegato.contenuto;
+    this.letturaInCorso.add(spesa);
+    this.dipGGNotaSpesaService.LeggiDocumento(request).subscribe({
+      next: res => {
+        this.letturaInCorso.delete(spesa);
+        if (!res.success || !res.data) {
+          const msg = res.messages?.map(m => m.text).filter(t => !!t).join(' ') || this.transloco.translate('attendance.pages.notaSpesaRequestUser.letturaErrore');
+          this.messaggio(msg, 'warning');
+          return;
+        }
+        const n = this.applicaLettura(spesa, res.data, sovrascrivi);
+        this.messaggio(this.transloco.translate(n > 0 ? 'attendance.pages.notaSpesaRequestUser.letturaFatta' : 'attendance.pages.notaSpesaRequestUser.letturaNulla'), n > 0 ? 'success' : 'medium');
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.letturaInCorso.delete(spesa);
+        this.messaggio(this.transloco.translate('attendance.pages.notaSpesaRequestUser.letturaErrore'), 'warning');
+      }
+    });
+  }
+
+  /** campi letti nella spesa; restituisce quanti ne ha cambiati */
+  private applicaLettura(spesa: FormGroup, letto: Dip_GG_NotaSpesa_LeggiDocumento_OutModel, sovrascrivi: boolean): number {
+    let cambiati = 0;
+    const imposta = (campo: string, valore: any, vuoto: (v: any) => boolean) => {
+      const ctrl = spesa.get(campo);
+      if (!ctrl || valore == null || valore === '') return;
+      if (!sovrascrivi && !vuoto(ctrl.value)) return;
+      if (ctrl.value === valore) return;
+      ctrl.setValue(valore);
+      ctrl.markAsDirty();
+      cambiati++;
+    };
+    // la data di oggi messa in automatico conta come vuota
+    imposta('data', letto.data ? letto.data.substring(0, 10) : null, v => !v || v === this.oggi());
+    imposta('idPar_TipoSpesa', letto.idPar_TipoSpesa, v => !v);
+    if (!this.isRimborsoKm(spesa))
+      imposta('importo', letto.importo, v => v == null || v === '' || Number(v) === 0);
+    imposta('descrizione', letto.descrizione, v => !v);
+    return cambiati;
+  }
+
+  private async messaggio(testo: string, colore: string): Promise<void> {
+    const toast = await this.toastCtrl.create({ message: testo, duration: 4000, color: colore, position: 'bottom' });
+    await toast.present();
   }
 
   public togliAllegato(spesa: FormGroup, index: number): void {

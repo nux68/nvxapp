@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { NVX_SENZA_DIALOG_ERRORI } from '../../../http/http-interceptor';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { GenericRequest } from '../../ModelsBase/generic-request';
 import { GenericResult } from '../../ModelsBase/generic-result';
-import { Dip_GG_NotaSpesa_Allegato_Get_InModel, Dip_GG_NotaSpesa_Allegato_Get_OutModel, Dip_GG_NotaSpesa_AllegatoModel, Dip_GG_NotaSpesa_Get4Richiesta_InModel, Dip_GG_NotaSpesa_Get4Richiesta_OutModel, Dip_GG_NotaSpesa_Search_InModel, Dip_GG_NotaSpesa_Search_OutModel, Dip_GG_NotaSpesaInModel, Dip_GG_NotaSpesaOutModel } from './Models/dip-gg-nota-spesa-model';
+import { Dip_GG_NotaSpesa_LeggiDocumento_InModel, Dip_GG_NotaSpesa_LeggiDocumento_OutModel, Dip_GG_NotaSpesa_Allegato_Get_InModel, Dip_GG_NotaSpesa_Allegato_Get_OutModel, Dip_GG_NotaSpesa_AllegatoModel, Dip_GG_NotaSpesa_Get4Richiesta_InModel, Dip_GG_NotaSpesa_Get4Richiesta_OutModel, Dip_GG_NotaSpesa_Search_InModel, Dip_GG_NotaSpesa_Search_OutModel, Dip_GG_NotaSpesaInModel, Dip_GG_NotaSpesaOutModel } from './Models/dip-gg-nota-spesa-model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +26,12 @@ export class DipGGNotaSpesaService {
   /** ricerca delle spese (CompanyPowerAdmin) */
   Search(model: GenericRequest<Dip_GG_NotaSpesa_Search_InModel>): Observable<GenericResult<Dip_GG_NotaSpesa_Search_OutModel>> {
     return this.http.post<GenericResult<Dip_GG_NotaSpesa_Search_OutModel>>(environment.remoteData.apiUri + 'Dip_GG_NotaSpesa/Search', model);
+  }
+
+  /** lettura automatica di scontrino o fattura: propone i campi della spesa, non salva (errori senza dialog: li mostra la pagina) */
+  LeggiDocumento(model: GenericRequest<Dip_GG_NotaSpesa_LeggiDocumento_InModel>): Observable<GenericResult<Dip_GG_NotaSpesa_LeggiDocumento_OutModel>> {
+    return this.http.post<GenericResult<Dip_GG_NotaSpesa_LeggiDocumento_OutModel>>(environment.remoteData.apiUri + 'Dip_GG_NotaSpesa/LeggiDocumento', model,
+      { context: new HttpContext().set(NVX_SENZA_DIALOG_ERRORI, true) });
   }
 
   AllegatoGet(model: GenericRequest<Dip_GG_NotaSpesa_Allegato_Get_InModel>): Observable<GenericResult<Dip_GG_NotaSpesa_Allegato_Get_OutModel>> {
