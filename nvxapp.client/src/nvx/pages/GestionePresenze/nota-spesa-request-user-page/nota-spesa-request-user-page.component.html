@@ -102,8 +102,13 @@
               <div class="ns-allegati">
                 @for (allegato of allegati(spesa); track allegato; let j = $index) {
                   <ion-chip>
-                    <ion-icon [name]="allegato.contentType === 'application/pdf' ? 'document-text-outline' : 'image-outline'"></ion-icon>
+                    <ion-icon [name]="allegato.contentType?.startsWith('image/') ? 'image-outline' : 'document-text-outline'"></ion-icon>
                     <ion-label [class.ns-apribile]="allegato.id" (click)="apriAllegato(allegato)">{{ allegato.nomeFile }} · {{ dimensione(allegato.dimensione) }}</ion-label>
+                    <!-- lettura automatica del documento: riempie (sovrascrive) data, tipo, importo e descrizione -->
+                    @if (leggibile(allegato)) {
+                      <ion-icon name="sparkles-outline" class="ns-leggi" role="button" [attr.aria-label]="'attendance.pages.notaSpesaRequestUser.leggi' | transloco"
+                        [title]="'attendance.pages.notaSpesaRequestUser.leggi' | transloco" (click)="leggiDocumento(spesa, allegato, true)"></ion-icon>
+                    }
                     <ion-icon name="close-circle" (click)="togliAllegato(spesa, j)"></ion-icon>
                   </ion-chip>
                 }
@@ -111,7 +116,10 @@
                   <ion-icon slot="start" name="attach-outline"></ion-icon>
                   {{ 'attendance.pages.notaSpesaRequestUser.allega' | transloco }}
                 </ion-button>
-                <input #fileInput type="file" hidden multiple [accept]="accept" (change)="allega(spesa, $event)" />
+                <input #fileInput type="file" hidden multiple [accept]="accept + ',.xml'" (change)="allega(spesa, $event)" />
+                @if (letturaInCorso.has(spesa)) {
+                  <span class="ns-lettura"><ion-spinner name="dots"></ion-spinner> {{ 'attendance.pages.notaSpesaRequestUser.letturaInCorso' | transloco }}</span>
+                }
               </div>
             </div>
           }

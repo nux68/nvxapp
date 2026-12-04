@@ -32,7 +32,8 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
         public const int AllegatoMaxByte = 5 * 1024 * 1024;
         public const int AllegatiMaxPerSpesa = 10;
         public const int AllegatiMaxByteRichiesta = 15 * 1024 * 1024;
-        public static readonly string[] AllegatoTipiAmmessi = { "application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif" };
+        // anche gli XML delle fatture elettroniche (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md, D13)
+        public static readonly string[] AllegatoTipiAmmessi = { "application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/xml", "text/xml" };
 
         private readonly IDip_GG_NotaSpesaRepository _dip_GG_NotaSpesaRepository;
         private readonly IDip_GG_NotaSpesa_AllegatoRepository _dip_GG_NotaSpesa_AllegatoRepository;
