@@ -2334,5 +2334,36 @@
       "acceptPrivacy": "Ho letto l'informativa privacy",
       "acceptDpa": "Accetto l'accordo sul trattamento dei dati (DPA) a nome dell'azienda"
     }
+  },
+  "seo": {
+    "pages": {
+      "home": {
+        "title": "Gestionale HR in cloud per presenze, ferie e note spese",
+        "description": "{{siteName}} è il gestionale in cloud per PMI e consulenti del lavoro: presenze e timbrature, ferie e permessi, note spese, documenti e risorse umane, da computer e smartphone."
+      },
+      "features": {
+        "title": "Funzionalità",
+        "description": "Tutte le funzionalità di {{siteName}}: rilevazione presenze, richieste di ferie e permessi, note spese con lettura degli scontrini, documentale, risorse umane e compliance."
+      },
+      "pricing": {
+        "title": "Prezzi e piani",
+        "description": "Piani e prezzi di {{siteName}} per aziende e consulenti del lavoro, con piano gratuito per iniziare."
+      },
+      "about": {
+        "title": "Chi siamo",
+        "description": "Chi siamo e perché abbiamo creato {{siteName}}, la piattaforma in cloud per far lavorare meglio la tua azienda."
+      },
+      "contact": {
+        "title": "Contatti",
+        "description": "Contatta il team di {{siteName}} per informazioni, una demo o assistenza."
+      },
+      "legal": {
+        "title": "Informative e documenti legali",
+        "description": "Informativa privacy, cookie, condizioni del servizio, DPA e altri documenti legali di {{siteName}}."
+      },
+      "legalDoc": {
+        "description": "Documento legale e informativa di {{siteName}}."
+      }
+    }
   }
 }
