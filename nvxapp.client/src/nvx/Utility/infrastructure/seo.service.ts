@@ -88,7 +88,7 @@ export class SeoService {
     const titolo = chiave === 'home' ? `${SITE_NAME} | ${nomePagina}` : `${nomePagina} | ${SITE_NAME}`;
     // nel prerender (fase F3) l'origine non si conosce: segnaposto, sostituito dal server con l'indirizzo pubblico
     const origine = IS_BROWSER ? (this.document.location?.origin ?? '') : SEO_ORIGINE_PRERENDER;
-    const canonical = chiave === 'home' ? origine + '/' : origine + percorso;
+    const canonical = origine + percorso; // la home ha come indirizzo ufficiale /home ("/" reindirizza in base al browser)
     const immagine = origine + '/assets/icon/icon-512.png';
 
     this.title.setTitle(titolo);
