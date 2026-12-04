@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Output, EventEmitter, Input, inject } from '@angular/core';
+import { IS_BROWSER } from '../../../../Utility/infrastructure/platform';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription, merge } from 'rxjs';
 import { AssistantAvatarComponent, AssistantAvatarState } from './assistant-avatar.component';
@@ -130,6 +131,7 @@ export class AssistantWidgetComponent implements OnInit, OnDestroy {
   // ---- posizione -------------------------------------------------------------------------------
 
   private viewport(): { w: number; h: number } {
+    if (!IS_BROWSER) return { w: 1280, h: 800 }; // prerender (fase F3 SEO): dimensioni di riferimento
     return { w: window.innerWidth, h: window.innerHeight };
   }
 

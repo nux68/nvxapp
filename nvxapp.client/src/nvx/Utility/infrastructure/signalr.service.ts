@@ -1,4 +1,5 @@
 import { Injectable, NgZone } from '@angular/core';
+import { IS_BROWSER } from './platform';
 import * as signalR from '@microsoft/signalr';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -39,6 +40,7 @@ export class SignalrService {
   constructor(private authService: AuthService,
               private ngZone: NgZone) {
     this.authService.Token$.subscribe(token => this.onTokenChanged(token));
+    if (!IS_BROWSER) return; // prerender (fase F3 SEO): niente eventi del browser
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.ricollegaSubito(); });
     window.addEventListener('online', () => this.ricollegaSubito());
   }
