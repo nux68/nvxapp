@@ -2195,10 +2195,12 @@
     },
     "widgets": {
       "quickExpense": {
-        "open": "New expense: photograph the receipt",
+        "pending": "Awaiting approval",
+        "monthTotal": "Expenses this month ({{n}})",
+        "open": "New quick expense",
         "title": "Quick expense",
         "shortTitle": "Expense",
-        "description": "Take a photo of the receipt or invoice: the data is read automatically, you check it and send the reimbursement request.",
+        "description": "Total of your expenses this month; a click opens quick entry with the photo of the receipt.",
         "document": "Photo or file of the receipt",
         "changeDocument": "Change document",
         "remove": "Remove the document",

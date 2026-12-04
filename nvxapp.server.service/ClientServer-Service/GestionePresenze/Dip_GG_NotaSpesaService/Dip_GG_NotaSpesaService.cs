@@ -79,6 +79,33 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
             }, isSubProcess);
         }
 
+        // widget "Spesa veloce" (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md §7): spese dell'utente nel mese corrente
+        // (escluse quelle annullate e rifiutate): totale, approvato e in attesa
+        public virtual async Task<GenericResult<Dip_GG_NotaSpesa_Mese4Widget_OutModel>> Mese4Widget(GenericRequest<Dip_GG_NotaSpesa_Mese4Widget_InModel> model, Boolean isSubProcess)
+        {
+            return await ExecuteAction(model, async () =>
+            {
+                await Task.CompletedTask;
+                var oggi = DateTime.Today;
+                var dal = new DateTime(oggi.Year, oggi.Month, 1);
+                var al = dal.AddMonths(1);
+                var retVal = new Dip_GG_NotaSpesa_Mese4Widget_OutModel { Anno = oggi.Year, Mese = oggi.Month };
+
+                var anagrafica = _dip_AnagraficaRepository.FindAll(a => a.IdAspNetUsers == this.CurrentUserId).FirstOrDefault();
+                if (anagrafica == null)
+                    return retVal;
+                var rapporti = _dip_RapportoLavoroRepository.FindAll(r => r.IdDip_Anagrafica == anagrafica.Id).Select(r => r.Id).ToList();
+                var spese = _dip_GG_NotaSpesaRepository.FindAll(x => rapporti.Contains(x.IdDip_RapportoLavoro) && x.Data >= dal && x.Data < al
+                                                                     && x.RichiestaStato != StatoRichiesta.Cancellata && x.RichiestaStato != StatoRichiesta.Rifiutata)
+                                                       .Select(x => new { x.Importo, x.RichiestaStato }).ToList();
+                retVal.Numero = spese.Count;
+                retVal.Totale = spese.Sum(x => x.Importo);
+                retVal.Approvato = spese.Where(x => x.RichiestaStato == StatoRichiesta.Approvata || x.RichiestaStato == StatoRichiesta.Diretta).Sum(x => x.Importo);
+                retVal.InAttesa = retVal.Totale - retVal.Approvato;
+                return retVal;
+            }, isSubProcess);
+        }
+
         public virtual async Task<GenericResult<Dip_GG_NotaSpesa_Get4Richiesta_OutModel>> Get4Richiesta(GenericRequest<Dip_GG_NotaSpesa_Get4Richiesta_InModel> model, Boolean isSubProcess)
         {
             return await ExecuteAction(model, async () =>
@@ -312,6 +339,7 @@ namespace nvxapp.server.service.ClientServer_Service.GestionePresenze.Dip_GG_Not
 
     public interface IDip_GG_NotaSpesaService : IServiceBase
     {
+        Task<GenericResult<Dip_GG_NotaSpesa_Mese4Widget_OutModel>> Mese4Widget(GenericRequest<Dip_GG_NotaSpesa_Mese4Widget_InModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_NotaSpesaOutModel>> GetAll( GenericRequest<Dip_GG_NotaSpesaInModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_NotaSpesa_Get4Richiesta_OutModel>> Get4Richiesta(GenericRequest<Dip_GG_NotaSpesa_Get4Richiesta_InModel> model, Boolean isSubProcess);
         public Task<GenericResult<Dip_GG_NotaSpesa_Search_OutModel>> Search(GenericRequest<Dip_GG_NotaSpesa_Search_InModel> model, Boolean isSubProcess);
