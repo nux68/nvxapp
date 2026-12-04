@@ -162,7 +162,33 @@ app.UseAuthorization();
 app.UseNvxMonitoring();
 
 // Middleware per i file statici
-app.UseDefaultFiles(); // Serve automaticamente il file "index.html"
+// Con il prerender (fase F3 SEO) la pagina vuota del client si chiama index.csr.html; senza prerender resta index.html.
+var webRoot = app.Environment.WebRootPath;
+var clientShell = !string.IsNullOrEmpty(webRoot) && File.Exists(Path.Combine(webRoot, "index.csr.html")) ? "index.csr.html" : "index.html";
+var defaultFiles = new DefaultFilesOptions();
+defaultFiles.DefaultFileNames.Clear();
+defaultFiles.DefaultFileNames.Add(clientShell);
+app.UseDefaultFiles(defaultFiles); // Serve automaticamente il file "index.html" (o index.csr.html)
+
+// Pagine pubbliche generate alla build (prerender, ANALISI_INFRASTRUCTURE_SEO.md fase F3): /features -> features/index.html,
+// cosi' motori di ricerca e anteprime dei social ricevono l'HTML completo. Solo GET/HEAD senza estensione, fuori da API, hub e MCP;
+// se il file non c'e' la richiesta prosegue (fallback del client)
+app.Use(async (context, next) =>
+{
+    var p = context.Request.Path.Value ?? string.Empty;
+    if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
+        p.Length > 1 && !Path.HasExtension(p) && !p.Contains("..") &&
+        !p.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) &&
+        !p.StartsWith("/chathub", StringComparison.OrdinalIgnoreCase) &&
+        !p.StartsWith("/mcp", StringComparison.OrdinalIgnoreCase) &&
+        !string.IsNullOrEmpty(webRoot) &&
+        File.Exists(Path.Combine(webRoot, p.Trim('/').Replace('/', Path.DirectorySeparatorChar), "index.html")))
+    {
+        context.Request.Path = p.TrimEnd('/') + "/index.html";
+        context.SetEndpoint(null); // il routing ha gia' scelto il fallback del client: cosi' risponde UseStaticFiles con il file generato
+    }
+    await next();
+});
 
 // Aggiunge il MIME type per il manifest PWA
 var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
@@ -188,6 +214,7 @@ var staticFileOptions = new StaticFileOptions
 
         // index.html e manifest: no-store, il browser li richiede sempre (index.html punta ai bundle della build corrente)
         if (fileName.Equals("index.html", StringComparison.OrdinalIgnoreCase) ||
+            fileName.Equals("index.csr.html", StringComparison.OrdinalIgnoreCase) ||
             fileName.Equals("manifest.webmanifest", StringComparison.OrdinalIgnoreCase))
         {
             headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
@@ -240,6 +267,6 @@ if (useHangFire)
 // Fallback del client Angular: le sue rotte (es. /confirm-email e /reset-password dei link nelle email,
 // o una pagina ricaricata con F5) non sono file e senza fallback il server risponde 404. Si risponde con
 // index.html e la rotta la gestisce Angular. Esclusi le API, l'hub SignalR, l'endpoint MCP e i file (es. un .js mancante resta 404).
-app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/|chathub|mcp$).*$)}", "index.html", staticFileOptions);
+app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/|chathub|mcp$).*$)}", clientShell, staticFileOptions);
 
 app.Run();

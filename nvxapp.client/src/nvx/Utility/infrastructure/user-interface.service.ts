@@ -1,4 +1,5 @@
 import { Injectable, Signal, signal } from '@angular/core';
+import { matchMediaSafe } from './platform';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
@@ -7,7 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
 export class UserInterfaceService {
 
   // stesso limite delle classi ion-hide-sm-* di Ionic (576px); segue il ridimensionamento della finestra
-  private readonly mobileQuery = window.matchMedia('(max-width: 575.98px)');
+  private readonly mobileQuery = matchMediaSafe('(max-width: 575.98px)');
   private readonly _isMobile = signal(this.mobileQuery.matches);
   public readonly isMobileSignal: Signal<boolean> = this._isMobile.asReadonly();
 
