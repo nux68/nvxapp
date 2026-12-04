@@ -36,7 +36,7 @@ la gente cerca), **fuori dal sito** (directory, recensioni, collegamenti, misura
 
 | # | Decisione | Proposta | Motivo |
 |---|---|---|---|
-| D1 | **Dominio** | un dominio `.it` breve e pronunciabile, coerente col nome (es. `hrplusplus.it`, `hrpp.it`) + reindirizzamento dalle varianti; email `info@` sul dominio | il dominio è il primo segnale di fiducia e serve per Search Console e certificato |
+| D1 | **Dominio** | un dominio `.com` breve e pronunciabile, coerente col nome (es. `hrplusplus.com`) — scelto il 04/12/2026 al posto del `.it`; consigliato comprare anche il `.it` con lo stesso nome e reindirizzarlo (301) al `.com`, come `www`; email `info@` sul dominio | il dominio è il primo segnale di fiducia e serve per Search Console e certificato |
 | D2 | **Nome nei testi** | usare sempre "HR++" **con un complemento descrittivo** nei titoli: "HR++ – presenze, note spese e HR per piccole aziende" | "HR++" da solo non è ricercabile |
 | D3 | **Lingua negli indirizzi** | italiano su `/` (lingua principale), inglese su `/en/...`; `hreflang` tra le due versioni | un indirizzo per lingua è l'unico modo perché le due versioni si trovino |
 | D4 | **Come rendere leggibili le pagine pubbliche** | **rendering ibrido** di `@angular/ssr` (§4.1.1): `RenderMode.Prerender` per le pagine pubbliche, `RenderMode.Client` per tutto il resto; niente SSR a ogni richiesta | massima resa con il minimo rischio: HTML completo per i motori e i social, area riservata invariata e non indicizzata, nessun server Node in produzione |
@@ -100,6 +100,23 @@ proteggere) senza vantaggi, perché le pagine pubbliche non cambiano a ogni rich
 | V4 | **Lingua**: un indirizzo per lingua (`/` e `/en/...`, D3) | altrimenti si prerenderizza una lingua sola |
 | V5 | Testi dei **segnaposto** (nome del promotore, limiti del piano Free) letti dal server al volo | nel prerender vanno letti alla build o lasciati al browser senza rompere la pagina |
 | V6 | Build nel **Dockerfile** (stadio `web`): tempo e dimensione con il prerender | la build gia' oggi è la parte più lunga della pubblicazione |
+
+**Esito della prova su `/features` (04/12/2026)** — riuscita, si può estendere:
+
+| # | Esito |
+|---|---|
+| V1 | ok: l'HTML generato contiene menu, testi e piè di pagina; nel browser l'app riparte e sostituisce la pagina (senza idratazione: più semplice e sicuro con Ionic), un solo albero, navigazione e titoli corretti. Unico segno: in console l'avviso innocuo di `ion-menu` ("Must have a content element"), dovuto all'elemento generato che Ionic attiva un attimo prima della sostituzione |
+| V2 | ok: le rotte dei servizi dei rami sono note alla build (`app-routing.module.ts`); modalità per rotta in `src/app/app.routes.server.ts` |
+| V3 | sistemato: `IS_BROWSER` e `matchMediaSafe` (`platform.ts`) nei servizi avviati da AppComponent (lingua, tema, menu, SignalR, righe a scorrimento, aggiornamenti, monitoraggio, voce, interfaccia) e nel widget dell'assistente; nel browser nulla cambia |
+| V4 | da fare con F2: oggi si genera solo l'italiano (lingua di riferimento) |
+| V5 | ok per `/features`: i testi vengono dalle traduzioni, lette dal disco alla build (`src/app/i18n.server-loader.ts`); i segnaposto letti dal server restano al browser |
+| V6 | ok: build di produzione con prerender ~55 s contro ~75 s senza (nessun costo apprezzabile); l'uscita resta statica (`outputMode: static`), nessun server Node |
+
+Lato server: `/features` → `features/index.html` (file generato), tutto il resto → `index.csr.html` (pagina vuota del client,
+che sostituisce `index.html`); service worker con `index: /index.csr.html`. Canonical, Open Graph e JSON-LD nelle pagine generate:
+alla build il dominio non si conosce, quindi c'è un segnaposto (`SEO_ORIGINE_PRERENDER`) che il server sostituisce quando consegna
+la pagina con `App:PublicUrl` (o l'indirizzo della richiesta): il dominio si imposta solo nel `.env` del server, senza ricompilare.
+Dopo il merge serve `npm install` nella checkout (nuovi pacchetti `@angular/ssr` e `@angular/platform-server`).
 
 ### 4.2 Contenuti (rispondere a ciò che si cerca) — priorità alta
 
@@ -166,7 +183,7 @@ ottimizzati, schermate, video; il sito collega i negozi e viceversa.
 ## 7. Checklist
 
 - [x] 1. Decisioni D1–D6 confermate (dominio, nome nei testi, lingua negli indirizzi, prerender, statistiche, pubblici) — 04/12/2026
-- [ ] 2. Dominio acquistato, `App:PublicUrl`, certificato HTTPS, reindirizzamenti delle varianti
+- [ ] 2. Dominio acquistato, `App:PublicUrl`, certificato HTTPS, reindirizzamenti delle varianti — pronto lato server: `APP_REDIRECT_DOMAINS` (Caddy, 301 di `www` e `.it` su `APP_DOMAIN`, provato con `caddy adapt`); restano acquisto del `.com` (e del `.it`), record DNS A di `@` e `www`, `APP_DOMAIN`/`APP_PUBLIC_URL` nel `.env` del server
 - [ ] 3. Google Search Console e Bing Webmaster Tools verificati
 - [x] 4. `SeoService`: titolo, descrizione, canonical, Open Graph e Twitter card per ogni pagina pubblica (it/en) — F1: `seo.service.ts`, testi in `seo.*`; pagine in `SEO_PAGINE_PUBBLICHE` e `/legal/<id>`
 - [ ] 5. `robots.txt` e `sitemap.xml` (generata dal server, con `hreflang`) — F1 fatto senza `hreflang` (`Utility/SeoEndpoint.cs`, `Seo:Indexable` = false negli ambienti di prova); `hreflang` con il punto 9
@@ -174,7 +191,7 @@ ottimizzati, schermate, video; il sito collega i negozi e viceversa.
 - [ ] 7. Dati strutturati JSON-LD (Organization, SoftwareApplication, FAQPage, BreadcrumbList) — F1: Organization e SoftwareApplication; FAQPage con il punto 12
 - [ ] 8. Immagine di anteprima per i social — F1: provvisoria `assets/icon/icon-512.png`; manca l'immagine 1200×630
 - [ ] 9. Lingua negli indirizzi (`/en/...`), `lang` dal server, `hreflang`
-- [ ] 10. Rendering ibrido (`@angular/ssr`): prova su `/features` con le verifiche V1–V6
+- [x] 10. Rendering ibrido (`@angular/ssr`): prova su `/features` con le verifiche V1–V6 — 04/12/2026, esito in §4.1.1 (V4 con F2)
 - [ ] 10b. Prerender di tutte le pagine pubbliche (it/en), `RenderMode.Client` per login e area riservata; oppure ripiego lato server
 - [ ] 11. Pagine per argomento (§4.2) e pagina per i consulenti del lavoro, it/en
 - [ ] 12. FAQ pubblica con dati strutturati; guide dai manuali
