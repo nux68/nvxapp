@@ -113,8 +113,9 @@ proteggere) senza vantaggi, perché le pagine pubbliche non cambiano a ogni rich
 | V6 | ok: build di produzione con prerender ~55 s contro ~75 s senza (nessun costo apprezzabile); l'uscita resta statica (`outputMode: static`), nessun server Node |
 
 Lato server: `/features` → `features/index.html` (file generato), tutto il resto → `index.csr.html` (pagina vuota del client,
-che sostituisce `index.html`); service worker con `index: /index.csr.html`. Canonical e Open Graph nelle pagine generate:
-`SEO_PUBLIC_URL` in `seo.service.ts`, vuoto finché manca il dominio (indirizzi relativi; nel browser tornano assoluti).
+che sostituisce `index.html`); service worker con `index: /index.csr.html`. Canonical, Open Graph e JSON-LD nelle pagine generate:
+alla build il dominio non si conosce, quindi c'è un segnaposto (`SEO_ORIGINE_PRERENDER`) che il server sostituisce quando consegna
+la pagina con `App:PublicUrl` (o l'indirizzo della richiesta): il dominio si imposta solo nel `.env` del server, senza ricompilare.
 Dopo il merge serve `npm install` nella checkout (nuovi pacchetti `@angular/ssr` e `@angular/platform-server`).
 
 ### 4.2 Contenuti (rispondere a ciò che si cerca) — priorità alta

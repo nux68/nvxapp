@@ -172,7 +172,10 @@ app.UseDefaultFiles(defaultFiles); // Serve automaticamente il file "index.html"
 
 // Pagine pubbliche generate alla build (prerender, ANALISI_INFRASTRUCTURE_SEO.md fase F3): /features -> features/index.html,
 // cosi' motori di ricerca e anteprime dei social ricevono l'HTML completo. Solo GET/HEAD senza estensione, fuori da API, hub e MCP;
-// se il file non c'e' la richiesta prosegue (fallback del client)
+// se il file non c'e' la richiesta prosegue (fallback del client).
+// Alla build il dominio non si conosce: canonical e Open Graph hanno un segnaposto (SEO_ORIGINE_PRERENDER in seo.service.ts),
+// sostituito qui con App:PublicUrl o, se vuoto, con l'indirizzo della richiesta (dietro Caddy: UseForwardedHeaders)
+const string SeoPrerenderOrigin = "https://nvx-origine-pubblica.invalid";
 app.Use(async (context, next) =>
 {
     var p = context.Request.Path.Value ?? string.Empty;
@@ -184,8 +187,19 @@ app.Use(async (context, next) =>
         !string.IsNullOrEmpty(webRoot) &&
         File.Exists(Path.Combine(webRoot, p.Trim('/').Replace('/', Path.DirectorySeparatorChar), "index.html")))
     {
-        context.Request.Path = p.TrimEnd('/') + "/index.html";
-        context.SetEndpoint(null); // il routing ha gia' scelto il fallback del client: cosi' risponde UseStaticFiles con il file generato
+        var file = Path.Combine(webRoot, p.Trim('/').Replace('/', Path.DirectorySeparatorChar), "index.html");
+        var pub = app.Configuration["App:PublicUrl"];
+        var origine = (string.IsNullOrWhiteSpace(pub) ? $"{context.Request.Scheme}://{context.Request.Host}" : pub).TrimEnd('/');
+        var html = (await File.ReadAllTextAsync(file, context.RequestAborted)).Replace(SeoPrerenderOrigin, origine);
+        var headers = context.Response.Headers;
+        headers["Cache-Control"] = "no-cache, no-store, must-revalidate"; // come index.html: punta ai bundle della build corrente
+        headers["Pragma"] = "no-cache";
+        headers["Expires"] = "0";
+        context.Response.ContentType = "text/html; charset=utf-8";
+        if (HttpMethods.IsHead(context.Request.Method))
+            return;
+        await context.Response.WriteAsync(html, context.RequestAborted);
+        return;
     }
     await next();
 });

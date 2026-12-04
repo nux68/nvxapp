@@ -21,8 +21,12 @@ export const SEO_PAGINE_PUBBLICHE: Record<string, string> = {
 
 const ID_JSON_LD = 'nvx-seo-jsonld';
 
-/** indirizzo pubblico del sito (es. https://miosito.com) per canonical e Open Graph delle pagine generate alla build; vuoto finche' manca il dominio */
-export const SEO_PUBLIC_URL = '';
+/**
+ * segnaposto dell'indirizzo del sito nelle pagine generate alla build (prerender, fase F3): alla build il dominio non si conosce.
+ * Il server lo sostituisce, quando consegna la pagina, con App:PublicUrl (o l'indirizzo della richiesta): vedi Program.cs.
+ * Deve restare uguale a SeoPrerenderOrigin in Program.cs.
+ */
+export const SEO_ORIGINE_PRERENDER = 'https://nvx-origine-pubblica.invalid';
 
 /*
  Indicizzazione nei motori di ricerca (nvxapp.server/docs/ANALISI_INFRASTRUCTURE_SEO.md, fase F1).
@@ -82,8 +86,8 @@ export class SeoService {
     const nomePagina = docLegale ? t(`legal.pages.${docLegale.id}`) : t(`seo.pages.${chiave}.title`);
     const descrizione = docLegale ? t('seo.pages.legalDoc.description') : t(`seo.pages.${chiave}.description`);
     const titolo = chiave === 'home' ? `${SITE_NAME} | ${nomePagina}` : `${nomePagina} | ${SITE_NAME}`;
-    // nel prerender (fase F3) l'origine non e' quella del sito: SEO_PUBLIC_URL, o indirizzi relativi finche' manca il dominio (F0)
-    const origine = IS_BROWSER ? (this.document.location?.origin ?? '') : SEO_PUBLIC_URL;
+    // nel prerender (fase F3) l'origine non si conosce: segnaposto, sostituito dal server con l'indirizzo pubblico
+    const origine = IS_BROWSER ? (this.document.location?.origin ?? '') : SEO_ORIGINE_PRERENDER;
     const canonical = chiave === 'home' ? origine + '/' : origine + percorso;
     const immagine = origine + '/assets/icon/icon-512.png';
 
