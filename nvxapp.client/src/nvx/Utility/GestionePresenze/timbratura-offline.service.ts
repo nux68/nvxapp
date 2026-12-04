@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IS_BROWSER } from '../infrastructure/platform';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { GenericRequest } from '../../ClientServer-Service/ModelsBase/generic-request';
 import { GenericResult } from '../../ClientServer-Service/ModelsBase/generic-result';
@@ -54,7 +55,8 @@ export class TimbraturaOfflineService {
               private authService: AuthService,
               private dati: PresenzeOfflineDatiService) {
     // rete tornata: con il login si invia da qui; senza login ci pensa l'inviatore del registro offline comune (OfflineService.SendAll)
-    window.addEventListener('online', () => { void this.inviaCoda(); });
+    if (IS_BROWSER) // nel prerender (fase F3 SEO) non c'e' window
+      window.addEventListener('online', () => { void this.inviaCoda(); });
   }
 
   private leggi(): TimbraturaInCoda[] {
