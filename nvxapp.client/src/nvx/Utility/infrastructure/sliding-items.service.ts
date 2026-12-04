@@ -1,4 +1,5 @@
 import { Injectable, NgZone } from '@angular/core';
+import { IS_BROWSER } from './platform';
 
 /** classe che Ionic mette sull'ion-item-sliding finche' e' aperto (o si sta trascinando) */
 const APERTI = 'ion-item-sliding.item-sliding-active-slide';
@@ -20,6 +21,7 @@ export class SlidingItemsService {
   private toccata: { riga: HTMLIonItemSlidingElement, x: number, y: number } | null = null;
 
   constructor(ngZone: NgZone) {
+    if (!IS_BROWSER) return; // prerender (fase F3 SEO)
     ngZone.runOutsideAngular(() => {
       // in cattura: anche se il componente toccato ferma l'evento
       document.addEventListener('pointerdown', e => this.premuto(e), { capture: true, passive: true });
