@@ -127,6 +127,41 @@ namespace nvxapp.server.service.ClientServer_Service.Infrastructure.Monitoring.M
         public List<MonitoringCount> Weekdays { get; set; } = new();
         public List<MonitoringCompanyRow> Companies { get; set; } = new();
         public List<MonitoringUnusedLicense> UnusedLicenses { get; set; } = new();
+
+        /// <summary>utilizzo AI nel periodo: totali per modello e per azienda (ANALISI_INFRASTRUCTURE_MONITORAGGIO.md, token e AI)</summary>
+        public MonitoringAiUsage AiUsage { get; set; } = new();
+    }
+
+    public class MonitoringAiModelRow
+    {
+        public string Provider { get; set; } = string.Empty;
+        public string Model { get; set; } = string.Empty;
+        /// <summary>0 = chat, 1 = riconoscimento immagini (visione)</summary>
+        public int Kind { get; set; }
+        public long Calls { get; set; }
+        public long Errors { get; set; }
+        public long TokenIn { get; set; }
+        public long TokenOut { get; set; }
+        public long TokenTotal => TokenIn + TokenOut;
+    }
+
+    public class MonitoringAiCompanyRow
+    {
+        /// <summary>null = chiamate di sistema (job senza azienda, centri, studi, SuperUser)</summary>
+        public int? IdCompany { get; set; }
+        public string? Company { get; set; }
+        public long ChatCalls { get; set; }
+        public long VisionCalls { get; set; }
+        public long Errors { get; set; }
+        public long TokenIn { get; set; }
+        public long TokenOut { get; set; }
+        public long TokenTotal => TokenIn + TokenOut;
+    }
+
+    public class MonitoringAiUsage
+    {
+        public List<MonitoringAiModelRow> Models { get; set; } = new();
+        public List<MonitoringAiCompanyRow> Companies { get; set; } = new();
     }
 
     // ---------------------------------------------------------------------------------------------
