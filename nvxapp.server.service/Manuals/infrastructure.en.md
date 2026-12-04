@@ -206,6 +206,8 @@ The **Monitoring** menu (SuperUser and platform administrators) shows how the pl
 @@ /monitoring/usage
 Most used applications, pages and operations, devices (PC, phone, tablet), browser or installed app, hours and days of use. At the bottom, the list of companies with active users and last activity, and the **unused licenses** (applications active but never opened in the period). Click a company to see only its data.
 
+The **AI usage** section shows, for the chosen period, totals by **model** (provider, model, chat or image recognition type, calls, errors, tokens in, out and total) and a table by **company** with chat calls, image calls and tokens, sorted by consumption; calls without a company (system jobs) appear as **System**. Tokens are those reported by the model provider: if it does not report them they stay empty (they are not estimated) and failed calls have no tokens. There is no per-person detail and no estimated cost. The application filter does not apply to these tables.
+
 @@ /monitoring/access
 Successful and failed sign-ins, sign-outs, start and end of "work as", with device and address. Failed sign-ins are also grouped by user and by address (useful to spot repeated attempts). The **Never signed in** list shows company users who never signed in since monitoring was enabled.
 > Together with Sensitive operations, it is the only tab that shows people: it is meant for security and support.
