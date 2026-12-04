@@ -51,11 +51,12 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
   { id: 'rights',         group: 'privacy' },
   { id: 'retention',      group: 'privacy' },
   { id: 'security',       group: 'privacy' },
-  { id: 'ai',             group: 'privacy', review: true },
-  { id: 'subprocessors',  group: 'privacy' },
+  // 1.1 (04/12/2026): lettura dei documenti delle note spese (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md)
+  { id: 'ai',             group: 'privacy', review: true, version: '1.1', updated: '2026-12-04' },
+  { id: 'subprocessors',  group: 'privacy', version: '1.1', updated: '2026-12-04' },
   { id: 'terms',          group: 'company', review: true },
   { id: 'dpa',            group: 'company', review: true },
-  { id: 'employeeNotice', group: 'company', review: true },
+  { id: 'employeeNotice', group: 'company', review: true, version: '1.1', updated: '2026-12-04' },
 ];
 
 export const LEGAL_GROUPS: LegalGroup[] = ['service', 'privacy', 'company'];
