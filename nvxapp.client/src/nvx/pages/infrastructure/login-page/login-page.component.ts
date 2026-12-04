@@ -110,7 +110,7 @@ export class LoginPageComponent extends BasePageConfirmCancelComponent<LoginInMo
     //});
 
     return this.fb.group({
-      userName: ['CompanyPowerAdmin_1_1_1', [Validators.required, Validators.minLength(3)]],
+      userName: ['', [Validators.required, Validators.minLength(3)]],
       password: ['1234', [Validators.required, Validators.minLength(3)]]
 
       // userName: [ 'superuser', [Validators.required, Validators.minLength(3)]],
