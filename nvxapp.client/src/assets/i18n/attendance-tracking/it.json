@@ -2195,10 +2195,12 @@
     },
     "widgets": {
       "quickExpense": {
-        "open": "Nuova spesa: fotografa lo scontrino",
+        "pending": "In attesa di approvazione",
+        "monthTotal": "Spese del mese ({{n}})",
+        "open": "Nuova spesa veloce",
         "title": "Spesa veloce",
         "shortTitle": "Spesa",
-        "description": "Fotografa lo scontrino o la fattura: i dati si leggono da soli, controlli e invii la richiesta di rimborso.",
+        "description": "Totale delle tue spese del mese; un clic apre l'inserimento veloce con la foto dello scontrino.",
         "document": "Foto o file dello scontrino",
         "changeDocument": "Cambia documento",
         "remove": "Togli il documento",

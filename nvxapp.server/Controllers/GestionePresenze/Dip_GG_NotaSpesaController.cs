@@ -26,6 +26,15 @@ namespace nvxapp.server.Controllers
             _dip_GG_NotaSpesaLetturaService = dip_GG_NotaSpesaLetturaService;
         }
 
+        // widget "Spesa veloce": totale delle spese del mese dell'utente
+        [Authorize]
+        [HttpPost]
+        [Route("Mese4Widget")]
+        public async Task<GenericResult<Dip_GG_NotaSpesa_Mese4Widget_OutModel>> Mese4Widget(GenericRequest<Dip_GG_NotaSpesa_Mese4Widget_InModel> inModel)
+        {
+            return await _dip_GG_NotaSpesaService.Mese4Widget(inModel, false);
+        }
+
         // lettura automatica di scontrini e fatture (ANALISI_ATTENDANCETRACKING_NOTE_SPESE_OCR.md): propone i campi, non salva
         [Authorize]
         [HttpPost]

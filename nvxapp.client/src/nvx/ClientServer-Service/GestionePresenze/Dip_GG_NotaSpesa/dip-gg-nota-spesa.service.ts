@@ -5,7 +5,7 @@ import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { GenericRequest } from '../../ModelsBase/generic-request';
 import { GenericResult } from '../../ModelsBase/generic-result';
-import { Dip_GG_NotaSpesa_LeggiDocumento_InModel, Dip_GG_NotaSpesa_LeggiDocumento_OutModel, Dip_GG_NotaSpesa_Allegato_Get_InModel, Dip_GG_NotaSpesa_Allegato_Get_OutModel, Dip_GG_NotaSpesa_AllegatoModel, Dip_GG_NotaSpesa_Get4Richiesta_InModel, Dip_GG_NotaSpesa_Get4Richiesta_OutModel, Dip_GG_NotaSpesa_Search_InModel, Dip_GG_NotaSpesa_Search_OutModel, Dip_GG_NotaSpesaInModel, Dip_GG_NotaSpesaOutModel } from './Models/dip-gg-nota-spesa-model';
+import { Dip_GG_NotaSpesa_Mese4Widget_InModel, Dip_GG_NotaSpesa_Mese4Widget_OutModel, Dip_GG_NotaSpesa_LeggiDocumento_InModel, Dip_GG_NotaSpesa_LeggiDocumento_OutModel, Dip_GG_NotaSpesa_Allegato_Get_InModel, Dip_GG_NotaSpesa_Allegato_Get_OutModel, Dip_GG_NotaSpesa_AllegatoModel, Dip_GG_NotaSpesa_Get4Richiesta_InModel, Dip_GG_NotaSpesa_Get4Richiesta_OutModel, Dip_GG_NotaSpesa_Search_InModel, Dip_GG_NotaSpesa_Search_OutModel, Dip_GG_NotaSpesaInModel, Dip_GG_NotaSpesaOutModel } from './Models/dip-gg-nota-spesa-model';
 
 @Injectable({
   providedIn: 'root'
@@ -26,6 +26,11 @@ export class DipGGNotaSpesaService {
   /** ricerca delle spese (CompanyPowerAdmin) */
   Search(model: GenericRequest<Dip_GG_NotaSpesa_Search_InModel>): Observable<GenericResult<Dip_GG_NotaSpesa_Search_OutModel>> {
     return this.http.post<GenericResult<Dip_GG_NotaSpesa_Search_OutModel>>(environment.remoteData.apiUri + 'Dip_GG_NotaSpesa/Search', model);
+  }
+
+  /** widget "Spesa veloce": totale delle spese del mese dell'utente */
+  Mese4Widget(model: GenericRequest<Dip_GG_NotaSpesa_Mese4Widget_InModel>): Observable<GenericResult<Dip_GG_NotaSpesa_Mese4Widget_OutModel>> {
+    return this.http.post<GenericResult<Dip_GG_NotaSpesa_Mese4Widget_OutModel>>(environment.remoteData.apiUri + 'Dip_GG_NotaSpesa/Mese4Widget', model);
   }
 
   /** lettura automatica di scontrino o fattura: propone i campi della spesa, non salva (errori senza dialog: li mostra la pagina) */
