@@ -100,6 +100,36 @@ export class MonitoringUsageOutModel extends ModelResult {
   public weekdays: MonitoringCount[] = [];
   public companies: MonitoringCompanyRow[] = [];
   public unusedLicenses: MonitoringUnusedLicense[] = [];
+  public aiUsage: MonitoringAiUsage = new MonitoringAiUsage();
+}
+
+export class MonitoringAiModelRow {
+  public provider!: string;
+  public model!: string;
+  /** 0 = chat, 1 = riconoscimento immagini (visione) */
+  public kind!: number;
+  public calls!: number;
+  public errors!: number;
+  public tokenIn!: number;
+  public tokenOut!: number;
+  public tokenTotal!: number;
+}
+
+export class MonitoringAiCompanyRow {
+  /** null = chiamate di sistema (job senza azienda) */
+  public idCompany?: number | null;
+  public company?: string | null;
+  public chatCalls!: number;
+  public visionCalls!: number;
+  public errors!: number;
+  public tokenIn!: number;
+  public tokenOut!: number;
+  public tokenTotal!: number;
+}
+
+export class MonitoringAiUsage {
+  public models: MonitoringAiModelRow[] = [];
+  public companies: MonitoringAiCompanyRow[] = [];
 }
 
 export class MonitoringAccessRow {
